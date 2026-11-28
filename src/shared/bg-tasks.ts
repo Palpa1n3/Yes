@@ -39,6 +39,43 @@ export function nextToStart(tasks: BgTask[], max = MAX_RUNNING): BgTask[] {
     .slice(0, Math.max(0, max - running));
 }
 
+/** The task the person means: by id, or by words from its goal ("the keyboard one"). With no
+ *  words, the only open task (or the only one in `status`). */
+export function findTask(
+  tasks: BgTask[],
+  which: string,
+  status?: BgStatus,
+): { task: BgTask } | { error: string; open?: string[] } {
+  const pool = tasks.filter((t) => (status ? t.status === status : isOpen(t)));
+  const w = which.trim().toLowerCase();
+  const byId = tasks.find((t) => t.id === which.trim());
+  if (byId) return { task: byId };
+  if (!w) {
+    if (pool.length === 1 && pool[0]) return { task: pool[0] };
+    return pool.length
+      ? { error: 'Which task?', open: pool.map((t) => t.goal) }
+      : { error: status ? `No ${status} background task.` : 'No background tasks are open.' };
+  }
+  const words = w
+    .split(/\s+/)
+    .filter((x) => x.length > 2 && !/^(the|one|task|research|about|that|this)$/.test(x));
+  const score = (t: BgTask): number => words.filter((x) => t.goal.toLowerCase().includes(x)).length;
+  const rank = (list: BgTask[]) =>
+    list
+      .map((t) => ({ t, s: score(t) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s);
+  // Open tasks first; a finished one only when no open task matches.
+  const inPool = rank(pool);
+  const ranked = inPool.length ? inPool : rank(tasks);
+  const best = ranked[0];
+  if (!best)
+    return { error: `No background task matches “${which}”.`, open: pool.map((t) => t.goal) };
+  if (ranked[1] && ranked[1].s === best.s)
+    return { error: 'More than one task matches; which one?', open: ranked.map((x) => x.t.goal) };
+  return { task: best.t };
+}
+
 /** Old finished tasks go; open ones always stay. */
 export function pruneTasks(tasks: BgTask[], keepFinished = 30): BgTask[] {
   const open = tasks.filter(isOpen);

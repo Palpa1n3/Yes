@@ -70,6 +70,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   alton_roadmap: 'Checking my plan…',
   update_docs: 'Writing my documentation…',
   alton_performance: 'Checking my speed…',
+  manage_background_task: 'Updating the task…',
   start_background_research: 'Starting background research…',
   look_at_all_screens: 'Looking at all your screens…',
 };

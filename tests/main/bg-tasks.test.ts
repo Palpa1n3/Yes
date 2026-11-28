@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { BackgroundTasks, type TaskProgress } from '../../src/main/services/bg-tasks';
-import { describeTasks, nextToStart, pruneTasks, type BgTask } from '@shared/bg-tasks';
+import { describeTasks, findTask, nextToStart, pruneTasks, type BgTask } from '@shared/bg-tasks';
 
 /** Work that finishes only when the test says so. */
 function controllable() {
@@ -110,5 +110,114 @@ describe('background task rules', () => {
         cost: '$0.13',
       },
     ]);
+  });
+});
+
+describe('pause, resume, edit and cancel', () => {
+  /** Work that saves a checkpoint each "round" and stops when told to. */
+  function rounds() {
+    const seen: Array<{ goal: string; saved: unknown }> = [];
+    const go = new Map<string, () => void>();
+    const work = vi.fn(async (task: BgTask, p: TaskProgress) => {
+      seen.push({ goal: task.goal, saved: p.saved });
+      let round = (p.saved as { round?: number } | undefined)?.round ?? 0;
+      while (round < 3) {
+        await new Promise<void>((resolve, reject) => {
+          go.set(task.goal, resolve);
+          p.signal.addEventListener('abort', () => reject(new Error('stopped')), { once: true });
+        });
+        round++;
+        p.step(0.01);
+        p.checkpoint({ round });
+      }
+      return `${task.goal} finished after round ${round}`;
+    });
+    return { work, seen, go };
+  }
+
+  it('pauses with progress kept, and carries on from there when resumed', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'arc-bg-')), 'bg-tasks.json');
+    const r = rounds();
+    const bg = new BackgroundTasks({ file, work: r.work });
+    const t = bg.add('budget keyboards');
+    await tick();
+    r.go.get('budget keyboards')?.();
+    await tick();
+    expect(bg.tool({ action: 'pause', task: 'the keyboard one' })).toEqual({
+      result: 'Paused “budget keyboards” after 1 step. Say resume to carry on from there.',
+    });
+    await tick();
+    expect(bg.get(t.id)?.status).toBe('paused');
+    expect(bg.tool({ action: 'resume' })).toMatchObject({
+      result: expect.stringMatching(/Carrying on/),
+    });
+    await tick();
+    expect(r.seen.at(-1)).toEqual({ goal: 'budget keyboards', saved: { round: 1 } });
+    r.go.get('budget keyboards')?.();
+    await tick();
+    r.go.get('budget keyboards')?.();
+    await tick();
+    await tick();
+    expect(bg.get(t.id)).toMatchObject({
+      status: 'done',
+      steps: 3,
+      result: 'budget keyboards finished after round 3',
+    });
+  });
+
+  it('cancels for good, and edits start again with the new goal', async () => {
+    const r = rounds();
+    const bg = new BackgroundTasks({ work: r.work, max: 1 });
+    const a = bg.add('flights to Spain');
+    const b = bg.add('free video editors');
+    await tick();
+    expect(bg.get(b.id)?.status).toBe('queued');
+    expect(bg.tool({ action: 'edit', task: 'video', goal: 'free photo editors' })).toEqual({
+      result:
+        'Changed “free video editors” to “free photo editors”. It starts again with the new goal.',
+    });
+    expect(bg.tool({ action: 'cancel', task: 'spain' })).toEqual({
+      result: 'Cancelled “flights to Spain”.',
+    });
+    await tick();
+    expect(bg.get(a.id)?.status).toBe('cancelled');
+    // With the first cancelled, the edited one starts, fresh.
+    expect(bg.get(b.id)?.status).toBe('running');
+    expect(r.seen.at(-1)).toEqual({ goal: 'free photo editors', saved: undefined });
+    expect(bg.tool({ action: 'cancel', task: 'spain' })).toEqual({
+      result: '“flights to Spain” has already cancelled.',
+    });
+  });
+});
+
+describe('finding the task the person means', () => {
+  const t = (id: string, goal: string, status: BgTask['status'] = 'running'): BgTask => ({
+    id,
+    kind: 'research',
+    goal,
+    status,
+    createdAt: 1,
+    updatedAt: 1,
+    steps: 0,
+    costUsd: 0,
+  });
+  const list = [
+    t('a', 'budget mechanical keyboards'),
+    t('b', 'cheap flights to Spain'),
+    t('c', 'old one', 'done'),
+  ];
+
+  it('by id, by words from the goal, or the only open one', () => {
+    expect(findTask(list, 'b')).toEqual({ task: list[1] });
+    expect(findTask(list, 'the keyboard research')).toEqual({ task: list[0] });
+    expect(findTask(list, '')).toMatchObject({
+      error: 'Which task?',
+      open: [list[0]?.goal, list[1]?.goal],
+    });
+    expect(findTask([list[0]!], '')).toEqual({ task: list[0] });
+    expect(findTask(list, 'pizza')).toMatchObject({
+      error: expect.stringMatching(/No background task matches/),
+    });
+    expect(findTask(list, '', 'paused')).toEqual({ error: 'No paused background task.' });
   });
 });

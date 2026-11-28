@@ -298,7 +298,14 @@ meanwhile. PIN authentication stays; no biometrics.
   the mouse/keyboard (Agent Mode keeps its own one-at-a-time queue) or anything risky. Tasks cut
   off by Alton closing are marked as stopped, not re-run (carrying on comes with "Task recovery
   across restarts").
-- ⬜ Pause, resume, edit and cancel tasks.
+- ✅ Pause, resume, edit and cancel tasks. **1.12.0:** `BackgroundTasks.pause/resume/edit/cancel`
+  - the `manage_background_task` tool (a task by id or by words from its goal, `findTask`; the
+    only open one when not named). Each task saves its progress after every step
+    (`TaskProgress.checkpoint`, userData/bg-task-state/<id>.json; research saves its conversation
+    and round), so a paused task carries on from where it stopped when resumed; pausing frees its
+    slot for a waiting task. Edit gives a waiting, paused or running task a new goal and starts it
+    again fresh (old research isn't mixed in); cancel stops it for good and deletes its progress.
+    Fixed on the way: an old run stopping late could remove a newer run's stop handle.
 - ⬜ Long-running projects spanning multiple days.
 - ⬜ Task recovery across restarts.
 - ⬜ Automatic result verification.

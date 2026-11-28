@@ -106,14 +106,19 @@ export function registerToolbox(
               { type: 'web_search_20260209', name: 'web_search', max_uses: 8 },
               { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 5 },
             ];
-      const msgs: Anthropic.Beta.BetaMessageParam[] = [
+      // Carrying on after a pause: the conversation so far, and how many rounds it had.
+      const saved = p.saved as
+        { msgs: Anthropic.Beta.BetaMessageParam[]; text: string; round: number } | undefined;
+      const msgs: Anthropic.Beta.BetaMessageParam[] = saved?.msgs ?? [
         {
           role: 'user',
           content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}`,
         },
       ];
-      let text = '';
-      for (let i = 0; i < 6; i++) {
+      let text = saved?.text ?? '';
+      // A saved conversation that already ended (finished but cut off before saving): done.
+      if (saved && msgs.at(-1)?.role === 'assistant' && saved.round < 0) return text;
+      for (let i = saved?.round ?? 0; i < 6; i++) {
         if (p.signal.aborted) break;
         const paused = ctx.usage.blocked('research');
         if (paused) throw new Error(paused);
@@ -124,7 +129,9 @@ export function registerToolbox(
         p.step(ctx.usage.record(model, m.usage, 'research'));
         msgs.push({ role: 'assistant', content: m.content });
         text = m.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
-        if (m.stop_reason !== 'pause_turn') break;
+        const more = m.stop_reason === 'pause_turn';
+        p.checkpoint({ msgs, text, round: more ? i + 1 : -1 });
+        if (!more) break;
       }
       if (!p.signal.aborted) d.notes.addNote(`Research: ${topic}\n\n${text}`.slice(0, 8000));
       return text;
@@ -896,6 +903,7 @@ export function registerToolbox(
           : 'It runs in the background; the result will be saved in Notes and announced.',
       };
     },
+    manage_background_task: (raw) => bg.tool(raw),
     list_background_tasks: () => {
       const list = bg.list();
       return list.length ? { tasks: describeTasks(list, Date.now()) } : { tasks: [] };

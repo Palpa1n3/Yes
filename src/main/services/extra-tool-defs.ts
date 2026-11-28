@@ -199,6 +199,21 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'manage_background_task',
+    description:
+      'Pause, resume, change or cancel one of your background tasks (start_background_research). task: its id from list_background_tasks, or words from its goal ("the keyboard one"); can be left out when only one task is open. action "pause" (stops at the next step, keeping its progress), "resume" (carries on from where it stopped), "edit" with goal (what it should do instead; it starts again with the new goal), "cancel" (stops it for good).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['pause', 'resume', 'edit', 'cancel'] },
+        task: { type: 'string' },
+        goal: { type: 'string' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'alton_performance',
     description:
       'How fast you (Alton) are, measured in real use for each version: start-up time, time to the first word of a reply and the whole reply (plain replies only), memory and CPU while idle; typical (median) and slow (90th percentile) values, compared with the previous version (slower = 25% or more worse, with at least 5 samples each), plus how long the last self-test\'s checks took. Optional against: a version to compare with. Use for "are you slower than before?" or before and after a performance change. (run_benchmark is for the PC\'s own speed.)',

@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.12.0: pause, carry on, change or cancel background tasks
+
+Phase 4 (persistent agents), item 2.
+
+- **"Pause the keyboard research"**: it stops at the next step and **keeps what it has done
+  so far**. Another waiting task can use the free slot meanwhile.
+- **"Carry on with it"**: it picks up from where it stopped, without starting again.
+- **"Change the flights one to Portugal instead"**: it starts again with the new goal, so the
+  old research isn't mixed in.
+- **"Cancel the video editor one"**: it stops for good.
+- You can name a task by a word from what you asked ("the keyboard one"). If only one task is
+  open, you don't need to name it at all.
+
+**What to test**
+
+1. Start a background research task, then say "pause it". Ask "what are you working on?": it
+   should show as paused with its steps so far.
+2. Say "carry on with it". It should finish and land in Notes.
+3. Start another one and say "cancel it".
+
 ## 1.11.0: several background tasks at once
 
 Phase 4 (persistent agents), item 1. Thanks for the go-ahead.

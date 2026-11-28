@@ -1,14 +1,27 @@
 /** Runs background tasks (shared/bg-tasks.ts): a queue with up to MAX_RUNNING at once, saved in
- *  userData/bg-tasks.json so the list survives restarts. The actual work for a task is given in
- *  (`work`); this class decides when tasks start, records progress and the result. */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { MAX_RUNNING, nextToStart, pruneTasks, type BgTask } from '@shared/bg-tasks';
+ *  userData/bg-tasks.json so the list survives restarts, with pause, resume, edit and cancel.
+ *  Each task's progress (where its work got to) is saved after every step in its own file, so a
+ *  paused task carries on from there. The actual work is given in (`work`); this class decides
+ *  when tasks run, records progress and the result. */
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import {
+  MAX_RUNNING,
+  findTask,
+  isOpen,
+  nextToStart,
+  pruneTasks,
+  type BgTask,
+} from '@shared/bg-tasks';
 
 export interface TaskProgress {
   /** One Claude request finished, costing this much. */
   step(usd: number): void;
-  /** The task should stop (cancelled or paused): check between steps. */
+  /** Save where the work has got to (JSON), to carry on from after a pause. */
+  checkpoint(state: unknown): void;
+  /** What a paused task had saved, when it's resumed (undefined for a fresh start). */
+  saved: unknown;
+  /** The task should stop (paused, cancelled or edited): check between steps. */
   signal: AbortSignal;
 }
 
@@ -48,7 +61,10 @@ export class BackgroundTasks {
   }
 
   private save(): void {
+    const before = new Set(this.tasks.map((t) => t.id));
     this.tasks = pruneTasks(this.tasks);
+    // Progress files of tasks no longer kept go too.
+    for (const id of before) if (!this.get(id)) this.dropState(id);
     if (!this.d.file) return;
     try {
       mkdirSync(dirname(this.d.file), { recursive: true });
@@ -57,6 +73,42 @@ export class BackgroundTasks {
     } catch {
       /* not fatal */
     }
+  }
+
+  /* ── Saved progress, one small file per task ── */
+  private stateMem = new Map<string, unknown>();
+
+  private stateFile(id: string): string | null {
+    return this.d.file ? join(dirname(this.d.file), 'bg-task-state', `${id}.json`) : null;
+  }
+
+  private writeState(id: string, state: unknown): void {
+    this.stateMem.set(id, state);
+    const f = this.stateFile(id);
+    if (!f) return;
+    try {
+      mkdirSync(dirname(f), { recursive: true });
+      writeFileSync(`${f}.tmp`, JSON.stringify(state));
+      renameSync(`${f}.tmp`, f);
+    } catch {
+      /* not fatal */
+    }
+  }
+
+  private readState(id: string): unknown {
+    if (this.stateMem.has(id)) return this.stateMem.get(id);
+    const f = this.stateFile(id);
+    try {
+      return f && existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as unknown) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private dropState(id: string): void {
+    this.stateMem.delete(id);
+    const f = this.stateFile(id);
+    if (f) rmSync(f, { force: true });
   }
 
   list(): BgTask[] {
@@ -101,6 +153,10 @@ export class BackgroundTasks {
     try {
       const text = await this.d.work(task, {
         signal: ctrl.signal,
+        saved: this.readState(task.id),
+        checkpoint: (state) => {
+          if (!ctrl.signal.aborted) this.writeState(task.id, state);
+        },
         step: (usd) => {
           task.steps++;
           task.costUsd = Math.round((task.costUsd + usd) * 10_000) / 10_000;
@@ -108,7 +164,7 @@ export class BackgroundTasks {
           this.save();
         },
       });
-      if (ctrl.signal.aborted) return; // paused or cancelled meanwhile: that state stands
+      if (ctrl.signal.aborted) return; // paused, cancelled or edited meanwhile: that state stands
       task.status = 'done';
       task.result = text.slice(0, 2000);
     } catch (err) {
@@ -116,17 +172,90 @@ export class BackgroundTasks {
       task.status = 'failed';
       task.error = (err instanceof Error ? err.message : String(err)).slice(0, 300);
     } finally {
-      this.controllers.delete(task.id);
+      // Only this run's handle: an edited or resumed task may already have a new run.
+      if (this.controllers.get(task.id) === ctrl) this.controllers.delete(task.id);
+      // A paused task has room for another to run meanwhile.
+      if (ctrl.signal.aborted) this.pump();
     }
     task.finishedAt = this.now();
     task.updatedAt = this.now();
+    this.dropState(task.id);
     this.save();
     this.d.onFinished?.(task);
     this.pump();
   }
 
-  /** Running and waiting tasks. */
-  running(): BgTask[] {
-    return this.tasks.filter((t) => t.status === 'running');
+  private stop(task: BgTask): void {
+    this.controllers.get(task.id)?.abort();
+  }
+
+  /** Pause a running or waiting task; it keeps its progress. */
+  pause(task: BgTask): string {
+    if (task.status !== 'running' && task.status !== 'queued')
+      return `“${task.goal}” is ${task.status}, so there's nothing to pause.`;
+    task.status = 'paused';
+    task.updatedAt = this.now();
+    this.stop(task);
+    this.save();
+    return `Paused “${task.goal}”${task.steps ? ` after ${task.steps} step${task.steps === 1 ? '' : 's'}` : ''}. Say resume to carry on from there.`;
+  }
+
+  /** Put a paused task back in the queue; it carries on from its saved progress. */
+  resume(task: BgTask): string {
+    if (task.status !== 'paused') return `“${task.goal}” isn't paused (it's ${task.status}).`;
+    task.status = 'queued';
+    task.updatedAt = this.now();
+    this.save();
+    this.pump();
+    return `Carrying on with “${task.goal}”${task.status === 'queued' ? ' as soon as there is room' : ''}.`;
+  }
+
+  /** Stop a task for good. */
+  cancel(task: BgTask): string {
+    if (!isOpen(task))
+      return `“${task.goal}” has already ${task.status === 'done' ? 'finished' : task.status}.`;
+    task.status = 'cancelled';
+    task.finishedAt = this.now();
+    task.updatedAt = this.now();
+    this.stop(task);
+    this.dropState(task.id);
+    this.save();
+    this.pump();
+    return `Cancelled “${task.goal}”.`;
+  }
+
+  /** Change what a task should do; it starts again with the new goal. */
+  edit(task: BgTask, goal: string): string {
+    const g = goal.trim().slice(0, 500);
+    if (!g) return 'What should it do instead?';
+    if (!isOpen(task))
+      return `“${task.goal}” has already ${task.status === 'done' ? 'finished' : task.status}; start a new task instead.`;
+    const wasPaused = task.status === 'paused';
+    this.stop(task);
+    this.dropState(task.id);
+    const old = task.goal;
+    task.goal = g;
+    task.steps = 0;
+    task.status = wasPaused ? 'paused' : 'queued';
+    task.updatedAt = this.now();
+    this.save();
+    this.pump();
+    return `Changed “${old}” to “${g}”. It ${wasPaused ? 'stays paused until you resume it' : 'starts again with the new goal'}.`;
+  }
+
+  /** The manage_background_task tool: pause / resume / cancel / edit, by id or by its goal. */
+  tool(input: unknown): unknown {
+    const o = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+    const action = typeof o.action === 'string' ? o.action : '';
+    const which = typeof o.task === 'string' ? o.task : '';
+    const found = findTask(this.tasks, which, action === 'resume' ? 'paused' : undefined);
+    if ('error' in found) return found;
+    const t = found.task;
+    if (action === 'pause') return { result: this.pause(t) };
+    if (action === 'resume') return { result: this.resume(t) };
+    if (action === 'cancel') return { result: this.cancel(t) };
+    if (action === 'edit')
+      return { result: this.edit(t, typeof o.goal === 'string' ? o.goal : '') };
+    return { error: 'action must be pause, resume, cancel or edit.' };
   }
 }
