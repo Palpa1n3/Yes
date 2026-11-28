@@ -24,6 +24,28 @@ export interface BgTask {
   error?: string;
   /** A run of this multi-day project (shared/projects.ts). */
   projectId?: string;
+  /** Times it was carried on after Alton closed mid-task. */
+  recoveries?: number;
+}
+
+/** How many times a task may be carried on after Alton closed mid-task (more suggests the task
+ *  itself makes Alton crash, so it stops). */
+export const MAX_RECOVERIES = 2;
+
+/** At start-up: a task that was running when Alton closed carries on from its saved progress
+ *  (background tasks only research, so nothing irreversible can repeat), unless it has been
+ *  cut off too often. */
+export function recoverTask(t: BgTask): BgTask {
+  if (t.status !== 'running') return t;
+  const n = (t.recoveries ?? 0) + 1;
+  if (n > MAX_RECOVERIES)
+    return {
+      ...t,
+      status: 'failed',
+      error: `Stopped: Alton closed during this task ${n} times, so it isn't carried on again.`,
+      finishedAt: t.updatedAt,
+    };
+  return { ...t, status: 'queued', recoveries: n };
 }
 
 /** How many background tasks may run at the same time. */

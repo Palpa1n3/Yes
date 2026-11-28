@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.14.0: background tasks carry on after a restart
+
+Phase 4 (persistent agents), item 4.
+
+- **If Alton closes in the middle of a background task** (a restart, an update, a crash, or the
+  PC turning off), the task now **carries on by itself** about a minute and a half after Alton
+  starts again.
+- **It picks up from where it got to,** so nothing is done twice and you don't pay for the same
+  work again.
+- Projects that run over several days pick up their runs the same way.
+- **Safety:**
+  - background tasks only search the web and write to Notes, so nothing irreversible can be
+    repeated;
+  - if Alton closes during the same task three times, that task stops for good, in case the task
+    itself is the problem;
+  - Agent Mode still asks you before carrying on after a restart, and never repeats a step it
+    can't undo.
+
+**What to test**
+
+1. Start a background research task, then quit Alton (tray › Quit) while it's running.
+2. Open Alton again and wait about two minutes. The task should finish and land in Notes, and the
+   action history should say it was carried on.
+
 ## 1.13.0: projects that run over several days
 
 Phase 4 (persistent agents), item 3.

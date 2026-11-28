@@ -315,7 +315,14 @@ meanwhile. PIN authentication stays; no biometrics.
   regular time; after the end date, one final-summary run, then a notice. Checked every 10
   minutes; pause / resume / cancel by id or by words from the goal; survives restarts (a run
   whose task didn't survive is started again).
-- ⬜ Task recovery across restarts.
+- ✅ Task recovery across restarts. **1.14.0:** a background task that was running when Alton
+  closed (a restart, an update, a crash, the PC turning off) is put back in the queue at start-up
+  (`recoverTask`) and, 90 seconds after start, carries on from its saved progress (the
+  conversation so far, so no work or cost is repeated); the action history notes which. Safe by
+  design: background tasks only research, so no irreversible step can happen twice (safety gate
+  6). A task Alton closed during 3 times stops for good (`MAX_RECOVERIES`), in case the task
+  itself is the problem. Projects pick their runs back up the same way; Agent Mode keeps its own
+  "carry on?" offer after a restart, with its never-repeat record of irreversible steps (1.0.0).
 - ⬜ Automatic result verification.
 - ⬜ Learning from successful workflows.
 - ⬜ Specialized AI agents.

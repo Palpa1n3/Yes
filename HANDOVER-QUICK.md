@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.13.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.14.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.14.0** Phase 4.4 recovery: `recoverTask` / `MAX_RECOVERIES`=2 / `BgTask.recoveries` in
+  shared/bg-tasks.ts; the BackgroundTasks constructor requeues tasks left running; toolbox.ts
+  calls `bg.pump()` 90 s after start and audits `bg.recovered()`. Next: 4.5 automatic result
+  verification.
 - **1.13.0** Phase 4.3 projects: `shared/projects.ts` (`newProject`, `projectAction`, `runBrief`,
   `recordRun`, `describeProject`), `services/projects.ts` `Projects` (projects.json, `tick` every
   10 min from toolbox.ts, `taskFinished` from the bg onFinished), `BgTask.projectId`; tool

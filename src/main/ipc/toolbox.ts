@@ -102,6 +102,17 @@ export function registerToolbox(
       ctx.audit.add('action', `Project finished: ${p.goal}`);
     },
   });
+  // Tasks cut off when Alton last closed carry on a little after start-up (from their saved
+  // progress), before the projects check what's due.
+  setTimeout(() => {
+    const back = bg.recovered();
+    bg.pump();
+    if (back.length)
+      ctx.audit.add(
+        'action',
+        `Carried on ${back.length} background task${back.length === 1 ? '' : 's'} after a restart: ${back.map((x) => x.goal).join('; ')}`,
+      );
+  }, 90_000).unref?.();
   setTimeout(() => projects.tick(), 2 * 60_000).unref?.();
   setInterval(() => projects.tick(), 10 * 60_000).unref?.();
   /** One research task: Claude with web search, a few rounds, the write-up saved in Notes. */

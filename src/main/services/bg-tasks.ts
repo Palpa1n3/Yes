@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
+  recoverTask,
   MAX_RUNNING,
   findTask,
   isOpen,
@@ -47,13 +48,13 @@ export class BackgroundTasks {
     } catch {
       /* fresh */
     }
-    // Cut off by Alton closing: not run again by itself (carrying on after restarts is separate).
-    for (const t of this.tasks)
-      if (t.status === 'running') {
-        t.status = 'failed';
-        t.error = 'Stopped when Alton closed.';
-        t.finishedAt = t.updatedAt;
-      }
+    // Cut off by Alton closing: carried on from the saved progress (call pump() to start).
+    this.tasks = this.tasks.map(recoverTask);
+  }
+
+  /** Tasks carried on after a restart, waiting to start (for a notice). */
+  recovered(): BgTask[] {
+    return this.tasks.filter((t) => t.status === 'queued' && (t.recoveries ?? 0) > 0);
   }
 
   private now(): number {

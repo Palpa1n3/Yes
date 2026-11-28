@@ -59,15 +59,59 @@ describe('several background tasks at once', () => {
     expect(bg.list().find((t) => t.goal === 'b')?.error).toBe('Claude was busy');
     expect(bg.list().find((t) => t.goal === 'a')?.result).toBe('All about a.');
 
-    // The list survives a restart; tasks cut off by closing are marked, not re-run.
+    // The list survives a restart; tasks cut off by closing wait to carry on.
     const again = new BackgroundTasks({ file, work: vi.fn(), now: () => now });
     const byGoal = Object.fromEntries(again.list().map((t) => [t.goal, t.status]));
     expect(byGoal).toMatchObject({
       a: 'done',
       b: 'failed',
-      c: 'failed',
-      d: 'failed',
-      e: 'failed',
+      c: 'queued',
+      d: 'queued',
+      e: 'queued',
+    });
+    expect(
+      again
+        .recovered()
+        .map((t) => t.goal)
+        .sort(),
+    ).toEqual(['c', 'd', 'e']);
+  });
+
+  it('carries on after a restart from the saved progress, but gives up after repeated crashes', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'arc-bg-')), 'bg-tasks.json');
+    // First run: saves progress, then Alton "closes" (the work never finishes).
+    const first = new BackgroundTasks({
+      file,
+      work: (_t, p) => {
+        p.step(0.01);
+        p.checkpoint({ round: 2 });
+        return new Promise<string>(() => undefined);
+      },
+    });
+    const task = first.add('long research');
+    await tick();
+    // Restart: it's queued again and, when started, gets what it had saved.
+    const seen: unknown[] = [];
+    const second = new BackgroundTasks({
+      file,
+      work: (_t, p) => {
+        seen.push(p.saved);
+        return new Promise<string>(() => undefined);
+      },
+    });
+    expect(second.get(task.id)).toMatchObject({ status: 'queued', recoveries: 1, steps: 1 });
+    second.pump();
+    await tick();
+    expect(seen).toEqual([{ round: 2 }]);
+    // Alton closes during it a second time (carried on again), then a third: it stops for good.
+    const third = new BackgroundTasks({ file, work: () => new Promise<string>(() => undefined) });
+    expect(third.get(task.id)).toMatchObject({ status: 'queued', recoveries: 2 });
+    third.pump();
+    await tick();
+    const after = new BackgroundTasks({ file, work: vi.fn() });
+    expect(after.get(task.id)).toMatchObject({
+      status: 'failed',
+      error: expect.stringMatching(/Alton closed during this task 3 times/),
     });
   });
 });
