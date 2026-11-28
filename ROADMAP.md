@@ -287,7 +287,7 @@ meanwhile. PIN authentication stays; no biometrics.
   self-diagnosis), so it becomes an improvement idea. Also shows the last self-test's check
   durations. The older `run_benchmark` stays for the PC's own speed.
 
-## Phase 4: Persistent agents (started 28 Nov 2026 with the owner's go-ahead)
+## Phase 4: Persistent agents (done, 1.11.0–1.18.0; started 28 Nov 2026 with the owner's go-ahead)
 
 - ✅ Multiple simultaneous background tasks. **1.11.0:** `shared/bg-tasks.ts` +
   `services/bg-tasks.ts` `BackgroundTasks`: up to 3 tasks run at once (`MAX_RUNNING`), the rest
@@ -347,7 +347,13 @@ meanwhile. PIN authentication stays; no biometrics.
   sources), writer (drafts in plain British English for the user to send; no web, never sends).
   `BgTask.specialist`; the writer skips the second look and the sources rules; Notes entries are
   titled by specialist ("Shopping: …", "Draft: …"); the task list shows who did it.
-- ⬜ Intelligent task prioritization.
+- ✅ Intelligent task prioritization. **1.18.0:** the background queue starts the most important
+  waiting task first (`priorityScore`): priority (high / normal / low: guessed from the wording,
+  `guessPriority`, e.g. "urgent" / "by tonight" → high, "no rush" → low; changed with
+  `manage_background_task` "prioritise"), the user's own requests before scheduled project runs,
+  and a bonus for every hour waited (capped, so after about 10 hours a low task beats a fresh
+  normal one: nothing waits forever). At 80% or more of the monthly limit (`HOLD_LOW_AT_PCT`),
+  low-priority tasks and project runs are held back (`heldBack`). The task list shows priority.
 
 ## Phase 5: Personality refinement
 

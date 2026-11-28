@@ -81,6 +81,10 @@ export function registerToolbox(
   const bg = new BackgroundTasks({
     file: join(userData, 'bg-tasks.json'),
     work: (task, p) => researchWork(task.goal, p, pickSpecialist(task.goal, task.specialist)),
+    budgetPct: () => {
+      const b = ctx.settings.get().monthlyBudget;
+      return b > 0 ? (ctx.usage.summary().month / b) * 100 : 0;
+    },
     onFinished: (task) => {
       projects.taskFinished(task);
       if (task.projectId) return; // a project run: announced by the project when it's over

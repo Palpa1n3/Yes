@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
+  guessPriority,
   recoverTask,
   MAX_RUNNING,
   findTask,
@@ -40,6 +41,8 @@ export class BackgroundTasks {
       onFinished?(task: BgTask): void;
       now?: () => number;
       max?: number;
+      /** This month's spending as a % of the limit (near it, low-priority work waits). */
+      budgetPct?: () => number;
     },
   ) {
     try {
@@ -141,6 +144,7 @@ export class BackgroundTasks {
       costUsd: 0,
       ...(projectId ? { projectId } : {}),
       ...(specialist ? { specialist } : {}),
+      priority: guessPriority(goal),
     };
     this.tasks.unshift(task);
     this.save();
@@ -150,7 +154,13 @@ export class BackgroundTasks {
 
   /** Start whatever can start. */
   pump(): void {
-    for (const task of nextToStart(this.tasks, this.d.max ?? MAX_RUNNING)) void this.run(task);
+    for (const task of nextToStart(
+      this.tasks,
+      this.d.max ?? MAX_RUNNING,
+      this.now(),
+      this.d.budgetPct?.() ?? 0,
+    ))
+      void this.run(task);
   }
 
   private async run(task: BgTask): Promise<void> {
@@ -223,6 +233,17 @@ export class BackgroundTasks {
     return `Carrying on with “${task.goal}”${task.status === 'queued' ? ' as soon as there is room' : ''}.`;
   }
 
+  /** Change how important a task is (it moves up or down the queue). */
+  prioritise(task: BgTask, priority: string): string {
+    if (priority !== 'high' && priority !== 'normal' && priority !== 'low')
+      return 'Priority must be high, normal or low.';
+    task.priority = priority;
+    task.updatedAt = this.now();
+    this.save();
+    this.pump();
+    return `“${task.goal}” is now ${priority} priority${task.status === 'queued' ? ' in the queue' : ''}.`;
+  }
+
   /** Stop a task for good. */
   cancel(task: BgTask): string {
     if (!isOpen(task))
@@ -269,6 +290,8 @@ export class BackgroundTasks {
     if (action === 'cancel') return { result: this.cancel(t) };
     if (action === 'edit')
       return { result: this.edit(t, typeof o.goal === 'string' ? o.goal : '') };
-    return { error: 'action must be pause, resume, cancel or edit.' };
+    if (action === 'prioritise' || action === 'prioritize')
+      return { result: this.prioritise(t, typeof o.priority === 'string' ? o.priority : '') };
+    return { error: 'action must be pause, resume, cancel, edit or prioritise.' };
   }
 }

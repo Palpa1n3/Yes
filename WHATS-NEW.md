@@ -3,6 +3,34 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.18.0: the most important jobs go first (Phase 4 complete)
+
+Phase 4 (persistent agents), item 8, the last one. **Phase 4 is finished.**
+
+- **When more jobs are waiting than can run, the most important goes first.**
+  - **Urgent ones jump the queue.** "Urgent", "today" or "by tonight" counts as high priority, and
+    "no rush" as low. You can also say "do the PS5 one first".
+  - **Your own requests come before scheduled project runs.**
+  - **The longer something waits, the higher it moves,** so nothing gets stuck forever.
+- **Near your spending limit (80% or more), low-priority jobs and project runs wait,** so the money
+  left goes on what matters. "What are you working on?" shows each job's priority.
+
+**Phase 4 in short:** Alton can now
+
+1. run several background jobs at once;
+2. pause, carry on, change or cancel them;
+3. run projects over several days;
+4. pick jobs back up after a restart;
+5. check every result before you see it;
+6. learn from what worked;
+7. hand each job to a specialist;
+8. do the most important things first.
+
+**What to test**
+
+1. Start three background jobs, then a fourth saying "urgent". When one of the three finishes, the
+   urgent one should start next.
+
 ## 1.17.0: specialists for background jobs
 
 Phase 4 (persistent agents), item 7.

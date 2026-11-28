@@ -228,13 +228,14 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'manage_background_task',
     description:
-      'Pause, resume, change or cancel one of your background tasks (start_background_research). task: its id from list_background_tasks, or words from its goal ("the keyboard one"); can be left out when only one task is open. action "pause" (stops at the next step, keeping its progress), "resume" (carries on from where it stopped), "edit" with goal (what it should do instead; it starts again with the new goal), "cancel" (stops it for good).',
+      'Pause, resume, change or cancel one of your background tasks (start_background_research). task: its id from list_background_tasks, or words from its goal ("the keyboard one"); can be left out when only one task is open. action "pause" (stops at the next step, keeping its progress), "resume" (carries on from where it stopped), "edit" with goal (what it should do instead; it starts again with the new goal), "cancel" (stops it for good), "prioritise" with priority high / normal / low ("do the PS5 one first" = high). Waiting tasks start most important first (urgent wording counts as high, "no rush" as low; what the user asked for directly before scheduled project runs; long waits move up); near the spending limit, low-priority tasks and project runs wait.',
     input_schema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['pause', 'resume', 'edit', 'cancel'] },
+        action: { type: 'string', enum: ['pause', 'resume', 'edit', 'cancel', 'prioritise'] },
         task: { type: 'string' },
         goal: { type: 'string' },
+        priority: { type: 'string', enum: ['high', 'normal', 'low'] },
       },
       required: ['action'],
       additionalProperties: false,

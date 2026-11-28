@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.17.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.18.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.18.0** Phase 4.8 prioritisation (Phase 4 done): shared/bg-tasks.ts `guessPriority`,
+  `priorityScore`, `heldBack` (`HOLD_LOW_AT_PCT`=80), `nextToStart(tasks, max, now, budgetPct)`;
+  `BgTask.priority`; `BackgroundTasks.prioritise` + `budgetPct` dep (toolbox: month ÷ limit);
+  `manage_background_task` "prioritise". Next: Phase 5 personality refinement.
 - **1.17.0** Phase 4.7 specialists: `shared/specialists.ts` (`SPECIALISTS`, `pickSpecialist`);
   `BgTask.specialist`; `BackgroundTasks.add(goal, kind, projectId, specialist)`; toolbox
   `researchWork(topic, p, sp)` (no tools for the writer, omitted from the request when empty);

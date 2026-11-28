@@ -24,6 +24,8 @@ export interface BgTask {
   error?: string;
   /** A run of this multi-day project (shared/projects.ts). */
   projectId?: string;
+  /** How important it is (set by the person, or guessed from the wording). */
+  priority?: Priority;
   /** Which specialist does it (shared/specialists.ts); the researcher when not set. */
   specialist?: import('./specialists').SpecialistId;
   /** Times it was carried on after Alton closed mid-task. */
@@ -58,12 +60,54 @@ export const MAX_RUNNING = 3;
 export const isOpen = (t: BgTask): boolean =>
   t.status === 'queued' || t.status === 'running' || t.status === 'paused';
 
-/** Queued tasks that can start now (oldest first), given how many are running. */
-export function nextToStart(tasks: BgTask[], max = MAX_RUNNING): BgTask[] {
+export type Priority = 'high' | 'normal' | 'low';
+
+/** A priority from the wording ("urgent", "by tonight" → high; "whenever", "no rush" → low). */
+export function guessPriority(goal: string): Priority {
+  if (
+    /\b(urgent|asap|as soon as possible|right away|today|tonight|by (tonight|tomorrow|this evening)|important)\b/i.test(
+      goal,
+    )
+  )
+    return 'high';
+  if (
+    /\b(no rush|whenever|when you (get|have) (a )?(chance|time)|low priority|not urgent|sometime)\b/i.test(
+      goal,
+    )
+  )
+    return 'low';
+  return 'normal';
+}
+
+/** At or above this share of the monthly limit, low-priority tasks and project runs wait. */
+export const HOLD_LOW_AT_PCT = 80;
+
+/** How soon a queued task should start: priority, then the person's own requests before
+ *  scheduled project runs, plus a little for every hour waited (so nothing waits forever). */
+export function priorityScore(t: BgTask, now: number): number {
+  const p = t.priority ?? 'normal';
+  const base = p === 'high' ? 300 : p === 'low' ? 0 : 150;
+  const asked = t.projectId ? 0 : 60;
+  const waitedHours = Math.max(0, now - t.createdAt) / 3_600_000;
+  return base + asked + Math.min(200, waitedHours * 20);
+}
+
+/** Held back for now (near the spending limit)? */
+export function heldBack(t: BgTask, budgetPct: number): boolean {
+  return budgetPct >= HOLD_LOW_AT_PCT && ((t.priority ?? 'normal') === 'low' || !!t.projectId);
+}
+
+/** Queued tasks that can start now, most important first, given how many are running. */
+export function nextToStart(
+  tasks: BgTask[],
+  max = MAX_RUNNING,
+  now = Date.now(),
+  budgetPct = 0,
+): BgTask[] {
   const running = tasks.filter((t) => t.status === 'running').length;
   return tasks
-    .filter((t) => t.status === 'queued')
-    .sort((a, b) => a.createdAt - b.createdAt)
+    .filter((t) => t.status === 'queued' && !heldBack(t, budgetPct))
+    .sort((a, b) => priorityScore(b, now) - priorityScore(a, now) || a.createdAt - b.createdAt)
     .slice(0, Math.max(0, max - running));
 }
 
@@ -140,6 +184,7 @@ export function describeTasks(tasks: BgTask[], now: number): Array<Record<string
     goal: t.goal,
     ...(t.specialist && t.specialist !== 'researcher' ? { by: t.specialist } : {}),
     status: STATUS_WORD[t.status],
+    ...(t.priority && t.priority !== 'normal' ? { priority: t.priority } : {}),
     started: ago(t.startedAt ?? t.createdAt),
     steps: t.steps,
     cost: `$${t.costUsd.toFixed(2)}`,
