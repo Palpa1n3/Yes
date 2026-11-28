@@ -65,6 +65,8 @@ export interface AgentDeps {
   escape?(pressing: boolean): void;
   /** Tips about the user's apps learned in earlier runs (application interface learning). */
   lessons?(): string[];
+  /** Alton's personality in one line (the same voice as chat). */
+  voice?(): string;
   /** How similar tasks went before (learned workflows), for this task. */
   hintsFor?(task: string): string[];
   learn?(lesson: string): void;
@@ -378,13 +380,17 @@ export class AgentRunner {
         ],
       },
     ];
-    const system = systemPrompt(
-      this.d.names(),
-      size.width,
-      size.height,
-      [...(this.d.lessons?.() ?? []), ...(this.d.hintsFor?.(this.status.task) ?? [])],
-      this.opts,
-    );
+    const system =
+      systemPrompt(
+        this.d.names(),
+        size.width,
+        size.height,
+        [...(this.d.lessons?.() ?? []), ...(this.d.hintsFor?.(this.status.task) ?? [])],
+        this.opts,
+      ) +
+      (this.d.voice
+        ? `\n\nYour voice: ${this.d.voice()} This applies to ask_user, confirm_action and the agent_done summary; keep them clear and short.`
+        : '');
     let stripped = false;
 
     for (let turn = 1; turn <= this.maxTurns(); turn++) {

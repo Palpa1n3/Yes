@@ -1,3 +1,4 @@
+import { voiceLine } from '@shared/personalities';
 import { agentHints, fromAgent } from '@shared/workflows';
 import { deskState } from '../desk-state';
 import { app, BrowserWindow, desktopCapturer, globalShortcut, safeStorage, screen } from 'electron';
@@ -346,6 +347,10 @@ export function registerAgentIpc(
     onIrreversible: (steps) => savedTask.steps(steps, runner.get()),
     lessons: () => extra.lessons(),
     hintsFor: (task) => agentHints(ctx.workflows.like(task, 'agent')),
+    voice: () => {
+      const s = ctx.settings.get();
+      return voiceLine({ ...s.personality, assistantName: s.assistantName }, s.userName);
+    },
     learn: (l) => extra.learn(l),
     names: () => {
       const s = ctx.settings.get();

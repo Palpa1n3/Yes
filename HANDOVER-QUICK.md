@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.18.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.19.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.19.0** Phase 5.1 personality everywhere: `buildSystemPrompt` adds the same-personality
+  line; `voiceLine(p, userName)` in shared/personalities.ts; AgentRunner `voice` dep appended to its
+  system prompt (ipc/agent.ts supplies it). Next: 5.2 context-sensitive humour.
 - **1.18.0** Phase 4.8 prioritisation (Phase 4 done): shared/bg-tasks.ts `guessPriority`,
   `priorityScore`, `heldBack` (`HOLD_LOW_AT_PCT`=80), `nextToStart(tasks, max, now, budgetPct)`;
   `BgTask.priority`; `BackgroundTasks.prioritise` + `budgetPct` dep (toolbox: month ÷ limit);

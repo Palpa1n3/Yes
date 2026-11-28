@@ -355,9 +355,14 @@ meanwhile. PIN authentication stays; no biometrics.
   normal one: nothing waits forever). At 80% or more of the monthly limit (`HOLD_LOW_AT_PCT`),
   low-priority tasks and project runs are held back (`heldBack`). The task list shows priority.
 
-## Phase 5: Personality refinement
+## Phase 5: Personality refinement (started 28 Nov 2026)
 
-- ⬜ Consistent personality across devices and AI models.
+- ✅ Consistent personality across devices and AI models. **1.19.0:** chat on the PC, the phone
+  (following the PC by default, "match personality") and the offline model already shared
+  `buildSystemPrompt`; it now also tells every model to keep the same name, tone, form of
+  address and humour whichever model answers and on either device. Agent Mode, which only had
+  the names before, now gets the personality in one line (`voiceLine`) for what it says to the
+  user (questions, approvals, its summary).
 - ⬜ Context-sensitive humour and sarcasm.
 - ⬜ Dynamic voice expression.
 - ⬜ Natural conversational pauses.

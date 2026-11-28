@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.19.0: the same Alton everywhere
+
+Phase 5 (personality refinement), item 1.
+
+- **Agent Mode now sounds like Alton.** When it asks you something, asks for approval, or tells
+  you what it did, it uses the same tone, the same way of addressing you, and the same humour as
+  chat. Before, it spoke in a plain voice of its own.
+- **Every AI model is told to keep the same personality.** Whether Haiku, Sonnet, Opus or the
+  offline model answers, on the PC or the phone, it should feel like the same assistant.
+- The phone already follows the PC's personality by default (Settings › "Match the PC's
+  personality").
+
+**What to test**
+
+1. Give Agent Mode a task that needs a question or an approval. It should talk the way Alton
+   does in chat.
+
 ## 1.18.0: the most important jobs go first (Phase 4 complete)
 
 Phase 4 (persistent agents), item 8, the last one. **Phase 4 is finished.**

@@ -494,3 +494,21 @@ describe('resuming after a restart never repeats irreversible steps', () => {
     expect(input.log).not.toContain('left down');
   });
 });
+
+describe('Agent Mode speaks in Alton’s voice', () => {
+  it('gets the personality for what it says to the user', async () => {
+    const { client, requests } = scripted([
+      [use('z', 'agent_done', { summary: 'ok', success: true }, false)],
+    ]);
+    await new AgentRunner(
+      deps(client, fakeInput(), {
+        voice: () => 'You are Alton. When you write to the user, be warm and friendly.',
+      }),
+    ).run('tidy the desktop');
+    const sys = JSON.stringify((requests[0] as unknown as { system: unknown }).system);
+    expect(sys).toContain(
+      'Your voice: You are Alton. When you write to the user, be warm and friendly.',
+    );
+    expect(sys).toContain('ask_user, confirm_action and the agent_done summary');
+  });
+});
