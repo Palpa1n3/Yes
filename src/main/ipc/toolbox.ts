@@ -2,7 +2,8 @@ import { phoneMessages } from '../services/phone-messages';
 import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { PcLights } from '../services/openrgb';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
-import { MAX_RUNNING, describeTasks } from '@shared/bg-tasks';
+import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
+import { Projects } from '../services/projects';
 import { app, safeStorage, shell } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -72,6 +73,8 @@ export function registerToolbox(
     file: join(userData, 'bg-tasks.json'),
     work: (task, p) => researchWork(task.goal, p),
     onFinished: (task) => {
+      projects.taskFinished(task);
+      if (task.projectId) return; // a project run: announced by the project when it's over
       if (task.status === 'done') {
         const line = `Your background research on “${task.goal}” is ready. It's saved in Notes.`;
         ctx.notify(line);
@@ -84,6 +87,23 @@ export function registerToolbox(
         });
     },
   });
+  // Projects that run over several days, each run a background task.
+  const projects = new Projects({
+    file: join(userData, 'projects.json'),
+    startTask: (goal, projectId) => bg.add(goal, 'research', projectId).id,
+    taskOpen: (id) => {
+      const t = bg.get(id);
+      return !!t && isOpen(t);
+    },
+    onFinished: (p) => {
+      const line = `Your project “${p.goal}” has finished after ${p.runs.length} runs. The final summary is in Notes.`;
+      ctx.notify(line);
+      ctx.command({ type: 'notice', text: line });
+      ctx.audit.add('action', `Project finished: ${p.goal}`);
+    },
+  });
+  setTimeout(() => projects.tick(), 2 * 60_000).unref?.();
+  setInterval(() => projects.tick(), 10 * 60_000).unref?.();
   /** One research task: Claude with web search, a few rounds, the write-up saved in Notes. */
   const researchWork = async (topic: string, p: TaskProgress): Promise<string> => {
     const key = await d.anthropicKey();
@@ -904,6 +924,7 @@ export function registerToolbox(
       };
     },
     manage_background_task: (raw) => bg.tool(raw),
+    background_project: (raw) => projects.tool(raw),
     list_background_tasks: () => {
       const list = bg.list();
       return list.length ? { tasks: describeTasks(list, Date.now()) } : { tasks: [] };

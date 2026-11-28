@@ -199,6 +199,23 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'background_project',
+    description:
+      'A project you keep working on in the background over several days, e.g. "watch PS5 prices every day for a week" or "keep researching new AI phone apps every two days this month". action "start" with goal, every_hours (6–168, default 24) and days (1–30, default 7): the first run is now; each later run is told what earlier runs found and reports what changed; results go in Notes; the last day brings a final summary. A run missed while the PC was off is caught up once. "list"; "pause" / "resume" / "cancel" with project (its id or words from its goal). Runs only research (web search) and count towards the spending limit.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['start', 'list', 'pause', 'resume', 'cancel'] },
+        goal: { type: 'string' },
+        every_hours: { type: 'number' },
+        days: { type: 'number' },
+        project: { type: 'string' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'manage_background_task',
     description:
       'Pause, resume, change or cancel one of your background tasks (start_background_research). task: its id from list_background_tasks, or words from its goal ("the keyboard one"); can be left out when only one task is open. action "pause" (stops at the next step, keeping its progress), "resume" (carries on from where it stopped), "edit" with goal (what it should do instead; it starts again with the new goal), "cancel" (stops it for good).',

@@ -120,7 +120,7 @@ export class BackgroundTasks {
   }
 
   /** Add a task; it starts now if there's room, otherwise it waits its turn. */
-  add(goal: string, kind: BgTask['kind'] = 'research'): BgTask {
+  add(goal: string, kind: BgTask['kind'] = 'research', projectId?: string): BgTask {
     const t = this.now();
     const task: BgTask = {
       id: `bg-${t.toString(36)}${Math.random().toString(36).slice(2, 5)}`,
@@ -131,6 +131,7 @@ export class BackgroundTasks {
       updatedAt: t,
       steps: 0,
       costUsd: 0,
+      ...(projectId ? { projectId } : {}),
     };
     this.tasks.unshift(task);
     this.save();

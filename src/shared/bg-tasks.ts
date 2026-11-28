@@ -22,6 +22,8 @@ export interface BgTask {
   /** The finished write-up (start of it), or why it failed. */
   result?: string;
   error?: string;
+  /** A run of this multi-day project (shared/projects.ts). */
+  projectId?: string;
 }
 
 /** How many background tasks may run at the same time. */

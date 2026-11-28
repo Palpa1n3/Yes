@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.13.0: projects that run over several days
+
+Phase 4 (persistent agents), item 3.
+
+- **Give Alton a job that takes days:** "keep an eye on PS5 prices on eBay every day for a week"
+  or "check for new AI phone apps every two days this month".
+- **How it works:**
+  - it runs straight away, then again at the times you asked for;
+  - each run is told what the earlier ones found, so it tells you **what's changed**, not the
+    same thing again;
+  - each run's findings go in Notes;
+  - on the last day you get a **final summary** of the whole thing.
+- **If the PC was off** when a run was due, it does one catch-up run when Alton starts, not a pile
+  of them.
+- "What projects are you running?", "pause the PS5 one", "carry on with it", "cancel it".
+- Every run is a normal background task, so the usual safety applies: research only, nothing
+  risky, and your spending limit counts.
+
+**What to test**
+
+1. Say "keep an eye on PS5 prices every day for 3 days". The first run should start straight
+   away and land in Notes.
+2. Ask "what projects are you running?" It should show day 1 of 3 and when the next run is.
+
 ## 1.12.0: pause, carry on, change or cancel background tasks
 
 Phase 4 (persistent agents), item 2.

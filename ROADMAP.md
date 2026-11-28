@@ -306,7 +306,15 @@ meanwhile. PIN authentication stays; no biometrics.
     slot for a waiting task. Edit gives a waiting, paused or running task a new goal and starts it
     again fresh (old research isn't mixed in); cancel stops it for good and deletes its progress.
     Fixed on the way: an old run stopping late could remove a newer run's stop handle.
-- ⬜ Long-running projects spanning multiple days.
+- ✅ Long-running projects spanning multiple days. **1.13.0:** `shared/projects.ts` +
+  `services/projects.ts` (userData/projects.json) + the `background_project` tool. A project
+  has a goal, a run every 6–168 hours, and an end (1–30 days); the first run is straight away.
+  Each run is an ordinary background task (`BgTask.projectId`; safe, 3-at-once, spending limit)
+  told what the last 5 runs found, to report what changed; a run missed while the PC was off
+  is caught up once (the next is then scheduled from it); a failed run is retried at the next
+  regular time; after the end date, one final-summary run, then a notice. Checked every 10
+  minutes; pause / resume / cancel by id or by words from the goal; survives restarts (a run
+  whose task didn't survive is started again).
 - ⬜ Task recovery across restarts.
 - ⬜ Automatic result verification.
 - ⬜ Learning from successful workflows.

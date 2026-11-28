@@ -71,6 +71,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   update_docs: 'Writing my documentation…',
   alton_performance: 'Checking my speed…',
   manage_background_task: 'Updating the task…',
+  background_project: 'Setting up the project…',
   start_background_research: 'Starting background research…',
   look_at_all_screens: 'Looking at all your screens…',
 };
