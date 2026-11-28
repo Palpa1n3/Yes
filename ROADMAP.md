@@ -355,7 +355,7 @@ meanwhile. PIN authentication stays; no biometrics.
   normal one: nothing waits forever). At 80% or more of the monthly limit (`HOLD_LOW_AT_PCT`),
   low-priority tasks and project runs are held back (`heldBack`). The task list shows priority.
 
-## Phase 5: Personality refinement (started 28 Nov 2026)
+## Phase 5: Personality refinement (done, 1.19.0–1.25.0)
 
 - ✅ Consistent personality across devices and AI models. **1.19.0:** chat on the PC, the phone
   (following the PC by default, "match personality") and the offline model already shared
@@ -405,7 +405,14 @@ meanwhile. PIN authentication stays; no biometrics.
   setting `initiativeLevel` (1–3); the old on/off switch maps onto it (`initiativeLevel()`), so
   nobody's choice changes. The personality's "Proactivity" slider still shapes how chat replies
   offer next steps.
-- ⬜ Personalized interactions based on memories and habits.
+- ✅ Personalized interactions based on memories and habits. **1.25.0:**
+  `shared/personal-touch.ts`. Alton follows up on things the user told it about: on the first
+  message after a break of 6+ hours, an event it remembers (appointment, interview, exam, match,
+  trip, party, flight…; `eventDay` from "tomorrow" / "today" / a date) that happened in the last
+  3 days (not today) gets a gentle, optional "ask how it went" note with its day
+  (`followUps`, `personalNote`; at most two, newest first). Each is asked about once
+  (userData/followed-up.json); recently tidied-away memories still count. Memories, the who's
+  who, habits ("you usually open…") and the "right now" picture were already in every message.
 
 ## Phase 6: Final stability and version 1.0
 

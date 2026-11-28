@@ -3,6 +3,33 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.25.0: Alton asks how things went (Phase 5 complete)
+
+Phase 5 (personality refinement), item 7, the last one. **Phase 5 is finished.**
+
+- **Alton now follows up on things you've told it about.** If you mentioned a dentist
+  appointment, an interview, an exam, a match or a trip, and it's happened in the last few days,
+  the first time you chat after a break Alton may ask how it went.
+- **It isn't pushy:**
+  - only when it fits what you're asking;
+  - one short line, and never the same thing twice;
+  - nothing older than a few days, and not about something happening today.
+
+**Phase 5 in short:**
+
+1. the same personality everywhere;
+2. humour that fits the moment;
+3. a voice that follows the mood;
+4. natural pauses when speaking;
+5. honest disagreement when something's a mistake;
+6. you choose how much it speaks up;
+7. it follows up on your life.
+
+**What to test**
+
+1. Tell Alton "I've got a dentist appointment tomorrow". The day after it, when you first chat
+   after a few hours away, it may ask how it went.
+
 ## 1.24.0: choose how much Alton speaks up
 
 Phase 5 (personality refinement), item 6.

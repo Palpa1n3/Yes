@@ -11,8 +11,9 @@ import { RegressionWatch } from '../services/regression';
 import { SelfChange } from '../services/self-change';
 import { parseRoadmap, roadmapStatus, wishesVsPlan } from '@shared/dev-roadmap';
 import { docStale, renderCodebaseDoc, renderToolsDoc } from '@shared/auto-docs';
+import { BREAK_MS, followUps, personalNote } from '@shared/personal-touch';
 import { bootGuard } from '../services/rollback';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
 import { buildSystemPrompt } from '@shared/personalities';
@@ -115,6 +116,50 @@ export function registerAssistantIpc(
     }
   };
   const ideas = new ProposalStore(join(userData, 'proposals.json'));
+  // Following up on things the user mentioned (Phase 5: personalised interactions): on the
+  // first message after a break, ask how a recent appointment, exam or trip went, once each.
+  const followFile = join(userData, 'followed-up.json');
+  const follow: { asked: string[]; lastUserAt: number } = (() => {
+    try {
+      const j = JSON.parse(readFileSync(followFile, 'utf8')) as {
+        asked?: unknown;
+        lastUserAt?: unknown;
+      };
+      return {
+        asked: Array.isArray(j.asked)
+          ? j.asked.filter((x): x is string => typeof x === 'string')
+          : [],
+        lastUserAt: Number(j.lastUserAt) || 0,
+      };
+    } catch {
+      return { asked: [], lastUserAt: 0 };
+    }
+  })();
+  const personalFor = (): string | null => {
+    const now = Date.now();
+    const gap = now - follow.lastUserAt;
+    follow.lastUserAt = now;
+    let note: string | null = null;
+    if (gap >= BREAK_MS) {
+      const st = extra.notes.state();
+      const things = [
+        ...st.memories,
+        // Recently tidied away (a past "tomorrow" memory is retired after a few days).
+        ...(st.memoryArchive ?? []).filter((m) => now - m.removedAt < 7 * 86_400_000),
+      ];
+      const due = followUps(things, now, new Set(follow.asked));
+      if (due.length) {
+        follow.asked = [...follow.asked, ...due.map((d) => d.id)].slice(-200);
+        note = personalNote(due);
+      }
+    }
+    try {
+      writeFileSync(followFile, JSON.stringify(follow));
+    } catch {
+      /* not fatal */
+    }
+    return note;
+  };
   // Alton's development copy of its own project (never the real folder).
   const sandbox = new DevSandbox({
     root: join(userData, 'dev-sandbox'),
@@ -292,13 +337,15 @@ export function registerAssistantIpc(
       // The central engine: which model answers this message, and what to know for it.
       brief: (text, attachments) => {
         const s = getSettings();
-        return messageBrief({
+        const b = messageBrief({
           text,
           attachments,
           model: { chosen: s.model, auto: s.autoModel, top: s.autoModelTop, saver: s.saver },
           graph: knowledge.get(),
           humour: { base: s.personality.humour, hour: new Date().getHours() },
         });
+        const personal = personalFor();
+        return personal ? { ...b, notes: [...b.notes, personal] } : b;
       },
       researchModel: () => (getSettings().saver ? 'claude-haiku-5-5' : getSettings().researchModel),
       saver: () => getSettings().saver,

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.24.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.25.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.25.0** Phase 5.7 follow-ups (Phase 5 done): shared/personal-touch.ts (`eventDay`, `followUps`,
+  `personalNote`, `BREAK_MS`); assistant.ts `personalFor()` adds the note to the brief after a 6 h
+  gap, followed-up.json remembers what was asked. Next: Phase 6 final stability.
 - **1.24.0** Phase 5.6 initiative levels: shared/initiative.ts `InitiativeLevel`, `INITIATIVE_LEVELS`,
   `levelAllows`, `minGapFor`, `cooldownFor`, `initiativeLevel(settings)`; setting `initiativeLevel`
   (1–3, with `initiative` false = off); Initiative engine `level` dep; OtherTabs segmented control.
