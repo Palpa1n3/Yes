@@ -23,6 +23,7 @@ import { digestForAi, groupMessages, quickSummary, type PhoneMsg } from '@shared
 import { guardText, warningFor } from '@shared/injection';
 import { checkFirstNote } from '@shared/confidence';
 import { humourNote } from '@shared/humour';
+import { decisionNote } from '@shared/disagree';
 import { metresBetween, mountWorkMap, type WorkMap } from './workmap';
 import '@shared/ui-style.css';
 import '@shared/flat-backdrops.css';
@@ -892,6 +893,7 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
     checkFirstNote(lastUser),
     // No personality of its own yet: the default's light humour.
     humourNote(lastUser, S.personality?.humour ?? 1, new Date().getHours()),
+    decisionNote(lastUser),
   ]
     .filter(Boolean)
     .join(' ');

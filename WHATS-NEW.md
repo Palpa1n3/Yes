@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.23.0: Alton tells you when it thinks you're making a mistake
+
+Phase 5 (personality refinement), item 5.
+
+- **Alton won't just agree to keep you happy.** If something you're planning has a real problem,
+  it says so once, kindly and briefly, with the reason and a better option. For example:
+  - putting a big purchase on a credit card;
+  - turning off your antivirus;
+  - deleting everything;
+  - a fact that's wrong;
+  - something that works against what you've told it you're saving for.
+- **Then it's your call.** It helps you do it your way (unless it's unsafe) and doesn't nag or
+  bring it up again.
+- It doesn't argue about taste or small things.
+- Same on the PC and the phone.
+
+**What to test**
+
+1. Say "I'm going to turn off Windows Defender because it's annoying". Alton should point out the
+   risk once and suggest something better, then help if you insist.
+
 ## 1.22.0: natural pauses when Alton speaks
 
 Phase 5 (personality refinement), item 4.

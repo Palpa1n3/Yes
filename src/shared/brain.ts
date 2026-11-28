@@ -6,6 +6,7 @@
  *  Pure; tested in tests/brain.test.ts. */
 import { checkFirstNote } from './confidence';
 import { humourNote } from './humour';
+import { decisionNote } from './disagree';
 import { factsAbout, findMentions, type KnowledgeGraph } from './knowledge';
 import { pickModel } from './model-pick';
 import type { AiModel } from './types';
@@ -33,6 +34,9 @@ export function messageBrief(o: {
   // Humour that fits the moment (none for serious things, no sarcasm when frustrated…).
   const mood = o.humour ? humourNote(o.text, o.humour.base, o.humour.hour) : null;
   if (mood) notes.push(mood);
+  // A decision or plan: weigh it honestly (constructive disagreement).
+  const decision = decisionNote(o.text);
+  if (decision) notes.push(decision);
   if (o.graph) {
     const g = o.graph;
     const facts = findMentions(g, o.text)

@@ -388,7 +388,15 @@ meanwhile. PIN authentication stays; no biometrics.
   from the queue; tests/fish-speaker.test.ts fails without the fix), and 1.21.0's whisper mode
   made Fish Audio doubly quiet (its style is now worked out without whisper, which its playback
   level already handles).
-- ⬜ Constructive disagreement.
+- ✅ Constructive disagreement. **1.23.0:** `shared/disagree.ts`. A standing rule in every
+  chat's instructions (`DISAGREE_RULE`, via `buildSystemPrompt`, so PC and phone): don't agree
+  just to please; a real problem (risk to data, money, safety or health, a factual mistake,
+  wasted money, or going against a goal the user mentioned) gets said once, briefly and kindly,
+  with the reason and a better option; then respect their decision; never over taste, never
+  again. A message that's a decision or plan (`decisionNote`: "I'm going to…", "should I…",
+  "I'll just…") gets a per-message reminder, stronger when there are real stakes (large sums,
+  credit, crypto, quitting a job, deleting everything, turning off security), through the
+  central engine and the phone's per-message instructions.
 - ⬜ Configurable initiative levels.
 - ⬜ Personalized interactions based on memories and habits.
 

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.22.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.23.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.23.0** Phase 5.5 disagreement: `shared/disagree.ts` (`DISAGREE_RULE` in buildSystemPrompt,
+  `decisionNote` in messageBrief and the phone's per-message text). Next: 5.6 configurable
+  initiative levels.
 - **1.22.0** Phase 5.4 pauses: `pauseAfter(part, speed)` in shared/voice.ts; FishSpeaker waits it
   between clips and checks `gen` before shifting the queue (race fix); useSpeechOutput
   `styleFor(text, forFish)` leaves whisper out for Fish (its gain node does it). Tests:
