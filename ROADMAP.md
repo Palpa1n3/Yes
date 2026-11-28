@@ -331,7 +331,14 @@ meanwhile. PIN authentication stays; no biometrics.
   cap the confidence). The Notes entry starts with `checkHeader` (✓ checked / ⚠ worth checking,
   with the points); the task list shows `checked` and `worthChecking`. If the second look fails,
   the result is still saved, marked as checked by rules only.
-- ⬜ Learning from successful workflows.
+- ✅ Learning from successful workflows. **1.16.0:** `shared/workflows.ts` +
+  `services/workflows.ts` (`ctx.workflows`, userData/workflows.json, 60 kept) + the
+  `learned_workflows` tool (list / forget). Every Agent Mode task that finishes (not ones the user
+  stopped) is recorded with its useful steps and whether it worked (agent_done's success);
+  a similar later task (`similarWorkflows`, ≥ 0.3 alike, worked ones first) gets it as a guide, or
+  a "this failed before because…" warning, in Agent Mode's instructions (`hintsFor`). Background
+  research that checked out well records the websites that gave good answers; similar research
+  is pointed to them (`researchHint`). The same task again replaces its old record.
 - ⬜ Specialized AI agents.
 - ⬜ Intelligent task prioritization.
 

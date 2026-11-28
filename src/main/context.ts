@@ -22,6 +22,8 @@ export interface MainContext {
   usage: UsageTracker;
   /** Alton's own speed per version (start-up, replies, memory, CPU). */
   perf: import('./services/perf-tracker').PerfTracker;
+  /** How Alton did things before (learned workflows). */
+  workflows: import('./services/workflows').WorkflowStore;
   /** The phone link's state, for the start-up health check (set once it's registered). */
   phoneLink?: () => { wanted: boolean; running: boolean; error: string | null };
   /** Shut down / restart / sleep with a countdown (set once ready). */

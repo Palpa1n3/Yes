@@ -1,3 +1,4 @@
+import { agentHints, fromAgent } from '@shared/workflows';
 import { deskState } from '../desk-state';
 import { app, BrowserWindow, desktopCapturer, globalShortcut, safeStorage, screen } from 'electron';
 import { join } from 'node:path';
@@ -268,6 +269,8 @@ export function registerAgentIpc(
   // The task in progress, saved as it runs (userData/agent-task.json).
   const savedFile = join(app.getPath('userData'), 'agent-task.json');
   let lastSavedStep = -1;
+  /** The task last learned from (its start time), so it's recorded once. */
+  let lastLearned = 0;
   /** This task's irreversible steps (written to the file the moment they change). */
   let irreversible: IrreversibleStep[] = [];
   const writeSaved = (rec: SavedAgentTask): void => {
@@ -342,6 +345,7 @@ export function registerAgentIpc(
     },
     onIrreversible: (steps) => savedTask.steps(steps, runner.get()),
     lessons: () => extra.lessons(),
+    hintsFor: (task) => agentHints(ctx.workflows.like(task, 'agent')),
     learn: (l) => extra.learn(l),
     names: () => {
       const s = ctx.settings.get();
@@ -362,6 +366,20 @@ export function registerAgentIpc(
           sessionGuard().setAgent({ task: s.task, step: s.step });
           savedTask.save(s);
         } else if (s.state === 'done' || s.state === 'error' || s.state === 'stopped') {
+          // Learn how it went (not when the user stopped it), once per task.
+          if (s.state !== 'stopped' && s.startedAt !== lastLearned) {
+            lastLearned = s.startedAt;
+            ctx.workflows.add(
+              fromAgent({
+                id: `wf-${Date.now().toString(36)}`,
+                task: s.task,
+                log: s.log.map((l) => l.text),
+                success: s.state === 'done' && runner.succeeded() !== false,
+                summary: s.result,
+                at: Date.now(),
+              }),
+            );
+          }
           sessionGuard().setAgent(null);
           savedTask.clear();
         }

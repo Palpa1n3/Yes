@@ -4,6 +4,7 @@ import { PcLights } from '../services/openrgb';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
+import { fromResearch, researchHint } from '@shared/workflows';
 import {
   checkHeader,
   parseReview,
@@ -150,7 +151,7 @@ export function registerToolbox(
       const msgs: Anthropic.Beta.BetaMessageParam[] = saved?.msgs ?? [
         {
           role: 'user',
-          content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}`,
+          content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}${researchHint(ctx.workflows.like(topic, 'research'))}`,
         },
       ];
       let text = saved?.text ?? '';
@@ -197,6 +198,17 @@ export function registerToolbox(
         }
       if (p.signal.aborted) return text;
       p.checked(check);
+      // A result that checked out well: remember which sources gave it.
+      ctx.workflows.add(
+        fromResearch({
+          id: `wf-${Date.now().toString(36)}`,
+          goal: topic,
+          text,
+          confidence: check.confidence,
+          issues: check.issues,
+          at: Date.now(),
+        }),
+      );
       d.notes.addNote(`Research: ${topic}\n${checkHeader(check)}\n\n${text}`.slice(0, 8000));
       return text;
     } finally {
@@ -968,6 +980,7 @@ export function registerToolbox(
       };
     },
     manage_background_task: (raw) => bg.tool(raw),
+    learned_workflows: (raw) => ctx.workflows.tool(raw),
     background_project: (raw) => projects.tool(raw),
     list_background_tasks: () => {
       const list = bg.list();

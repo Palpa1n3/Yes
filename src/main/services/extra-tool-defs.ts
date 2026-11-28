@@ -199,6 +199,16 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'learned_workflows',
+    description:
+      'What you (Alton) have learned from how tasks went: Agent Mode tasks with their steps and whether they worked (similar tasks later get them as a guide, or a warning if they failed), and the sources that gave good, checked answers for research. action "list" (default), "forget" with id. Use for "what have you learned?" or when the user wants something forgotten.',
+    input_schema: {
+      type: 'object',
+      properties: { action: { type: 'string', enum: ['list', 'forget'] }, id: { type: 'string' } },
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'background_project',
     description:
       'A project you keep working on in the background over several days, e.g. "watch PS5 prices every day for a week" or "keep researching new AI phone apps every two days this month". action "start" with goal, every_hours (6–168, default 24) and days (1–30, default 7): the first run is now; each later run is told what earlier runs found and reports what changed; results go in Notes; the last day brings a final summary. A run missed while the PC was off is caught up once. "list"; "pause" / "resume" / "cancel" with project (its id or words from its goal). Runs only research (web search) and count towards the spending limit.',

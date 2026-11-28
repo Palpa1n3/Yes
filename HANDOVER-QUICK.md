@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.15.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.16.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.16.0** Phase 4.6 workflows: `shared/workflows.ts` (`fromAgent`, `fromResearch`,
+  `addWorkflow`, `similarWorkflows`, `agentHints`, `researchHint`), `services/workflows.ts` on
+  `ctx.workflows`; AgentRunner `hintsFor` + `succeeded()`; ipc/agent.ts records once per task;
+  toolbox research hint + record; tool `learned_workflows`. NB the real-git self-change test failed
+  once under full load (passed 5 reruns): watch it. Next: 4.7 specialised agents.
 - **1.15.0** Phase 4.5 result verification: `shared/verify-result.ts` (`ruleChecks`, `reviewPrompt`,
   `parseReview`, `rulesOnly`, `checkHeader`); toolbox.ts `researchWork` runs the Haiku second
   look before saving the note; `TaskProgress.checked` → `BgTask.check`. Next: 4.6 learning from

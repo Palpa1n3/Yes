@@ -33,6 +33,7 @@ import { SettingsStore } from './services/settings-store';
 import { TelemetryService } from './services/telemetry';
 import { runHealthChecks } from './services/health-check';
 import { PerfTracker } from './services/perf-tracker';
+import { WorkflowStore } from './services/workflows';
 import { SecretStore } from './services/secret-store';
 import { handledChannels } from './ipc/handle';
 import { healthVerdict, rollBackNow } from '@shared/update-health';
@@ -106,6 +107,7 @@ const ctx: MainContext = {
     notices.length = Math.min(notices.length, 20);
   },
   shifts: new ShiftStore(join(app.getPath('userData'), 'shifts.json')),
+  workflows: new WorkflowStore(join(app.getPath('userData'), 'workflows.json')),
   perf: new PerfTracker({
     file: join(app.getPath('userData'), 'perf.json'),
     version: () => app.getVersion(),

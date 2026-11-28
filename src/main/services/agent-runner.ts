@@ -65,6 +65,8 @@ export interface AgentDeps {
   escape?(pressing: boolean): void;
   /** Tips about the user's apps learned in earlier runs (application interface learning). */
   lessons?(): string[];
+  /** How similar tasks went before (learned workflows), for this task. */
+  hintsFor?(task: string): string[];
   learn?(lesson: string): void;
   /** Spending: each request's token counts. */
   onUsage?(model: string, usage: import('@shared/usage').Usage): void;
@@ -246,6 +248,8 @@ export class AgentRunner {
   private qid = 0;
   /** The last approved confirm_action: it covers the click that carries it out. */
   private approvedAt = 0;
+  /** What the last task's agent_done said: it worked (true), it didn't (false), or not said. */
+  private success: boolean | null = null;
   private approvedActions = 0;
   /** Irreversible steps from before a restart, and this run's (saved as they happen). */
   private prior: IrreversibleStep[] = [];
@@ -314,6 +318,7 @@ export class AgentRunner {
     this.stopped = false;
     this.pauseWanted = false;
     this.actions = 0;
+    this.success = null;
     this.prior = opts.prior ?? [];
     this.irrev = [...this.prior];
     this.pending = null;
@@ -377,7 +382,7 @@ export class AgentRunner {
       this.d.names(),
       size.width,
       size.height,
-      this.d.lessons?.() ?? [],
+      [...(this.d.lessons?.() ?? []), ...(this.d.hintsFor?.(this.status.task) ?? [])],
       this.opts,
     );
     let stripped = false;
@@ -472,6 +477,7 @@ export class AgentRunner {
           if (u.name === 'agent_done') {
             this.settle();
             done = String(input.summary ?? 'Done.');
+            this.success = input.success === true;
             if (typeof input.lesson === 'string' && input.lesson.trim())
               this.d.learn?.(input.lesson.trim().slice(0, 200));
             results.push({ ...base, content: 'ok' });
@@ -542,6 +548,11 @@ export class AgentRunner {
     throw new Error(
       `Stopped after ${this.maxTurns()} steps (the safety limit). Say "handle this" again to carry on.`,
     );
+  }
+
+  /** Whether the last task said it worked (null: it never said). */
+  succeeded(): boolean | null {
+    return this.success;
   }
 
   private question(kind: AgentQuestion['kind'], text: string): AgentQuestion {

@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.16.0: Alton learns from what worked
+
+Phase 4 (persistent agents), item 6.
+
+- **Agent Mode remembers how it did things.** When a task finishes, Alton saves the steps it took
+  and whether it worked. Next time you ask for something similar, it gets those steps as a guide,
+  or a warning if that way failed last time, so it doesn't repeat the same mistake.
+- **Research remembers good sources.** When a background result checks out well, Alton notes
+  which websites gave the good answers, and similar questions later start from them.
+- Ask **"what have you learned?"** to see it all, and **"forget that"** for anything you'd rather it
+  didn't keep. Tasks you stopped yourself aren't learned from.
+
+**What to test**
+
+1. Give Agent Mode a small task (for example "open Notepad and type hello"), then a similar one
+   ("open Notepad and type goodbye"). The second should go a little smoother.
+2. Ask "what have you learned?"
+
 ## 1.15.0: background results are checked before you see them
 
 Phase 4 (persistent agents), item 5.
