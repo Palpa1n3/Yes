@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.20.0: humour that fits the moment
+
+Phase 5 (personality refinement), item 2.
+
+- **Alton's humour now reads the room.** The humour setting in its personality is the most it
+  will joke, and each message can bring it down (or up a little):
+  - **Something serious** (someone ill or passed away, money trouble, an emergency, losing
+    important files): no jokes or sarcasm at all. Kind, calm and straight to what helps.
+  - **You're frustrated** ("it's not working AGAIN", swearing): no sarcasm or teasing. It
+    acknowledges it and gets on with fixing it.
+  - **You're joking around** ("haha", "lol", 😂): it can be a bit more playful than usual, and
+    gentle sarcasm is fine. If you've set it to never joke, it still won't.
+  - **The middle of the night:** calm and quiet.
+- Works the same on the PC and the phone.
+
+**What to test**
+
+1. Say something light with a "haha". Alton should play along a little.
+2. Say "ugh, my mouse still isn't working". It should get straight to helping, with no quips.
+
 ## 1.19.0: the same Alton everywhere
 
 Phase 5 (personality refinement), item 1.

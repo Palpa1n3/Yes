@@ -297,6 +297,7 @@ export function registerAssistantIpc(
           attachments,
           model: { chosen: s.model, auto: s.autoModel, top: s.autoModelTop, saver: s.saver },
           graph: knowledge.get(),
+          humour: { base: s.personality.humour, hour: new Date().getHours() },
         });
       },
       researchModel: () => (getSettings().saver ? 'claude-haiku-5-5' : getSettings().researchModel),

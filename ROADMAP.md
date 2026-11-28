@@ -363,7 +363,14 @@ meanwhile. PIN authentication stays; no biometrics.
   address and humour whichever model answers and on either device. Agent Mode, which only had
   the names before, now gets the personality in one line (`voiceLine`) for what it says to the
   user (questions, approvals, its summary).
-- ⬜ Context-sensitive humour and sarcasm.
+- ✅ Context-sensitive humour and sarcasm. **1.20.0:** `shared/humour.ts`. The personality's
+  humour level is a ceiling; each message's mood (`readMood`) adjusts it (`humourFor`):
+  serious subjects (illness, death, money trouble, emergencies, losing important things) → no
+  jokes or sarcasm; frustration (swearing, "not working again", shouting) → no sarcasm, at most
+  one warm remark; joking around (lol, haha, 😂) → one step more playful, gentle sarcasm allowed
+  (unless the personality never jokes); the middle of the night → calm. A note for that message
+  (`humourNote`) goes through the central engine on the PC (`messageBrief` `humour`) and the
+  phone's per-message instructions.
 - ⬜ Dynamic voice expression.
 - ⬜ Natural conversational pauses.
 - ⬜ Constructive disagreement.
