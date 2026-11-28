@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.10.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.11.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.11.0** Phase 4.1 (owner's go-ahead 28 Nov): `shared/bg-tasks.ts` (`BgTask`, `MAX_RUNNING`=3,
+  `nextToStart`, `pruneTasks`, `describeTasks`), `services/bg-tasks.ts` `BackgroundTasks`
+  (bg-tasks.json, `add`/`pump`/`run`, `TaskProgress.step/signal`); toolbox.ts `researchWork` runs
+  through it. self-change tests now have a 60 s limit (real git under load). Next: 4.2 pause,
+  resume, edit and cancel.
 - **1.10.0** Phase 3.9 performance (Phase 3 done): `shared/perf.ts` (`addSample`, `summarise`,
   `compareVersions`, `slowdownText`), `services/perf-tracker.ts` on `ctx.perf` (index.ts: startup
   on first did-finish-load, memory/CPU every 15 min, slowdown → errors log); assistant.ts times

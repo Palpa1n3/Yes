@@ -1,6 +1,8 @@
 import { phoneMessages } from '../services/phone-messages';
 import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { PcLights } from '../services/openrgb';
+import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
+import { MAX_RUNNING, describeTasks } from '@shared/bg-tasks';
 import { app, safeStorage, shell } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -41,14 +43,6 @@ import { sessionGuard } from '../services/session-guard';
 const DISCORD_RE =
   /^https:\/\/(?:canary\.|ptb\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 
-export interface BackgroundTask {
-  id: string;
-  topic: string;
-  status: 'running' | 'done' | 'failed';
-  startedAt: number;
-  summary?: string;
-}
-
 export function registerToolbox(
   ctx: MainContext,
   d: { notes: NotesStore; anthropicKey(): Promise<string | null> },
@@ -73,7 +67,75 @@ export function registerToolbox(
       });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
-  const tasks: BackgroundTask[] = [];
+  // Background tasks: several at once (shared/bg-tasks.ts); research for now.
+  const bg = new BackgroundTasks({
+    file: join(userData, 'bg-tasks.json'),
+    work: (task, p) => researchWork(task.goal, p),
+    onFinished: (task) => {
+      if (task.status === 'done') {
+        const line = `Your background research on “${task.goal}” is ready. It's saved in Notes.`;
+        ctx.notify(line);
+        ctx.command({ type: 'notice', text: line });
+        ctx.audit.add('action', `Background research finished: ${task.goal}`);
+      } else if (task.status === 'failed')
+        ctx.command({
+          type: 'notice',
+          text: `Background research on “${task.goal}” failed: ${task.error ?? 'unknown error'}`,
+        });
+    },
+  });
+  /** One research task: Claude with web search, a few rounds, the write-up saved in Notes. */
+  const researchWork = async (topic: string, p: TaskProgress): Promise<string> => {
+    const key = await d.anthropicKey();
+    if (!key) throw new Error('Background research needs Claude (an API key).');
+    try {
+      sessionGuard().researchStarted(topic);
+    } catch {
+      /* not fatal */
+    }
+    try {
+      const client = new Anthropic({ apiKey: key, maxRetries: 2 });
+      const model = ctx.settings.get().researchModel;
+      const tools: Anthropic.Beta.BetaToolUnion[] =
+        model === 'claude-haiku-5-5'
+          ? [
+              { type: 'web_search_20250305', name: 'web_search', max_uses: 8 },
+              { type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 5 },
+            ]
+          : [
+              { type: 'web_search_20260209', name: 'web_search', max_uses: 8 },
+              { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 5 },
+            ];
+      const msgs: Anthropic.Beta.BetaMessageParam[] = [
+        {
+          role: 'user',
+          content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}`,
+        },
+      ];
+      let text = '';
+      for (let i = 0; i < 6; i++) {
+        if (p.signal.aborted) break;
+        const paused = ctx.usage.blocked('research');
+        if (paused) throw new Error(paused);
+        const m = await client.beta.messages.create(
+          { model, max_tokens: 8000, tools, messages: msgs },
+          { signal: p.signal },
+        );
+        p.step(ctx.usage.record(model, m.usage, 'research'));
+        msgs.push({ role: 'assistant', content: m.content });
+        text = m.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+        if (m.stop_reason !== 'pause_turn') break;
+      }
+      if (!p.signal.aborted) d.notes.addNote(`Research: ${topic}\n\n${text}`.slice(0, 8000));
+      return text;
+    } finally {
+      try {
+        sessionGuard().researchEnded(topic);
+      } catch {
+        /* not fatal */
+      }
+    }
+  };
   const folders = (): Record<string, string> => ({
     downloads: app.getPath('downloads'),
     desktop: app.getPath('desktop'),
@@ -820,90 +882,23 @@ export function registerToolbox(
         .trim()
         .slice(0, 300);
       if (!topic) return { error: 'Missing "topic".' };
-      const key = await d.anthropicKey();
-      if (!key) return { error: 'Background research needs Claude (an API key).' };
+      if (!(await d.anthropicKey()))
+        return { error: 'Background research needs Claude (an API key).' };
       const paused = ctx.usage.blocked('research');
       if (paused) return { error: paused };
-      const task: BackgroundTask = {
-        id: `bg-${Date.now().toString(36)}`,
-        topic,
-        status: 'running',
-        startedAt: Date.now(),
-      };
-      tasks.unshift(task);
-      try {
-        sessionGuard().researchStarted(topic);
-      } catch {
-        /* not fatal */
-      }
-      void (async () => {
-        try {
-          const client = new Anthropic({ apiKey: key, maxRetries: 2 });
-          const model = ctx.settings.get().researchModel;
-          const tools: Anthropic.Beta.BetaToolUnion[] =
-            model === 'claude-haiku-5-5'
-              ? [
-                  { type: 'web_search_20250305', name: 'web_search', max_uses: 8 },
-                  { type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 5 },
-                ]
-              : [
-                  { type: 'web_search_20260209', name: 'web_search', max_uses: 8 },
-                  { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 5 },
-                ];
-          const msgs: Anthropic.Beta.BetaMessageParam[] = [
-            {
-              role: 'user',
-              content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}`,
-            },
-          ];
-          let text = '';
-          for (let i = 0; i < 6; i++) {
-            const m = await client.beta.messages.create({
-              model,
-              max_tokens: 8000,
-              tools,
-              messages: msgs,
-            });
-            ctx.usage.record(model, m.usage, 'research');
-            msgs.push({ role: 'assistant', content: m.content });
-            text = m.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
-            if (m.stop_reason !== 'pause_turn') break;
-          }
-          task.status = 'done';
-          task.summary = text.slice(0, 600);
-          d.notes.addNote(`Research: ${topic}\n\n${text}`.slice(0, 8000));
-          const line = `Your background research on “${topic}” is ready. It's saved in Notes.`;
-          ctx.notify(line);
-          ctx.command({ type: 'notice', text: line });
-          ctx.audit.add('action', `Background research finished: ${topic}`);
-        } catch (err) {
-          task.status = 'failed';
-          task.summary = err instanceof Error ? err.message : String(err);
-          ctx.command({
-            type: 'notice',
-            text: `Background research on “${topic}” failed: ${task.summary}`,
-          });
-        } finally {
-          try {
-            sessionGuard().researchEnded(topic);
-          } catch {
-            /* not fatal */
-          }
-        }
-      })();
+      const task = bg.add(topic);
+      const waiting = task.status === 'queued';
       return {
         started: topic,
-        note: 'It runs in the background; the result will be saved in Notes and announced.',
+        id: task.id,
+        note: waiting
+          ? `${MAX_RUNNING} background tasks are already running, so this one waits its turn and starts by itself. The result will be saved in Notes and announced.`
+          : 'It runs in the background; the result will be saved in Notes and announced.',
       };
     },
-    list_background_tasks: () =>
-      tasks.length
-        ? tasks.slice(0, 10).map((t) => ({
-            topic: t.topic,
-            status: t.status,
-            started: new Date(t.startedAt).toLocaleTimeString(),
-            summary: t.summary,
-          }))
-        : { tasks: [] },
+    list_background_tasks: () => {
+      const list = bg.list();
+      return list.length ? { tasks: describeTasks(list, Date.now()) } : { tasks: [] };
+    },
   };
 }

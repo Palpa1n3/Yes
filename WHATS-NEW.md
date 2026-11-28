@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.11.0: several background tasks at once
+
+Phase 4 (persistent agents), item 1. Thanks for the go-ahead.
+
+- **Alton can now work on up to three things in the background at the same time.** Ask it to
+  "look into" several things; if three are already going, the next one waits its turn and starts
+  by itself. Each finished one is saved in Notes and announced, as before.
+- **Ask "what are you working on?"** You'll see every background task: running, waiting, done or
+  failed, how many steps it's taken and what it has cost so far.
+- **The task list is kept** even if Alton restarts. Tasks that were cut off by Alton closing are
+  shown as stopped. Carrying them on automatically comes later in Phase 4.
+- **Background tasks are safe by design:**
+  - they only search the web, think, and write to Notes;
+  - they never use your mouse or keyboard, or do anything risky;
+  - they respect your spending limit at every step.
+
+**What to test**
+
+1. Say "look into the best budget mechanical keyboards in the background", then "also research
+   cheap flights to Spain", then "and the best free video editors". All three should run.
+2. Ask "what are you working on?" while they run.
+
 ## 1.10.0: Alton keeps an eye on its own speed (Phase 3 complete)
 
 Phase 3 (self-development), item 9, the last one. **Phase 3 is finished.**

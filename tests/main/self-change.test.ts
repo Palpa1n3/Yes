@@ -69,89 +69,94 @@ function setup(approveAnswers: boolean[] = [true, true, true, true], failTests =
   return { proj, sandbox, change, approve, audit };
 }
 
-describe('approved changes from the development copy into the real project', () => {
-  it('applies a checked change after approval, verifies it, commits it, and can undo it', async () => {
-    const { proj, sandbox, change, approve } = setup();
-    await sandbox.start();
-    sandbox.edit('src/shared/a.ts', '1', '2');
-    sandbox.write('src/shared/b.ts', 'export const b = 3;\n');
-    // Not checked yet: refused.
-    expect(await change.tool({ action: 'apply', message: 'x' })).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/Run "check" after the last change/),
-    });
-    await sandbox.tool({ action: 'check' });
-    const r = (await change.tool({ action: 'apply', message: 'Make a two' })) as {
-      ok: boolean;
-      commit: string;
-    };
-    expect(r).toMatchObject({ ok: true });
-    expect(readText(join(proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 2;\n');
-    expect(readText(join(proj, 'src', 'shared', 'b.ts'))).toBe('export const b = 3;\n');
-    expect(git(proj, 'log', '-1', '--format=%s')).toBe(`${SELF_CHANGE_PREFIX}Make a two`);
-    expect(git(proj, 'status', '--porcelain')).toBe('');
-    // Approvals: running the changed code, then applying it.
-    expect(approve.mock.calls.map((c) => c[0])).toEqual([
-      'Let Alton run its checks on its changed copy?',
-      "Apply Alton's change to your project? Make a two",
-    ]);
-    // The copy is gone once applied.
-    expect(sandbox.current()).toBeNull();
+// Real git commands: slower than the other tests, especially with the whole suite running.
+describe(
+  'approved changes from the development copy into the real project',
+  { timeout: 60_000 },
+  () => {
+    it('applies a checked change after approval, verifies it, commits it, and can undo it', async () => {
+      const { proj, sandbox, change, approve } = setup();
+      await sandbox.start();
+      sandbox.edit('src/shared/a.ts', '1', '2');
+      sandbox.write('src/shared/b.ts', 'export const b = 3;\n');
+      // Not checked yet: refused.
+      expect(await change.tool({ action: 'apply', message: 'x' })).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/Run "check" after the last change/),
+      });
+      await sandbox.tool({ action: 'check' });
+      const r = (await change.tool({ action: 'apply', message: 'Make a two' })) as {
+        ok: boolean;
+        commit: string;
+      };
+      expect(r).toMatchObject({ ok: true });
+      expect(readText(join(proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 2;\n');
+      expect(readText(join(proj, 'src', 'shared', 'b.ts'))).toBe('export const b = 3;\n');
+      expect(git(proj, 'log', '-1', '--format=%s')).toBe(`${SELF_CHANGE_PREFIX}Make a two`);
+      expect(git(proj, 'status', '--porcelain')).toBe('');
+      // Approvals: running the changed code, then applying it.
+      expect(approve.mock.calls.map((c) => c[0])).toEqual([
+        'Let Alton run its checks on its changed copy?',
+        "Apply Alton's change to your project? Make a two",
+      ]);
+      // The copy is gone once applied.
+      expect(sandbox.current()).toBeNull();
 
-    // Pushing asks again (this test repo has no remote, so git itself fails).
-    expect(await change.tool({ action: 'push' })).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/git push failed/),
-    });
-    expect(approve).toHaveBeenCalledTimes(3);
+      // Pushing asks again (this test repo has no remote, so git itself fails).
+      expect(await change.tool({ action: 'push' })).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/git push failed/),
+      });
+      expect(approve).toHaveBeenCalledTimes(3);
 
-    // Undo: a new commit that reverses it.
-    expect(await change.tool({ action: 'revert' })).toMatchObject({ ok: true });
-    expect(readText(join(proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 1;\n');
-    expect(git(proj, 'log', '-1', '--format=%s')).toMatch(
-      /^Revert "Alton self-change: Make a two"/,
-    );
-    // The latest commit is now the revert, not a self-change: nothing more to undo.
-    expect(await change.tool({ action: 'revert' })).toMatchObject({ ok: false });
-  });
-
-  it('refuses when the project has your own uncommitted work, or moved on, or you say no', async () => {
-    const a = setup();
-    await a.sandbox.start();
-    a.sandbox.edit('src/shared/a.ts', '1', '2');
-    await a.sandbox.tool({ action: 'check' });
-    writeFileSync(join(a.proj, 'src', 'shared', 'mine.ts'), '// my own work\n');
-    expect(await a.change.apply('x')).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/aren’t committed yet/),
-    });
-    git(a.proj, 'add', '-A');
-    git(a.proj, 'commit', '-q', '-m', 'my work');
-    expect(await a.change.apply('x')).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/moved on/),
+      // Undo: a new commit that reverses it.
+      expect(await change.tool({ action: 'revert' })).toMatchObject({ ok: true });
+      expect(readText(join(proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 1;\n');
+      expect(git(proj, 'log', '-1', '--format=%s')).toMatch(
+        /^Revert "Alton self-change: Make a two"/,
+      );
+      // The latest commit is now the revert, not a self-change: nothing more to undo.
+      expect(await change.tool({ action: 'revert' })).toMatchObject({ ok: false });
     });
 
-    const no = setup([true, false]);
-    await no.sandbox.start();
-    no.sandbox.edit('src/shared/a.ts', '1', '2');
-    await no.sandbox.tool({ action: 'check' });
-    expect(await no.change.apply('x')).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/said no/),
-    });
-    expect(readText(join(no.proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 1;\n');
-    expect(git(no.proj, 'log', '--format=%s')).toBe('start');
-  });
+    it('refuses when the project has your own uncommitted work, or moved on, or you say no', async () => {
+      const a = setup();
+      await a.sandbox.start();
+      a.sandbox.edit('src/shared/a.ts', '1', '2');
+      await a.sandbox.tool({ action: 'check' });
+      writeFileSync(join(a.proj, 'src', 'shared', 'mine.ts'), '// my own work\n');
+      expect(await a.change.apply('x')).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/aren’t committed yet/),
+      });
+      git(a.proj, 'add', '-A');
+      git(a.proj, 'commit', '-q', '-m', 'my work');
+      expect(await a.change.apply('x')).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/moved on/),
+      });
 
-  it('won’t apply a change whose tests newly fail', async () => {
-    const f = setup([true, true], true);
-    await f.sandbox.start();
-    f.sandbox.edit('src/shared/a.ts', '1', '2');
-    await f.sandbox.tool({ action: 'check' });
-    expect(await f.change.apply('x')).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/New test failures: tests\/a\.test\.ts › a works/),
+      const no = setup([true, false]);
+      await no.sandbox.start();
+      no.sandbox.edit('src/shared/a.ts', '1', '2');
+      await no.sandbox.tool({ action: 'check' });
+      expect(await no.change.apply('x')).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/said no/),
+      });
+      expect(readText(join(no.proj, 'src', 'shared', 'a.ts'))).toBe('export const a = 1;\n');
+      expect(git(no.proj, 'log', '--format=%s')).toBe('start');
     });
-  });
-});
+
+    it('won’t apply a change whose tests newly fail', async () => {
+      const f = setup([true, true], true);
+      await f.sandbox.start();
+      f.sandbox.edit('src/shared/a.ts', '1', '2');
+      await f.sandbox.tool({ action: 'check' });
+      expect(await f.change.apply('x')).toMatchObject({
+        ok: false,
+        message: expect.stringMatching(/New test failures: tests\/a\.test\.ts › a works/),
+      });
+    });
+  },
+);

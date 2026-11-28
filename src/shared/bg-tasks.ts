@@ -1,0 +1,83 @@
+/** Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and
+ *  longer projects later. Several run at once (up to MAX_RUNNING), the rest wait in a queue.
+ *  Background tasks only think, search the web and write results to Notes: they never use the
+ *  mouse and keyboard (that's Agent Mode, one at a time) or anything risky. Pure; tested in
+ *  tests/bg-tasks.test.ts. */
+
+export type BgStatus = 'queued' | 'running' | 'paused' | 'done' | 'failed' | 'cancelled';
+
+export interface BgTask {
+  id: string;
+  kind: 'research';
+  /** What to do, in the person's words. */
+  goal: string;
+  status: BgStatus;
+  createdAt: number;
+  updatedAt: number;
+  startedAt?: number;
+  finishedAt?: number;
+  /** Claude requests made so far. */
+  steps: number;
+  costUsd: number;
+  /** The finished write-up (start of it), or why it failed. */
+  result?: string;
+  error?: string;
+}
+
+/** How many background tasks may run at the same time. */
+export const MAX_RUNNING = 3;
+
+export const isOpen = (t: BgTask): boolean =>
+  t.status === 'queued' || t.status === 'running' || t.status === 'paused';
+
+/** Queued tasks that can start now (oldest first), given how many are running. */
+export function nextToStart(tasks: BgTask[], max = MAX_RUNNING): BgTask[] {
+  const running = tasks.filter((t) => t.status === 'running').length;
+  return tasks
+    .filter((t) => t.status === 'queued')
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .slice(0, Math.max(0, max - running));
+}
+
+/** Old finished tasks go; open ones always stay. */
+export function pruneTasks(tasks: BgTask[], keepFinished = 30): BgTask[] {
+  const open = tasks.filter(isOpen);
+  const finished = tasks
+    .filter((t) => !isOpen(t))
+    .sort((a, b) => (b.finishedAt ?? b.updatedAt) - (a.finishedAt ?? a.updatedAt))
+    .slice(0, keepFinished);
+  return [...open, ...finished].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+const STATUS_WORD: Record<BgStatus, string> = {
+  queued: 'waiting to start',
+  running: 'running',
+  paused: 'paused',
+  done: 'done',
+  failed: 'failed',
+  cancelled: 'cancelled',
+};
+
+/** A short list for the person / the AI. */
+export function describeTasks(tasks: BgTask[], now: number): Array<Record<string, unknown>> {
+  const ago = (t: number): string => {
+    const m = Math.round((now - t) / 60_000);
+    return m < 1
+      ? 'just now'
+      : m < 60
+        ? `${m} min ago`
+        : m < 48 * 60
+          ? `${Math.round(m / 60)} h ago`
+          : `${Math.round(m / 1440)} days ago`;
+  };
+  return tasks.slice(0, 15).map((t) => ({
+    id: t.id,
+    goal: t.goal,
+    status: STATUS_WORD[t.status],
+    started: ago(t.startedAt ?? t.createdAt),
+    steps: t.steps,
+    cost: `$${t.costUsd.toFixed(2)}`,
+    ...(t.result ? { result: t.result.slice(0, 300) } : {}),
+    ...(t.error ? { error: t.error } : {}),
+  }));
+}

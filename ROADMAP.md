@@ -287,9 +287,17 @@ meanwhile. PIN authentication stays; no biometrics.
   self-diagnosis), so it becomes an improvement idea. Also shows the last self-test's check
   durations. The older `run_benchmark` stays for the PC's own speed.
 
-## Phase 4: Persistent agents (next: waiting for the owner's go-ahead)
+## Phase 4: Persistent agents (started 28 Nov 2026 with the owner's go-ahead)
 
-- ⬜ Multiple simultaneous background tasks.
+- ✅ Multiple simultaneous background tasks. **1.11.0:** `shared/bg-tasks.ts` +
+  `services/bg-tasks.ts` `BackgroundTasks`: up to 3 tasks run at once (`MAX_RUNNING`), the rest
+  queue and start oldest-first as others finish; each records status, steps, cost and result in
+  userData/bg-tasks.json (open tasks always kept, the last 30 finished). Background research now
+  runs through it (`start_background_research`, `list_background_tasks`), checking the spending
+  limit before each step. Background tasks only think, search the web and write to Notes: never
+  the mouse/keyboard (Agent Mode keeps its own one-at-a-time queue) or anything risky. Tasks cut
+  off by Alton closing are marked as stopped, not re-run (carrying on comes with "Task recovery
+  across restarts").
 - ⬜ Pause, resume, edit and cancel tasks.
 - ⬜ Long-running projects spanning multiple days.
 - ⬜ Task recovery across restarts.
