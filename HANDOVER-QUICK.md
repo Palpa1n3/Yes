@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.20.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.20.1, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.20.1** Fix: phone `S.personality` can be null (humourNote falls back to 1). 1.20.0 was
+  pushed with that phone typecheck error because the release command didn't stop on it: release
+  commands now stop on any failing check before committing.
 - **1.20.0** Phase 5.2 humour: `shared/humour.ts` (`readMood`, `humourFor`, `humourNote`);
   `messageBrief({humour: {base, hour}})` (assistant.ts passes the personality's humour); phone
   `ask()` adds `humourNote` to its per-message system text. Next: 5.3 dynamic voice expression.

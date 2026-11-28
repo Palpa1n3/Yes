@@ -3,6 +3,12 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.20.1: phone fix
+
+- Fixes a mistake in 1.20.0 on the phone: a check that should have stopped the release got
+  missed. If the phone hadn't picked up a personality from the PC yet, the new humour feature
+  could have failed. It now uses light humour until it has one. Nothing else changed.
+
 ## 1.20.0: humour that fits the moment
 
 Phase 5 (personality refinement), item 2.

@@ -890,7 +890,8 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
   const system = [
     systemText(),
     checkFirstNote(lastUser),
-    humourNote(lastUser, S.personality.humour, new Date().getHours()),
+    // No personality of its own yet: the default's light humour.
+    humourNote(lastUser, S.personality?.humour ?? 1, new Date().getHours()),
   ]
     .filter(Boolean)
     .join(' ');
