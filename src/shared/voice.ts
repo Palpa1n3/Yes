@@ -79,6 +79,20 @@ export function splitForSpeech(text: string, max = 240): string[] {
   return out;
 }
 
+/** A natural pause after a spoken part, in ms (Phase 5: natural conversational pauses): a
+ *  breath after a sentence, a little longer after a question, a colon or an ellipsis, only a
+ *  tiny one where a long sentence was split mid-way. Slower speech gets longer pauses. */
+export function pauseAfter(part: string, speed = 1): number {
+  const t = part.trim();
+  let ms = 120; // split mid-sentence
+  if (/(\.\.\.|…)["”’)]?$/.test(t)) ms = 450;
+  else if (/\?["”’)]?$/.test(t)) ms = 320;
+  else if (/:["”’)]?$/.test(t)) ms = 280;
+  else if (/!["”’)]?$/.test(t)) ms = 240;
+  else if (/\.["”’)]?$/.test(t)) ms = 220;
+  return Math.round(ms / Math.min(1.25, Math.max(0.75, speed)));
+}
+
 /** Whisper's placeholders for non-speech ("[BLANK_AUDIO]", "(music)") are not words. */
 export function cleanTranscript(text: string): string {
   return text

@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.22.0: natural pauses when Alton speaks
+
+Phase 5 (personality refinement), item 4.
+
+- **With your Fish Audio voice, Alton now takes a breath between sentences** instead of running
+  them together: a short pause after a full stop, a little longer after a question, a colon or a
+  trailing "…". When it's speaking slower (something serious, late at night), the pauses get a
+  bit longer too. The Windows voice already paused at punctuation.
+- **Two fixes:**
+  - **Whisper mode:** since 1.21.0, the Fish voice in whisper mode was quieter than it should
+    have been (it was turned down twice). It's back to the normal whisper level.
+  - **Stopping and starting:** if you interrupted Alton while it was speaking and a new reply
+    started at that moment, a sentence of the new reply could go missing. That can't happen now.
+
+**What to test**
+
+1. With the Fish voice on, ask for something with a few sentences ("tell me three facts about
+   octopuses"). There should be a natural little gap between sentences.
+2. Turn on whisper mode and ask something. It should be quiet, but clearly audible.
+
 ## 1.21.0: Alton's voice follows the mood
 
 Phase 5 (personality refinement), item 3.

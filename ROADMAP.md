@@ -379,7 +379,15 @@ meanwhile. PIN authentication stays; no biometrics.
   Whispering mode always wins. The Windows voice uses all three; Fish Audio now gets speed and
   volume through its prosody setting (`fishProsody`, sent only when not normal, so normal
   replies sound exactly as before; IPC `voice.speak(text, prosody)`).
-- ⬜ Natural conversational pauses.
+- ✅ Natural conversational pauses. **1.22.0:** Fish Audio clips (a sentence or two each) no
+  longer play back to back: after each one comes a pause that fits how it ended (`pauseAfter`
+  in shared/voice.ts: 220 ms after a full stop, 240 after "!", 280 after a colon, 320 after a
+  question, 450 after "…", 120 where a long sentence was split), stretched when the voice is
+  speaking slower. The Windows voice already pauses at punctuation itself. Fixed on the way: a
+  cancelled clip finishing late could take a part of the next reply (now checked before taking
+  from the queue; tests/fish-speaker.test.ts fails without the fix), and 1.21.0's whisper mode
+  made Fish Audio doubly quiet (its style is now worked out without whisper, which its playback
+  level already handles).
 - ⬜ Constructive disagreement.
 - ⬜ Configurable initiative levels.
 - ⬜ Personalized interactions based on memories and habits.

@@ -37,7 +37,9 @@ export function useSpeechOutput(): void {
     };
 
     /** How this reply should sound: its tone, the user's mood (their last message), the hour. */
-    const styleFor = (text: string): VoiceStyle => {
+    // Fish Audio's whisper quietness is its playback level (fishSpeech.ts), so its style is
+    // worked out without whisper, or whisper would be quietened twice.
+    const styleFor = (text: string, forFish = false): VoiceStyle => {
       const msgs = useConversationStore.getState().messages;
       let lastUser = '';
       for (let k = msgs.length - 1; k >= 0; k--) {
@@ -51,7 +53,7 @@ export function useSpeechOutput(): void {
       return voiceStyle({
         reply: voiceMood(text),
         user: lastUser ? readMood(lastUser, hour) : 'normal',
-        whisper: useSettingsStore.getState().settings.whisper,
+        whisper: !forFish && useSettingsStore.getState().settings.whisper,
       });
     };
 
@@ -100,7 +102,7 @@ export function useSpeechOutput(): void {
         useSettingsStore.getState().settings.voiceEngine === 'fish' &&
         useVoiceStore.getState().status.fishKey;
       assistant().setSpeechActive(true);
-      if (useFish) fish.speak(text, fishProsody(styleFor(text)));
+      if (useFish) fish.speak(text, fishProsody(styleFor(text, true)));
       else speakSystem(text);
     };
 
@@ -122,7 +124,7 @@ export function useSpeechOutput(): void {
         )
           continue;
         assistant().setSpeechActive(true);
-        if (useFish) fish.speak(m.text, fishProsody(styleFor(m.text)));
+        if (useFish) fish.speak(m.text, fishProsody(styleFor(m.text, true)));
         else speakSystem(m.text);
       }
     });

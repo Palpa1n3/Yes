@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.21.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.22.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.22.0** Phase 5.4 pauses: `pauseAfter(part, speed)` in shared/voice.ts; FishSpeaker waits it
+  between clips and checks `gen` before shifting the queue (race fix); useSpeechOutput
+  `styleFor(text, forFish)` leaves whisper out for Fish (its gain node does it). Tests:
+  tests/fish-speaker.test.ts (fake AudioContext). Next: 5.5 constructive disagreement.
 - **1.21.0** Phase 5.3 voice expression: `shared/voice-style.ts` (`voiceStyle`, `fishProsody`);
   renderer useSpeechOutput `styleFor()` (reply tone + the user's last message mood) → Windows
   voice `opts.style` and FishSpeaker `speak(text, prosody)`; `fishRequest(..., prosody)` adds

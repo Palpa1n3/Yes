@@ -1,5 +1,5 @@
 import { useSettingsStore } from '@renderer/stores/settingsStore';
-import { cleanForSpeech, splitForSpeech } from '@shared/voice';
+import { cleanForSpeech, pauseAfter, splitForSpeech } from '@shared/voice';
 
 export interface FishHandlers {
   onLevel(level: number): void;
@@ -91,8 +91,10 @@ export class FishSpeaker {
   }
 
   private async next(gen: number): Promise<void> {
+    // A clip from speech that was cancelled must not take the next reply's first part.
+    if (gen !== this.gen) return;
     const text = this.queue.shift();
-    if (text === undefined || gen !== this.gen) {
+    if (text === undefined) {
       if (gen === this.gen && this.playing) {
         this.playing = false;
         this.stopMeter();
@@ -130,7 +132,9 @@ export class FishSpeaker {
     src.connect(analyser);
     src.onended = () => {
       if (this.source === src) this.source = null;
-      void this.next(gen);
+      // A natural breath before the next part (none after the last).
+      if (!this.queue.length) return void this.next(gen);
+      setTimeout(() => void this.next(gen), pauseAfter(text, this.prosody?.speed ?? 1));
     };
     this.source = src;
     this.startMeter();
