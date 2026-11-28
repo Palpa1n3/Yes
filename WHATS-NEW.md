@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.15.0: background results are checked before you see them
+
+Phase 4 (persistent agents), item 5.
+
+- **Every background result now gets checked before it's saved:**
+  - simple rules first: not empty, not "I couldn't find anything", and it lists its sources with
+    links;
+  - then a quick, independent second look that spot-checks the most important facts (prices,
+    dates, names, "the best/latest" claims) with a few web searches.
+- **The note in Notes starts with the outcome:**
+  - "✓ Checked: the key facts check out", or
+  - "⚠ Worth checking" with exactly what looked doubtful (for example "the price is now £45,
+    not £35").
+- "What are you working on?" also shows how confident each result is.
+- The check costs a little (it uses the cheaper model) and counts towards your spending limit.
+
+**What to test**
+
+1. Run a background research task. When it's in Notes, the first line should say how it checked
+   out.
+
 ## 1.14.0: background tasks carry on after a restart
 
 Phase 4 (persistent agents), item 4.

@@ -323,7 +323,14 @@ meanwhile. PIN authentication stays; no biometrics.
   6). A task Alton closed during 3 times stops for good (`MAX_RECOVERIES`), in case the task
   itself is the problem. Projects pick their runs back up the same way; Agent Mode keeps its own
   "carry on?" offer after a restart, with its never-repeat record of irreversible steps (1.0.0).
-- ⬜ Automatic result verification.
+- ✅ Automatic result verification. **1.15.0:** `shared/verify-result.ts`. Every finished
+  background result is checked before it's saved: rules (`ruleChecks`: not very short, not a
+  refusal, links present, a sources section) and a quick independent second look
+  (`reviewPrompt`, Haiku with up to 3 web searches spot-checking the key facts; counted as a
+  step and in spending) returning a confidence and specific doubts (`parseReview`; rule problems
+  cap the confidence). The Notes entry starts with `checkHeader` (✓ checked / ⚠ worth checking,
+  with the points); the task list shows `checked` and `worthChecking`. If the second look fails,
+  the result is still saved, marked as checked by rules only.
 - ⬜ Learning from successful workflows.
 - ⬜ Specialized AI agents.
 - ⬜ Intelligent task prioritization.

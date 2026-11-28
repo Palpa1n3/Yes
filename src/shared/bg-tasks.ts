@@ -26,6 +26,8 @@ export interface BgTask {
   projectId?: string;
   /** Times it was carried on after Alton closed mid-task. */
   recoveries?: number;
+  /** How the result checked out (shared/verify-result.ts). */
+  check?: import('./verify-result').ResultCheck;
 }
 
 /** How many times a task may be carried on after Alton closed mid-task (more suggests the task
@@ -140,5 +142,11 @@ export function describeTasks(tasks: BgTask[], now: number): Array<Record<string
     cost: `$${t.costUsd.toFixed(2)}`,
     ...(t.result ? { result: t.result.slice(0, 300) } : {}),
     ...(t.error ? { error: t.error } : {}),
+    ...(t.check
+      ? {
+          checked: t.check.confidence,
+          ...(t.check.issues.length ? { worthChecking: t.check.issues } : {}),
+        }
+      : {}),
   }));
 }

@@ -4,6 +4,13 @@ import { PcLights } from '../services/openrgb';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
+import {
+  checkHeader,
+  parseReview,
+  reviewPrompt,
+  ruleChecks,
+  rulesOnly,
+} from '@shared/verify-result';
 import { app, safeStorage, shell } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -164,7 +171,33 @@ export function registerToolbox(
         p.checkpoint({ msgs, text, round: more ? i + 1 : -1 });
         if (!more) break;
       }
-      if (!p.signal.aborted) d.notes.addNote(`Research: ${topic}\n\n${text}`.slice(0, 8000));
+      if (p.signal.aborted) return text;
+      // Check the result before it's saved: rules, then a quick independent second look.
+      const rules = ruleChecks(text);
+      let check = rulesOnly(rules);
+      if (!ctx.usage.blocked('research') && text.trim())
+        try {
+          const reviewModel = 'claude-haiku-5-5';
+          const r = await client.beta.messages.create(
+            {
+              model: reviewModel,
+              max_tokens: 1500,
+              tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
+              messages: [{ role: 'user', content: reviewPrompt(topic, text) }],
+            },
+            { signal: p.signal },
+          );
+          p.step(ctx.usage.record(reviewModel, r.usage, 'research'));
+          check = parseReview(
+            r.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join(''),
+            rules,
+          );
+        } catch {
+          /* the second look failing doesn't lose the result: rules only */
+        }
+      if (p.signal.aborted) return text;
+      p.checked(check);
+      d.notes.addNote(`Research: ${topic}\n${checkHeader(check)}\n\n${text}`.slice(0, 8000));
       return text;
     } finally {
       try {

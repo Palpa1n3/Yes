@@ -24,6 +24,8 @@ export interface TaskProgress {
   saved: unknown;
   /** The task should stop (paused, cancelled or edited): check between steps. */
   signal: AbortSignal;
+  /** How the result checked out (shown with the task). */
+  checked(c: import('@shared/verify-result').ResultCheck): void;
 }
 
 export class BackgroundTasks {
@@ -156,6 +158,9 @@ export class BackgroundTasks {
       const text = await this.d.work(task, {
         signal: ctrl.signal,
         saved: this.readState(task.id),
+        checked: (c) => {
+          task.check = c;
+        },
         checkpoint: (state) => {
           if (!ctrl.signal.aborted) this.writeState(task.id, state);
         },
