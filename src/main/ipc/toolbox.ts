@@ -5,6 +5,7 @@ import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
+import { pickSpecialist, type Specialist } from '@shared/specialists';
 import {
   checkHeader,
   parseReview,
@@ -79,12 +80,13 @@ export function registerToolbox(
   // Background tasks: several at once (shared/bg-tasks.ts); research for now.
   const bg = new BackgroundTasks({
     file: join(userData, 'bg-tasks.json'),
-    work: (task, p) => researchWork(task.goal, p),
+    work: (task, p) => researchWork(task.goal, p, pickSpecialist(task.goal, task.specialist)),
     onFinished: (task) => {
       projects.taskFinished(task);
       if (task.projectId) return; // a project run: announced by the project when it's over
       if (task.status === 'done') {
-        const line = `Your background research on “${task.goal}” is ready. It's saved in Notes.`;
+        const sp = pickSpecialist(task.goal, task.specialist);
+        const line = `${sp.label} ready: “${task.goal}”. It's saved in Notes.`;
         ctx.notify(line);
         ctx.command({ type: 'notice', text: line });
         ctx.audit.add('action', `Background research finished: ${task.goal}`);
@@ -124,7 +126,7 @@ export function registerToolbox(
   setTimeout(() => projects.tick(), 2 * 60_000).unref?.();
   setInterval(() => projects.tick(), 10 * 60_000).unref?.();
   /** One research task: Claude with web search, a few rounds, the write-up saved in Notes. */
-  const researchWork = async (topic: string, p: TaskProgress): Promise<string> => {
+  const researchWork = async (topic: string, p: TaskProgress, sp: Specialist): Promise<string> => {
     const key = await d.anthropicKey();
     if (!key) throw new Error('Background research needs Claude (an API key).');
     try {
@@ -135,8 +137,10 @@ export function registerToolbox(
     try {
       const client = new Anthropic({ apiKey: key, maxRetries: 2 });
       const model = ctx.settings.get().researchModel;
-      const tools: Anthropic.Beta.BetaToolUnion[] =
-        model === 'claude-haiku-5-5'
+      // A writer needs no web; everyone else searches and reads pages.
+      const tools: Anthropic.Beta.BetaToolUnion[] = !sp.web
+        ? []
+        : model === 'claude-haiku-5-5'
           ? [
               { type: 'web_search_20250305', name: 'web_search', max_uses: 8 },
               { type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 5 },
@@ -151,7 +155,7 @@ export function registerToolbox(
       const msgs: Anthropic.Beta.BetaMessageParam[] = saved?.msgs ?? [
         {
           role: 'user',
-          content: `Research this thoroughly on the web and write a clear, well-organised summary for me (plain text, short headings and bullet points are fine, list the main sources at the end): ${topic}${researchHint(ctx.workflows.like(topic, 'research'))}`,
+          content: `${sp.prompt(topic)}${sp.web ? researchHint(ctx.workflows.like(topic, 'research')) : ''}`,
         },
       ];
       let text = saved?.text ?? '';
@@ -162,7 +166,7 @@ export function registerToolbox(
         const paused = ctx.usage.blocked('research');
         if (paused) throw new Error(paused);
         const m = await client.beta.messages.create(
-          { model, max_tokens: 8000, tools, messages: msgs },
+          { model, max_tokens: 8000, ...(tools.length ? { tools } : {}), messages: msgs },
           { signal: p.signal },
         );
         p.step(ctx.usage.record(model, m.usage, 'research'));
@@ -174,9 +178,10 @@ export function registerToolbox(
       }
       if (p.signal.aborted) return text;
       // Check the result before it's saved: rules, then a quick independent second look.
-      const rules = ruleChecks(text);
+      // A draft has no sources to show; only results built on facts get the second look.
+      const rules = ruleChecks(text).filter((r) => sp.needsSources || !/source|links/i.test(r));
       let check = rulesOnly(rules);
-      if (!ctx.usage.blocked('research') && text.trim())
+      if (sp.web && !ctx.usage.blocked('research') && text.trim())
         try {
           const reviewModel = 'claude-haiku-5-5';
           const r = await client.beta.messages.create(
@@ -209,7 +214,12 @@ export function registerToolbox(
           at: Date.now(),
         }),
       );
-      d.notes.addNote(`Research: ${topic}\n${checkHeader(check)}\n\n${text}`.slice(0, 8000));
+      d.notes.addNote(
+        `${sp.label}: ${topic}\n${sp.web ? checkHeader(check) : 'Draft: written for you to check and send yourself.'}\n\n${text}`.slice(
+          0,
+          8000,
+        ),
+      );
       return text;
     } finally {
       try {
@@ -969,11 +979,16 @@ export function registerToolbox(
         return { error: 'Background research needs Claude (an API key).' };
       const paused = ctx.usage.blocked('research');
       if (paused) return { error: paused };
-      const task = bg.add(topic);
+      const sp = pickSpecialist(
+        topic,
+        typeof input(raw).specialist === 'string' ? String(input(raw).specialist) : undefined,
+      );
+      const task = bg.add(topic, 'research', undefined, sp.id);
       const waiting = task.status === 'queued';
       return {
         started: topic,
         id: task.id,
+        specialist: `${sp.label}: ${sp.about}`,
         note: waiting
           ? `${MAX_RUNNING} background tasks are already running, so this one waits its turn and starts by itself. The result will be saved in Notes and announced.`
           : 'It runs in the background; the result will be saved in Notes and announced.',

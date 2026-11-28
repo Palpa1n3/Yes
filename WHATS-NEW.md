@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.17.0: specialists for background jobs
+
+Phase 4 (persistent agents), item 7.
+
+- **Background jobs now go to a specialist that suits them.** Alton picks one from how you ask:
+  - **Shopping:** "find the cheapest PS5 with free postage". It compares total prices, condition,
+    seller ratings and returns, UK first, gives you a short table of the best options, and warns
+    you about anything that looks like a scam. **It never buys anything.**
+  - **Planning:** "plan a weekend in Cardiff". You get a day-by-day plan with times, rough costs
+    and what to book, with links. **It books nothing.**
+  - **Fact check:** "is it true that…". You get a clear verdict from several independent sources.
+  - **Drafts:** "draft an email to my landlord about the boiler". It writes in plain British
+    English, leaving gaps where details are missing. **You send it yourself.**
+  - **Research:** anything else, as before.
+- Multi-day projects use the right specialist too ("watch PS5 prices every day" uses the shopping
+  one).
+- In Notes, each result is titled by who did it ("Shopping: …", "Draft: …").
+
+**What to test**
+
+1. Say "in the background, find me the cheapest Nintendo Switch OLED". It should come back as a
+   shopping table.
+2. Say "in the background, draft a polite email asking my landlord to fix the boiler".
+
 ## 1.16.0: Alton learns from what worked
 
 Phase 4 (persistent agents), item 6.

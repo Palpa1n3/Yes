@@ -339,7 +339,14 @@ meanwhile. PIN authentication stays; no biometrics.
   a "this failed before because…" warning, in Agent Mode's instructions (`hintsFor`). Background
   research that checked out well records the websites that gave good answers; similar research
   is pointed to them (`researchHint`). The same task again replaces its old record.
-- ⬜ Specialized AI agents.
+- ✅ Specialized AI agents. **1.17.0:** `shared/specialists.ts`: each background task (and
+  project run) is done by a specialist picked from the wording (`pickSpecialist`) or named in
+  `start_background_research`: researcher (default), shopper (UK prices incl. postage, top
+  options in a table, scam warnings; never buys or contacts anyone), planner (step/day plans with
+  times, costs and what to book; books nothing), checker (a verdict from several independent
+  sources), writer (drafts in plain British English for the user to send; no web, never sends).
+  `BgTask.specialist`; the writer skips the second look and the sources rules; Notes entries are
+  titled by specialist ("Shopping: …", "Draft: …"); the task list shows who did it.
 - ⬜ Intelligent task prioritization.
 
 ## Phase 5: Personality refinement

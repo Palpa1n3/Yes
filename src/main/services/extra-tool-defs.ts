@@ -361,10 +361,16 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'start_background_research',
     description:
-      'Research a topic on the web in the background while the conversation carries on; the finished write-up is saved in Notes and announced. Use when the user says "look into X and tell me later" or the research would take a while.',
+      'Start a background task while the conversation carries on; the result is checked, saved in Notes and announced. A specialist does it, picked from the wording or named: "researcher" (default: look into a topic, summary with sources), "shopper" (compare prices incl. postage, UK first, top options in a table; never buys), "planner" (step-by-step or day-by-day plans with times, costs and what to book; books nothing), "checker" (fact-check a claim against several sources, with a verdict), "writer" (draft an email, post or letter for the user to send themselves; no web, never sends). Up to 3 run at once. Use when the user says "look into X and tell me later", or the job would take a while.',
     input_schema: {
       type: 'object',
-      properties: { topic: { type: 'string' } },
+      properties: {
+        topic: { type: 'string', description: 'What to do, in the user’s words.' },
+        specialist: {
+          type: 'string',
+          enum: ['researcher', 'shopper', 'planner', 'checker', 'writer'],
+        },
+      },
       required: ['topic'],
       additionalProperties: false,
     },

@@ -24,6 +24,8 @@ export interface BgTask {
   error?: string;
   /** A run of this multi-day project (shared/projects.ts). */
   projectId?: string;
+  /** Which specialist does it (shared/specialists.ts); the researcher when not set. */
+  specialist?: import('./specialists').SpecialistId;
   /** Times it was carried on after Alton closed mid-task. */
   recoveries?: number;
   /** How the result checked out (shared/verify-result.ts). */
@@ -136,6 +138,7 @@ export function describeTasks(tasks: BgTask[], now: number): Array<Record<string
   return tasks.slice(0, 15).map((t) => ({
     id: t.id,
     goal: t.goal,
+    ...(t.specialist && t.specialist !== 'researcher' ? { by: t.specialist } : {}),
     status: STATUS_WORD[t.status],
     started: ago(t.startedAt ?? t.createdAt),
     steps: t.steps,

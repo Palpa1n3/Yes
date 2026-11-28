@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.16.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.17.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.17.0** Phase 4.7 specialists: `shared/specialists.ts` (`SPECIALISTS`, `pickSpecialist`);
+  `BgTask.specialist`; `BackgroundTasks.add(goal, kind, projectId, specialist)`; toolbox
+  `researchWork(topic, p, sp)` (no tools for the writer, omitted from the request when empty);
+  `start_background_research` takes `specialist`. Next: 4.8 task prioritisation, the last
+  Phase 4 item.
 - **1.16.0** Phase 4.6 workflows: `shared/workflows.ts` (`fromAgent`, `fromResearch`,
   `addWorkflow`, `similarWorkflows`, `agentHints`, `researchHint`), `services/workflows.ts` on
   `ctx.workflows`; AgentRunner `hintsFor` + `succeeded()`; ipc/agent.ts records once per task;
