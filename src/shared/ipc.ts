@@ -464,7 +464,10 @@ export interface InvokeMap {
   [IPC.tasks.end]: { args: [name: string, force: boolean]; result: EndTaskResult };
   [IPC.voice.setFishKey]: { args: [key: string]; result: FishKeyResult };
   [IPC.voice.clearFishKey]: { args: []; result: VoiceStatus };
-  [IPC.voice.speak]: { args: [text: string]; result: Uint8Array };
+  [IPC.voice.speak]: {
+    args: [text: string, prosody?: { speed: number; volume: number }];
+    result: Uint8Array;
+  };
   [IPC.voice.transcribe]: { args: [samples: Float32Array, raw?: boolean]; result: string };
   [IPC.routines.save]: { args: [routine: Routine]; result: Routine[] };
   [IPC.routines.remove]: { args: [id: string]; result: Routine[] };
@@ -870,7 +873,8 @@ export interface ArcAPI {
     setFishKey(key: string): Promise<FishKeyResult>;
     clearFishKey(): Promise<VoiceStatus>;
     /** MP3 audio of the text in the chosen Fish Audio voice. */
-    speak(text: string): Promise<Uint8Array>;
+    /** A Fish Audio clip; `prosody` sets its pace and loudness (shared/voice-style.ts). */
+    speak(text: string, prosody?: { speed: number; volume: number }): Promise<Uint8Array>;
     /** 16 kHz mono samples → text (local Whisper). */
     /** raw: exactly what the speech model heard (no learnt fixes), for voice training. */
     transcribe(samples: Float32Array, raw?: boolean): Promise<string>;

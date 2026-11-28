@@ -1,5 +1,6 @@
 import { replyMood } from '@renderer/components/core/avatarKit';
 import { useSettingsStore } from '@renderer/stores/settingsStore';
+import { voiceStyle, type VoiceStyle } from '@shared/voice-style';
 /** The Windows (Web Speech) voice. Fish Audio speech is in fishSpeech.ts and the
  *  microphone (local Whisper) in mic.ts / useSpeechInput.ts. */
 
@@ -11,6 +12,8 @@ export interface VoiceInfo {
 
 export interface SpeakOptions {
   voiceName?: string;
+  /** Pace, pitch and loudness for this reply (shared/voice-style.ts). */
+  style?: VoiceStyle;
   /** Called at each word boundary (drives the core's speaking pulse). */
   onWord?(): void;
   onEnd?(): void;
@@ -49,14 +52,13 @@ export const webSpeechOutput: SpeechOutputProvider = {
     const u = new SpeechSynthesisUtterance(text);
     const voice = speechSynthesis.getVoices().find((v) => v.name === opts.voiceName);
     if (voice) u.voice = voice;
-    const whisper = useSettingsStore.getState().settings.whisper;
-    u.rate = whisper ? 0.94 : 1.02;
-    // A little expression: brighter when excited, softer when apologising.
-    const mood = voiceMood(text);
-    u.pitch = mood === 'excited' ? 1.08 : mood === 'sorry' ? 0.94 : mood === 'question' ? 1.03 : 1;
-    if (mood === 'excited' && !whisper) u.rate = 1.06;
-    if (mood === 'sorry') u.rate = Math.min(u.rate, 0.97);
-    u.volume = whisper ? 0.35 : 1;
+    // Expression: the reply's tone and the user's mood (shared/voice-style.ts).
+    const style =
+      opts.style ??
+      voiceStyle({ reply: voiceMood(text), whisper: useSettingsStore.getState().settings.whisper });
+    u.rate = style.rate;
+    u.pitch = style.pitch;
+    u.volume = style.volume;
     u.onboundary = (e) => e.name === 'word' && opts.onWord?.();
     u.onend = () => opts.onEnd?.();
     u.onerror = () => opts.onEnd?.();

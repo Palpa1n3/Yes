@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.21.0: Alton's voice follows the mood
+
+Phase 5 (personality refinement), item 3.
+
+- **Alton's spoken voice now changes with the conversation,** not just the reply:
+  - **Something serious:** it speaks a bit slower, lower and softer, and never sounds bouncy,
+    even if the words are upbeat.
+  - **You're frustrated:** it stays steady and calm.
+  - **You're joking around:** it sounds a touch brighter.
+  - **The middle of the night:** quieter.
+  - Excited replies still sound brighter and apologies softer, as before.
+- **This now works with your Fish Audio voice too** (speed and loudness), not just the Windows
+  voice. Normal replies sound exactly as they did.
+- Whisper mode always stays quiet.
+
+**What to test**
+
+1. With voice replies on, say "haha, tell me something fun". Then say something serious, like
+   "my dog is really ill". The second reply should sound noticeably calmer and slower.
+
 ## 1.20.1: phone fix
 
 - Fixes a mistake in 1.20.0 on the phone: a check that should have stopped the release got

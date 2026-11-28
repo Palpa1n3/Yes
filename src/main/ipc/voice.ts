@@ -115,7 +115,13 @@ export function registerVoiceIpc(ctx: MainContext): void {
     return status();
   });
 
-  handle(IPC.voice.speak, (text) => fish.speak(String(text).slice(0, 1000)));
+  handle(IPC.voice.speak, (text, prosody) => {
+    const pr =
+      prosody && typeof prosody.speed === 'number' && typeof prosody.volume === 'number'
+        ? { speed: prosody.speed, volume: prosody.volume }
+        : undefined;
+    return fish.speak(String(text).slice(0, 1000), undefined, undefined, pr);
+  });
 
   handle(IPC.voice.transcribe, (samples, raw) => {
     if (!(samples instanceof Float32Array)) throw new Error('Expected audio samples.');

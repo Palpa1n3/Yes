@@ -87,6 +87,17 @@ describe('Fish Audio', () => {
     });
   });
 
+  it('adds pace and loudness only when the voice should sound different', () => {
+    const body = (pr?: { speed: number; volume: number }) =>
+      JSON.parse(fishRequest('KEY', 'Hi.', 'v', 's2.1-pro-free', pr).init.body) as {
+        prosody?: unknown;
+      };
+    expect(body().prosody).toBeUndefined();
+    expect(body({ speed: 1, volume: 0 }).prosody).toBeUndefined();
+    expect(body({ speed: 0.91, volume: -0.9 }).prosody).toEqual({ speed: 0.91, volume: -0.9 });
+    expect(body({ speed: 9, volume: -99 }).prosody).toEqual({ speed: 2, volume: -20 });
+  });
+
   it('explains failures plainly', () => {
     expect(fishError(401, '')).toMatch(/rejected the API key/);
     expect(fishError(402, '')).toMatch(/out of credit/);

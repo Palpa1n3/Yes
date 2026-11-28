@@ -1,3 +1,5 @@
+import { fishProsody, voiceStyle, type VoiceStyle } from '@shared/voice-style';
+import { readMood } from '@shared/humour';
 import { useEffect } from 'react';
 import { useAssistantStore } from '@renderer/stores/assistantStore';
 import { useConversationStore } from '@renderer/stores/conversationStore';
@@ -5,7 +7,7 @@ import { useSettingsStore } from '@renderer/stores/settingsStore';
 import { useVoiceStore } from '@renderer/stores/voiceStore';
 import { gamingQuiet } from '@renderer/stores/gamingStore';
 import { FishSpeaker } from './fishSpeech';
-import { webSpeechOutput } from './providers';
+import { voiceMood, webSpeechOutput } from './providers';
 
 const spoken = new Set<string>();
 /** Messages from before this launch (restored history) are never read out. */
@@ -34,6 +36,25 @@ export function useSpeechOutput(): void {
       assistant().setSpeechActive(false);
     };
 
+    /** How this reply should sound: its tone, the user's mood (their last message), the hour. */
+    const styleFor = (text: string): VoiceStyle => {
+      const msgs = useConversationStore.getState().messages;
+      let lastUser = '';
+      for (let k = msgs.length - 1; k >= 0; k--) {
+        const m = msgs[k];
+        if (m?.role === 'user') {
+          lastUser = m.text;
+          break;
+        }
+      }
+      const hour = new Date().getHours();
+      return voiceStyle({
+        reply: voiceMood(text),
+        user: lastUser ? readMood(lastUser, hour) : 'normal',
+        whisper: useSettingsStore.getState().settings.whisper,
+      });
+    };
+
     const speakSystem = (text: string): void => {
       if (!webSpeechOutput.available) return done();
       clearInterval(decay);
@@ -43,6 +64,7 @@ export function useSpeechOutput(): void {
       }, 50);
       webSpeechOutput.speak(text, {
         voiceName: useSettingsStore.getState().settings.voiceName || undefined,
+        style: styleFor(text),
         onWord: () => assistant().setAudioLevel(0.9),
         onEnd: () => {
           if (!speechSynthesis.pending && !speechSynthesis.speaking) done();
@@ -78,7 +100,7 @@ export function useSpeechOutput(): void {
         useSettingsStore.getState().settings.voiceEngine === 'fish' &&
         useVoiceStore.getState().status.fishKey;
       assistant().setSpeechActive(true);
-      if (useFish) fish.speak(text);
+      if (useFish) fish.speak(text, fishProsody(styleFor(text)));
       else speakSystem(text);
     };
 
@@ -100,7 +122,7 @@ export function useSpeechOutput(): void {
         )
           continue;
         assistant().setSpeechActive(true);
-        if (useFish) fish.speak(m.text);
+        if (useFish) fish.speak(m.text, fishProsody(styleFor(m.text)));
         else speakSystem(m.text);
       }
     });

@@ -23,15 +23,21 @@ export class FishSpeaker {
 
   constructor(
     private readonly h: FishHandlers,
-    private readonly fetchClip: (text: string) => Promise<Uint8Array> = (t) =>
-      window.arc.voice.speak(t),
+    private readonly fetchClip: (
+      text: string,
+      prosody?: { speed: number; volume: number },
+    ) => Promise<Uint8Array> = (t, pr) => window.arc.voice.speak(t, pr),
   ) {}
+
+  /** Pace and loudness for the reply being spoken (shared/voice-style.ts). */
+  private prosody: { speed: number; volume: number } | undefined;
 
   get busy(): boolean {
     return this.playing || this.queue.length > 0;
   }
 
-  speak(text: string): void {
+  speak(text: string, prosody?: { speed: number; volume: number }): void {
+    this.prosody = prosody;
     const parts = splitForSpeech(cleanForSpeech(text));
     if (!parts.length) return;
     this.queue.push(...parts);
@@ -74,7 +80,7 @@ export class FishSpeaker {
   private load(text: string): Promise<AudioBuffer> {
     let p = this.prefetch.get(text);
     if (!p) {
-      p = this.fetchClip(text).then((bytes) =>
+      p = this.fetchClip(text, this.prosody).then((bytes) =>
         // decodeAudioData takes ownership of the buffer, so hand it a copy.
         this.audio().ctx.decodeAudioData(bytes.slice().buffer),
       );

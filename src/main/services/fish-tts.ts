@@ -26,6 +26,8 @@ export function fishRequest(
   text: string,
   voiceId: string,
   model: FishModel,
+  /** Pace and loudness for this clip (shared/voice-style.ts); left out when normal. */
+  prosody?: { speed: number; volume: number },
 ): { url: string; init: { method: string; headers: Record<string, string>; body: string } } {
   return {
     url: FISH_TTS_URL,
@@ -43,6 +45,14 @@ export function fishRequest(
         mp3_bitrate: 128,
         latency: 'balanced',
         normalize: true,
+        ...(prosody && (prosody.speed !== 1 || prosody.volume !== 0)
+          ? {
+              prosody: {
+                speed: Math.min(2, Math.max(0.5, prosody.speed)),
+                volume: Math.min(10, Math.max(-20, prosody.volume)),
+              },
+            }
+          : {}),
       }),
     },
   };
@@ -65,13 +75,18 @@ export class FishTts {
   constructor(private readonly d: FishDeps) {}
 
   /** MP3 bytes for the text, using a key passed in (for testing a new key) or the saved one. */
-  async speak(text: string, keyOverride?: string, signal?: AbortSignal): Promise<Uint8Array> {
+  async speak(
+    text: string,
+    keyOverride?: string,
+    signal?: AbortSignal,
+    prosody?: { speed: number; volume: number },
+  ): Promise<Uint8Array> {
     const key = keyOverride ?? (await this.d.getKey());
     if (!key) throw new Error('Add your Fish Audio API key in Settings › Voice.');
     const t = text.trim();
     if (!t) return new Uint8Array();
     const { voiceId, model } = this.d.config();
-    const { url, init } = fishRequest(key, t, voiceId, model);
+    const { url, init } = fishRequest(key, t, voiceId, model, prosody);
     let res;
     try {
       res = await this.d.fetch(url, { ...init, signal });

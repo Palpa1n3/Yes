@@ -371,7 +371,14 @@ meanwhile. PIN authentication stays; no biometrics.
   (unless the personality never jokes); the middle of the night → calm. A note for that message
   (`humourNote`) goes through the central engine on the PC (`messageBrief` `humour`) and the
   phone's per-message instructions.
-- ⬜ Dynamic voice expression.
+- ✅ Dynamic voice expression. **1.21.0:** `shared/voice-style.ts`: each spoken reply's pace,
+  pitch and loudness (`voiceStyle`) come from the reply's own tone (excited / sorry / a question,
+  as before) and now the user's mood from their last message (shared/humour.ts `readMood`):
+  serious → slower, lower, a little quieter (no bounce even if the reply sounds cheerful);
+  frustrated → steady and calm; playful → a touch brighter; the middle of the night → softer.
+  Whispering mode always wins. The Windows voice uses all three; Fish Audio now gets speed and
+  volume through its prosody setting (`fishProsody`, sent only when not normal, so normal
+  replies sound exactly as before; IPC `voice.speak(text, prosody)`).
 - ⬜ Natural conversational pauses.
 - ⬜ Constructive disagreement.
 - ⬜ Configurable initiative levels.
