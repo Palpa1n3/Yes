@@ -207,6 +207,9 @@ export function sanitizeSettings(raw: unknown): Settings {
       : d.agentModel,
     autoMemory: bool('autoMemory'),
     initiative: bool('initiative'),
+    initiativeLevel: [1, 2, 3].includes(r['initiativeLevel'] as number)
+      ? (r['initiativeLevel'] as 1 | 2 | 3)
+      : d.initiativeLevel,
     quietStart: hour('quietStart'),
     quietEnd: hour('quietEnd'),
     avatar: (

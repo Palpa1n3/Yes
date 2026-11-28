@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.24.0: choose how much Alton speaks up
+
+Phase 5 (personality refinement), item 6.
+
+- **New in Settings › Smart features: "How much Alton offers help".** Four levels:
+  - **Off:** no suggestions.
+  - **Only important:** only things that need you, like an error on screen, an important email,
+    rain before you go out, or memory and bug warnings.
+  - **Normal:** as before.
+  - **Lots:** more often, with every kind of idea (evening wrap-up, your goals, apps you
+    usually open…).
+- The level also sets how far apart suggestions come. "Only important" waits at least an hour
+  between them; "Lots" can be every ten minutes.
+- If you had suggestions switched off, they stay off. Quiet hours still apply at every level.
+
+**What to test**
+
+1. Open Settings › Smart features and set it to "Only important". The everyday ideas (like
+   "you usually open Spotify now") should stop, while important warnings still come.
+
 ## 1.23.0: Alton tells you when it thinks you're making a mistake
 
 Phase 5 (personality refinement), item 5.

@@ -89,6 +89,58 @@ export const COOLDOWN_MS: Record<SuggestionKind, number> = {
 /** Minimum gap between any two suggestions. */
 export const MIN_GAP_MS = 20 * 60_000;
 
+/* ── How much Alton offers help (Phase 5: configurable initiative levels) ── */
+
+/** 0 off · 1 only important things · 2 normal · 3 lots. */
+export type InitiativeLevel = 0 | 1 | 2 | 3;
+
+export const INITIATIVE_LEVELS: Array<{ value: InitiativeLevel; label: string; about: string }> = [
+  { value: 0, label: 'Off', about: 'No suggestions.' },
+  {
+    value: 1,
+    label: 'Only important',
+    about:
+      'Only things that need you: an error on screen, an important email, rain before you go out, memory or bug warnings.',
+  },
+  { value: 2, label: 'Normal', about: 'Now and then, including everyday ideas.' },
+  { value: 3, label: 'Lots', about: 'Speaks up more often, with every kind of idea.' },
+];
+
+/** Suggestions that matter whatever the level (above off). */
+const IMPORTANT: ReadonlySet<SuggestionKind> = new Set([
+  'error',
+  'email',
+  'rain',
+  'memory',
+  'bugs',
+]);
+
+export function levelAllows(kind: SuggestionKind, level: InitiativeLevel): boolean {
+  if (level === 0) return false;
+  return level >= 2 || IMPORTANT.has(kind);
+}
+
+/** The gap between any two suggestions at this level. */
+export function minGapFor(level: InitiativeLevel): number {
+  return level >= 3 ? 10 * 60_000 : level === 1 ? 60 * 60_000 : MIN_GAP_MS;
+}
+
+/** How long before the same kind can come again at this level. */
+export function cooldownFor(kind: SuggestionKind, level: InitiativeLevel): number {
+  const base = COOLDOWN_MS[kind];
+  return level >= 3 ? base / 2 : level === 1 ? base * 2 : base;
+}
+
+/** The level from settings (older settings only had on/off). */
+export function initiativeLevel(s: {
+  initiative: boolean;
+  initiativeLevel?: number;
+}): InitiativeLevel {
+  if (!s.initiative) return 0;
+  const l = s.initiativeLevel;
+  return l === 1 || l === 2 || l === 3 ? l : 2;
+}
+
 /** Is `hour` inside quiet hours start→end (wrapping past midnight)? Equal = never quiet. */
 export function inQuietHours(hour: number, start: number, end: number): boolean {
   if (start === end) return false;

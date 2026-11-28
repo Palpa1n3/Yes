@@ -1,3 +1,4 @@
+import { initiativeLevel } from '@shared/initiative';
 import { app, powerMonitor } from 'electron';
 import { join } from 'node:path';
 import si from 'systeminformation';
@@ -47,6 +48,7 @@ export function registerInitiativeIpc(
       };
     },
     enabled: () => ctx.settings.get().initiative,
+    level: () => initiativeLevel(ctx.settings.get()),
     quietHours: () => {
       const s = ctx.settings.get();
       return { start: s.quietStart, end: s.quietEnd };

@@ -126,6 +126,12 @@ describe('Initiative engine', () => {
     expect(await make({ idleSec: () => 3600 }).engine.tick()).toBeNull();
     expect(await make({ quietHours: () => ({ start: 13, end: 15 }) }).engine.tick()).toBeNull();
   });
+
+  it('follows the initiative level: off says nothing, "only important" still warns about memory', async () => {
+    expect(await make({ level: () => 0 }).engine.tick()).toBeNull();
+    // An app hogging memory is an important suggestion, so it still comes at level 1.
+    expect((await make({ level: () => 1 }).engine.tick())?.kind).toBe('memory');
+  });
 });
 
 describe('memory learning', () => {

@@ -397,7 +397,14 @@ meanwhile. PIN authentication stays; no biometrics.
   "I'll just…") gets a per-message reminder, stronger when there are real stakes (large sums,
   credit, crypto, quitting a job, deleting everything, turning off security), through the
   central engine and the phone's per-message instructions.
-- ⬜ Configurable initiative levels.
+- ✅ Configurable initiative levels. **1.24.0:** Settings › Smart features › "How much Alton
+  offers help" (`INITIATIVE_LEVELS`): Off · Only important (errors on screen, important emails,
+  rain before you go out, memory and bug warnings) · Normal · Lots. The level decides which
+  suggestions are allowed (`levelAllows`), the gap between any two (`minGapFor`: 60 / 20 / 10
+  minutes) and how soon the same kind repeats (`cooldownFor`: double / as before / half). New
+  setting `initiativeLevel` (1–3); the old on/off switch maps onto it (`initiativeLevel()`), so
+  nobody's choice changes. The personality's "Proactivity" slider still shapes how chat replies
+  offer next steps.
 - ⬜ Personalized interactions based on memories and habits.
 
 ## Phase 6: Final stability and version 1.0

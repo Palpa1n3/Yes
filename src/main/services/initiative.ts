@@ -4,11 +4,13 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
-  COOLDOWN_MS,
-  MIN_GAP_MS,
   RULES,
+  cooldownFor,
+  levelAllows,
+  minGapFor,
   inQuietHours,
   type InitiativeInput,
+  type InitiativeLevel,
   type Suggestion,
   type SuggestionKind,
 } from '@shared/initiative';
@@ -16,6 +18,8 @@ import {
 export interface InitiativeDeps {
   input(): InitiativeInput | Promise<InitiativeInput>;
   enabled(): boolean;
+  /** How much to offer (0 off … 3 lots); normal when not given. */
+  level?(): InitiativeLevel;
   quietHours(): { start: number; end: number };
   /** Gaming, Agent Mode running, etc. */
   busy(): boolean;
@@ -66,11 +70,12 @@ export class Initiative {
   /** One check; returns the suggestion made, if any (exposed for tests). */
   async tick(): Promise<Suggestion | null> {
     const now = this.d.now?.() ?? Date.now();
-    if (!this.d.enabled() || this.d.busy()) return null;
+    const level = this.d.level?.() ?? 2;
+    if (!this.d.enabled() || level === 0 || this.d.busy()) return null;
     const { start, end } = this.d.quietHours();
     if (inQuietHours(new Date(now).getHours(), start, end)) return null;
     if (this.d.idleSec() > 10 * 60) return null; // away from the PC
-    if (now - this.m.last < MIN_GAP_MS) return null;
+    if (now - this.m.last < minGapFor(level)) return null;
     let input: InitiativeInput;
     try {
       input = await this.d.input();
@@ -79,9 +84,9 @@ export class Initiative {
     }
     for (const rule of RULES) {
       const s = rule(input);
-      if (!s || this.m.shown.includes(s.id)) continue;
+      if (!s || this.m.shown.includes(s.id) || !levelAllows(s.kind, level)) continue;
       const lastKind = this.m.lastByKind[s.kind] ?? 0;
-      if (now - lastKind < COOLDOWN_MS[s.kind]) continue;
+      if (now - lastKind < cooldownFor(s.kind, level)) continue;
       this.m.shown = [...this.m.shown, s.id].slice(-300);
       this.m.lastByKind[s.kind] = now;
       this.m.last = now;

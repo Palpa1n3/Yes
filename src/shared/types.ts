@@ -250,6 +250,8 @@ export interface Settings {
   autoMemory: boolean;
   /** Offer help unprompted (suggestions), outside quiet hours. */
   initiative: boolean;
+  /** How much: 1 only important things, 2 normal, 3 lots (shared/initiative.ts). */
+  initiativeLevel: 1 | 2 | 3;
   /** Quiet hours for suggestions: from this hour (0-23) until quietEnd. Equal = never quiet. */
   quietStart: number;
   quietEnd: number;
@@ -428,6 +430,7 @@ export const DEFAULT_SETTINGS: Settings = {
   agentModel: 'claude-sonnet-5-5',
   autoMemory: true,
   initiative: true,
+  initiativeLevel: 2,
   quietStart: 22,
   quietEnd: 8,
   avatar: 'face',

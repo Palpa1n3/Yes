@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.23.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.24.0, 28 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.24.0** Phase 5.6 initiative levels: shared/initiative.ts `InitiativeLevel`, `INITIATIVE_LEVELS`,
+  `levelAllows`, `minGapFor`, `cooldownFor`, `initiativeLevel(settings)`; setting `initiativeLevel`
+  (1–3, with `initiative` false = off); Initiative engine `level` dep; OtherTabs segmented control.
+  Next: 5.7 personalised interactions (the last Phase 5 item).
 - **1.23.0** Phase 5.5 disagreement: `shared/disagree.ts` (`DISAGREE_RULE` in buildSystemPrompt,
   `decisionNote` in messageBrief and the phone's per-message text). Next: 5.6 configurable
   initiative levels.

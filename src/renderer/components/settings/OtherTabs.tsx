@@ -1,3 +1,4 @@
+import { INITIATIVE_LEVELS, initiativeLevel } from '@shared/initiative';
 import { UI_STYLE_GROUPS, cleanUiStyle, type UiStyle } from '@shared/ui-style';
 import { FLAT_BACKDROPS, SPACE_BACKDROPS } from '@shared/backdrops';
 import type { Wallpaper } from '@shared/wallpapers';
@@ -996,11 +997,21 @@ export function SmartTab() {
           label="Offer help unprompted"
           hint={`${s.assistantName} speaks up now and then: an app hogging memory, rain before an event, an important email, an evening wind-down. Never during gaming or quiet hours.`}
         >
-          <Toggle
-            label="Suggestions"
-            checked={s.initiative}
-            onChange={(v) => void update({ initiative: v })}
+          <Segmented<string>
+            label="How much Alton offers help"
+            value={String(initiativeLevel(s))}
+            onChange={(v) =>
+              void update(
+                v === '0'
+                  ? { initiative: false }
+                  : { initiative: true, initiativeLevel: Number(v) as 1 | 2 | 3 },
+              )
+            }
+            options={INITIATIVE_LEVELS.map((l) => ({ value: String(l.value), label: l.label }))}
           />
+          <p className="pt-1 text-[11px] text-text-muted">
+            {INITIATIVE_LEVELS[initiativeLevel(s)]?.about}
+          </p>
         </Field>
         {s.initiative && (
           <Field label="Quiet hours" hint="No suggestions between these times.">
