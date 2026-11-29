@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.29.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.30.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.30.0** Phase 7 Stage B (design system): `shared/design-tokens.ts` (palettes moved from
+  renderer, `lightVariant`, `themeColors`, `contrast`, scales), `themeMode` setting, phone
+  `applyPalette()` (full palette, `look.mode`), kit in `components/ui` (Button, askConfirm/
+  ConfirmHost with typeToConfirm, States, controls moved). Plan and stage reports:
+  EXPANSION-PLAN.md. Next: Stage C (PC shell).
 - **1.29.0** LED counting helper (`LedCounter`, `lights.count` start/state/stop/set/save/cancel,
   keep paused while counting, `setAllLeds`). Real board now: zones "Addressable RGB Header 1–3"
   (max 500), plus a Razer DeathAdder (two entries) in OpenRGB.

@@ -45,6 +45,7 @@ import { bindRoutines } from '@renderer/stores/routinesStore';
 import { bindTimers, timerTitle, useTimersStore } from '@renderer/stores/timersStore';
 import { startAlarm, stopAlarm } from '@renderer/voice/alarm';
 import { RingingBanner } from '@renderer/components/hud/RingingBanner';
+import { ConfirmHost } from '@renderer/components/ui/ConfirmDialog';
 import { AgentPanel } from '@renderer/components/hud/AgentPanel';
 import { ApprovalCards, bindApprovals } from '@renderer/components/hud/ApprovalCards';
 import { SuggestionToast, bindSuggestions } from '@renderer/components/hud/SuggestionToast';
@@ -202,8 +203,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    applyTheme(settings.theme);
-  }, [settings.theme]);
+    applyTheme(settings.theme, document.documentElement, settings.themeMode);
+    if (settings.themeMode !== 'system' || typeof matchMedia !== 'function') return;
+    // Following Windows: switch when Windows does.
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const on = (): void => applyTheme(settings.theme, document.documentElement, 'system');
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [settings.theme, settings.themeMode]);
 
   const View = VIEWS[tab];
 
@@ -251,6 +258,7 @@ export function App() {
         <RingingBanner />
         <AgentPanel />
         <ApprovalCards />
+        <ConfirmHost />
         <SuggestionToast />
         {import.meta.env.DEV && <DevStateSwitcher />}
         {booting && <BootSequence onDone={() => setBooting(false)} />}

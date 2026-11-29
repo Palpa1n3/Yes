@@ -1,3 +1,4 @@
+import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
 import { an } from '@renderer/lib/name';
 import { Lightbulb, LightbulbOff, Power, ShieldCheck, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -399,10 +400,20 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
   const asusThere = p && (p.asusService !== 'missing' || p.ambientRunning);
 
   const change = async (on: boolean): Promise<void> => {
-    const ask = on
-      ? `Give ${an()} priority over your PC lights?\n\n${an()} will pause ASUS’s Aura lighting service (and close ASUS ambient lighting) so they stop changing your lights back. Fan control and the rest of Armoury Crate keep running.\n\nWindows will ask you to confirm. You can hand back at any time.`
-      : 'Hand your lights back to Armoury Crate?\n\nASUS’s lighting service will start again as it did before. Windows will ask you to confirm.';
-    if (!window.confirm(ask)) return;
+    const ok = await askConfirm(
+      on
+        ? {
+            title: `Give ${an()} priority over your PC lights?`,
+            body: `${an()} will pause ASUS’s Aura lighting service (and close ASUS ambient lighting) so they stop changing your lights back. Fan control and the rest of Armoury Crate keep running.\n\nWindows will ask you to confirm. You can hand back at any time.`,
+            confirm: 'Give priority',
+          }
+        : {
+            title: 'Hand your lights back to Armoury Crate?',
+            body: 'ASUS’s lighting service will start again as it did before. Windows will ask you to confirm.',
+            confirm: 'Hand back',
+          },
+    );
+    if (!ok) return;
     setBusy(true);
     try {
       setResult(await window.arc.lights.priority(on));

@@ -118,6 +118,8 @@ export interface SyncFromPc {
     glow?: number;
     motion?: number;
     timeTint?: boolean;
+    /** Dark, light or follow the device. */
+    mode?: 'dark' | 'light' | 'system';
   };
   /** How the PC speaks: Fish Audio (voice ID, not the key) or the system voice. */
   voice?: { engine: 'fish' | 'system'; fishVoiceId: string; fishModel: string; name: string };

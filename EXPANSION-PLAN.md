@@ -457,3 +457,66 @@ alongside the old navigation until you're happy with it.
    Minecraft, Skyrim, others)?
 6. **Phone redesign:** happy with keeping the phone as a separate lightweight app sharing logic
    and design tokens (not rewritten in React)?
+
+---
+
+## 11. Stage reports
+
+### Stage B: unified design system (1.30.0, 29 Nov 2026)
+
+**Changes:**
+
+- **Shared design tokens** (`src/shared/design-tokens.ts`): the 10 theme palettes moved here
+  from the PC renderer (the phone imported them from there). `renderer/themes/themes.ts`
+  re-exports them, so existing imports still work.
+- **Scales:** spacing (4-px grid), type, radius, motion and a 44-px touch target.
+- **WCAG contrast check** (`contrast`, `luminance`).
+- **Light variants** (`lightVariant`, `themeColors`) derived from each theme, so all 10 themes
+  get a light version automatically.
+- **Light / Dark / Match Windows** setting (`themeMode`, Settings › Appearance › Theme). Default
+  Dark, so nothing changes unless chosen. It follows Windows live when set to Match Windows.
+- **Phone:** now applies the **whole** theme palette (backgrounds, panels, lines, text, status
+  colours). Before, only the accent followed it, so Solar Gold looked different on the phone.
+  Light/dark follows the PC's choice (`look.mode` in the sync), and "system" follows the phone.
+- **Component kit** (`src/renderer/components/ui/`):
+  - **New:** Button (variants, sizes, busy state), ConfirmDialog with `askConfirm()`
+    (accessible, Esc cancels, Cancel focused first, Tab trapped, optional **type-to-confirm**
+    for Clean Mods), EmptyState, ErrorState (with retry), Skeleton.
+  - **Moved in:** Field, Section, Toggle, TextField, Select, Segmented and Slider, from Settings
+    (re-exported from the old path).
+- **Accessibility:**
+  - **Contrast:** every theme, dark and light, is tested: body text ≥ 7:1, muted text ≥ 4.5:1 on
+    panels and raised panels, and accents/status colours ≥ 3:1.
+  - **Two greys too faint:** Arc Cyan's and Deep Space's muted greys were nudged slightly
+    (4.34 → 4.60 and 4.49 → 4.66 on raised panels).
+  - **Already in place:** focus rings and reduced motion.
+- **First adopters:** Lights and Engine Room use the new dialog instead of the browser's
+  `confirm()` pop-up.
+
+**Files:**
+
+- **New:** `src/shared/design-tokens.ts`, `src/renderer/components/ui/{Button,ConfirmDialog,
+States,index}.tsx|ts`.
+- **Moved:** `ui/controls.tsx` (from settings).
+- **Changed:** `renderer/themes/themes.ts`, `themes/tokens.css`, `App.tsx`,
+  `settings/OtherTabs.tsx`, `LightsTab.tsx`, `HardwareTab.tsx`, `shared/types.ts`,
+  `shared/settings.ts`, `shared/phone.ts`, `ipc/remote-api.ts`, `phone/src/main.ts`.
+- **Tests:** `tests/design-tokens.test.ts` (23), `tests/uiKit.test.tsx` (6).
+
+**Tests:** 958 passing; typecheck and lint clean; both builds. In the dev copy: light mode and
+the dialog checked on screen, then back to dark.
+
+**Limitations:**
+
+- **Remaining pop-ups:** 8 other places still use `confirm()` (Mods, Minecraft, Updates). They
+  move to the dialog as those screens are rebuilt in later stages.
+- **Phone light mode:** the phone's CSS still has a few hand-written colours, which get tidied
+  in Stage E.
+- **Light variant look:** it is derived automatically, and some HUD effects (glows, space
+  backdrops) are designed for dark.
+
+**Risks:** low. Everything is opt-in (Dark is the default), and the phone palette change only
+shifts colours towards your chosen theme.
+
+**Next: Stage C**, the PC shell: sidebar, Home dashboard, regrouped settings, and Ctrl+K search
+over features and settings.

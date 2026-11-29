@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.30.0: the new design system (expansion, stage B)
+
+This is the first step of the big redesign. It changes almost nothing you'll notice yet, but it
+gives every new screen one consistent look and set of controls.
+
+- **Light mode:** Settings › Appearance › Theme now has **Dark / Light / Match Windows**. All 10
+  themes get a light version. Dark stays the default.
+- **Phone matches your theme properly:** before, only the accent colour followed the PC. Now the
+  backgrounds, panels and text do too, light or dark.
+- **Proper dialogs:** Lights and Engine Room now ask in Alton's own dialog, not a plain pop-up.
+  Press Esc to cancel; Cancel is always the default.
+- **Easier to read:** every theme was checked for readability. The faint grey text in Arc Cyan
+  and Deep Space is now very slightly brighter.
+
+**What to test:** try **Light** and **Match Windows** in Settings › Appearance › Theme. Your
+phone's colours should follow the PC's theme after it syncs. Open Lights, press **Give Alton
+priority**, then **Cancel** to see the new dialog.
+
 ## 1.29.0: Alton helps you count your LEDs
 
 Fans and strips can't tell the motherboard how many LEDs they have, so no app can read it. Alton

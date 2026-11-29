@@ -1,3 +1,4 @@
+import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
 import { Feather, Gauge, Rocket, RotateCcw, Scale } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Chip } from '@renderer/components/panels/Chip';
@@ -54,9 +55,11 @@ function ModePanel({ st, refresh }: { st: HardwareStatus | null; refresh(): Prom
       (m === 'silent' || (st.gpu.limitW ?? 0) < st.gpu.defaultLimitW - 1);
     if (
       gpuChange &&
-      !window.confirm(
-        `${MODES[m].label} mode changes the graphics card’s power limit, so Windows will ask you to confirm.\n\n${MODES[m].about}`,
-      )
+      !(await askConfirm({
+        title: `${MODES[m].label} mode`,
+        body: `${MODES[m].about}\n\nThis changes the graphics card’s power limit, so Windows will ask you to confirm.`,
+        confirm: `Switch to ${MODES[m].label}`,
+      }))
     )
       return;
     setBusy(true);
@@ -138,11 +141,20 @@ function GpuPanel({ st, refresh }: { st: HardwareStatus | null; refresh(): Promi
   const lowered = !!g?.limitW && !!g.defaultLimitW && g.limitW < g.defaultLimitW - 1;
 
   const apply = async (w: number | 'default'): Promise<void> => {
-    const ask =
+    const ok = await askConfirm(
       w === 'default'
-        ? `Put the graphics card back to its normal ${Math.round(max)} W power limit? Windows will ask you to confirm.`
-        : `Limit the graphics card to ${w} W (normal: ${Math.round(max)} W)? It runs cooler and quieter, a little slower in games. Windows will ask you to confirm, and it goes back to normal when the PC restarts.`;
-    if (!window.confirm(ask)) return;
+        ? {
+            title: `Back to the normal ${Math.round(max)} W?`,
+            body: 'Windows will ask you to confirm.',
+            confirm: 'Back to normal',
+          }
+        : {
+            title: `Limit the graphics card to ${w} W?`,
+            body: `Normal is ${Math.round(max)} W. It runs cooler and quieter, a little slower in games. Windows will ask you to confirm, and it goes back to normal when the PC restarts.`,
+            confirm: `Limit to ${w} W`,
+          },
+    );
+    if (!ok) return;
     setBusy(true);
     try {
       setResult(await window.arc.hardware.gpuPower(w));

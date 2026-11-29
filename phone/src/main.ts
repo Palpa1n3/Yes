@@ -37,7 +37,7 @@ import {
   msgTime,
   type UiStyle,
 } from '@shared/ui-style';
-import { THEMES } from '../../src/renderer/themes/themes';
+import { THEMES, themeColors, type ThemeMode } from '@shared/design-tokens';
 import { isSpaceArt, paintSpace } from '../../src/renderer/components/core/spaceArt';
 import { startBgMotion } from '../../src/renderer/components/core/bgMotion';
 import '@shared/space-backdrops.css';
@@ -254,6 +254,8 @@ interface State {
   matchLook: boolean;
   matchPersonality: boolean;
   theme: ThemeId;
+  /** Dark, light or follow the phone (from the PC's look when matching it). */
+  themeMode: ThemeMode;
   /** Avatar size, glow and motion, steps 1–5 (like the PC). */
   avatarSize: number;
   avatarGlow: number;
@@ -460,6 +462,7 @@ const DEFAULTS: State = {
   matchLook: true,
   matchPersonality: true,
   theme: 'arc-cyan',
+  themeMode: 'dark',
   avatarSize: 3,
   avatarGlow: 3,
   avatarMotion: 3,
@@ -691,6 +694,8 @@ function lookFromPc(l: SyncFromPc['look']): Partial<State> {
     avatarGlow: step(l.glow, S.avatarGlow),
     avatarMotion: step(l.motion, S.avatarMotion),
     timeTint: typeof l.timeTint === 'boolean' ? l.timeTint : S.timeTint,
+    themeMode:
+      l.mode === 'light' || l.mode === 'system' || l.mode === 'dark' ? l.mode : S.themeMode,
   };
 }
 function applyFromPc(d: SyncFromPc): void {
@@ -4705,7 +4710,34 @@ function mountAvatar(canvas: HTMLCanvasElement, style: PhoneAvatar = S.avatar): 
 }
 let stopHeader: () => void = () => undefined;
 let stopWelcome: () => void = () => undefined;
+/** The whole theme, like the PC (before, only the accent followed it): backgrounds, panels,
+ *  lines, text and status colours, in dark or light. */
+function applyPalette(): void {
+  const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const c = themeColors(S.theme, S.themeMode, systemDark);
+  const root = document.documentElement.style;
+  const map: Array<[string, string]> = [
+    ['--bg', c['bg-void']],
+    ['--panel', c['bg-panel']],
+    ['--raised', c['bg-panel-raised']],
+    ['--line', c.line],
+    ['--ice', c.ice],
+    ['--text', c['text-primary']],
+    ['--muted', c['text-muted']],
+    ['--alert', c.alert],
+    ['--amber', c.amber],
+    ['--ok', c.ok],
+  ];
+  for (const [k, v] of map) root.setProperty(k, v);
+  document.documentElement.dataset['mode'] =
+    S.themeMode === 'system' ? (systemDark ? 'dark' : 'light') : S.themeMode;
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (S.themeMode === 'system') applyPalette();
+});
+
 function applyLook(): void {
+  applyPalette();
   document.documentElement.style.setProperty('--accent', accentNow());
   const k = AVATAR_STEPS.size[S.avatarSize - 1] ?? 1;
   document.documentElement.style.setProperty('--av-size', `${Math.round(190 * k)}px`);

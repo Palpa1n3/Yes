@@ -229,6 +229,18 @@ export function AppearanceTab() {
         </div>
       </Section>
       <Section title="Theme">
+        <Field label="Light or dark">
+          <Segmented
+            label="Light or dark"
+            value={s.themeMode}
+            onChange={(v) => void update({ themeMode: v })}
+            options={[
+              { value: 'dark', label: 'Dark' },
+              { value: 'light', label: 'Light' },
+              { value: 'system', label: 'Match Windows' },
+            ]}
+          />
+        </Field>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Theme">
           {(Object.keys(THEMES) as ThemeId[]).map((id) => {
             const t = THEMES[id];

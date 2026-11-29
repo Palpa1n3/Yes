@@ -296,6 +296,7 @@ export function makePhoneRoutes(
           glow: st.avatarGlow,
           motion: st.avatarMotion,
           timeTint: st.timeTint,
+          mode: st.themeMode,
         },
         personality: st.personality,
         voice: {

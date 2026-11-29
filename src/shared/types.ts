@@ -177,6 +177,8 @@ export interface Settings {
   personality: Personality;
   /* Appearance */
   theme: ThemeId;
+  /** Dark (Alton's usual look), light, or follow Windows. */
+  themeMode: import('./design-tokens').ThemeMode;
   scanlines: boolean;
   particles: boolean;
   reduceMotion: ReduceMotion;
@@ -395,6 +397,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarReminder: 10,
   personality: DEFAULT_PERSONALITY,
   theme: 'arc-cyan',
+  themeMode: 'dark',
   scanlines: false,
   particles: true,
   reduceMotion: 'system',

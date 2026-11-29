@@ -140,6 +140,7 @@ export function sanitizeSettings(raw: unknown): Settings {
       assistantName: name || d.assistantName,
     },
     theme: THEMES.includes(r['theme'] as ThemeId) ? (r['theme'] as ThemeId) : d.theme,
+    themeMode: r['themeMode'] === 'light' || r['themeMode'] === 'system' ? r['themeMode'] : 'dark',
     scanlines: bool('scanlines'),
     particles: bool('particles'),
     reduceMotion: MOTION.includes(r['reduceMotion'] as ReduceMotion)
