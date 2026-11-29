@@ -92,3 +92,19 @@ export function pickSpecialist(goal: string, named?: string): Specialist {
   for (const [re, id] of PICK) if (re.test(goal)) return SPECIALISTS[id];
   return SPECIALISTS.researcher;
 }
+
+/** A Notes title: "Shopping: …", without saying it twice when the goal already starts that way
+ *  ("Fact check: Fact-check: …"). */
+export function noteTitle(label: string, goal: string): string {
+  const g = goal.trim();
+  const colon = g.indexOf(':');
+  const lead =
+    colon > 0
+      ? g
+          .slice(0, colon)
+          .toLowerCase()
+          .replace(/[^a-z]/g, '')
+      : '';
+  const key = label.toLowerCase().replace(/[^a-z]/g, '');
+  return lead && lead === key ? `${label}: ${g.slice(colon + 1).trim()}` : `${label}: ${g}`;
+}

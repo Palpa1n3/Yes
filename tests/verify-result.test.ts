@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkHeader,
+  finalText,
   parseReview,
   reviewPrompt,
   ruleChecks,
@@ -70,6 +71,28 @@ describe('checking background results', () => {
     ).toBe('⚠ Checked by a second look: treat this with care.\n- Price is out of date.');
     expect(checkHeader({ confidence: 'medium', issues: [], reviewed: false })).toBe(
       "⚠ Checked by rules only: nothing specific looks wrong, but the key facts weren't confirmed.",
+    );
+  });
+});
+
+describe('the write-up is the final answer, not the notes on the way', () => {
+  it('keeps the text after the last search', () => {
+    expect(
+      finalText([
+        { type: 'text', text: "I'll start by searching several shops." },
+        { type: 'server_tool_use' },
+        { type: 'web_search_tool_result' },
+        { type: 'text', text: 'The snapshots are old, so I will fetch pages.' },
+        { type: 'server_tool_use' },
+        { type: 'web_fetch_tool_result' },
+        { type: 'text', text: '# Cheapest Switch OLED\n' },
+        { type: 'text', text: 'Argos: £279.' },
+      ]),
+    ).toBe('# Cheapest Switch OLED\nArgos: £279.');
+    expect(finalText([{ type: 'text', text: ' Just an answer. ' }])).toBe('Just an answer.');
+    // Nothing after the last search: fall back to all the text rather than nothing.
+    expect(finalText([{ type: 'text', text: 'Notes.' }, { type: 'server_tool_use' }])).toBe(
+      'Notes.',
     );
   });
 });

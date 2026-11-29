@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.25.0); don't edit by hand.
-384 source files, 77,990 lines, 163 test files.
+Written automatically by Alton from its own code (version 1.25.2); don't edit by hand.
+384 source files, 78,092 lines, 163 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -14,7 +14,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `desk.ts` | The desktop widget, the taskbar strip and the taskbar features (thumbnail toolbar, jump list, overlay badge, progress bar, live tray tooltip), all from one snapshot of what's go… | 600 | 2 | 1 |
 | `holo.ts` | Notifications in Alton's own holographic style: small glowing cards that slide in at the bottom-right of the desktop widget's screen, stack, and fade after a few seconds. | 109 | 7 | 1 |
 | `hotkey.ts` | Registers the show/hide shortcut. | 49 | 3 | 3 |
-| `index.ts` | — | 734 | 0 | 0 |
+| `index.ts` | — | 736 | 0 | 0 |
 | `ipc/agent.ts` | — | 560 | 1 | 0 |
 | `ipc/app.ts` | — | 97 | 1 | 0 |
 | `ipc/approval.ts` | A generic Approve / Deny card for risky steps that aren't ordinary actions (moving files, posting to Discord…). | 33 | 1 | 0 |
@@ -44,7 +44,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `ipc/settings.ts` | — | 12 | 1 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1010 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1024 | 1 | 0 |
 | `ipc/updates.ts` | Checks GitHub Releases (repo set in electron-builder.yml), downloads in the background, installs when ARC restarts. | 119 | 1 | 0 |
 | `ipc/voice.ts` | — | 133 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -91,7 +91,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `services/notes-store.ts` | userData/notes.json: lists, quick notes and memories. | 526 | 6 | 3 |
 | `services/offsite-backup.ts` | Encrypted backups to a separate place (safety gate 5): another drive, a USB stick or a synced folder the user chooses. | 310 | 1 | 1 |
 | `services/ollama-provider.ts` | Offline AI: a language model running on this PC through Ollama (ollama.com). | 95 | 1 | 1 |
-| `services/openrgb.ts` | PC lighting through OpenRGB's SDK server (OpenRGB › SDK Server › Start server; it listens on 127.0.0.1:6742). | 467 | 1 | 1 |
+| `services/openrgb.ts` | PC lighting through OpenRGB's SDK server (OpenRGB › SDK Server › Start server; it listens on 127.0.0.1:6742). | 520 | 1 | 1 |
 | `services/os-launch.ts` | Real OS bindings for the executor (Electron main process). | 80 | 1 | 0 |
 | `services/perf-tracker.ts` | Records Alton's own performance per version (userData/perf.json; shared/perf.ts) and says when a version is clearly slower than the one before. | 80 | 2 | 4 |
 | `services/phone-messages.ts` | Phone messages on the PC: the phone sends each new message here (POST /api/phone-messages). | 170 | 5 | 3 |
@@ -204,7 +204,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `components/settings/EmailSection.tsx` | Any email account over IMAP (read-only, stored encrypted). | 119 | 1 | 1 |
 | `components/settings/GamingTab.tsx` | — | 277 | 1 | 1 |
 | `components/settings/HotkeyRecorder.tsx` | Display form: "CommandOrControl+Space" → "Ctrl + Space". | 104 | 1 | 2 |
-| `components/settings/OtherTabs.tsx` | Screen, clipboard and health awareness; initiative, learning and Agent Mode. | 1216 | 1 | 1 |
+| `components/settings/OtherTabs.tsx` | Screen, clipboard and health awareness; initiative, learning and Agent Mode. | 1217 | 1 | 1 |
 | `components/settings/PersonalityTab.tsx` | — | 219 | 1 | 1 |
 | `components/settings/PhoneMsgsSection.tsx` | Settings › Connections › Phone messages: reading the phone's messages aloud on the PC. | 63 | 1 | 1 |
 | `components/settings/PrivacyTab.tsx` | Privacy & permissions: everything Alton can see or do, in one place, plus what it did. | 647 | 2 | 1 |
@@ -374,7 +374,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `skills.ts` | Plugin / skill contract. | 29 | 1 | 1 |
 | `sleep.ts` | Sleep planner for shift work: when to wind down and be in bed before a shift's alarm, a nap before night shifts, and short gaps between shifts (UK rules give 11 hours' rest). | 134 | 2 | 3 |
 | `smartthings.ts` | Smart home through Samsung SmartThings (api.smartthings.com, a personal access token). | 287 | 3 | 20 |
-| `specialists.ts` | Specialised agents (Phase 4, item 7): each background task is done by a specialist suited to it, chosen from what was asked (or named). | 95 | 2 | 4 |
+| `specialists.ts` | Specialised agents (Phase 4, item 7): each background task is done by a specialist suited to it, chosen from what was asked (or named). | 111 | 2 | 4 |
 | `spending.ts` | Spending from bank-app notifications ("You spent £4.20 at Tesco"). | 132 | 3 | 2 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 189 | 4 | 21 |
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 179 | 3 | 21 |
@@ -383,7 +383,7 @@ Written automatically by Alton from its own code (version 1.25.0); don't edit by
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
 | `updates.ts` | Automatic updates from the GitHub Releases of the ARC repo. | 24 | 3 | 20 |
 | `usage.ts` | Claude spending: what each request cost, from the token counts Anthropic returns. | 210 | 11 | 50 |
-| `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 93 | 3 | 4 |
+| `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 109 | 3 | 4 |
 | `verify.ts` | Checking a change after making it: what was asked for against what the PC reports now. | 36 | 2 | 3 |
 | `vocab.ts` | Helping speech recognition with your voice: a vocabulary hint for Whisper (your words and app names), corrections learnt from voice training ("necklion" → "Lunar Client"), and a… | 163 | 5 | 73 |
 | `voice-style.ts` | Dynamic voice expression (Phase 5, item 3): how Alton's voice sounds for each reply. | 77 | 2 | 9 |

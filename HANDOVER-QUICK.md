@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.25.1, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.25.2, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.25.2** Phase 6.1 done (integration testing in the test copy, with Claude). Fixes: openrgb
+  `parseController` keeps vendor/description (name fallback), `modeColors`, `zonesUnsized`;
+  `setColor` returns 'leds' | 'static' | false (Static-mode colour for 0-LED devices);
+  `finalText` (verify-result.ts) keeps only text after the last web tool; second-look failures
+  are logged; reviewer lists only problems; `noteTitle` (specialists.ts). Test helpers live in
+  the scratchpad (cdp.mjs, ask.mjs, deny.mjs). Next: 6.2 desktop/mobile sync testing.
 - **1.25.1** Phase 6 started: test copy = `electron . --user-data-dir=<dir>
 --remote-debugging-port=9223` (isolated; own single-instance lock), driven via CDP
   (scratchpad cdp.mjs: eval / shot). Fixes: initiative Field `stacked`; health check uses

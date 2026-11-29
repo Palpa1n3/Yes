@@ -3,6 +3,29 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.25.2: more fixes from real testing
+
+With your test key in the test copy, I tried every new Claude feature from Phases 3 to 5 for real.
+Almost everything worked first time. These are the problems it found, all fixed:
+
+- **PC lights:**
+  - OpenRGB now reports your motherboard with no name and 0 LEDs (its light strips are set to
+    0 LEDs in OpenRGB until you set how many are connected).
+  - Alton now uses the device's description as its name.
+  - A colour now goes through the device's own Static mode when it has no LEDs, instead of
+    silently doing nothing.
+  - If neither works, it tells you exactly what to change in OpenRGB.
+  - Effects like rainbow already worked.
+- **Background research results** started with the AI's own running notes ("I'll start by
+  searching…") run together. Now only the actual answer is saved.
+- **The quick second look** listed things that checked out as "worth checking". It now lists only
+  real problems.
+- **Notes titles** said the job twice ("Fact check: Fact-check: …"). Now once.
+- If the second look ever fails, Alton now notes why in its log, instead of failing silently.
+
+**Worth knowing:** to let Alton set a single colour on your lights properly, open OpenRGB, select
+the motherboard, press **Resize** on its addressable zone and enter how many LEDs are connected.
+
 ## 1.25.1: fixes from testing a separate copy
 
 Phase 6 (final stability) has started. I'm running a separate test copy of Alton, with its own

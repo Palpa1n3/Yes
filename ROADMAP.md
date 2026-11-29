@@ -416,16 +416,16 @@ meanwhile. PIN authentication stays; no biometrics.
 
 ## Phase 6: Final stability and version 1.0
 
-- 🔶 Full integration testing. **1.25.1 (started 29 Nov 2026):** a separate test copy of the
-  built app runs alongside the owner's Alton with its own data folder (`electron .
---user-data-dir=<scratch> --remote-debugging-port=9223`, localhost only) and is driven through
-  the DevTools protocol (a small script calls `window.arc` and takes screenshots). Passed: all 34
-  read-only functions across every part of the app; settings round trip (initiative level, junk
-  rejected, saved to disk); chat through window → main → offline model; the start-up health check
-  ran clean. Fixed: the initiative control squeezed its settings row (now stacked); the health
-  check used Electron's deprecated sync encryption check (now async: if Electron removed it,
-  every start would have failed the check and could have rolled back a good version). Still to
-  do: the Claude-dependent features (needs a key in the test copy).
+- ✅ Full integration testing. **1.25.1–1.25.2 (29 Nov 2026):** a separate test copy of the
+  built app (own data folder, `electron . --user-data-dir=<scratch> --remote-debugging-port=9223`,
+  localhost only) driven through the DevTools protocol, with the owner's test key and a $3 cap.
+  Passed in the real app: every read-only function (34), settings, chat, the health check, and
+  with Claude: personality and late-night tone, self-diagnosis, code analysis, roadmap, docs
+  check, a shopping and a fact-check background job (specialist, checked, in Notes), lights
+  (read-only), no quips when frustrated, play when joking, disagreement, learned workflows,
+  speed figures, the self-test (859/859), and the code-change safety chain (made the copy and
+  edit, stopped at the Approve card, Deny honoured, apply refused, real project untouched,
+  copy discarded). Fixed: see 1.25.1 and 1.25.2 in WHATS-NEW.md.
 - ⬜ Desktop and mobile synchronization testing.
 - ⬜ Performance optimization.
 - ⬜ Security auditing.

@@ -35,7 +35,7 @@ export function reviewPrompt(goal: string, text: string): string {
 
 Spot-check the 2 or 3 most important facts with a quick web search (numbers, prices, dates, names, claims that something is the best/latest). Then answer with ONLY a JSON object, no other text:
 {"confidence": "high" | "medium" | "low", "issues": ["short, specific things that look wrong, unsupported or out of date"]}
-Use "high" when the key facts check out, "medium" when some couldn't be confirmed, "low" when something important is wrong. An empty list is fine.
+Use "high" when the key facts check out, "medium" when some couldn't be confirmed, "low" when something important is wrong. Put ONLY problems in "issues" (wrong, unsupported or out of date), never things that checked out; an empty list is fine.
 
 The write-up:
 ${text.slice(0, 12_000)}`;
@@ -89,4 +89,20 @@ export function checkHeader(c: ResultCheck): string {
         ? `⚠ ${how}: mostly fine, worth checking:`
         : `✓ ${how}: fine, small points:`;
   return [head, ...c.issues.map((i) => `- ${i}`)].join('\n');
+}
+
+/** The answer in a reply that used web tools: the text after the last search or page fetch (what
+ *  came before is Claude's notes on the way). All the text when there were no tool calls. */
+export function finalText(content: Array<{ type: string; text?: string }>): string {
+  const tool = /server_tool_use|web_search_tool_result|web_fetch_tool_result/;
+  let last = -1;
+  content.forEach((b, i) => {
+    if (tool.test(b.type)) last = i;
+  });
+  const after = content.slice(last + 1).filter((b) => b.type === 'text' && b.text);
+  const pick = after.length ? after : content.filter((b) => b.type === 'text' && b.text);
+  return pick
+    .map((b) => b.text ?? '')
+    .join('')
+    .trim();
 }

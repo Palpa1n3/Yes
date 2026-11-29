@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIALISTS, pickSpecialist } from '@shared/specialists';
+import { SPECIALISTS, noteTitle, pickSpecialist } from '@shared/specialists';
 
 describe('specialised background agents', () => {
   it('picks the specialist from the wording', () => {
@@ -32,5 +32,16 @@ describe('specialised background agents', () => {
     expect(SPECIALISTS.planner.prompt('a trip')).toMatch(/Don't book anything/);
     expect(SPECIALISTS.writer.about).toMatch(/Never sends anything/);
     for (const s of Object.values(SPECIALISTS)) expect(s.prompt('GOAL')).toContain('GOAL');
+  });
+});
+
+describe('Notes titles', () => {
+  it('names the specialist once', () => {
+    expect(noteTitle('Fact check', 'Fact-check: Is the Great Wall visible from space?')).toBe(
+      'Fact check: Is the Great Wall visible from space?',
+    );
+    expect(noteTitle('Shopping', 'cheapest Switch OLED')).toBe('Shopping: cheapest Switch OLED');
+    expect(noteTitle('Plan', 'Plan: a weekend in Cardiff')).toBe('Plan: a weekend in Cardiff');
+    expect(noteTitle('Plan', 'Planning: a trip')).toBe('Plan: Planning: a trip');
   });
 });

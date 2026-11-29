@@ -5,9 +5,10 @@ import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
-import { pickSpecialist, type Specialist } from '@shared/specialists';
+import { noteTitle, pickSpecialist, type Specialist } from '@shared/specialists';
 import {
   checkHeader,
+  finalText,
   parseReview,
   reviewPrompt,
   ruleChecks,
@@ -175,7 +176,8 @@ export function registerToolbox(
         );
         p.step(ctx.usage.record(model, m.usage, 'research'));
         msgs.push({ role: 'assistant', content: m.content });
-        text = m.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+        // The write-up itself: what Claude wrote after its last search (not its notes on the way).
+        text = finalText(m.content);
         const more = m.stop_reason === 'pause_turn';
         p.checkpoint({ msgs, text, round: more ? i + 1 : -1 });
         if (!more) break;
@@ -198,12 +200,24 @@ export function registerToolbox(
             { signal: p.signal },
           );
           p.step(ctx.usage.record(reviewModel, r.usage, 'research'));
-          check = parseReview(
-            r.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join(''),
-            rules,
+          const answer = finalText(r.content);
+          check = parseReview(answer, rules);
+          if (!check.reviewed)
+            ctx.errors.add(
+              'warn',
+              'research',
+              `The second look gave no verdict (${r.stop_reason}): ${answer.slice(0, 200) || '(no text)'}`,
+            );
+        } catch (err) {
+          // The second look failing doesn't lose the result (rules only), but say why.
+          ctx.errors.add(
+            'warn',
+            'research',
+            `The second look failed: ${err instanceof Error ? err.message : String(err)}`.slice(
+              0,
+              400,
+            ),
           );
-        } catch {
-          /* the second look failing doesn't lose the result: rules only */
         }
       if (p.signal.aborted) return text;
       p.checked(check);
@@ -219,7 +233,7 @@ export function registerToolbox(
         }),
       );
       d.notes.addNote(
-        `${sp.label}: ${topic}\n${sp.web ? checkHeader(check) : 'Draft: written for you to check and send yourself.'}\n\n${text}`.slice(
+        `${noteTitle(sp.label, topic)}\n${sp.web ? checkHeader(check) : 'Draft: written for you to check and send yourself.'}\n\n${text}`.slice(
           0,
           8000,
         ),

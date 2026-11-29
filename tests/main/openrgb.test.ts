@@ -206,3 +206,79 @@ describe('PC lights through OpenRGB', () => {
     });
   });
 });
+
+/** What this PC's board reports now: no name (only a description), an addressable zone sized 0,
+ *  and a Static mode that carries one colour. */
+function unsizedBoard(): Buffer {
+  const mode = (m: string, i: number, colours: number): Buffer =>
+    Buffer.concat([
+      str(m),
+      i32(i),
+      ...[0, 0, 0, 0, 100, colours, colours, 0, 100, 0, 1].map(u32),
+      u16(colours),
+      Buffer.alloc(colours * 4, 0x11),
+    ]);
+  const body = Buffer.concat([
+    i32(0),
+    str(''),
+    str('ASUS'),
+    str('ASUS Aura USB Mainboard Device'),
+    str('1.0'),
+    str(''),
+    str('HID'),
+    u16(3),
+    i32(0),
+    mode('Direct', 0, 0),
+    mode('Off', 1, 0),
+    mode('Static', 2, 1),
+    u16(1),
+    str('Addressable 1'),
+    i32(1),
+    u32(0),
+    u32(120),
+    u32(0),
+    u16(0),
+    u16(0),
+    u16(0),
+  ]);
+  return Buffer.concat([u32(body.length + 4), body]);
+}
+
+describe('a board OpenRGB shows with no LEDs', () => {
+  it('uses the description when there is no name, and notices the unsized zone', () => {
+    const d = parseController(unsizedBoard(), 0, 3);
+    expect(d).toMatchObject({
+      name: 'ASUS Aura USB Mainboard Device',
+      leds: 0,
+      zonesUnsized: true,
+      modeColors: [0, 0, 1],
+    });
+  });
+
+  it('sets a colour through its Static mode instead of nothing happening', () => {
+    const d = parseController(unsizedBoard(), 0, 3);
+    const sent: Buffer[] = [];
+    const client = new OpenRgbClient();
+    (client as unknown as { send: (id: number, dev: number, data: Buffer) => void }).send = (
+      id,
+      _dev,
+      data,
+    ) => {
+      if (id === 1101) sent.push(data);
+    };
+    expect(client.setColor(d, { r: 0x80, g: 0, b: 0xff })).toBe('static');
+    expect(sent).toHaveLength(1);
+    const body = sent[0]!;
+    expect(body.readInt32LE(4)).toBe(2); // the Static mode
+    expect([...body.subarray(body.length - 4)]).toEqual([0x80, 0, 0xff, 0]);
+    // A device with neither LEDs nor a colourable Static mode: false, nothing sent.
+    const bare = {
+      ...d,
+      modes: ['Direct', 'Off'],
+      modeColors: [0, 0],
+      rawModes: d.rawModes.slice(0, 2),
+    };
+    expect(client.setColor(bare, { r: 1, g: 2, b: 3 })).toBe(false);
+    expect(sent).toHaveLength(1);
+  });
+});

@@ -84,15 +84,22 @@ export type Controller = LightDevice & {
   /** Each mode exactly as the server described it (sent back to switch to it). */
   rawModes: Buffer[];
   activeMode: number;
+  /** How many colours each mode carries (a Static mode's colour can be set this way). */
+  modeColors: number[];
+  /** Its light zones are sized 0 in OpenRGB (addressable headers start that way). */
+  zonesUnsized: boolean;
 };
 
 export function parseController(buf: Buffer, index: number, proto = PROTOCOL): Controller {
   const r = new Reader(buf);
   r.u32(); // data size
   const type = r.i32();
-  const name = r.str();
-  if (proto >= 1) r.str(); // vendor
-  r.str(); // description
+  const rawName = r.str();
+  const vendor = proto >= 1 ? r.str() : '';
+  const description = r.str();
+  // Some devices come through with no name: their description says what they are.
+  const name =
+    rawName.trim() || description.trim() || vendor.trim() || DEVICE_TYPES[type] || 'Light';
   r.str(); // version
   r.str(); // serial
   r.str(); // location
@@ -100,6 +107,7 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
   const activeMode = r.i32();
   const modes: string[] = [];
   const rawModes: Buffer[] = [];
+  const modeColors: number[] = [];
   for (let i = 0; i < numModes; i++) {
     const start = r.off;
     modes.push(r.str());
@@ -117,16 +125,20 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
     if (proto >= 3) r.u32(); // brightness
     r.u32(); // direction
     r.u32(); // color mode
-    r.skip(r.u16() * 4); // colours
+    const nColors = r.u16();
+    r.skip(nColors * 4); // colours (the last thing in a mode)
+    modeColors.push(nColors);
     rawModes.push(Buffer.from(buf.subarray(start, r.off)));
   }
   const numZones = r.u16();
+  let zonesUnsized = false;
   for (let i = 0; i < numZones; i++) {
     r.str(); // name
     r.i32(); // type
     r.u32(); // leds min
-    r.u32(); // leds max
-    r.u32(); // leds count
+    const ledsMax = r.u32();
+    const ledsCount = r.u32();
+    if (ledsCount === 0 && ledsMax > 0) zonesUnsized = true;
     r.skip(r.u16()); // matrix (its byte length, height and width included)
     if (proto >= 4) {
       const segs = r.u16();
@@ -147,6 +159,8 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
     modes,
     rawModes,
     activeMode,
+    modeColors,
+    zonesUnsized,
   };
 }
 
@@ -274,8 +288,32 @@ export class OpenRgbClient {
     return out;
   }
 
+  /** A device to one colour: every LED directly, or (when OpenRGB shows it with no LEDs, like an
+   *  unsized addressable header) its own Static mode with that colour. Says how, or false if
+   *  neither is possible. */
+  setColor(d: Controller, c: Rgb): 'leds' | 'static' | false {
+    if (d.leds > 0) {
+      this.setLeds(d, c);
+      return 'leds';
+    }
+    const s = d.modes.findIndex((m, i) => /^static$/i.test(m) && (d.modeColors[i] ?? 0) > 0);
+    const raw = d.rawModes[s];
+    const n = d.modeColors[s] ?? 0;
+    if (s < 0 || !raw || !n) return false;
+    const copy = Buffer.from(raw);
+    for (let k = 0; k < n; k++) {
+      const at = copy.length - (n - k) * 4;
+      copy[at] = c.r;
+      copy[at + 1] = c.g;
+      copy[at + 2] = c.b;
+      copy[at + 3] = 0;
+    }
+    this.sendMode(d.index, s, copy);
+    return 'static';
+  }
+
   /** Every LED of a device to one colour (switches it to its direct/custom mode first). */
-  setColor(d: LightDevice, c: Rgb): void {
+  private setLeds(d: LightDevice, c: Rgb): void {
     this.send(P.CUSTOM_MODE, d.index);
     const n = Math.min(d.leds, 0xffff);
     const body = Buffer.alloc(4 + 2 + n * 4);
@@ -292,12 +330,15 @@ export class OpenRgbClient {
   /** Switch a device to one of its own modes (effects), with the settings it already has. */
   setMode(d: Controller, mode: number): void {
     const raw = d.rawModes[mode];
-    if (!raw) return;
+    if (raw) this.sendMode(d.index, mode, raw);
+  }
+
+  private sendMode(device: number, mode: number, raw: Buffer): void {
     const body = Buffer.alloc(8 + raw.length);
     body.writeUInt32LE(body.length, 0);
     body.writeInt32LE(mode, 4);
     raw.copy(body, 8);
-    this.send(P.UPDATE_MODE, d.index, body);
+    this.send(P.UPDATE_MODE, device, body);
   }
 
   async profiles(): Promise<string[]> {
@@ -391,6 +432,8 @@ export class PcLights {
       let color = this.last?.color ?? { r: 255, g: 255, b: 255 };
       let brightness = this.last?.brightness ?? 100;
       let said = '';
+      /** Devices that took no colour (no LEDs and no Static mode to use instead). */
+      const cantColour: typeof devs = [];
       if (action === 'off') {
         for (const d of devs) {
           const off = d.modes.findIndex((m) => m.toLowerCase() === 'off');
@@ -435,8 +478,13 @@ export class PcLights {
         }
         if (typeof o.brightness === 'number') brightness = Math.max(1, Math.min(100, o.brightness));
         else if (action === 'on' && brightness < 5) brightness = 100;
-        for (const d of devs) c.setColor(d, atBrightness(color, brightness));
+        for (const d of devs)
+          if (c.setColor(d, atBrightness(color, brightness)) === false) cantColour.push(d);
         this.last = { color, brightness };
+        if (cantColour.length === devs.length)
+          return {
+            error: `${cantColour.map((d) => d.name).join(', ')} can't take a single colour from Alton: OpenRGB shows ${cantColour.length === 1 ? 'it' : 'them'} with no LEDs. In OpenRGB, select ${cantColour.length === 1 ? 'it' : 'each one'}, press Resize on its zones and enter how many LEDs are connected. Effects (rainbow, breathing…) work meanwhile.`,
+          };
       }
       // Give the server a moment to send the updates before the connection closes.
       await new Promise((r) => setTimeout(r, 150));
@@ -452,6 +500,11 @@ export class PcLights {
         ...(rivals.length
           ? {
               note: `${rivals.join(' and ')} ${rivals.length === 1 ? 'is' : 'are'} also running and may change some lights back. If that happens, turn off its lighting control (or close it).`,
+            }
+          : {}),
+        ...(cantColour.length
+          ? {
+              notColoured: `${cantColour.map((d) => d.name).join(', ')}: OpenRGB shows no LEDs, so ${cantColour.length === 1 ? 'it' : 'they'} kept ${cantColour.length === 1 ? 'its' : 'their'} colour (resize the zones in OpenRGB).`,
             }
           : {}),
       };
