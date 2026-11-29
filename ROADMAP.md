@@ -454,3 +454,21 @@ meanwhile. PIN authentication stays; no biometrics.
   lights back). On this PC OpenRGB currently sees the ASUS TUF B850 motherboard; the RAM, SSD,
   mouse and other lights are under Armoury Crate and Synapse. Tests: tests/lights.test.ts,
   tests/main/openrgb.test.ts (a fake OpenRGB server).
+- ✅ Lights tab and Alton priority (asked 29 Nov 2026: "I couldn't get the light options to work").
+  **1.26.0:** the cause was ASUS's own lighting software (the Aura `LightingService` and
+  `AacAmbientLighting.exe`) re-applying its lighting over what Alton set through OpenRGB. New
+  Lights tab (`LightsTab.tsx`, IPC `lights.status/act/priority`, `ipc/lights.ts`): devices with
+  LED counts and a hint when zones have no LED count, on/off, colour presets and any colour,
+  brightness, the board's own effects. "Give Alton priority" (`services/light-priority.ts`):
+  one Windows admin prompt stops the Aura lighting service and sets it to start by hand, and
+  closes the ambient app; fan control and Armoury Crate's main service are never touched.
+  "Hand back" restores the saved start mode and starts it. Alton remembers the last lighting
+  (`lightsLast`) and puts it back after start-up and sleep; with priority it checks every
+  minute (`stillApplied`). pc_lights gained "priority" and "hand_back". Tests:
+  tests/lights-tab.test.ts, tests/main/light-priority.test.ts.
+- ⬜ Task Manager: find and fix apps missing from the Tasks tab (tray-only, no window, Store apps,
+  run as administrator, multi-process apps grouped wrongly); compare with Windows Task Manager.
+- ⬜ Alton's own hardware control page (original design and name): check what this PC supports
+  first (ASUS TUF B850 board, AMD Ryzen 7 7800X3D), then only supported controls: performance/fan
+  modes, fan speeds and temperatures, power plan, lighting; risky things ask first and reset
+  easily. Report what the hardware can't do.

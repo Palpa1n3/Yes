@@ -302,6 +302,12 @@ export interface Settings {
   agentTaskLimit: number;
   /** Where the phone-only app lives (GitHub Pages). */
   phoneAppUrl: string;
+  /** The PC lighting Alton keeps (re-applied after start-up and sleep). */
+  lightsLast: import('./lights').LightSetting | null;
+  /** Alton has priority over the lights: ASUS's lighting service is paused while this is on. */
+  lightsPriority: boolean;
+  /** How ASUS's lighting service started before Alton paused it (put back on hand-back). */
+  lightsAsusStart: import('./lights').StartMode;
   /** Phone companion: serve a web app on the home network (pair with a code). */
   phoneAccess: boolean;
   /** Also allow unencrypted connections over the home Wi-Fi (plain http://192.168…). Off: only
@@ -451,6 +457,9 @@ export const DEFAULT_SETTINGS: Settings = {
   phoneAccess: false,
   phonePlainLan: false,
   phoneAppUrl: 'https://palpa1n3.github.io/Yes/',
+  lightsLast: null,
+  lightsPriority: false,
+  lightsAsusStart: 'auto',
   monthlyBudget: 0,
   budgetAction: 'pause-background',
   agentTaskLimit: 1.3,

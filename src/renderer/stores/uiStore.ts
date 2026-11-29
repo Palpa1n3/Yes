@@ -12,6 +12,7 @@ export const TAB_IDS = [
   'routines',
   'mods',
   'minecraft',
+  'lights',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 

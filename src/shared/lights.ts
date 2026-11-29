@@ -128,3 +128,218 @@ export function matchDevices<T extends LightDevice>(devices: T[], query = ''): T
     return words.some((w) => hay.includes(w));
   });
 }
+
+/* ── The Lights tab: what Alton keeps applying, and other lighting apps ─────────────────── */
+
+/** The lighting Alton re-applies (after start-up, after sleep, and while it has priority). */
+export interface LightSetting {
+  action: 'color' | 'effect' | 'off';
+  /** #rrggbb, for 'color'. */
+  color?: string;
+  /** 1–100, for 'color'. */
+  brightness?: number;
+  /** The device's own effect name, for 'effect'. */
+  effect?: string;
+  /** Which lights ('' = all). */
+  device?: string;
+  at: number;
+}
+
+const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
+
+/** A stored setting, checked (null if it isn't one). */
+export function sanitizeLightSetting(raw: unknown): LightSetting | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const device = str(o.device, 60);
+  const at = typeof o.at === 'number' && o.at > 0 ? o.at : Date.now();
+  if (o.action === 'off') return { action: 'off', device, at };
+  if (o.action === 'effect') {
+    const effect = str(o.effect, 40).trim();
+    return effect ? { action: 'effect', effect, device, at } : null;
+  }
+  if (o.action === 'color') {
+    const c = parseColor(str(o.color, 20));
+    if (!c) return null;
+    const b = typeof o.brightness === 'number' ? o.brightness : 100;
+    return {
+      action: 'color',
+      color: toHex(c),
+      brightness: Math.max(1, Math.min(100, Math.round(b))),
+      device,
+      at,
+    };
+  }
+  return null;
+}
+
+/** What to remember after a successful pc_lights command (null: nothing to remember). */
+export function settingFromCommand(
+  args: Record<string, unknown>,
+  last: LightSetting | null,
+  now = Date.now(),
+): LightSetting | null {
+  const device = str(args.device, 60);
+  switch (args.action) {
+    case 'off':
+      return { action: 'off', device, at: now };
+    case 'effect':
+      return sanitizeLightSetting({
+        action: 'effect',
+        effect: args.effect ?? 'rainbow',
+        device,
+        at: now,
+      });
+    case 'color':
+      return sanitizeLightSetting({
+        action: 'color',
+        color: args.color,
+        brightness:
+          typeof args.brightness === 'number' ? args.brightness : (last?.brightness ?? 100),
+        device,
+        at: now,
+      });
+    case 'brightness':
+    case 'on':
+      // A brightness change keeps the colour; plain "on" goes back to the remembered colour.
+      if (typeof args.brightness === 'number' || last?.action === 'color')
+        return sanitizeLightSetting({
+          action: 'color',
+          color: last?.action === 'color' ? last.color : '#ffffff',
+          brightness:
+            typeof args.brightness === 'number' ? args.brightness : (last?.brightness ?? 100),
+          device,
+          at: now,
+        });
+      return null;
+    default:
+      return null;
+  }
+}
+
+/** The pc_lights command that puts a remembered setting back. */
+export function commandFor(s: LightSetting): Record<string, unknown> {
+  if (s.action === 'off') return { action: 'off', device: s.device ?? '' };
+  if (s.action === 'effect') return { action: 'effect', effect: s.effect, device: s.device ?? '' };
+  return { action: 'color', color: s.color, brightness: s.brightness, device: s.device ?? '' };
+}
+
+/** In plain words ("Purple at 60%", "Rainbow", "Off"). */
+export function describeLightSetting(s: LightSetting | null): string {
+  if (!s) return 'Nothing yet';
+  const where = s.device ? ` (${s.device})` : '';
+  if (s.action === 'off') return `Off${where}`;
+  if (s.action === 'effect') return `${s.effect ?? 'Effect'}${where}`;
+  const name = Object.entries(NAMED).find(([, hex]) => `#${hex}` === s.color)?.[0];
+  return `${name ? name[0]?.toUpperCase() + name.slice(1) : s.color} at ${s.brightness ?? 100}%${where}`;
+}
+
+/** Other lighting software that takes the lights back. Only ASUS's lighting parts can be paused
+ *  by Alton (never its fan control or the main Armoury Crate service); the rest: close them. */
+export const RIVAL_LIGHTING: Array<{ name: string; processes: string[]; pausable?: boolean }> = [
+  { name: 'ASUS Aura lighting service', processes: ['lightingservice.exe'], pausable: true },
+  { name: 'ASUS ambient lighting', processes: ['aacambientlighting.exe'], pausable: true },
+  { name: 'Corsair iCUE', processes: ['icue.exe'] },
+  { name: 'SignalRGB', processes: ['signalrgb.exe'] },
+  { name: 'MSI Mystic Light', processes: ['mysticlight.exe', 'ledkeeper2.exe'] },
+  { name: 'Razer Chroma', processes: ['razerchromasdkserver.exe', 'rzchromasdkservice.exe'] },
+];
+
+/** Rival lighting apps among running process names (any case). */
+export function findRivals(processNames: Iterable<string>): typeof RIVAL_LIGHTING {
+  const running = new Set([...processNames].map((n) => n.trim().toLowerCase()));
+  return RIVAL_LIGHTING.filter((r) => r.processes.some((p) => running.has(p)));
+}
+
+/** Process names from `tasklist /fo csv /nh`. */
+export function tasklistNames(out: string): string[] {
+  return out
+    .split(/\r?\n/)
+    .map((l) => /^"([^"]+)"/.exec(l)?.[1] ?? '')
+    .filter(Boolean);
+}
+
+export type ServiceState = 'running' | 'stopped' | 'missing';
+export type StartMode = 'auto' | 'manual' | 'disabled' | 'unknown';
+
+/** `sc query <name>` → running / stopped / missing. */
+export function parseScQuery(out: string): ServiceState {
+  if (/1060|does not exist/i.test(out)) return 'missing';
+  const m = /STATE\s*:\s*\d+\s+(\w+)/i.exec(out);
+  if (!m) return 'missing';
+  return /^RUNNING|START_PENDING$/i.test(m[1] ?? '') ? 'running' : 'stopped';
+}
+
+/** `sc qc <name>` → how it starts. */
+export function parseScQc(out: string): StartMode {
+  const m = /START_TYPE\s*:\s*\d+\s+(\w+)/i.exec(out);
+  const t = (m?.[1] ?? '').toUpperCase();
+  if (t === 'AUTO_START') return 'auto';
+  if (t === 'DEMAND_START') return 'manual';
+  if (t === 'DISABLED') return 'disabled';
+  return 'unknown';
+}
+
+/** Set-Service's name for a start mode (what to put back). */
+export const startupTypeFor = (m: StartMode): 'Automatic' | 'Manual' | 'Disabled' =>
+  m === 'manual' ? 'Manual' : m === 'disabled' ? 'Disabled' : 'Automatic';
+
+export interface PriorityStatus {
+  /** Alton has priority (as set by the user). */
+  on: boolean;
+  asusService: ServiceState;
+  asusStart: StartMode;
+  ambientRunning: boolean;
+  /** Other lighting apps running (names), not counting ASUS's two pausable ones. */
+  others: string[];
+}
+
+export interface LightsStatus {
+  /** OpenRGB's SDK server answered. */
+  connected: boolean;
+  error?: string;
+  devices: Array<{
+    name: string;
+    type: string;
+    leds: number;
+    modes: string[];
+    active: string;
+    unsized: boolean;
+  }>;
+  last: LightSetting | null;
+  priority: PriorityStatus;
+}
+
+/** A Lights tab action's outcome. */
+export interface LightsResult {
+  ok: boolean;
+  message: string;
+  /** Extra advice (another lighting app running, zones without LEDs). */
+  note?: string;
+}
+
+/** A pc_lights tool result → ok / message / note. */
+export function lightsResult(r: unknown): LightsResult {
+  const o = r && typeof r === 'object' ? (r as Record<string, unknown>) : {};
+  if (typeof o.error === 'string') return { ok: false, message: o.error };
+  const note = [o.note, o.notColoured].filter((x): x is string => typeof x === 'string').join(' ');
+  return {
+    ok: true,
+    message: typeof o.result === 'string' ? o.result : 'Done.',
+    ...(note ? { note } : {}),
+  };
+}
+
+/** Whether the devices still show the remembered lighting (by their active effect). */
+export function stillApplied(
+  s: LightSetting,
+  devices: Array<{ name: string; type: string; active: string; modes: string[] }>,
+): boolean {
+  const want = (s.effect ?? '').toLowerCase();
+  return devices.every((d) => {
+    const a = d.active.toLowerCase();
+    if (s.action === 'off') return a === 'off' || !d.modes.some((m) => m.toLowerCase() === 'off');
+    if (s.action === 'effect') return a.includes(want) || want.includes(a);
+    return a === 'direct' || a === 'static' || a === 'custom';
+  });
+}

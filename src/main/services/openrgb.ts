@@ -386,6 +386,50 @@ export class PcLights {
     };
   }
 
+  /** For the Lights tab: the devices with their effects and LED counts. */
+  async status(): Promise<{
+    connected: boolean;
+    error?: string;
+    devices: Array<{
+      name: string;
+      type: string;
+      leds: number;
+      modes: string[];
+      active: string;
+      /** Some zones have no LED count set in OpenRGB (single colours can't reach them). */
+      unsized: boolean;
+    }>;
+  }> {
+    const c = this.d.client?.() ?? new OpenRgbClient();
+    try {
+      await c.connect();
+    } catch {
+      return { connected: false, error: this.notRunning().error, devices: [] };
+    }
+    try {
+      const all = await c.devices();
+      return {
+        connected: true,
+        devices: all.map((d) => ({
+          name: d.name,
+          type: d.type,
+          leds: d.leds,
+          modes: d.modes,
+          active: d.modes[d.activeMode] ?? '',
+          unsized: d.zonesUnsized,
+        })),
+      };
+    } catch (err) {
+      return {
+        connected: false,
+        error: `OpenRGB didn't answer: ${err instanceof Error ? err.message : String(err)}`,
+        devices: [],
+      };
+    } finally {
+      c.close();
+    }
+  }
+
   async tool(raw: unknown): Promise<unknown> {
     const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
     const action = typeof o.action === 'string' ? o.action : 'devices';

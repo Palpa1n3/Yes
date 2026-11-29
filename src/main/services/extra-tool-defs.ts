@@ -180,13 +180,24 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'pc_lights',
     description:
-      'Control the lights inside/on the PC itself (RGB: motherboard, RAM, fans, GPU, keyboard, mouse… whatever OpenRGB sees). Not room lights: those go through the smart home. If the user just says "the lights" and it isn\'t clear which, ask. action: "on" (back to how they were), "off", "color" with color (a name like purple / warm white, or #rrggbb), "brightness" with brightness 1–100, "effect" with effect (rainbow, breathing, flashing, static, wave, or a mode name), "devices" (list them), "profiles" / "profile" with profile (the user\'s saved OpenRGB profiles). Optional device: which light ("RAM", "motherboard", "mouse"…); all by default. Needs OpenRGB\'s SDK server running.',
+      'Control the lights inside/on the PC itself (RGB: motherboard, RAM, fans, GPU, keyboard, mouse… whatever OpenRGB sees). Not room lights: those go through the smart home. If the user just says "the lights" and it isn\'t clear which, ask. action: "on" (back to how they were), "off", "color" with color (a name like purple / warm white, or #rrggbb), "brightness" with brightness 1–100, "effect" with effect (rainbow, breathing, flashing, static, wave, or a mode name), "devices" (list them), "profiles" / "profile" with profile (the user\'s saved OpenRGB profiles), "priority" (give Alton priority over ASUS\'s own lighting software, which otherwise keeps changing the lights back; Windows asks the user to confirm) and "hand_back" (give the lights back to Armoury Crate). Alton remembers the last lighting and puts it back after start-up and sleep; the Lights tab has the same controls. Optional device: which light ("RAM", "motherboard", "mouse"…); all by default. Needs OpenRGB\'s SDK server running.',
     input_schema: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['on', 'off', 'color', 'brightness', 'effect', 'devices', 'profiles', 'profile'],
+          enum: [
+            'on',
+            'off',
+            'color',
+            'brightness',
+            'effect',
+            'devices',
+            'profiles',
+            'profile',
+            'priority',
+            'hand_back',
+          ],
         },
         color: { type: 'string' },
         brightness: { type: 'number' },

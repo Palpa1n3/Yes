@@ -245,6 +245,11 @@ const api: ArcAPI = {
     onChange: (cb) => subscribe(IPC.routines.onChange, cb),
     onProgress: (cb) => subscribe(IPC.routines.onProgress, cb),
   },
+  lights: {
+    status: () => invoke(IPC.lights.status),
+    act: (c) => invoke(IPC.lights.act, c),
+    priority: (on) => invoke(IPC.lights.priority, on),
+  },
   timers: {
     list: () => invoke(IPC.timers.list),
     add: (m, l, k) => invoke(IPC.timers.add, m, l, k),

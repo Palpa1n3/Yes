@@ -36,6 +36,11 @@ export interface MainContext {
     cancel(): Promise<string>;
     download?: import('./services/download-mode').DownloadMode;
   };
+  /** PC lighting (the Lights tab and the pc_lights tool; set once registered). */
+  lights?: {
+    act(command: unknown): Promise<unknown>;
+    priority(on: boolean): Promise<import('@shared/lights').LightsResult>;
+  };
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
   compact: CompactController;

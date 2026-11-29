@@ -42,6 +42,7 @@ import type { EmailConnectResult, EmailState } from './email';
 import type { UpdateState } from './updates';
 import type { AgentStatus } from './agent';
 import type { UsageSummary } from './usage';
+import type { LightsResult, LightsStatus } from './lights';
 import type { Suggestion } from './initiative';
 import type { ActionRecord } from './audit';
 import type { EndTaskResult, TaskList } from './tasks';
@@ -263,6 +264,11 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  lights: {
+    status: 'lights:status',
+    act: 'lights:act',
+    priority: 'lights:priority',
+  },
   timers: {
     list: 'timers:list',
     add: 'timers:add',
@@ -348,6 +354,9 @@ export interface InvokeMap {
   [IPC.chats.exportMd]: { args: [id: string]; result: { ok: boolean; message: string } };
   [IPC.ai.status]: { args: []; result: AiStatus };
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
+  [IPC.lights.status]: { args: []; result: LightsStatus };
+  [IPC.lights.act]: { args: [command: Record<string, unknown>]; result: LightsResult };
+  [IPC.lights.priority]: { args: [on: boolean]; result: LightsResult };
   [IPC.routines.list]: { args: []; result: Routine[] };
   [IPC.voice.status]: { args: []; result: VoiceStatus };
   [IPC.tasks.list]: { args: []; result: TaskList };
@@ -893,6 +902,14 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  lights: {
+    /** OpenRGB's devices, the remembered lighting and who has priority. */
+    status(): Promise<LightsStatus>;
+    /** A pc_lights command: { action: 'color', color: '#8000ff', brightness: 60 }, 'off', 'effect'… */
+    act(command: Record<string, unknown>): Promise<LightsResult>;
+    /** Give Alton priority over ASUS's lighting (a Windows admin prompt), or hand it back. */
+    priority(on: boolean): Promise<LightsResult>;
   };
   timers: {
     list(): Promise<TimerInfo[]>;

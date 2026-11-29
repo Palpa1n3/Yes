@@ -40,6 +40,7 @@ export const ARC_TABS = [
   'routines',
   'mods',
   'minecraft',
+  'lights',
 ] as const;
 export type ArcTab = (typeof ARC_TABS)[number];
 
@@ -55,6 +56,7 @@ const TAB_WORDS: Array<[RegExp, ArcTab]> = [
   [/^(routines?|automations?)$/, 'routines'],
   [/^(mods?|cyberpunk( mods)?|game mods)$/, 'mods'],
   [/^(minecraft( mods)?|lunar( client)?|mc mods)$/, 'minecraft'],
+  [/^((pc |rgb |my )?lights?|lighting|rgb|leds?)$/, 'lights'],
 ];
 
 const SETTINGS_WORDS: Array<[RegExp, string]> = [

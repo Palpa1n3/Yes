@@ -37,6 +37,7 @@ describe('IPC channel contract', () => {
         'media',
         'minecraft',
         'mods',
+        'lights',
         'network',
         'notes',
         'offsite',

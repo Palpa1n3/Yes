@@ -5,6 +5,7 @@ import { cleanUiStyle } from './ui-style';
 import { cleanDesk } from './desk';
 import { sanitizePersonality } from './personalities';
 import { sanitizePrompts } from './prompts';
+import { sanitizeLightSetting } from './lights';
 import type { WeatherPlace } from './weather';
 import { FISH_MODELS, type FishModel } from './voice';
 import {
@@ -241,6 +242,13 @@ export function sanitizeSettings(raw: unknown): Settings {
       r['agentTaskLimit'] <= 100
         ? Math.round(r['agentTaskLimit'] * 100) / 100
         : d.agentTaskLimit,
+    lightsLast: sanitizeLightSetting(r['lightsLast']),
+    lightsPriority: r['lightsPriority'] === true,
+    lightsAsusStart: ['auto', 'manual', 'disabled', 'unknown'].includes(
+      String(r['lightsAsusStart']),
+    )
+      ? (r['lightsAsusStart'] as Settings['lightsAsusStart'])
+      : d.lightsAsusStart,
     phoneAppUrl: /^https:\/\/[\w.-]+(\/[\w./~-]*)?$/.test(String(r['phoneAppUrl'] ?? ''))
       ? String(r['phoneAppUrl'])
       : d.phoneAppUrl,

@@ -50,6 +50,22 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    lights: {
+      status: vi.fn(async () => ({
+        connected: false,
+        devices: [],
+        last: null,
+        priority: {
+          on: false,
+          asusService: 'missing' as const,
+          asusStart: 'unknown' as const,
+          ambientRunning: false,
+          others: [],
+        },
+      })),
+      act: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      priority: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+    },
     timers: {
       list: vi.fn(async () => []),
       add: vi.fn(async () => []),

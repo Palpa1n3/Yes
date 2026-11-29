@@ -3,6 +3,36 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.26.0: a Lights tab, and Alton takes priority
+
+**Why your light controls didn't work:** ASUS's own lighting software (the Aura lighting
+service and ASUS ambient lighting, part of Armoury Crate) was running at the same time. It
+kept putting its own lighting back, so Alton's changes were undone almost straight away.
+
+**New: the Lights tab** (Sections › Lights, or say "open lights"):
+
+- Your lights as OpenRGB sees them (right now, your ASUS TUF B850 motherboard).
+- On and off, quick colours or any colour, brightness, and the board's own effects (rainbow,
+  breathing, spectrum cycle and more).
+- **Give Alton priority:** pauses only ASUS's lighting service and closes ASUS ambient
+  lighting, so they stop changing your lights back. Fan control and the rest of Armoury Crate
+  keep running. Windows asks you to confirm first.
+- **Hand back to Armoury Crate:** puts everything back the way it was.
+- Alton remembers your lighting and puts it back after start-up and after sleep. With priority
+  on, it also checks every minute that nothing has changed it back.
+- You can also say "Alton, take over the lights" or "make the lights purple".
+
+**Worth knowing:** fans or strips plugged into the board's light headers only take a single
+colour once OpenRGB knows how many LEDs they have. In OpenRGB, select the board, press
+**Resize** on each addressable zone and enter the number. Effects work meanwhile.
+
+**What to test:**
+
+1. Open **Lights** and press **Give Alton priority**, then **Yes** at the Windows prompt.
+2. Pick a colour and change the brightness. The lights should change and stay changed.
+3. Put the PC to sleep and wake it: your colour should come back within a few seconds.
+4. Press **Hand back to Armoury Crate** to check it gives control back.
+
 ## 1.25.3: phone sync tested
 
 I paired a test phone with the test copy of Alton and checked that everything syncs both ways.

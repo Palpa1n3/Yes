@@ -18,6 +18,7 @@ import { SystemTab } from '@renderer/components/tabs/SystemTab';
 import { ChatTab } from '@renderer/components/tabs/ChatTab';
 import { NotesTab } from '@renderer/components/tabs/NotesTab';
 import { TasksTab } from '@renderer/components/tabs/TasksTab';
+import { LightsTab } from '@renderer/components/tabs/LightsTab';
 import { bindDevStateKeys, DevStateSwitcher } from '@renderer/components/core/DevStateSwitcher';
 import { useFakeAudio } from '@renderer/hooks/useFakeAudio';
 import { SettingsPanel } from '@renderer/components/settings/SettingsPanel';
@@ -73,6 +74,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   routines: RoutinesTab,
   mods: ModsTab,
   minecraft: MinecraftTab,
+  lights: LightsTab,
 };
 
 export function App() {
