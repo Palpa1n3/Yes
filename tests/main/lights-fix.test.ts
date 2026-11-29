@@ -149,35 +149,38 @@ async function fake(opts: { ignore?: boolean } = {}) {
 }
 
 describe('Lights fixes (owner’s board, 29 Nov 2026)', () => {
-  it('a colour reaches the light headers through Static mode, and says so', async () => {
+  it('a colour reaches every header through Static mode', async () => {
     const { b, lights } = await fake();
-    const r = await lights.tool({ action: 'color', color: 'purple' });
+    const r = lightsResult(await lights.tool({ action: 'color', color: 'purple' }));
+    expect(r.ok).toBe(true);
     expect(b.modes[b.active]?.name).toBe('Static');
     expect(b.modes[2]?.colors).toEqual([{ r: 0x80, g: 0, b: 0xff }]);
-    const res = lightsResult(r);
-    expect(res.ok).toBe(true);
-    expect(res.note).toMatch(/Static mode.*fans and strips on its light headers change too/);
   });
 
-  it('once the headers have LED counts, every LED gets the colour directly', async () => {
+  it('wrong LED counts can’t leave fans dark: colours still use Static (owner’s 1, 1, 3)', async () => {
     const { b, lights } = await fake();
-    const sized = await lights.applyZoneSizes({
-      'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 1': 24,
-      'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 2': 16,
+    await lights.applyZoneSizes({
+      'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 1': 1,
+      'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 2': 1,
+      'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 3': 3,
     });
-    expect(sized).toEqual({
-      changed: ['Aura Addressable 1 → 24 LEDs', 'Aura Addressable 2 → 16 LEDs'],
-      failed: [],
-    });
-    // Header 3 is still unsized, so Static is still used (it reaches every header).
-    await lights.tool({ action: 'color', color: 'red' });
-    expect(b.modes[b.active]?.name).toBe('Static');
-    await lights.applyZoneSizes({ 'ASUS TUF GAMING B850-PLUS WIFI|Aura Addressable 3': 8 });
+    await lights.tool({ action: 'off' });
+    expect(b.modes[b.active]?.name).toBe('Off');
+    // Back on after Off: the whole of every fan, not just the counted LEDs.
     const r = lightsResult(await lights.tool({ action: 'color', color: 'blue', brightness: 50 }));
     expect(r.ok).toBe(true);
-    expect(b.modes[b.active]?.name).toBe('Direct');
-    expect(b.colors).toHaveLength(2 + 24 + 16 + 8);
-    expect(b.colors.every((c) => c.r === 0 && c.g === 0 && c.b === 128)).toBe(true);
+    expect(b.modes[b.active]?.name).toBe('Static');
+    expect(b.modes[2]?.colors).toEqual([{ r: 0, g: 0, b: 128 }]);
+  });
+
+  it('“on” after “off” lights everything again', async () => {
+    const { b, lights } = await fake();
+    await lights.tool({ action: 'color', color: 'purple' });
+    await lights.tool({ action: 'off' });
+    const r = lightsResult(await lights.tool({ action: 'on' }));
+    expect(r.ok).toBe(true);
+    expect(b.modes[b.active]?.name).toBe('Static');
+    expect(b.modes[2]?.colors).toEqual([{ r: 0x80, g: 0, b: 0xff }]);
   });
 
   it('a size OpenRGB doesn’t allow is refused, not pretended', async () => {

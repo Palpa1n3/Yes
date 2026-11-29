@@ -62,70 +62,7 @@ function ResultLine({ r }: { r: LightsResult | null }) {
   );
 }
 
-/** One light header's LED count (addressable zones only; the board's own LEDs are fixed). */
-function ZoneRow({
-  device,
-  zone,
-  refresh,
-}: {
-  device: string;
-  zone: { name: string; leds: number; min: number; max: number };
-  refresh(): Promise<void>;
-}) {
-  const [n, setN] = useState(zone.leds ? String(zone.leds) : '');
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<LightsResult | null>(null);
-  const fixed = zone.min === zone.max;
-  const id = `zone-${device}-${zone.name}`.replace(/\W+/g, '-');
-  return (
-    <li className="text-[12px]">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="min-w-0 truncate text-text-muted">
-          {zone.name}
-        </label>
-        {fixed ? (
-          <span className="font-mono text-[11px] text-text-muted">{zone.leds} LEDs</span>
-        ) : (
-          <span className="flex shrink-0 items-center gap-1.5">
-            <input
-              id={id}
-              inputMode="numeric"
-              value={n}
-              placeholder="LEDs"
-              disabled={busy}
-              onChange={(e) => setN(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
-              className={`h-7 w-14 rounded-[4px] border bg-panel-raised px-1.5 text-right font-mono text-[12px] text-text-primary focus:border-accent focus:outline-none ${zone.leds ? 'border-line' : 'border-amber/60'}`}
-            />
-            <button
-              type="button"
-              className="hud-button !px-2 !py-0.5"
-              disabled={busy || !n || Number(n) === zone.leds}
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  setResult(await window.arc.lights.zoneSize(device, zone.name, Number(n)));
-                  await refresh();
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              Set
-            </button>
-          </span>
-        )}
-      </div>
-      {result ? (
-        <p role="status" className={`mt-1 ${result.ok ? 'text-text-muted' : 'text-alert'}`}>
-          {result.message}
-        </p>
-      ) : null}
-    </li>
-  );
-}
-
-function DevicesPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Promise<void> }) {
-  const unsized = st?.devices.filter((d) => d.unsized) ?? [];
+function DevicesPanel({ st }: { st: LightsStatus | null }) {
   return (
     <Panel
       code="LGT.01"
@@ -157,11 +94,9 @@ function DevicesPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pro
               <span className="shrink-0 font-mono text-[11px] text-text-muted">{d.active}</span>
             </div>
             {d.zones.length > 1 ? (
-              <ul className="mt-2 space-y-1.5 border-l border-line/60 pl-3">
-                {d.zones.map((z) => (
-                  <ZoneRow key={z.name} device={d.name} zone={z} refresh={refresh} />
-                ))}
-              </ul>
+              <p className="mt-1 text-[11px] leading-snug text-text-muted">
+                {d.zones.map((z) => z.name).join(' · ')}
+              </p>
             ) : null}
           </li>
         ))}
@@ -169,14 +104,6 @@ function DevicesPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pro
       {st?.connected && !st.devices.length ? (
         <p className="text-[12px] text-text-muted">
           OpenRGB found no lights. Open OpenRGB once and let it scan.
-        </p>
-      ) : null}
-      {unsized.length ? (
-        <p className="mt-3 text-[12px] leading-snug text-amber">
-          The light headers with no LED count (amber boxes) are where fans and strips plug in. Until
-          you enter how many LEDs each one has, {an()} colours them through the board’s own Static
-          mode, which works but can’t do per-LED effects. Count the LEDs on each fan or strip (often
-          8–24 per fan) and press Set.
         </p>
       ) : null}
     </Panel>
@@ -442,7 +369,7 @@ export function LightsTab() {
   const { st, refresh } = useLights();
   return (
     <Columns
-      left={<DevicesPanel st={st} refresh={refresh} />}
+      left={<DevicesPanel st={st} />}
       center={<ControlPanel key={st ? 'ready' : 'loading'} st={st} refresh={refresh} />}
       right={<PriorityPanel st={st} refresh={refresh} />}
     />

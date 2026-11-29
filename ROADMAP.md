@@ -516,6 +516,10 @@ meanwhile. PIN authentication stays; no biometrics.
   half-done state is saved as "unknown" and hand-back restores ASUS's automatic start; failed
   attempts are logged. Tests: tests/main/lights-fix.test.ts (a fake OpenRGB modelled on the
   board), tests/main/light-priority.test.ts.
+  **1.28.2:** the owner set the header counts to 1, 1 and 3; with every header counted, colours
+  went per-LED to just those 7 LEDs, so after Off the fans stayed dark. A single colour now
+  always uses the device's Static mode when it has one (lights every LED whatever the counts);
+  the LED-count boxes are removed and saved counts are no longer re-applied.
 - ✅ Task Manager fixes (asked 29 Nov 2026). **1.27.0:** compared with the PC's real windows:
   every windowed app was listed, but 166 of 452 processes (run as administrator, services)
   always showed 0% CPU (now read from WMI: 12 left), Store apps showed as "ApplicationFrameHost"

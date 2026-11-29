@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.28.1, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.28.2, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.28.2** `setColor` always uses a Static mode with a colour slot when the device has one
+  (per-LED only otherwise); zone-size UI removed, keep no longer re-applies `lightsZoneSizes`
+  (`applyZoneSizes`/IPC kept, unused by the UI).
 - **1.28.1** Lights diagnosed and fixed: unsized addressable headers (Static-mode colour,
   `resizeZone` + `lightsZoneSizes`), black effect colours (`setModeColor`), read-back
   (`notTaken`), takeover verification and "unknown" original start mode. Real board: 4 zones

@@ -95,10 +95,6 @@ export function registerLightsIpc(ctx: MainContext): void {
     if (keeping || !last) return;
     keeping = true;
     try {
-      // OpenRGB forgets header LED counts set this way when it restarts: put them back.
-      const sizes = ctx.settings.get().lightsZoneSizes;
-      const resized = (await lights.applyZoneSizes(sizes)).changed.length > 0;
-      if (resized) force = true;
       const closed = ctx.settings.get().lightsPriority
         ? await priority.closeAmbient().catch(() => false)
         : false;

@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.28.2: lights come back on after Off
+
+After you pressed **Off**, your fans stayed dark. The cause was the LED-count boxes from 1.28.1.
+With the headers set to 1, 1 and 3 LEDs, Alton coloured only those few LEDs one by one, and a
+fan has far more than that.
+
+**Fixed:** a colour now always goes through the board's own Static mode, which lights every LED
+on every fan and strip, whatever the counts. The LED-count boxes are gone because they aren't
+needed. I've already turned your lights back on (purple).
+
+**What to test:** press **Off**, then **On** or any colour. The fans should light fully again.
+Effects (Breathing, Rainbow…) work as before.
+
 ## 1.28.1: your lights, properly fixed
 
 I diagnosed this first: OpenRGB and the priority takeover were working. The real problems were:

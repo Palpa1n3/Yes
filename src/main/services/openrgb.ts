@@ -319,10 +319,11 @@ export class OpenRgbClient {
    *  unsized addressable header) its own Static mode with that colour. Says how, or false if
    *  neither is possible. */
   setColor(d: Controller, c: Rgb): 'leds' | 'static' | false {
-    // Some zones have no LED count (fans or strips on addressable headers): per-LED colour
-    // can't reach them, but the board's own Static mode colours every zone.
+    // A single colour goes through the device's own Static mode whenever it has one: that
+    // lights every LED on every header, whatever LED counts OpenRGB has (per-LED colour only
+    // reaches the LEDs OpenRGB knows about: a wrong or missing count left fans dark).
     const s = d.modes.findIndex((m, i) => /^static$/i.test(m) && (d.modeColors[i] ?? 0) > 0);
-    if ((d.zonesUnsized || d.leds === 0) && s >= 0) {
+    if (s >= 0) {
       this.setModeColor(d, s, c);
       return 'static';
     }
@@ -575,15 +576,12 @@ export class PcLights {
         (...names: string[]) =>
         (m: string): boolean =>
           names.includes(m.toLowerCase());
-      /** Colour went through the board's Static mode (reaches unsized headers too). */
-      const viaStatic: string[] = [];
       /** Colour reached only the counted LEDs (headers without an LED count missed out). */
       const ledsOnly: string[] = [];
       const colourDevice = (d: Controller, col: Rgb): void => {
         const how = c.setColor(d, col);
         if (how === false) cantColour.push(d);
         else if (how === 'static') {
-          viaStatic.push(d.name);
           expect.set(d.index, { mode: oneOf('static') });
         } else {
           if (d.zonesUnsized) ledsOnly.push(d.name);
@@ -694,11 +692,6 @@ export class PcLights {
         ...(cantColour.length
           ? {
               notColoured: `${cantColour.map((d) => d.name).join(', ')}: OpenRGB shows no LEDs, so ${cantColour.length === 1 ? 'it' : 'they'} kept ${cantColour.length === 1 ? 'its' : 'their'} colour (set how many LEDs are on its headers in the Lights tab).`,
-            }
-          : {}),
-        ...(viaStatic.length
-          ? {
-              how: `Used the board’s own Static mode on ${viaStatic.join(', ')}, so fans and strips on its light headers change too (Alton doesn’t know how many LEDs they have yet).`,
             }
           : {}),
         ...(ledsOnly.length
