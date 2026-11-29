@@ -42,11 +42,18 @@ export const macs = (): string[] => [
   ),
 ];
 
+/** A test copy (never the installed app) may run its phone link on another port, so it doesn't
+ *  clash with the real Alton: set ALTON_REMOTE_PORT. Installed versions always use 47615. */
+const linkPort = (): number => {
+  const p = Number(process.env.ALTON_REMOTE_PORT);
+  return !app.isPackaged && Number.isInteger(p) && p >= 1024 && p < 65536 ? p : REMOTE_PORT;
+};
+
 const lanUrls = (): string[] =>
   Object.values(networkInterfaces())
     .flat()
     .filter((n) => n && n.family === 'IPv4' && !n.internal && isPrivateAddress(n.address))
-    .map((n) => `http://${n?.address}:${REMOTE_PORT}`);
+    .map((n) => `http://${n?.address}:${linkPort()}`);
 
 export function registerRemoteIpc(
   ctx: MainContext,
@@ -329,6 +336,9 @@ const { ipcRenderer } = require('electron');
     route: phone.route,
     version: () => app.getVersion(),
     pingOrigin: () => {
+      // A test copy (never the installed app) may serve the phone app locally for testing.
+      const test = process.env.ALTON_TEST_PHONE_ORIGIN ?? '';
+      if (!app.isPackaged && /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(test)) return test;
       try {
         return new URL(ctx.settings.get().phoneAppUrl).origin;
       } catch {
@@ -394,7 +404,7 @@ const { ipcRenderer } = require('electron');
     );
     const exe = existsSync(installed) ? installed : 'tailscale';
     execFile(exe, ['serve', 'status'], { windowsHide: true, timeout: 10_000 }, (_e, out) => {
-      secureUrl = serveUrlFor(String(out ?? ''), REMOTE_PORT);
+      secureUrl = serveUrlFor(String(out ?? ''), linkPort());
     });
   };
   findSecureUrl();
@@ -414,7 +424,7 @@ const { ipcRenderer } = require('electron');
   const apply = async (on: boolean): Promise<void> => {
     if (on && !server.running) {
       try {
-        await server.start();
+        await server.start(linkPort());
         error = null;
       } catch (err) {
         error = `Couldn't start (${err instanceof Error ? err.message : String(err)}). Is another copy running?`;

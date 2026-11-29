@@ -1762,6 +1762,7 @@ async function syncWithPc(manual = false): Promise<void> {
     );
     applyFromPc(r.payload);
     applyLook();
+    renderSpend(); // the shared PC + phone total just changed
     if (view === 'chat') renderMsgs();
     else setView(view);
     if (manual) toast('Synced with your PC.');
@@ -6569,6 +6570,10 @@ function renderPeople(): void {
     save();
     renderPeople();
   };
+  inp.enterKeyHint = 'done';
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') go.click(); // the phone keyboard's Go/Enter adds too
+  };
   add.append(inp, go);
   add.style.marginBottom = '8px';
   lists.appendChild(add);
@@ -8003,6 +8008,10 @@ function wire(): void {
     $<HTMLInputElement>('noteInput').value = '';
     save();
     renderPeople();
+  };
+  $<HTMLInputElement>('noteInput').enterKeyHint = 'done';
+  $<HTMLInputElement>('noteInput').onkeydown = (e) => {
+    if (e.key === 'Enter') $('noteAdd').click();
   };
   $<HTMLInputElement>('budget').onchange = (e) => {
     S.budget = budgetFromGbp(Math.max(0, Number((e.target as HTMLInputElement).value) || 0));

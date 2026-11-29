@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.25.2, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.25.3, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.25.3** Phase 6.2 done (desktop/mobile sync testing). Test-copy-only switches in
+  ipc/remote.ts, ignored when `app.isPackaged`: `ALTON_REMOTE_PORT` (`linkPort()`, also used
+  for the shown addresses) and `ALTON_TEST_PHONE_ORIGIN` (an http://127.0.0.1 origin allowed
+  by CORS). The test phone is docs/ served by the scratchpad serve.mjs, which also lets the
+  address check accept http://127.0.0.1:47616. Phone fixes: `renderSpend()` after a sync;
+  Enter adds in the list and note boxes. Next: 6.3 performance optimisation.
 - **1.25.2** Phase 6.1 done (integration testing in the test copy, with Claude). Fixes: openrgb
   `parseController` keeps vendor/description (name fallback), `modeColors`, `zonesUnsized`;
   `setColor` returns 'leds' | 'static' | false (Static-mode colour for 0-LED devices);

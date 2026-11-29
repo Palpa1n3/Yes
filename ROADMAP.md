@@ -426,7 +426,16 @@ meanwhile. PIN authentication stays; no biometrics.
   speed figures, the self-test (859/859), and the code-change safety chain (made the copy and
   edit, stopped at the Approve card, Deny honoured, apply refused, real project untouched,
   copy discarded). Fixed: see 1.25.1 and 1.25.2 in WHATS-NEW.md.
-- ⬜ Desktop and mobile synchronization testing.
+- ✅ Desktop and mobile synchronization testing. **1.25.3 (29 Nov 2026):** the test copy ran its
+  phone link on its own port (`ALTON_REMOTE_PORT=47616`, ignored by installed versions) and a
+  test phone (the phone web app in a browser, served locally, `ALTON_TEST_PHONE_ORIGIN`, also
+  ignored by installed versions) paired with it by code. The real Alton and phone were never
+  touched. Passed both ways: memories, list items, ticks, notes, goals, chats (no duplicates
+  after repeat syncs), a chat sent from the phone through the PC's Alton (the fact it remembered
+  came back to the phone), look and personality, the shared PC + phone spending total (counted
+  once when resent), and a wrong token refused. Fixed: the phone's spending bar didn't update
+  after a sync; Enter didn't add in the phone's list and note boxes; the PC showed the wrong
+  port in a test copy.
 - ⬜ Performance optimization.
 - ⬜ Security auditing.
 - ⬜ Long-duration reliability testing.

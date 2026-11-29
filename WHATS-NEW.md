@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.25.3: phone sync tested
+
+I paired a test phone with the test copy of Alton and checked that everything syncs both ways.
+Your real Alton and your real phone weren't touched.
+
+**What worked:** memories, list items, ticked items, notes, goals, chats (no doubles), a chat
+sent from the phone through the PC's Alton, the look and personality, and the shared spending
+total. A phone with the wrong token is turned away.
+
+**Fixed:**
+
+- **The phone's spending bar** (the "this month (PC + phone)" line) didn't change after a sync.
+  You only saw the new total after sending a message or reopening the app. Now it updates as
+  soon as the phone syncs.
+- **Lists and Notes on the phone:** pressing Enter (or Go) on the phone keyboard now adds the
+  item or note. Before, only the Add button worked.
+
+**What to test:** on your phone, open Lists, type "Shopping: milk" and press Enter on the
+keyboard. Then press **Sync now** in the PC tab and check the spending line at the top updates.
+
 ## 1.25.2: more fixes from real testing
 
 With your test key in the test copy, I tried every new Claude feature from Phases 3 to 5 for real.
