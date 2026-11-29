@@ -36,6 +36,8 @@ export interface MainContext {
     cancel(): Promise<string>;
     download?: import('./services/download-mode').DownloadMode;
   };
+  /** Engine Room (performance modes, power plans, GPU power limit; set once registered). */
+  hardware?: { tool(raw: unknown): Promise<unknown> };
   /** PC lighting (the Lights tab and the pc_lights tool; set once registered). */
   lights?: {
     act(command: unknown): Promise<unknown>;

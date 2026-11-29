@@ -22,6 +22,7 @@ const TAB_NAMES: Record<ArcTab, string> = {
   mods: 'your Cyberpunk mods',
   minecraft: 'your Minecraft mods',
   lights: 'your PC lights',
+  hardware: 'the Engine Room',
 };
 
 export interface ArcResult {

@@ -210,6 +210,21 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'pc_performance',
+    description:
+      'Engine Room: the PC’s performance mode and graphics card. action "status" (mode, power plan, GPU temperature, fan %, power, clocks, use, and what this PC can’t do), "mode" with mode silent | balanced | turbo (silent = power saver plan + graphics card held to a lower power limit, so cooler and quieter; turbo = highest-performance plan, GPU at its normal limit; e.g. "turbo mode", "make the fans quiet" → silent), "gpu_power" with watts (only between the card’s minimum and its default, never above; or "default"), "reset" (balanced). Changing the GPU limit shows a Windows prompt the user confirms. Case/CPU fan speeds, fan curves, CPU temperature and overclocking are NOT available on this PC: say so plainly if asked.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'mode', 'gpu_power', 'reset'] },
+        mode: { type: 'string', enum: ['silent', 'balanced', 'turbo'] },
+        watts: {},
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'learned_workflows',
     description:
       'What you (Alton) have learned from how tasks went: Agent Mode tasks with their steps and whether they worked (similar tasks later get them as a guide, or a warning if they failed), and the sources that gave good, checked answers for research. action "list" (default), "forget" with id. Use for "what have you learned?" or when the user wants something forgotten.',

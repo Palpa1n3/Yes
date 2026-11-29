@@ -476,6 +476,10 @@ export function registerToolbox(
   });
 
   return {
+    pc_performance: async (raw) =>
+      ctx.hardware
+        ? ctx.hardware.tool(raw)
+        : { error: 'Engine Room isn’t ready yet. Try again in a moment.' },
     pc_lights: async (raw) =>
       ctx.lights
         ? ctx.lights.act(raw)

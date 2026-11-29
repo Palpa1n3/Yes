@@ -43,6 +43,7 @@ import type { UpdateState } from './updates';
 import type { AgentStatus } from './agent';
 import type { UsageSummary } from './usage';
 import type { LightsResult, LightsStatus } from './lights';
+import type { HardwareStatus, PerfMode } from './hardware';
 import type { Suggestion } from './initiative';
 import type { ActionRecord } from './audit';
 import type { EndTaskResult, TaskList } from './tasks';
@@ -264,6 +265,12 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  hardware: {
+    status: 'hardware:status',
+    mode: 'hardware:mode',
+    plan: 'hardware:plan',
+    gpuPower: 'hardware:gpu-power',
+  },
   lights: {
     status: 'lights:status',
     act: 'lights:act',
@@ -355,6 +362,10 @@ export interface InvokeMap {
   [IPC.ai.status]: { args: []; result: AiStatus };
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
   [IPC.lights.status]: { args: []; result: LightsStatus };
+  [IPC.hardware.status]: { args: []; result: HardwareStatus };
+  [IPC.hardware.mode]: { args: [mode: PerfMode]; result: LightsResult };
+  [IPC.hardware.plan]: { args: [guid: string]; result: LightsResult };
+  [IPC.hardware.gpuPower]: { args: [watts: number | 'default']; result: LightsResult };
   [IPC.lights.act]: { args: [command: Record<string, unknown>]; result: LightsResult };
   [IPC.lights.priority]: { args: [on: boolean]; result: LightsResult };
   [IPC.routines.list]: { args: []; result: Routine[] };
@@ -906,6 +917,15 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  hardware: {
+    /** Graphics card figures, power plans, the current mode and what this PC can't do. */
+    status(): Promise<HardwareStatus>;
+    /** Silent / balanced / turbo (a Windows prompt if the GPU limit has to change). */
+    mode(mode: PerfMode): Promise<LightsResult>;
+    plan(guid: string): Promise<LightsResult>;
+    /** Lower the GPU power limit (never above its default), or 'default'. */
+    gpuPower(watts: number | 'default'): Promise<LightsResult>;
   };
   lights: {
     /** OpenRGB's devices, the remembered lighting and who has priority. */

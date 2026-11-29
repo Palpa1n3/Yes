@@ -50,6 +50,12 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    hardware: {
+      status: vi.fn(async () => ({ gpu: null, plans: [], mode: null, unsupported: [] })),
+      mode: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      plan: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      gpuPower: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+    },
     lights: {
       status: vi.fn(async () => ({
         connected: false,

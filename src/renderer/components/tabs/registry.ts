@@ -11,6 +11,7 @@ import {
   Puzzle,
   Pickaxe,
   Lightbulb,
+  Gauge,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -35,4 +36,5 @@ export const TABS: TabDef[] = [
   { id: 'mods', label: 'Mods', code: 'SEC.10', icon: Puzzle },
   { id: 'minecraft', label: 'Minecraft', code: 'SEC.11', icon: Pickaxe },
   { id: 'lights', label: 'Lights', code: 'SEC.12', icon: Lightbulb },
+  { id: 'hardware', label: 'Engine Room', code: 'SEC.13', icon: Gauge },
 ];

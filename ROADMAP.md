@@ -454,7 +454,12 @@ meanwhile. PIN authentication stays; no biometrics.
   (`shared/ipc-trust.ts`, applied in `handle()`/`on()` and the desk widget's channels), as a
   safety net behind sandboxing; the lights priority/hand-back is guarded against instructions
   in outside content like other system changes.
-- ⬜ Long-duration reliability testing.
+- ✅ Long-duration reliability testing. **1.27.0–1.28.0:** a 40-minute soak of the test copy
+  (scratchpad soak.mjs): every read-only function (~35) called every 30 s, about 2,800 calls,
+  memory and handles logged each minute. Main process 195–249 MB (241 at start, 231 at the
+  end: no growth), interface 130→133 MB, handles flat (1306→1310), 4 failed calls (all while
+  the full test suite was loading the CPU). Code review for build-up: services' timers stacked
+  when started twice (fixed, tested); logs and data files were already capped.
 - ✅ Interface consistency. **1.27.0:** interface text now uses the assistant's own name
   (`shared/names.ts` `proseName`, "ALTON" → "Alton"; `renderer/lib/name.ts` `an()`) instead of a
   mix of "ARC" and "Alton" (20 places; the firewall hint keeps the real file name ARC); duplicate
@@ -466,7 +471,13 @@ meanwhile. PIN authentication stays; no biometrics.
   timers, shifts and paired phones. Claude errors were already explained plainly (offline, rate
   limits, credit, outages, timeouts). Services' timers are now safe to start twice (they stacked
   before: 3 starts = 3 timers, proven by test).
-- ⬜ Final bug fixes.
+- ✅ Final bug fixes. **1.28.0:** from the owner's real log: (1) one harmless interface warning
+  filled ~90% of the 500-line log and pushed real errors out: repeated interface messages are
+  now logged once per run (warnings) or every 10 minutes (errors) (`shared/log-dedupe.ts`);
+  (2) a Windows shutdown or restart within a minute of starting (before the health check)
+  counted as a failed start, and two of them tried to roll back a good update (it happened to
+  1.12.0): a Windows session end now counts as a good start, like a clean quit. Older entries
+  (images blocked by the content policy, the deprecated encryption check) were already fixed.
 
 ## Requests along the way
 
@@ -503,7 +514,12 @@ meanwhile. PIN authentication stays; no biometrics.
   **1.27.0:** `payPeriod(..., payWeekOff)` ends the period at the Monday of the payday's week;
   phone setting "Each payday pays for: shifts before the payday's week" (on by default for the
   owner); used by the payday card and the shift checker.
-- ⬜ Alton's own hardware control page (original design and name): check what this PC supports
-  first (ASUS TUF B850 board, AMD Ryzen 7 7800X3D), then only supported controls: performance/fan
-  modes, fan speeds and temperatures, power plan, lighting; risky things ask first and reset
-  easily. Report what the hardware can't do.
+- ✅ Engine Room, Alton's own hardware page (asked 29 Nov 2026). **1.28.0:** checked first: ASUS
+  TUF GAMING B850-PLUS WIFI desktop, Ryzen 7 7800X3D, NVIDIA RTX 5080 (nvidia-smi), five power
+  plans. Built only on official interfaces (`shared/hardware.ts`, `services/hardware.ts`, IPC
+  `hardware.*`, tool `pc_performance`, tab "Engine Room"): Silent / Balanced / Turbo (power plan +
+  GPU power limit), power plan picker, live GPU temperature/fan/power/clocks/use/memory, GPU
+  power limit only between the card's minimum and its DEFAULT (never above; Windows prompt;
+  NVIDIA resets it at restart; Back to normal). Not available, and said so: case/CPU fan speeds
+  and curves, CPU temperature (no official interface without kernel drivers), overclocking,
+  battery limit (desktop). Lighting stays in the Lights tab. Tests: tests/main/hardware.test.ts.

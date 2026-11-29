@@ -43,6 +43,7 @@ import { WinProcessReader } from './services/win-processes';
 import { ArcTray, resourcePath } from './tray';
 import { DEFAULT_SIZE, MIN_SIZE, loadWindowState, trackWindowState } from './window-state';
 import { recoveries, recoveryNotice } from './services/safe-json';
+import { LogDedupe } from '@shared/log-dedupe';
 
 let mainWindow: BrowserWindow | null = null;
 let quitting = false;
@@ -407,9 +408,13 @@ function createWindow(): BrowserWindow {
     rendererReady = false;
   });
   // Problems in the UI go in the same log as main's.
+  const uiLog = new LogDedupe();
   win.webContents.on('console-message', (e) => {
     const { level, message, sourceId, lineNumber } = e;
-    if (level === 'error' || level === 'warning')
+    if (
+      (level === 'error' || level === 'warning') &&
+      uiLog.shouldLog(level === 'error' ? 'error' : 'warn', message)
+    )
       errors.add(
         level === 'error' ? 'error' : 'warn',
         'ui',
@@ -458,6 +463,15 @@ function createWindow(): BrowserWindow {
     } catch {
       /* not fatal */
     }
+    // ...and it isn't this version failing to start either. Before, restarting the PC within a
+    // minute of Alton starting (before its health check) counted as a failed start, and two
+    // of those rolled back a good update.
+    if (app.isPackaged && !healthFailed)
+      try {
+        bootGuard().markOk();
+      } catch {
+        /* not fatal */
+      }
   });
 
   // Telemetry only runs while the window is actually on screen.

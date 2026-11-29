@@ -16,6 +16,7 @@ describe('ARC commands', () => {
     expect(p('open task manager')).toEqual({ action: 'open_tab', value: 'tasks' });
     expect(p('open lights')).toEqual({ action: 'open_tab', value: 'lights' });
     expect(p('show my rgb')).toEqual({ action: 'open_tab', value: 'lights' });
+    expect(p('open engine room')).toEqual({ action: 'open_tab', value: 'hardware' });
     expect(p('open chats')).toEqual({ action: 'open_tab', value: 'chat' });
     expect(p('open settings')).toEqual({ action: 'open_settings' });
     expect(p('open gaming settings')).toEqual({ action: 'open_settings', value: 'gaming' });

@@ -63,6 +63,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   diagnose_alton: 'Checking myself…',
   analyze_arc_code: 'Reading my code…',
   pc_lights: 'Changing the lights…',
+  pc_performance: 'Checking the Engine Room…',
   improvement_ideas: 'Thinking about how to improve…',
   dev_sandbox: 'Working on my development copy…',
   self_test: 'Testing myself…',
@@ -448,7 +449,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'control_arc',
     description:
-      "Control ARC's own interface: open a tab (value: overview, chat, notes, system, tasks, apps, network, storage, routines, mods, minecraft, lights), open settings (value: optional section such as voice or gaming), start a new chat, start a research chat (value: optional topic), turn research mode on/off for this chat, switch to a saved chat (value: its name), export or pin this chat, rename it (value: new name), scan for disk space to free (the user then chooses in the Storage tab), or turn gaming mode on/off.",
+      "Control ARC's own interface: open a tab (value: overview, chat, notes, system, tasks, apps, network, storage, routines, mods, minecraft, lights, hardware = Engine Room), open settings (value: optional section such as voice or gaming), start a new chat, start a research chat (value: optional topic), turn research mode on/off for this chat, switch to a saved chat (value: its name), export or pin this chat, rename it (value: new name), scan for disk space to free (the user then chooses in the Storage tab), or turn gaming mode on/off.",
     input_schema: {
       type: 'object',
       properties: {

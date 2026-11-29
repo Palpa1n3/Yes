@@ -3,6 +3,44 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.28.0: Engine Room, and the roadmap is finished
+
+**New: Engine Room** (Sections › Engine Room, or say "open engine room"), Alton's own page for
+your PC's hardware. I checked what your PC supports first, and it only uses official, safe
+ways in:
+
+- **Modes:** Silent, Balanced and Turbo. Silent uses the Power saver plan and runs the graphics
+  card at a lower power limit, so it's cooler and quieter. Turbo uses your Ultimate
+  Performance plan with the graphics card at its normal limit.
+- **Graphics card (RTX 5080), live:** temperature, fan, power, clock speed, use and memory.
+- **Graphics card power limit:** only lower than normal, never above it. Windows asks you to
+  confirm, **Back to normal** undoes it, and it resets by itself when the PC restarts.
+- **Windows power plan:** pick any of your plans.
+- **By voice:** "Alton, turbo mode" or "Alton, make the fans quiet".
+
+**What your PC can't do here (and why):**
+
+- **Case/CPU fan speeds and fan curves:** your motherboard's fan chip has no official way in.
+  The only options are Armoury Crate's own service or drivers that could harm the PC.
+- **CPU temperature:** Windows doesn't share it without such a driver.
+- **Overclocking:** not offered. Your Ryzen 7 7800X3D can't be overclocked anyway.
+- **Battery charge limit:** your PC is a desktop.
+
+**Final fixes:**
+
+- **The error log:** one harmless warning was filling about 90% of Alton's log and pushing
+  real errors out. Repeats are now logged once.
+- **Update rollbacks:** restarting the PC within a minute of Alton starting counted as Alton
+  "failing to start". Twice in a row, and it tried to undo a good update (this happened to you
+  with 1.12.0). A normal Windows restart no longer counts.
+- **Long-running test:** a 40-minute run of about 2,800 actions used the same memory at the
+  end as at the start, so no leaks.
+
+**That's the whole roadmap done.**
+
+**What to test:** open **Engine Room** and press **Silent** (say Yes to Windows): the graphics
+card limit drops to 270 W. Then press **Turbo** to go back.
+
 ## 1.27.0: Tasks tab fixed, your pay rule, and safer data
 
 **Tasks tab:** I compared it with the windows actually open on your PC. Every app with a window
