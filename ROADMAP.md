@@ -494,7 +494,8 @@ sources, with CurseForge/mod.io switched on once the owner has their API keys).
   Split (owner's design request, 29 Nov 2026): **D2a** sync v2 and the Life data on the PC
   (design-independent) ✅ **1.33.0**, report in EXPANSION-PLAN.md §11; **D2b** the Life screens,
   built in the design the owner picks after X.
-- ⬜ X. Design exploration (asked 29 Nov 2026, comes before any more screen work: D2b, E, H–K
+- ✅ X. Design exploration: the owner picked the **Mix** (orbit home, a section strip with Q/E inside, calm subtitles); it became the default PC layout in **1.34.0** (Settings › Appearance › Navigation keeps Sidebar and Classic). Options and pros and cons in LAYOUT-OPTIONS.md, report in EXPANSION-PLAN.md §11. Original brief:
+  X. Design exploration (asked 29 Nov 2026, comes before any more screen work: D2b, E, H–K
   screens). At least three genuinely distinct UI directions (layout, navigation, interaction,
   visual identity, not just colours; no default sidebar, dashboard, cards, floating chat or SaaS
   look; the current cockpit is what the owner dislikes). Working previews in the dev

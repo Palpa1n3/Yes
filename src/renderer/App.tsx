@@ -9,7 +9,7 @@ import { StatusBar } from '@renderer/components/hud/StatusBar';
 import { TopBar } from '@renderer/components/hud/TopBar';
 import { AppsTab } from '@renderer/components/tabs/AppsTab';
 import { NetworkTab } from '@renderer/components/tabs/NetworkTab';
-import { OverviewTab } from '@renderer/components/tabs/OverviewTab';
+import { OverviewTab, TodayOrbit } from '@renderer/components/tabs/OverviewTab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
 import { RoutinesTab } from '@renderer/components/tabs/RoutinesTab';
@@ -49,7 +49,7 @@ import { RingingBanner } from '@renderer/components/hud/RingingBanner';
 import { ConfirmHost } from '@renderer/components/ui/ConfirmDialog';
 import { CommandPalette } from '@renderer/components/hud/CommandPalette';
 import { Sidebar } from '@renderer/components/hud/Sidebar';
-import { LayoutLab, labLayout } from '@renderer/layout-lab/LayoutLab';
+import { OrbitShell } from '@renderer/components/orbit/OrbitShell';
 import { AgentPanel } from '@renderer/components/hud/AgentPanel';
 import { ApprovalCards, bindApprovals } from '@renderer/components/hud/ApprovalCards';
 import { SuggestionToast, bindSuggestions } from '@renderer/components/hud/SuggestionToast';
@@ -67,9 +67,6 @@ import { useWindowState } from '@renderer/hooks/useWindowState';
 import { bindSettingsSync, useSettingsStore } from '@renderer/stores/settingsStore';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import { applyTheme } from '@renderer/themes/themes';
-
-/** Stage X layout prototypes (dev copy only; see layout-lab/LayoutLab.tsx). */
-const LAB = labLayout();
 
 const VIEWS: Record<TabId, ComponentType> = {
   overview: OverviewTab,
@@ -247,8 +244,8 @@ export function App() {
         <AmbientBack />
         <AmbientTint />
         {screensaver && <Screensaver onClose={closeScreensaver} />}
-        {LAB ? (
-          <LayoutLab kind={LAB} views={VIEWS} />
+        {settings.navStyle === 'orbit' ? (
+          <OrbitShell views={VIEWS} today={TodayOrbit} maximized={maximized} />
         ) : (
           <>
             <TopBar assistantName={settings.assistantName} maximized={maximized} />

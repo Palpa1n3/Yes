@@ -235,6 +235,7 @@ export function AppearanceTab() {
             value={s.navStyle}
             onChange={(v) => void update({ navStyle: v })}
             options={[
+              { value: 'orbit', label: 'Orbit' },
               { value: 'sidebar', label: 'Sidebar' },
               { value: 'classic', label: 'Classic' },
             ]}

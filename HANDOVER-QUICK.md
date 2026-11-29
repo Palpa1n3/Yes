@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.33.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.34.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.34.0** Phase 7 Stage X done: the owner picked the "Mix" layout (LAYOUT-OPTIONS.md).
+  `components/orbit/OrbitShell.tsx` is the default shell (`navStyle: 'orbit'`; `layoutVersion: 2`
+  moves older settings to it once; Sidebar and Classic stay). It follows `useUiStore.tab`;
+  'overview' is the orbit, and Home's panels live on as `TodayOrbit` (OverviewTab.tsx, unboxed
+  by `.orbit-today` in index.css). Tests: tests/orbit.test.tsx. The layout lab prototypes were
+  removed. Next: D2b (Life screens) in this style, then E (phone).
 - **1.33.0** Phase 7 Stage D2a (sync v2): `shared/life-sync.ts` (records, detectChanges,
   mergeRecords, applyRecords), PC `LifeStore` (`ctx.life`, life.json) on `/api/import` and
   `/api/sync`, phone `lifeData()`/`takeLife()`, tool `life_info`. Stage X (design exploration,

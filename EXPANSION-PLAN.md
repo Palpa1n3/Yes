@@ -710,3 +710,44 @@ reminders, goals two-way, and better sync.
   Older phone apps that don't send `life` keep working.
 
 **Next: Stage X**, three design prototypes for you to choose from.
+
+### Stage X: design exploration and the new layout (1.34.0, 29 Nov 2026)
+
+**What happened:**
+
+- **First try:** three standalone designs. The owner disliked them: too plain and office-like,
+  and they didn't feel like Alton.
+- **Second try:** three layouts built inside the dev copy from Alton's real parts (the backdrop,
+  the live core, the real screens): Orbit, Horizon and Presence. The owner liked Orbit and asked
+  for a mix, so a fourth, the **Mix**, was built: Orbit's home, Horizon's section switching and
+  Presence's calm.
+- **Feedback addressed:** backgrounds show through (labels have a dark halo), phone width was
+  checked (moments line, swipe between sections), and the boxed Today screen was redone
+  unboxed.
+
+**Changes:**
+
+- `components/orbit/OrbitShell.tsx`:
+  - **Home:** the orbit, with 9 moons (Today, Chat, Work, Life, PC, Lights, Games, Tasks,
+    Settings), lock-on focus, an approvals badge on Work, and annotations.
+  - **Inside a section:** a strip of groups with each group's pages, Q/E and arrows, Esc
+    home, and swipe on touch.
+  - **Top strip:** all the old top bar's chips. The status bar shows inside sections.
+- **Section state:** it follows `useUiStore.tab`, so Ctrl+K, Ctrl+number, voice and quick
+  actions all keep working. Keys are ignored while typing or while a dialog, Settings or
+  Ctrl+K is open.
+- **Settings:** `navStyle` gains 'orbit' (default), and `layoutVersion` switches older
+  settings once. Sidebar and Classic are unchanged and still selectable.
+- **Today:** `TodayOrbit` uses the same Home panels, unboxed via `.orbit-today`, so no Home
+  function is lost.
+
+**Tested:**
+
+- **Automated:** 6 new tests (tests/orbit.test.tsx) for the default and migration, every
+  section being reachable, moons and Esc, following outside section changes, Q/E and number
+  keys, and keys being ignored while Settings is open.
+- **Dev copy:** older settings switched to orbit; Today, PC › Engine Room and Esc home all
+  worked; phone-width screenshots were checked.
+
+**Not yet:** section screens other than Today still use their boxed panels (to be restyled as
+each stage touches them: D2b next), and the phone app gets this layout in stage E.

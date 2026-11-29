@@ -6,7 +6,7 @@ import { InboxPanel } from '@renderer/components/panels/InboxPanel';
 import { NowPlayingPanel } from '@renderer/components/panels/NowPlayingPanel';
 import { TimersPanel } from '@renderer/components/panels/TimersPanel';
 import { Chip } from '@renderer/components/panels/Chip';
-import { panelVariants, Panel } from '@renderer/components/panels/Panel';
+import { panelVariants, Panel, staggerVariants } from '@renderer/components/panels/Panel';
 import { SegmentBar } from '@renderer/components/panels/SegmentBar';
 import { Sparkline } from '@renderer/components/panels/Sparkline';
 import { Stat } from '@renderer/components/panels/Stat';
@@ -254,7 +254,50 @@ export const OVERVIEW_PANELS = [
   { id: 'activity', label: 'Activity log' },
 ] as const;
 
-export function OverviewTab() {
+/** "Today" in the orbit layout: Home's panels with their boxes taken off (styles under
+ *  .orbit-today in index.css), floating on the background around the greeting. Same panels, so
+ *  nothing they do is lost: timers, weather, media buttons, shifts, agenda, inbox, PC readouts. */
+export function TodayOrbit() {
+  const hiddenPanels = useSettingsStore((s) => s.settings.hiddenPanels);
+  const show = (id: string): boolean => !hiddenPanels.includes(id);
+  return (
+    <motion.div
+      variants={staggerVariants}
+      initial="hidden"
+      animate="show"
+      className="orbit-today flex h-full min-h-0 flex-col gap-4 overflow-y-auto px-2 pb-2"
+    >
+      <div className="shrink-0">
+        <Greeting />
+        <div className="mt-2">
+          <QuickActions />
+        </div>
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-7">
+          {show('timers') && <TimersPanel className="shrink-0" />}
+          {show('weather') && <WeatherPanel className="shrink-0" />}
+          {show('nowPlaying') && <NowPlayingPanel className="shrink-0" />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-7">
+          {show('shifts') && <ShiftsPanel className="shrink-0" />}
+          {show('agenda') && <AgendaPanel className="shrink-0" />}
+          {show('inbox') && <InboxPanel className="shrink-0" />}
+          {show('activity') && <ActivityLogPanel className="max-h-[240px] shrink-0" />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-7">
+          {show('vitals') && <VitalsPanel />}
+          {show('network') && <NetworkPanel />}
+          {show('drives') && <DrivesPanel />}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Home. In the orbit layout the orbit itself is home, and this appears as "Today" without
+ *  the big core (the orbit has it). */
+export function OverviewTab({ withCore = true }: { withCore?: boolean }) {
   const { assistantName, hiddenPanels } = useSettingsStore((s) => s.settings);
   const show = (id: string): boolean => !hiddenPanels.includes(id);
   return (
@@ -272,7 +315,7 @@ export function OverviewTab() {
         <>
           <Greeting />
           <QuickActions />
-          <Core />
+          {withCore && <Core />}
           <ConsolePanel
             assistantName={assistantName}
             className="h-[clamp(200px,40%,320px)] shrink-0"

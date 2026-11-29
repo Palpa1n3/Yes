@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.34.0: the orbit, Alton's new layout (expansion, stage X)
+
+You picked the Mix, so it's now Alton's layout on the PC. Your theme, background, avatar and
+everything Alton can do stay the same. What changes is how it's laid out and how you get
+around.
+
+- **Home is the orbit:** the core sits in the middle with your sections around it: Today,
+  Chat, Work, Life, PC, Lights, Games, Tasks and a small Settings moon. Point at one and it
+  locks on with its live status. Work shows a badge when something needs your OK. PC load,
+  what's playing and the weather float beside the orbit.
+- **Inside a section:** a strip along the top lists every section, and the PC and Games groups
+  show their pages under it, so nothing is hidden. Press Q and E (or the arrow keys) to slide
+  between sections, Esc or the core to go home, or 1–9 on the orbit to jump. Ctrl+K, Ctrl+number
+  and voice ("open lights") still work.
+- **Today:** your old Home panels (timers, weather, now playing, shifts, agenda, inbox,
+  activity, PC readouts and quick actions) with their boxes taken off, floating on your
+  background.
+- **Your background shows through:** labels have a dark halo, so they stay readable even over
+  Event Horizon.
+- **Prefer the old layout?** Settings › Appearance › Navigation has Orbit, Sidebar and Classic.
+
+**What to test:** after the update, try the orbit and the Q and E keys, open Today and start a
+timer from it, and switch Navigation to Sidebar and back.
+
 ## 1.33.0: your phone's life admin reaches the PC (expansion, stage D2a)
 
 Your pay settings, payday, payslips, people, price watches, reminders and sleep settings now

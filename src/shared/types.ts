@@ -179,8 +179,11 @@ export interface Settings {
   theme: ThemeId;
   /** Dark (Alton's usual look), light, or follow Windows. */
   themeMode: import('./design-tokens').ThemeMode;
-  /** Navigation: the sidebar (new) or the classic sections button. */
-  navStyle: 'sidebar' | 'classic';
+  /** Layout: the orbit (the core with sections around it, chosen in stage X), the sidebar, or
+   *  the classic sections button. */
+  navStyle: 'orbit' | 'sidebar' | 'classic';
+  /** 2 once the orbit layout became the default (1.34.0), so it's switched on only once. */
+  layoutVersion: number;
   /** The sidebar shows icons only. */
   sidebarCollapsed: boolean;
   scanlines: boolean;
@@ -402,7 +405,8 @@ export const DEFAULT_SETTINGS: Settings = {
   personality: DEFAULT_PERSONALITY,
   theme: 'arc-cyan',
   themeMode: 'dark',
-  navStyle: 'sidebar',
+  navStyle: 'orbit',
+  layoutVersion: 2,
   sidebarCollapsed: false,
   scanlines: false,
   particles: true,

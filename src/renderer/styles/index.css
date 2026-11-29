@@ -290,3 +290,41 @@ select option {
 #settings-body pre {
   border-radius: 6px;
 }
+
+/* Orbit layout › Today: Home's panels without their boxes, floating on the background like
+   the orbit's readouts (OverviewTab.tsx TodayOrbit). A dark halo keeps text readable over
+   bright backgrounds. */
+.orbit-today .hud-panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow:
+    0 0 4px rgb(0 0 0),
+    0 0 12px rgb(0 0 0 / 0.9);
+}
+.orbit-today .hud-panel:hover {
+  box-shadow: none;
+}
+.orbit-today .hud-panel::after {
+  display: none;
+}
+.orbit-today .hud-panel::before {
+  top: auto;
+  bottom: -6px;
+  left: 0;
+  right: 40%;
+  opacity: 0.6;
+}
+.orbit-today .hud-panel > header {
+  height: auto;
+  border-bottom: 0;
+  padding: 0 0 6px;
+}
+.orbit-today .hud-panel > div {
+  padding-left: 0;
+  padding-right: 0;
+}
+.orbit-today [data-panel-code] {
+  display: none;
+}

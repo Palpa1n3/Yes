@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 4 of 14 stages done** (A, B, C, D1), D2 half done, X waiting for your pick · last updated 29 Nov 2026 · version 1.33.0
+**Progress: 5 of 14 stages done** (A, B, C, D1, X), D2 half done · last updated 29 Nov 2026 · version 1.34.0
 
 ---
 
@@ -41,7 +41,7 @@ stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 - [x] Agent Mode status with pause and stop
 - [x] Approvals waiting, and the history of what you approved or denied
 
-## 🟨 X. Design exploration (your request: comes before more screens)
+## ✅ X. Design exploration (your request: comes before more screens)
 
 _First try (three plain standalone designs) dropped: too office-like, not Alton. Second try keeps Alton's look (space, the core, your themes) and changes the layout._
 
@@ -50,7 +50,10 @@ _First try (three plain standalone designs) dropped: too office-like, not Alton.
 - [x] Working previews inside the dev copy with live data and the real screens: Home, Chat, Work, Life, PC, Lights, Games and Mods, Tasks
 - [x] How each would look on the phone (phone-width screenshots)
 - [x] Pros and cons of each (LAYOUT-OPTIONS.md)
-- [ ] You pick one (or a mix), and it becomes Alton's layout on PC and phone
+- [x] You picked the Mix: it's now Alton's layout on the PC (1.34.0); the phone gets it in stage E
+- [x] Your background, theme and avatar show through it
+- [x] Today redone without boxes (same timers, weather, media, agenda, inbox, PC readouts)
+- [x] Old layouts kept: Settings › Appearance › Navigation (Orbit, Sidebar, Classic)
 
 ## ⬜ D2. Life on the PC (your job, money, personal)
 

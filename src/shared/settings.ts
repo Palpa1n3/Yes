@@ -141,7 +141,14 @@ export function sanitizeSettings(raw: unknown): Settings {
     },
     theme: THEMES.includes(r['theme'] as ThemeId) ? (r['theme'] as ThemeId) : d.theme,
     themeMode: r['themeMode'] === 'light' || r['themeMode'] === 'system' ? r['themeMode'] : 'dark',
-    navStyle: r['navStyle'] === 'classic' ? 'classic' : 'sidebar',
+    // Older settings move to the orbit layout once (the owner chose it); after that, their pick.
+    navStyle:
+      r['layoutVersion'] !== 2
+        ? 'orbit'
+        : r['navStyle'] === 'classic' || r['navStyle'] === 'sidebar'
+          ? r['navStyle']
+          : 'orbit',
+    layoutVersion: 2,
     sidebarCollapsed: r['sidebarCollapsed'] === true,
     scanlines: bool('scanlines'),
     particles: bool('particles'),
