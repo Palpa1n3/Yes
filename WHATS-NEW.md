@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.34.2: a calmer Today
+
+Today is now a glance, not a dashboard: a greeting and three big things, which are what's
+next (your next shift or calendar event), your timers and the weather. Music controls sit
+underneath. Quick buttons start a 5 or 10 minute timer or a 25 minute focus. A short line
+mentions approvals or unread email only when there are some.
+
+Everything the old Today had (activity, inbox, network, drives, PC readouts) is still one click
+away under **All panels**.
+
+**What to test:** open Today, start a 5 minute timer, then try All panels and Back to the
+glance.
+
 ## 1.34.1: sections get the full width
 
 Inside a section, Alton no longer sits in a big column on the left. He's a small core at the

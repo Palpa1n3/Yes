@@ -89,3 +89,18 @@ describe('orbit layout', () => {
     expect(useUiStore.getState().tab).toBe('overview');
   });
 });
+
+describe('Today glance', () => {
+  it('shows the few big things, starts a timer, and keeps every panel one click away', async () => {
+    const { TodayGlance } = await import('@renderer/components/orbit/TodayGlance');
+    const arc = installArcMock();
+    const All = () => <p>all-panels</p>;
+    render(<TodayGlance allPanels={All} />);
+    expect(screen.getByRole('region', { name: 'Timers' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Weather' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '5 min' }));
+    expect(arc.timers.add).toHaveBeenCalledWith(5, '');
+    fireEvent.click(screen.getByRole('button', { name: /All panels/ }));
+    expect(screen.getByText('all-panels')).toBeTruthy();
+  });
+});

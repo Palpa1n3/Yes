@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.34.1, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.34.2, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.34.2** Orbit Today redone as `orbit/TodayGlance.tsx` (owner: too busy, looked like a form;
+  picked "few big things"): next shift/event, timers, weather, music; `TodayOrbit` panels behind
+  "All panels".
 - **1.34.1** Orbit: the big side core inside sections replaced by a small core button at the
   start of the strip (owner disliked "Alton on the side"); subtitles above the dock; halos on
   the strip.

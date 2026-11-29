@@ -50,6 +50,7 @@ import { ConfirmHost } from '@renderer/components/ui/ConfirmDialog';
 import { CommandPalette } from '@renderer/components/hud/CommandPalette';
 import { Sidebar } from '@renderer/components/hud/Sidebar';
 import { OrbitShell } from '@renderer/components/orbit/OrbitShell';
+import { TodayGlance } from '@renderer/components/orbit/TodayGlance';
 import { AgentPanel } from '@renderer/components/hud/AgentPanel';
 import { ApprovalCards, bindApprovals } from '@renderer/components/hud/ApprovalCards';
 import { SuggestionToast, bindSuggestions } from '@renderer/components/hud/SuggestionToast';
@@ -67,6 +68,9 @@ import { useWindowState } from '@renderer/hooks/useWindowState';
 import { bindSettingsSync, useSettingsStore } from '@renderer/stores/settingsStore';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import { applyTheme } from '@renderer/themes/themes';
+
+/** Today in the orbit layout: the glance, with Home's full panels one click away. */
+const TodayPage = (): JSX.Element => <TodayGlance allPanels={TodayOrbit} />;
 
 const VIEWS: Record<TabId, ComponentType> = {
   overview: OverviewTab,
@@ -245,7 +249,7 @@ export function App() {
         <AmbientTint />
         {screensaver && <Screensaver onClose={closeScreensaver} />}
         {settings.navStyle === 'orbit' ? (
-          <OrbitShell views={VIEWS} today={TodayOrbit} maximized={maximized} />
+          <OrbitShell views={VIEWS} today={TodayPage} maximized={maximized} />
         ) : (
           <>
             <TopBar assistantName={settings.assistantName} maximized={maximized} />
