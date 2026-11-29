@@ -479,6 +479,26 @@ meanwhile. PIN authentication stays; no biometrics.
   1.12.0): a Windows session end now counts as a good start, like a clean quit. Older entries
   (images blocked by the content policy, the deprecated encryption check) were already fixed.
 
+## Phase 7: Major expansion (unified PC and phone UI, universal mod management)
+
+Asked 29 Nov 2026. The full audit, design and staged plan are in **EXPANSION-PLAN.md**.
+**Waiting for the owner's review and answers (EXPANSION-PLAN.md §10) before Stage B starts:
+do not start these automatically.**
+
+- ✅ A. Audit and architecture (EXPANSION-PLAN.md).
+- ⬜ B. Unified design system (tokens, PC component kit, light variants, accessibility).
+- ⬜ C. PC shell: sidebar, Home dashboard, regrouped settings, Ctrl+K search.
+- ⬜ D1. "Alton's work" on the PC (background tasks, projects, approvals, Agent Mode, results).
+- ⬜ D2. Life on the PC (shifts, payday, payslips, money, sleep, people, reminders, goals) and sync v2.
+- ⬜ E. Phone redesign (shared tokens and components, new navigation, main.ts split by screen).
+- ⬜ F. Universal search across data (PC and phone).
+- ⬜ G. Game library: all stores, versions, moves, manual games.
+- ⬜ H. Mod sources, browsing, downloads, install profiles and plans, installed mods.
+- ⬜ I. Compatibility checker and recommendations.
+- ⬜ J. Clean Mods (scan, review, two confirmations, quarantine, restore, history).
+- ⬜ K. Phone mod companion.
+- ⬜ L. Integration, security, performance, accessibility and long-run testing.
+
 ## Requests along the way
 
 - ✅ PC lights (asked 28 Nov 2026). **1.3.0:** the `pc_lights` tool through OpenRGB's SDK server
