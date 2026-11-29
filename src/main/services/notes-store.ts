@@ -1,5 +1,5 @@
 /** userData/notes.json: lists, quick notes and memories. Also answers Claude's note tools. */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
   MAX_ITEMS,
@@ -19,6 +19,7 @@ import {
 } from '@shared/notes';
 import { SAME_THING, planTidy, similarity, tidyCount } from '@shared/memory-tidy';
 import { compareChanges, describeMismatch, idChanges, type Change } from '@shared/intended';
+import { readJsonSafe } from './safe-json';
 
 const str = (v: unknown, n = 300): string =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';
@@ -40,7 +41,8 @@ export class NotesStore {
   load(): void {
     try {
       if (!this.d.file || !existsSync(this.d.file)) return;
-      const raw = JSON.parse(readFileSync(this.d.file, 'utf8')) as Partial<NotesState>;
+      const raw = readJsonSafe(this.d.file) as Partial<NotesState> | null;
+      if (!raw) return;
       const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
       this.s = {
         lists: arr<NoteList>(raw.lists)

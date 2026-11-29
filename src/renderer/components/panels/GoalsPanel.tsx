@@ -11,7 +11,7 @@ export function GoalsPanel({ className = '' }: { className?: string }) {
   const open = goals.filter((g) => !g.done).length;
   return (
     <Panel
-      code="NTS.05"
+      code="NTS.06"
       title="Goals"
       chip={<Chip tone="muted">{open}</Chip>}
       className={className}

@@ -1,4 +1,5 @@
 import { CornerDownLeft, FileText, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
+import { an } from '@renderer/lib/name';
 import { useComposerStore } from '@renderer/stores/composerStore';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useConversationStore } from '@renderer/stores/conversationStore';
@@ -313,7 +314,7 @@ export function CommandInput({ assistantName, compact = false, autoFocus = false
         )}
         <button
           type="button"
-          aria-label={mic === 'listening' ? 'Stop listening' : 'Talk to ARC'}
+          aria-label={mic === 'listening' ? 'Stop listening' : `Talk to ${an()}`}
           aria-pressed={mic !== 'idle'}
           title={micTitle}
           disabled={mic === 'transcribing'}

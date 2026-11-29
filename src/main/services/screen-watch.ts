@@ -67,6 +67,7 @@ export class ScreenWatch {
   }
 
   start(intervalMs = 5000): void {
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => {
       if (!this.d.paused()) void this.capture();
       else if (!this.d.enabled()) this.latest = null;

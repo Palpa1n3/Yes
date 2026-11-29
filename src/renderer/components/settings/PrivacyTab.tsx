@@ -1,3 +1,4 @@
+import { an } from '@renderer/lib/name';
 import {
   Bot,
   Brain,
@@ -420,7 +421,7 @@ export function PhoneSection() {
       </Field>
       <Field
         label="Use Alton from your phone"
-        hint="The full Alton on your phone's browser (same home Wi-Fi): all your chats with live answers, research mode, photos from your camera, read-aloud, notes, lists and goals, plus music, volume, timers, routines, Agent Mode, a live view of your screen, approvals, file sending and an emergency stop. Windows may ask to allow ARC through the firewall: allow it on private networks only. Don't use this on public Wi-Fi."
+        hint={`The full ${an()} on your phone's browser (same home Wi-Fi): all your chats with live answers, research mode, photos from your camera, read-aloud, notes, lists and goals, plus music, volume, timers, routines, Agent Mode, a live view of your screen, approvals, file sending and an emergency stop. Windows may ask to allow ARC (the app’s file name) through the firewall: allow it on private networks only. Don't use this on public Wi-Fi.`}
       >
         <Toggle
           label="Phone companion"

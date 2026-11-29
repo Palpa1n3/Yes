@@ -1,3 +1,4 @@
+import { an } from '@renderer/lib/name';
 import {
   ArrowDown,
   ArrowUp,
@@ -260,9 +261,9 @@ function Tips() {
         <li>Claude can run them too: “start my focus routine”.</li>
         <li>If a step fails, the rest still run, and you can see why here.</li>
         <li>
-          Tick <span className="text-text-primary">Run when ARC starts</span> for a briefing every
-          day, or <span className="text-text-primary">Run at a set time</span> for things like a
-          bedtime routine. Timed routines run while ARC is open or in the tray.
+          Tick <span className="text-text-primary">Run when {an()} starts</span> for a briefing
+          every day, or <span className="text-text-primary">Run at a set time</span> for things like
+          a bedtime routine. Timed routines run while {an()} is open or in the tray.
         </li>
       </ul>
     </Panel>
@@ -479,7 +480,7 @@ export function RoutinesTab() {
                     onChange={(e) => setDraft((d) => d && { ...d, runAtStartup: e.target.checked })}
                     className="accent-[rgb(var(--accent))]"
                   />
-                  Run when ARC starts (once a day)
+                  Run when {an()} starts (once a day)
                 </label>
                 <span className="micro-label">Schedule</span>
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-text-primary">

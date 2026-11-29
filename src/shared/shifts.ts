@@ -499,15 +499,18 @@ export function nextPayday(known: string, cycle: PayCycle, now = new Date()): st
   return paydays(known, cycle, now, addDays(now, 40))[0] ?? null;
 }
 
-/** The shifts a payday pays for: the period (one cycle long) ending `lagDays` before payday. */
+/** The shifts a payday pays for: the period (one cycle long) ending `lagDays` before payday.
+ *  payWeekOff: the payday's own week isn't paid, so the period ends at the start (Monday) of
+ *  the payday's week (e.g. paid every 4 weeks on a Friday: the 4 weeks to the Sunday before). */
 export function payPeriod(
   payday: string,
   cycle: PayCycle,
   lagDays = 0,
+  payWeekOff = false,
 ): { start: string; end: string } | null {
   const p = dayDate(payday);
   if (!p) return null;
-  const end = addDays(p, -lagDays); // exclusive
+  const end = payWeekOff ? addDays(p, -((p.getDay() + 6) % 7)) : addDays(p, -lagDays); // exclusive
   const start = cycle === 0 ? addMonths(end, -1, end.getDate()) : addDays(end, -cycle);
   return { start: ymd(start), end: ymd(end) };
 }

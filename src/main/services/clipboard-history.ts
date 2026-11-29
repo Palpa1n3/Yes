@@ -85,6 +85,7 @@ export class ClipboardHistory {
     } catch {
       /* ignore */
     }
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => void this.poll(), ms);
     this.timer.unref?.();
   }

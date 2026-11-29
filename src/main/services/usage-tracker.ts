@@ -14,6 +14,7 @@ import {
   type Usage,
   type UsageSummary,
 } from '@shared/usage';
+import { readJsonSafe } from './safe-json';
 
 export class UsageTracker {
   private days: DayUsage[] = [];
@@ -31,7 +32,7 @@ export class UsageTracker {
   ) {
     try {
       if (d.file && existsSync(d.file)) {
-        const raw = JSON.parse(readFileSync(d.file, 'utf8')) as unknown;
+        const raw = readJsonSafe(d.file);
         if (Array.isArray(raw)) this.days = raw as DayUsage[];
       }
       const pf = this.phoneFile();

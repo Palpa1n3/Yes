@@ -1,4 +1,5 @@
 import { CheckCircle2, Link2, Trash2, XCircle } from 'lucide-react';
+import { an } from '@renderer/lib/name';
 import { useState } from 'react';
 import type { CalendarUrlResult } from '@shared/calendar';
 import { useCalendarStore } from '@renderer/stores/calendarStore';
@@ -90,7 +91,7 @@ export function CalendarSection() {
       </Field>
       <Field
         label="Heads-up before events"
-        hint="A notification, and ARC says it, before timed events."
+        hint={`A notification, and ${an()} says it, before timed events.`}
       >
         <Select
           label="Heads-up before events"

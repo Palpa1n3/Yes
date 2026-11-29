@@ -94,6 +94,7 @@ export class GamingSessions {
   start(game: string): void {
     if (this.current) return;
     this.current = { game, start: this.now(), samples: [] };
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => void this.tick(), this.d.everyMs ?? 15_000);
   }
 

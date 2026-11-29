@@ -1,4 +1,5 @@
 import { Gamepad2, X } from 'lucide-react';
+import { an } from '@renderer/lib/name';
 import { useState } from 'react';
 import { useGamingStore } from '@renderer/stores/gamingStore';
 import { useSettingsStore } from '@renderer/stores/settingsStore';
@@ -89,7 +90,7 @@ export function GamingTab() {
       <Section title="Gaming mode">
         <Field
           label="Turn on automatically"
-          hint="ARC checks every 20 seconds for a game: popular titles, and anything running from Steam, Epic, Xbox, Battle.net, Riot, EA, Ubisoft, GOG or CurseForge/Minecraft folders. Launchers on their own don't count."
+          hint={`${an()} checks every 20 seconds for a game: popular titles, and anything running from Steam, Epic, Xbox, Battle.net, Riot, EA, Ubisoft, GOG or CurseForge/Minecraft folders. Launchers on their own don't count.`}
         >
           <Toggle
             label="Gaming mode"
@@ -131,11 +132,11 @@ export function GamingTab() {
           />
         </Field>
         <Field
-          label="Keep ARC quiet"
+          label={`Keep ${an()} quiet`}
           hint="No speaking, sounds or wake word. Timer alarms still ring."
         >
           <Toggle
-            label="Keep ARC quiet"
+            label={`Keep ${an()} quiet`}
             checked={s.gamingQuiet}
             onChange={(v) => void update({ gamingQuiet: v })}
           />
@@ -183,7 +184,7 @@ export function GamingTab() {
         </Field>
         <Field
           label="Back up game saves"
-          hint="After each gaming session, save files that changed (Saved Games, Documents › My Games, AppData › LocalLow, Minecraft worlds) are copied to ARC's save-backups folder. The last 5 per game are kept."
+          hint={`After each gaming session, save files that changed (Saved Games, Documents › My Games, AppData › LocalLow, Minecraft worlds) are copied to ${an()}'s save-backups folder. The last 5 per game are kept.`}
         >
           <span className="flex items-center gap-2">
             <button

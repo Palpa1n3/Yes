@@ -6,16 +6,10 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { linkKind } from '@shared/remote-link';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-  createWriteStream,
-} from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync, createWriteStream } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { REMOTE_PAGE } from './remote-page';
+import { readJsonSafe } from './safe-json';
 
 export const REMOTE_PORT = 47615;
 const MAX_UPLOAD = 200 * 1024 * 1024;
@@ -121,7 +115,7 @@ export class RemoteServer {
   constructor(private readonly d: RemoteDeps) {
     try {
       if (d.file && existsSync(d.file)) {
-        const raw = JSON.parse(readFileSync(d.file, 'utf8')) as unknown;
+        const raw = readJsonSafe(d.file);
         if (Array.isArray(raw)) this.tokens = raw.filter((x): x is string => typeof x === 'string');
       }
     } catch {

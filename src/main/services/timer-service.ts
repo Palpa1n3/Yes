@@ -1,9 +1,10 @@
 /** Timers & reminders: persisted to userData/timers.json so they survive restarts.
  *  A due timer "rings" until dismissed or snoozed; one that came due while ARC was
  *  closed rings when ARC starts. Time comes from an injectable clock for tests. */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { TimerInfo } from '@shared/types';
+import { readJsonSafe } from './safe-json';
 
 export const MAX_TIMERS = 20;
 export const MAX_MINUTES = 24 * 60;
@@ -45,8 +46,7 @@ export class TimerService {
   load(): void {
     let saved: unknown = [];
     try {
-      if (this.d.file && existsSync(this.d.file))
-        saved = JSON.parse(readFileSync(this.d.file, 'utf8'));
+      if (this.d.file && existsSync(this.d.file)) saved = readJsonSafe(this.d.file);
     } catch {
       saved = [];
     }

@@ -172,7 +172,7 @@ function NetworkPanel() {
   const rate = useTween(stats?.network.down ?? 0);
   if (!stats) return null;
   return (
-    <Panel code="NET.04" title="Network" chip={<Chip tone="ok">Online</Chip>} className="shrink-0">
+    <Panel code="NET.05" title="Network" chip={<Chip tone="ok">Online</Chip>} className="shrink-0">
       <div className="flex items-baseline justify-between">
         <span className="numeric text-[30px] font-extralight leading-none text-ice text-glow">
           {fmtRate(rate).split(' ')[0]}

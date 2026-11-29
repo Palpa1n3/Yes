@@ -170,6 +170,7 @@ export class EmailService {
 
   start(): void {
     if (this.d.hasCreds()) void this.refresh();
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => this.d.hasCreds() && void this.refresh(), REFRESH_MS);
     this.timer.unref?.();
   }

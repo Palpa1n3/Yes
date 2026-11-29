@@ -14,11 +14,18 @@ export interface RawProc {
   /** Has a visible main window (an "app" in Task Manager terms). */
   window?: boolean;
   responding?: boolean;
+  /** Windows session: 0 = services, 1+ = the signed-in user's apps. */
+  session?: number;
+  /** The main window's title (only for processes with a window). */
+  title?: string;
 }
 
+// CPU time for processes Alton can't open (run as administrator, services) comes from WMI,
+// which can read them all (~0.2 s): Get-Process alone left 1 in 3 at 0% CPU.
 const SCRIPT =
   '[Console]::OutputEncoding=[Text.Encoding]::UTF8;' +
-  'Get-Process | ForEach-Object { [pscustomobject]@{i=$_.Id;n=$_.ProcessName;c=$_.CPU;m=$_.WorkingSet64;w=[int]($_.MainWindowHandle -ne 0);r=[int][bool]$_.Responding} } | ConvertTo-Json -Compress';
+  '$t=@{}; try { Get-CimInstance Win32_Process -Property ProcessId,KernelModeTime,UserModeTime | ForEach-Object { $t[[int]$_.ProcessId]=($_.KernelModeTime+$_.UserModeTime)/1e7 } } catch {};' +
+  'Get-Process | ForEach-Object { $c=$_.CPU; if ($c -eq $null) { $c=$t[$_.Id] }; $w=[int]($_.MainWindowHandle -ne 0); [pscustomobject]@{i=$_.Id;n=$_.ProcessName;c=$c;m=$_.WorkingSet64;w=$w;r=[int][bool]$_.Responding;s=$_.SessionId;t=$(if ($w) { $_.MainWindowTitle } else { $null })} } | ConvertTo-Json -Compress';
 
 export function sampleWindowsProcesses(timeoutMs = 8_000): Promise<RawProc[]> {
   return new Promise((resolve, reject) => {
@@ -43,8 +50,18 @@ export function parseSample(json: string): RawProc[] {
   const list = Array.isArray(raw) ? raw : [raw];
   return list
     .filter(
-      (x): x is { i: number; n: string; c: number | null; m: number; w?: number; r?: number } =>
-        !!x && typeof x.i === 'number' && typeof x.n === 'string',
+      (
+        x,
+      ): x is {
+        i: number;
+        n: string;
+        c: number | null;
+        m: number;
+        w?: number;
+        r?: number;
+        s?: number;
+        t?: string | null;
+      } => !!x && typeof x.i === 'number' && typeof x.n === 'string',
     )
     .map((x) => ({
       pid: x.i,
@@ -53,6 +70,8 @@ export function parseSample(json: string): RawProc[] {
       mem: typeof x.m === 'number' ? x.m : 0,
       ...(typeof x.w === 'number' ? { window: x.w === 1 } : {}),
       ...(typeof x.r === 'number' ? { responding: x.r === 1 } : {}),
+      ...(typeof x.s === 'number' ? { session: x.s } : {}),
+      ...(typeof x.t === 'string' && x.t.trim() ? { title: x.t.trim().slice(0, 120) } : {}),
     }));
 }
 

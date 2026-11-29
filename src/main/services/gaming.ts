@@ -106,6 +106,7 @@ export class GamingMode {
 
   startWatching(intervalMs = 20_000): void {
     void this.poll();
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => void this.poll(), intervalMs);
     this.timer.unref?.();
   }

@@ -1,3 +1,4 @@
+import { an } from '@renderer/lib/name';
 import { Lightbulb, LightbulbOff, Power, ShieldCheck, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Chip } from '@renderer/components/panels/Chip';
@@ -262,7 +263,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
 
   const change = async (on: boolean): Promise<void> => {
     const ask = on
-      ? 'Give Alton priority over your PC lights?\n\nAlton will pause ASUS’s Aura lighting service (and close ASUS ambient lighting) so they stop changing your lights back. Fan control and the rest of Armoury Crate keep running.\n\nWindows will ask you to confirm. You can hand back at any time.'
+      ? `Give ${an()} priority over your PC lights?\n\n${an()} will pause ASUS’s Aura lighting service (and close ASUS ambient lighting) so they stop changing your lights back. Fan control and the rest of Armoury Crate keep running.\n\nWindows will ask you to confirm. You can hand back at any time.`
       : 'Hand your lights back to Armoury Crate?\n\nASUS’s lighting service will start again as it did before. Windows will ask you to confirm.';
     if (!window.confirm(ask)) return;
     setBusy(true);
@@ -289,7 +290,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
       title="Priority"
       chip={
         p?.on ? (
-          <Chip tone="ok">Alton</Chip>
+          <Chip tone="ok">{an()}</Chip>
         ) : asusThere ? (
           <Chip tone="amber">ASUS</Chip>
         ) : (
@@ -299,8 +300,8 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
       className="shrink-0"
     >
       <p className="text-[12px] leading-snug text-text-muted">
-        Other lighting software can keep putting its own lighting back, which undoes what Alton
-        sets. With priority, Alton pauses ASUS’s lighting parts only and keeps your lighting: after
+        Other lighting software can keep putting its own lighting back, which undoes what {an()}
+        sets. With priority, {an()} pauses ASUS’s lighting parts only and keeps your lighting: after
         start-up, after sleep, and if anything changes it back.
       </p>
       <ul className="mt-3 space-y-1.5 text-[12px]">
@@ -321,7 +322,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
           </li>
         ) : null}
         <li className="flex justify-between gap-3">
-          <span className="text-text-muted">Alton keeps</span>
+          <span className="text-text-muted">{an()} keeps</span>
           <span className="text-right text-text-primary">
             {describeLightSetting(st?.last ?? null)}
           </span>
@@ -344,7 +345,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
             disabled={busy || !p}
             onClick={() => void change(true)}
           >
-            <ShieldCheck className="h-4 w-4" aria-hidden /> Give Alton priority
+            <ShieldCheck className="h-4 w-4" aria-hidden /> Give {an()} priority
           </button>
         )}
         {p?.on && p.asusService === 'running' ? (
@@ -360,7 +361,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
       </div>
       <ResultLine r={result} />
       <p className="micro-label mt-3">
-        Say “Alton, take over the lights” or “make the lights purple”.
+        Say “{an()}, take over the lights” or “make the lights purple”.
       </p>
     </Panel>
   );

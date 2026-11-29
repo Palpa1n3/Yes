@@ -87,6 +87,7 @@ export class DownloadMode {
         then,
       };
       this.d.onChange(this.get());
+      if (this.timer) clearInterval(this.timer);
       this.timer = setInterval(() => void this.check(), 15_000);
       return this.get();
     } finally {

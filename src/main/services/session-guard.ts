@@ -32,6 +32,7 @@ export class SessionGuard {
   /** Heartbeat every 30 s. */
   start(): void {
     if (this.timer) return;
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => {
       this.rec.lastAlive = Date.now();
       this.save();

@@ -301,5 +301,5 @@ describe('weather settings and assistants', () => {
     expect(reply).toMatch(/8°C and light rain in Leeds/);
     expect(reply).toMatch(/umbrella/);
     expect(await ask("what's the weather like", null)).toMatch(/Settings › General › Weather/);
-  });
+  }, 30_000); // loads the offline model: slow when the PC is busy
 });

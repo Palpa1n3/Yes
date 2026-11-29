@@ -1,4 +1,5 @@
 import { CheckCircle2, Download, KeyRound, Trash2, Volume2, XCircle } from 'lucide-react';
+import { an } from '@renderer/lib/name';
 import { useEffect, useState } from 'react';
 import {
   DEFAULT_FISH_VOICE,
@@ -71,7 +72,7 @@ export function VoiceSection() {
             onChange={(v) => void update({ voiceMuted: v })}
           />
         </Field>
-        <Field label="Speak replies" hint="Reads ARC's replies out loud.">
+        <Field label="Speak replies" hint={`Reads ${an()}'s replies out loud.`}>
           <Toggle
             label="Speak replies"
             checked={s.speakReplies}
@@ -226,7 +227,7 @@ export function VoiceSection() {
       <Section title="Voice input">
         <Field
           label="Microphone"
-          hint="Click the mic (or press the voice shortcut, see Hotkeys) and speak; ARC sends it when you pause. Or hold the mic and let go. Esc cancels."
+          hint={`Click the mic (or press the voice shortcut, see Hotkeys) and speak; ${an()} sends it when you pause. Or hold the mic and let go. Esc cancels.`}
         >
           <Toggle
             label="Voice input"

@@ -1,6 +1,6 @@
 /** Work shifts synced from the phone app (userData/shifts.json), so the PC's Claude knows
  *  the user's rota ("am I working tomorrow?", the morning briefing). */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
   cleanShifts,
@@ -9,14 +9,14 @@ import {
   upcomingShifts,
   type Shift,
 } from '@shared/shifts';
+import { readJsonSafe } from './safe-json';
 
 export class ShiftStore {
   private shifts: Shift[] = [];
 
   constructor(private readonly file?: string) {
     try {
-      if (file && existsSync(file))
-        this.shifts = cleanShifts(JSON.parse(readFileSync(file, 'utf8')));
+      if (file && existsSync(file)) this.shifts = cleanShifts(readJsonSafe(file));
     } catch {
       this.shifts = [];
     }

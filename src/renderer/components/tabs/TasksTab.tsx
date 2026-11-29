@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { an } from '@renderer/lib/name';
 import { ArrowDown, ArrowUp, Lock, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sortTasks, type TaskInfo, type TaskKind, type TaskSort } from '@shared/tasks';
@@ -13,7 +14,8 @@ import { useSystemStore } from '@renderer/stores/systemStore';
 type Filter = 'all' | TaskKind;
 const SECTIONS: Array<{ kind: TaskKind; title: string }> = [
   { kind: 'app', title: 'Apps' },
-  { kind: 'background', title: 'Background processes' },
+  { kind: 'background', title: 'Background apps (tray and helpers)' },
+  { kind: 'service', title: 'Services' },
   { kind: 'windows', title: 'Windows processes' },
 ];
 const POLL_MS = 2000;
@@ -161,11 +163,11 @@ export function TasksTab() {
   }, [tasks, query, filter, sort, desc]);
 
   const counts = useMemo(() => {
-    const c = { app: 0, background: 0, windows: 0 };
+    const c = { app: 0, background: 0, service: 0, windows: 0 };
     for (const t of tasks ?? []) c[t.kind] += t.count;
     return c;
   }, [tasks]);
-  const total = counts.app + counts.background + counts.windows;
+  const total = counts.app + counts.background + counts.service + counts.windows;
   const memPct = stats ? (stats.memory.used / stats.memory.total) * 100 : 0;
 
   const row = (t: TaskInfo) => (
@@ -204,7 +206,7 @@ export function TasksTab() {
         {t.protected ? (
           <span
             className="inline-flex text-text-muted/60"
-            title="Part of Windows or ARC: can't be ended here"
+            title={`Part of Windows or ${an()}: can't be ended here`}
           >
             <Lock size={12} strokeWidth={1.5} />
           </span>
@@ -268,6 +270,7 @@ export function TasksTab() {
           <div className="grid grid-cols-4 gap-3">
             <Stat label="Apps" value={tasks ? counts.app : '—'} accent />
             <Stat label="Background" value={tasks ? counts.background : '—'} />
+            <Stat label="Services" value={tasks ? counts.service : '—'} />
             <Stat label="Windows" value={tasks ? counts.windows : '—'} />
             <Stat label="Total" value={tasks ? total : '—'} />
           </div>
@@ -297,7 +300,7 @@ export function TasksTab() {
             />
           </label>
           <div role="radiogroup" aria-label="Show" className="flex border border-line">
-            {(['all', 'app', 'background', 'windows'] as const).map((f) => (
+            {(['all', 'app', 'background', 'service', 'windows'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -312,7 +315,9 @@ export function TasksTab() {
                     ? 'Apps'
                     : f === 'background'
                       ? 'Background'
-                      : 'Windows'}
+                      : f === 'service'
+                        ? 'Services'
+                        : 'Windows'}
               </button>
             ))}
           </div>

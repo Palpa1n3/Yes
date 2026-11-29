@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.26.2, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.27.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.27.0** Phase 6.6 and 6.7 done, Tasks fixes, pay rule. win-processes SCRIPT fills CPU
+  from WMI, adds session (`s`) and title (`t`); `groupTasks` kinds app/background/service/windows,
+  `isHelperOf` grouping, ApplicationFrameHost → window title. `payPeriod(payday, cycle, lag,
+payWeekOff)`; phone `S.payWeekOff` (default true). `safe-json.ts` for six stores + start-up
+  notice. `proseName`/`an()`. Timers: `if (this.timer) clearInterval` before each start. 6.5
+  soak test (scratchpad soak.mjs) was running; hardware page still queued.
 - **1.26.2** Phase 6.4 done (security audit). `shared/ipc-trust.ts` `trustedSenderUrl`:
   `handle()`/`on()` reject senders that aren't the built renderer file (or the dev server
   when not packaged); desk.ts setWallpaper/action too. `riskyTool('pc_lights')` for

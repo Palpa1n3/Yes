@@ -397,6 +397,8 @@ interface State {
   payNext: string;
   payCycle: PayCycle;
   payLag: number;
+  /** The payday's own week isn't paid (the period ends the Sunday before payday). */
+  payWeekOff: boolean;
   paydaysAdded: string[];
   /** Minutes to get to work, for "leave by". */
   travel: number;
@@ -543,6 +545,7 @@ const DEFAULTS: State = {
   payNext: '',
   payCycle: 28,
   payLag: 0,
+  payWeekOff: true,
   paydaysAdded: [],
   travel: 0,
   shiftWords: 'shift, work',
@@ -5646,6 +5649,8 @@ function renderShifts(): void {
   $<HTMLInputElement>('payNext').value = S.payNext;
   $<HTMLSelectElement>('payCycle').value = String(S.payCycle);
   $<HTMLInputElement>('payLag').value = S.payLag ? String(S.payLag) : '';
+  $<HTMLSelectElement>('payWeekOff').value = S.payWeekOff ? '1' : '0';
+  $('payLagRow').hidden = S.payWeekOff;
   $('payToCal').hidden = !isApp || !S.payNext;
 }
 
@@ -5674,7 +5679,7 @@ function payInfo(): {
 } | null {
   if (!S.payNext) return null;
   const day = nextPayday(S.payNext, S.payCycle);
-  const period = day ? payPeriod(day, S.payCycle, S.payLag) : null;
+  const period = day ? payPeriod(day, S.payCycle, S.payLag, S.payWeekOff) : null;
   if (!day || !period) return null;
   const p = periodPay(S.shifts, period, S.payRate, S.unpaidBreak, S.breakAll ? 0 : 6);
   const today = new Date();
@@ -6248,6 +6253,7 @@ const fitOpts = (): FitOptions => ({
   payNext: S.payNext,
   payCycle: S.payCycle,
   payLag: S.payLag,
+  payWeekOff: S.payWeekOff,
 });
 
 /* ── Settings search: filters the groups and suggests features elsewhere ── */
@@ -7718,6 +7724,12 @@ function wire(): void {
   $<HTMLSelectElement>('payCycle').onchange = (e) => {
     const v = Number((e.target as HTMLSelectElement).value);
     S.payCycle = (v === 7 || v === 14 || v === 0 ? v : 28) as PayCycle;
+    save();
+    renderShifts();
+  };
+  $<HTMLSelectElement>('payWeekOff').onchange = (e) => {
+    S.payWeekOff = (e.target as HTMLSelectElement).value === '1';
+    $('payLagRow').hidden = S.payWeekOff;
     save();
     renderShifts();
   };

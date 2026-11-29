@@ -1,4 +1,5 @@
 import { INITIATIVE_LEVELS, initiativeLevel } from '@shared/initiative';
+import { an } from '@renderer/lib/name';
 import { UI_STYLE_GROUPS, cleanUiStyle, type UiStyle } from '@shared/ui-style';
 import { FLAT_BACKDROPS, SPACE_BACKDROPS } from '@shared/backdrops';
 import type { Wallpaper } from '@shared/wallpapers';
@@ -125,7 +126,7 @@ export function GeneralTab() {
           hint={
             info?.platform === 'linux'
               ? 'Not available on Linux; closing quits.'
-              : 'Closing the window keeps ARC running in the tray.'
+              : `Closing the window keeps ${an()} running in the tray.`
           }
         >
           <Toggle
@@ -602,7 +603,7 @@ export function HotkeysTab() {
     <>
       <Section title="Global">
         <Field
-          label="Show / hide ARC"
+          label={`Show / hide ${an()}`}
           hint={
             info?.activeHotkey === null
               ? 'Could not register any shortcut; another app may be using it.'
@@ -629,7 +630,7 @@ export function HotkeysTab() {
           </div>
         </Field>
         <Field
-          label="Talk to ARC"
+          label={`Talk to ${an()}`}
           hint={
             !s.voiceHotkey
               ? 'Off.'
@@ -637,7 +638,7 @@ export function HotkeysTab() {
                 ? 'Could not register it; another app may be using it.'
                 : info?.activeVoiceHotkey && info.activeVoiceHotkey !== s.voiceHotkey
                   ? `That shortcut was taken, so ${prettyAccel(info.activeVoiceHotkey)} is active instead.`
-                  : 'Works from any app: press once and speak; ARC sends when you pause. Press again to send straight away.'
+                  : `Works from any app: press once and speak; ${an()} sends when you pause. Press again to send straight away.`
           }
           stacked
         >
@@ -943,7 +944,7 @@ export function SmartTab() {
       <Section title="Awareness">
         <Field
           label={`Let ${s.assistantName} see your screen`}
-          hint="Keeps one picture of the screen you're using (never ARC itself), refreshed every few seconds, on this PC only. It's sent to Claude only when a question needs it, like “what's this error?”. Paused during gaming mode."
+          hint={`Keeps one picture of the screen you're using (never ${an()} itself), refreshed every few seconds, on this PC only. It's sent to Claude only when a question needs it, like “what's this error?”. Paused during gaming mode.`}
         >
           <Toggle
             label="Screen awareness"
@@ -953,7 +954,7 @@ export function SmartTab() {
         </Field>
         <Field
           label="Clipboard history"
-          hint="Remembers your last 50 copies (text only) so you can copy them again or ask about them. Memory only: cleared when ARC quits. Anything that looks like a password is hidden from Claude."
+          hint={`Remembers your last 50 copies (text only) so you can copy them again or ask about them. Memory only: cleared when ${an()} quits. Anything that looks like a password is hidden from Claude.`}
         >
           <Toggle
             label="Clipboard history"

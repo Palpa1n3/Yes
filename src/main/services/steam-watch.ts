@@ -184,6 +184,7 @@ export class SteamWatch {
 
   private start(): void {
     this.stop();
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => void this.check(), 30_000);
   }
 

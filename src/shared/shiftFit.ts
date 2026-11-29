@@ -21,6 +21,8 @@ export interface FitOptions {
   payNext: string;
   payCycle: PayCycle;
   payLag: number;
+  /** The payday's own week isn't paid (the period ends the Sunday before). */
+  payWeekOff?: boolean;
 }
 
 export interface Fit {
@@ -38,14 +40,20 @@ const day = (s: string): string =>
   new Date(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** Which payday pays for a shift starting on `date` ("2026-11-24"). */
-export function paydayFor(date: string, known: string, cycle: PayCycle, lag: number): string {
+export function paydayFor(
+  date: string,
+  known: string,
+  cycle: PayCycle,
+  lag: number,
+  payWeekOff = false,
+): string {
   if (!known) return '';
   const d = new Date(`${date}T12:00`);
   const from = new Date(d.getTime() - 3 * 86_400_000);
   const to = new Date(d.getTime() + 70 * 86_400_000);
   return (
     paydays(known, cycle, from, to).find((p) => {
-      const per = payPeriod(p, cycle, lag);
+      const per = payPeriod(p, cycle, lag, payWeekOff);
       return !!per && date >= per.start && date < per.end;
     }) ?? ''
   );
@@ -56,7 +64,7 @@ export function fitShift(c: Shift, saved: Shift[], o: FitOptions): Fit {
   const b = t(c.end);
   const hours = Math.round(paidHours(c, o.unpaidBreak, o.breakOver) * 100) / 100;
   const pay = o.rate > 0 ? Math.round(hours * o.rate * 100) / 100 : 0;
-  const payday = paydayFor(c.start.slice(0, 10), o.payNext, o.payCycle, o.payLag);
+  const payday = paydayFor(c.start.slice(0, 10), o.payNext, o.payCycle, o.payLag, o.payWeekOff);
   const base = { shift: c, hours, pay, payday };
   const others = saved.filter((s) => !(s.start === c.start && s.end === c.end));
   const clash = others.find((s) => t(s.start) < b && t(s.end) > a);

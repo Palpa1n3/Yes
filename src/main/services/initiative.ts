@@ -59,6 +59,7 @@ export class Initiative {
   start(everyMs = 2 * 60_000): void {
     this.stop();
     this.first = setTimeout(() => void this.tick(), 3 * 60_000);
+    if (this.timer) clearInterval(this.timer);
     this.timer = setInterval(() => void this.tick(), everyMs);
   }
 

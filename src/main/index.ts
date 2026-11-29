@@ -42,6 +42,7 @@ import { TimerService, describeDuration } from './services/timer-service';
 import { WinProcessReader } from './services/win-processes';
 import { ArcTray, resourcePath } from './tray';
 import { DEFAULT_SIZE, MIN_SIZE, loadWindowState, trackWindowState } from './window-state';
+import { recoveries, recoveryNotice } from './services/safe-json';
 
 let mainWindow: BrowserWindow | null = null;
 let quitting = false;
@@ -369,6 +370,14 @@ function createWindow(): BrowserWindow {
   win.webContents.on('did-finish-load', () => {
     // How long this start took, from the process starting to the window being ready.
     if (!rendererReady) ctx.perf.record('startupMs', Math.round(process.uptime() * 1000));
+    // A damaged data file was set aside and its last good copy used: say so once.
+    const recovered = recoveryNotice();
+    if (recovered) {
+      recoveries.length = 0;
+      ctx.errors.add('warn', 'data', recovered);
+      ctx.audit.add('action', recovered);
+      setTimeout(() => ctx.command({ type: 'notice', text: recovered }), 1500);
+    }
     rendererReady = true;
     // Once per run: say if the last session ended badly, and what was interrupted.
     if (lastSession && !recoveryTold) {

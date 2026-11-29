@@ -2414,7 +2414,16 @@
                 >
               </div>
               <label class="muted" style="display: block; margin-top: 8px"
-                >Each payday pays for shifts up to this many days before it (0 = up to payday)
+                >Each payday pays for
+                <select class="input" id="payWeekOff">
+                  <option value="1">
+                    Shifts before the payday’s week (that week isn’t paid yet)
+                  </option>
+                  <option value="0">Shifts up to a set number of days before payday</option>
+                </select></label
+              >
+              <label class="muted" id="payLagRow" style="display: block; margin-top: 8px"
+                >How many days before payday the pay stops (0 = up to payday)
                 <input class="input" id="payLag" inputmode="numeric" placeholder="e.g. 7"
               /></label>
               <button class="btn full" id="payToCal" style="margin-top: 8px">

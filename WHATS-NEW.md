@@ -3,6 +3,39 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.27.0: Tasks tab fixed, your pay rule, and safer data
+
+**Tasks tab:** I compared it with the windows actually open on your PC. Every app with a window
+was there, but four things were wrong:
+
+- **CPU for some programs:** about a third of programs (ones running as administrator, and
+  services) always showed 0% CPU. Now they show their real use.
+- **Store apps:** they showed as "ApplicationFrameHost". Now they show their real name (like
+  Settings), without a second copy.
+- **Apps split across rows:** Steam was split into "steam" and "steamwebhelper". Xbox, Armoury
+  Crate, Discord and Opera helpers were split the same way. Each app is now one row.
+- **Tray apps:** apps that only sit in the tray (Steam, WhatsApp, Tailscale…) were buried
+  among a hundred system services. They now have their own **Background apps** section, with
+  services separate.
+
+**Your pay:** you're paid every 4 weeks, and the week your payday is in isn't included. The
+phone now works it out that way: a payday pays for the 4 weeks up to the Sunday before payday's
+week. Shifts in payday's week count towards the next payday. This is on by default. You can
+check it in the phone's Settings › Work › Payday ("Each payday pays for").
+
+**Safer data:** if one of Alton's files (your settings, notes, memories, lists, timers, shifts
+or spending) is ever damaged, for example by a power cut, Alton now goes back to the last good
+copy and tells you. Before, it started that file empty. The damaged file is kept, not deleted.
+
+**Tidier:** the interface now uses Alton's name everywhere, instead of a mix of "ARC" and
+"Alton".
+
+**What to test:**
+
+- **Tasks:** open Tasks and look for Steam, WhatsApp or Tailscale under **Background apps**.
+  Run something as administrator; its CPU should no longer sit at 0%.
+- **Pay:** on the phone, check your next payday's figure covers the right 4 weeks.
+
 ## 1.26.2: security check-up
 
 I went through Alton's security from top to bottom. Almost everything was already sound:

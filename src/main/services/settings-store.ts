@@ -1,9 +1,10 @@
 /** Settings held in main (the source of truth), persisted to userData/settings.json,
  *  with change notifications so the tray, hotkey and renderer stay in sync. */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { sanitizeSettings } from '@shared/settings';
 import { DEFAULT_SETTINGS, type Settings } from '@shared/types';
+import { readJsonSafe } from './safe-json';
 
 type Listener = (next: Settings, prev: Settings) => void;
 
@@ -19,7 +20,7 @@ export class SettingsStore {
   load(seed: Partial<Settings> = {}): Settings {
     let raw: unknown = null;
     try {
-      if (this.file && existsSync(this.file)) raw = JSON.parse(readFileSync(this.file, 'utf8'));
+      if (this.file && existsSync(this.file)) raw = readJsonSafe(this.file);
     } catch {
       raw = null; // corrupt file: start from defaults (it will be rewritten on next save)
     }

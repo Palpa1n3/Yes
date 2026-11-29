@@ -455,8 +455,17 @@ meanwhile. PIN authentication stays; no biometrics.
   safety net behind sandboxing; the lights priority/hand-back is guarded against instructions
   in outside content like other system changes.
 - ⬜ Long-duration reliability testing.
-- ⬜ Interface consistency.
-- ⬜ Error handling and recovery testing.
+- ✅ Interface consistency. **1.27.0:** interface text now uses the assistant's own name
+  (`shared/names.ts` `proseName`, "ALTON" → "Alton"; `renderer/lib/name.ts` `an()`) instead of a
+  mix of "ARC" and "Alton" (20 places; the firewall hint keeps the real file name ARC); duplicate
+  panel codes fixed (NET.05 Overview network, NTS.06 Goals); British spellings checked.
+- ✅ Error handling and recovery testing. **1.27.0:** a damaged data file used to mean starting
+  empty and overwriting it. `services/safe-json.ts` `readJsonSafe`: every good load keeps
+  `<file>.last-good`; a damaged file is moved aside (`.damaged-<time>`, never deleted) and the
+  last good copy loads, with a notice at start-up. Used for settings, notes/memories, usage,
+  timers, shifts and paired phones. Claude errors were already explained plainly (offline, rate
+  limits, credit, outages, timeouts). Services' timers are now safe to start twice (they stacked
+  before: 3 starts = 3 timers, proven by test).
 - ⬜ Final bug fixes.
 
 ## Requests along the way
@@ -482,8 +491,18 @@ meanwhile. PIN authentication stays; no biometrics.
   (`lightsLast`) and puts it back after start-up and sleep; with priority it checks every
   minute (`stillApplied`). pc_lights gained "priority" and "hand_back". Tests:
   tests/lights-tab.test.ts, tests/main/light-priority.test.ts.
-- ⬜ Task Manager: find and fix apps missing from the Tasks tab (tray-only, no window, Store apps,
-  run as administrator, multi-process apps grouped wrongly); compare with Windows Task Manager.
+- ✅ Task Manager fixes (asked 29 Nov 2026). **1.27.0:** compared with the PC's real windows:
+  every windowed app was listed, but 166 of 452 processes (run as administrator, services)
+  always showed 0% CPU (now read from WMI: 12 left), Store apps showed as "ApplicationFrameHost"
+  (now their window's name, or folded away when the app is already listed), apps were split
+  across rows (Steam/steamwebhelper, Xbox, Armoury Crate, Discord and Opera helpers: now
+  grouped, `isHelperOf`), and tray apps (Steam, WhatsApp, Tailscale…) were buried among
+  services (new "Background apps" vs "Services" split by Windows session). Tests:
+  tests/main/tasks-grouping.test.ts.
+- ✅ Pay rule (asked 29 Nov 2026): paid every 4 weeks and the payday's own week isn't paid.
+  **1.27.0:** `payPeriod(..., payWeekOff)` ends the period at the Monday of the payday's week;
+  phone setting "Each payday pays for: shifts before the payday's week" (on by default for the
+  owner); used by the payday card and the shift checker.
 - ⬜ Alton's own hardware control page (original design and name): check what this PC supports
   first (ASUS TUF B850 board, AMD Ryzen 7 7800X3D), then only supported controls: performance/fan
   modes, fan speeds and temperatures, power plan, lighting; risky things ask first and reset
