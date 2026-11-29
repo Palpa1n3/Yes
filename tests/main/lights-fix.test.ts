@@ -233,3 +233,64 @@ describe('effect names', () => {
     expect(modeFor(modes, 'pulse')).toBe(3);
   });
 });
+
+describe('counting a header’s LEDs', () => {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  async function counterOn() {
+    const { b } = await fake();
+    const port = (server?.address() as AddressInfo).port;
+    const { LedCounter } = await import('../../src/main/services/led-counter');
+    return { b, counter: new LedCounter({ client: () => new OpenRgbClient(port), stepMs: 15 }) };
+  }
+  const lit = (b: Board) => b.colors.map((c) => (c.r || c.g || c.b ? 1 : 0)).join('');
+
+  it('lights the header’s LEDs one by one, only that header, newest in white', async () => {
+    const { b, counter } = await counterOn();
+    b.zones[1]!.leds = 5; // header 1 already had a (wrong) count
+    await counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Aura Addressable 2');
+    expect(b.zones[2]!.leds).toBe(120); // set to its maximum while counting
+    await wait(120);
+    const st = counter.stop();
+    expect(st.n).toBeGreaterThan(2);
+    await wait(60);
+    expect(counter.state().n).toBe(st.n); // stopped
+    counter.set(16);
+    await wait(60);
+    // The board's 2 LEDs and header 1's 5 stay dark; header 2's first 16 are lit.
+    expect(lit(b)).toBe(`${'0'.repeat(2 + 5)}${'1'.repeat(16)}${'0'.repeat(120 - 16)}`);
+    expect(b.colors[2 + 5 + 15]).toEqual({ r: 255, g: 255, b: 255 });
+    expect(b.colors[2 + 5]).toEqual({ r: 0, g: 200, b: 60 });
+    expect(await counter.finish(true)).toBe(16);
+    expect(b.zones[2]!.leds).toBe(16);
+    expect(counter.running).toBe(false);
+  });
+
+  it('cancel puts the header’s old size back', async () => {
+    const { b, counter } = await counterOn();
+    b.zones[3]!.leds = 3;
+    await counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Aura Addressable 3');
+    await wait(50);
+    expect(await counter.finish(false)).toBeNull();
+    expect(b.zones[3]!.leds).toBe(3);
+  });
+
+  it('refuses headers that aren’t there or can’t change', async () => {
+    const { counter } = await counterOn();
+    await expect(counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Nope')).rejects.toThrow(
+      /no light header called “Nope”/,
+    );
+    await expect(counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Aura Mainboard')).rejects.toThrow(
+      /fixed number of LEDs \(2\)/,
+    );
+    expect(counter.running).toBe(false);
+  });
+
+  it('stops by itself at the header’s maximum', async () => {
+    const { b, counter } = await counterOn();
+    b.zones[1]!.max = 6;
+    await counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Aura Addressable 1');
+    await wait(250);
+    expect(counter.state()).toMatchObject({ n: 6, auto: false, running: true });
+    await counter.finish(false);
+  });
+});

@@ -378,3 +378,23 @@ export function sanitizeZoneSizes(raw: unknown): ZoneSizes {
       out[k] = v;
   return out;
 }
+
+/** Counting a light header's LEDs (they light one by one; the user says when the last one is on). */
+export interface CountState {
+  running: boolean;
+  /** Lighting one more LED every step (false once stopped, to adjust and save). */
+  auto: boolean;
+  /** LEDs lit now. */
+  n: number;
+  max: number;
+  device: string;
+  zone: string;
+}
+
+export type CountAction = 'start' | 'state' | 'stop' | 'set' | 'save' | 'cancel';
+
+export interface CountResult {
+  ok: boolean;
+  message: string;
+  state: CountState;
+}

@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Chip } from '@renderer/components/panels/Chip';
 import { Panel } from '@renderer/components/panels/Panel';
 import {
+  type CountAction,
+  type CountResult,
+  type CountState,
   describeLightSetting,
   toHex,
   parseColor,
@@ -62,7 +65,109 @@ function ResultLine({ r }: { r: LightsResult | null }) {
   );
 }
 
-function DevicesPanel({ st }: { st: LightsStatus | null }) {
+/** Counting a header's LEDs: they light one by one; Stop when the last one on your fans or
+ *  strip comes on, nudge with − / +, then Save. */
+function CountBox({ state, onDone }: { state: CountState; onDone(r: CountResult): void }) {
+  const [s, setS] = useState(state);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!s.running) return;
+    const t = setInterval(async () => setS((await window.arc.lights.count('state')).state), 250);
+    return () => clearInterval(t);
+  }, [s.running]);
+  const act = async (a: CountAction, n?: number): Promise<void> => {
+    setBusy(true);
+    try {
+      const r = await window.arc.lights.count(a, undefined, n);
+      setS(r.state);
+      if (a === 'save' || a === 'cancel' || !r.ok) onDone(r);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div
+      className="mt-3 rounded-[4px] border border-accent/50 p-3"
+      role="group"
+      aria-label="Counting LEDs"
+    >
+      <div className="micro-label">Counting {s.zone}</div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span
+          className="numeric text-[36px] font-extralight leading-none text-ice"
+          aria-live="polite"
+        >
+          {s.n}
+        </span>
+        <span className="text-[12px] text-text-muted">LEDs lit (newest in white)</span>
+      </div>
+      <p className="mt-2 text-[12px] leading-snug text-text-muted">
+        {s.auto
+          ? 'Watch your fans or strip on this header. Press Stop the moment the last LED lights up.'
+          : 'Adjust until exactly the last LED is lit (white), then Save.'}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {s.auto ? (
+          <button
+            type="button"
+            className="hud-button"
+            disabled={busy}
+            onClick={() => void act('stop')}
+          >
+            Stop
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="hud-button !px-3"
+              aria-label="One fewer"
+              disabled={busy || s.n <= 0}
+              onClick={() => void act('set', s.n - 1)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="hud-button !px-3"
+              aria-label="One more"
+              disabled={busy || s.n >= s.max}
+              onClick={() => void act('set', s.n + 1)}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="hud-button"
+              disabled={busy || s.n <= 0}
+              onClick={() => void act('save')}
+            >
+              Save {s.n}
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          className="hud-button"
+          disabled={busy}
+          onClick={() => void act('cancel')}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DevicesPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Promise<void> }) {
+  const [counting, setCounting] = useState<CountState | null>(null);
+  const [countMsg, setCountMsg] = useState<CountResult | null>(null);
+  const onCount = async (device: string, zone: string): Promise<void> => {
+    setCountMsg(null);
+    const r = await window.arc.lights.count('start', device, zone);
+    if (r.ok) setCounting(r.state);
+    else setCountMsg(r);
+  };
   return (
     <Panel
       code="LGT.01"
@@ -94,13 +199,47 @@ function DevicesPanel({ st }: { st: LightsStatus | null }) {
               <span className="shrink-0 font-mono text-[11px] text-text-muted">{d.active}</span>
             </div>
             {d.zones.length > 1 ? (
-              <p className="mt-1 text-[11px] leading-snug text-text-muted">
-                {d.zones.map((z) => z.name).join(' · ')}
-              </p>
+              <ul className="mt-2 space-y-1.5 border-l border-line/60 pl-3">
+                {d.zones.map((z) => (
+                  <li key={z.name} className="flex items-center justify-between gap-2 text-[12px]">
+                    <span className="min-w-0 truncate text-text-muted">{z.name}</span>
+                    {z.max > z.min ? (
+                      <button
+                        type="button"
+                        className="hud-button !px-2 !py-0.5"
+                        disabled={!!counting?.running}
+                        onClick={() => void onCount(d.name, z.name)}
+                      >
+                        Count LEDs
+                      </button>
+                    ) : (
+                      <span className="font-mono text-[11px] text-text-muted">{z.leds} LEDs</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </li>
         ))}
       </ul>
+      {counting?.running ? (
+        <CountBox
+          state={counting}
+          onDone={(r) => {
+            setCounting(null);
+            setCountMsg(r);
+            void refresh();
+          }}
+        />
+      ) : null}
+      {countMsg?.message ? (
+        <p
+          role="status"
+          className={`mt-3 text-[12px] ${countMsg.ok ? 'text-text-muted' : 'text-alert'}`}
+        >
+          {countMsg.message}
+        </p>
+      ) : null}
       {st?.connected && !st.devices.length ? (
         <p className="text-[12px] text-text-muted">
           OpenRGB found no lights. Open OpenRGB once and let it scan.
@@ -369,7 +508,7 @@ export function LightsTab() {
   const { st, refresh } = useLights();
   return (
     <Columns
-      left={<DevicesPanel st={st} />}
+      left={<DevicesPanel st={st} refresh={refresh} />}
       center={<ControlPanel key={st ? 'ready' : 'loading'} st={st} refresh={refresh} />}
       right={<PriorityPanel st={st} refresh={refresh} />}
     />

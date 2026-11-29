@@ -42,7 +42,7 @@ import type { EmailConnectResult, EmailState } from './email';
 import type { UpdateState } from './updates';
 import type { AgentStatus } from './agent';
 import type { UsageSummary } from './usage';
-import type { LightsResult, LightsStatus } from './lights';
+import type { CountAction, CountResult, LightsResult, LightsStatus } from './lights';
 import type { HardwareStatus, PerfMode } from './hardware';
 import type { Suggestion } from './initiative';
 import type { ActionRecord } from './audit';
@@ -276,6 +276,7 @@ export const IPC = {
     act: 'lights:act',
     priority: 'lights:priority',
     zoneSize: 'lights:zone-size',
+    count: 'lights:count',
   },
   timers: {
     list: 'timers:list',
@@ -369,6 +370,10 @@ export interface InvokeMap {
   [IPC.hardware.gpuPower]: { args: [watts: number | 'default']; result: LightsResult };
   [IPC.lights.act]: { args: [command: Record<string, unknown>]; result: LightsResult };
   [IPC.lights.priority]: { args: [on: boolean]; result: LightsResult };
+  [IPC.lights.count]: {
+    args: [action: CountAction, device?: string, zone?: string | number];
+    result: CountResult;
+  };
   [IPC.lights.zoneSize]: {
     args: [device: string, zone: string, leds: number];
     result: LightsResult;
@@ -941,6 +946,8 @@ export interface ArcAPI {
     priority(on: boolean): Promise<LightsResult>;
     /** How many LEDs are on a light header (fans or a strip); 0 forgets it. */
     zoneSize(device: string, zone: string, leds: number): Promise<LightsResult>;
+    /** Count a light header's LEDs: start (device, zone), state, stop, set (n as zone), save, cancel. */
+    count(action: CountAction, device?: string, zone?: string | number): Promise<CountResult>;
   };
   timers: {
     list(): Promise<TimerInfo[]>;

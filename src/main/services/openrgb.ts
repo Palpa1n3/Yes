@@ -351,6 +351,23 @@ export class OpenRgbClient {
     this.sendMode(d.index, mode, copy);
   }
 
+  /** Each LED its own colour (the list covers the device's LEDs in order; switches to direct
+   *  control first). Used to light LEDs one by one when counting them. */
+  setAllLeds(device: number, colors: Rgb[]): void {
+    this.send(P.CUSTOM_MODE, device);
+    const n = Math.min(colors.length, 0xffff);
+    const body = Buffer.alloc(4 + 2 + n * 4);
+    body.writeUInt32LE(body.length, 0);
+    body.writeUInt16LE(n, 4);
+    for (let i = 0; i < n; i++) {
+      const c = colors[i] ?? { r: 0, g: 0, b: 0 };
+      body[6 + i * 4] = c.r;
+      body[7 + i * 4] = c.g;
+      body[8 + i * 4] = c.b;
+    }
+    this.send(P.UPDATE_LEDS, device, body);
+  }
+
   /** Tell OpenRGB how many LEDs are on a zone (an addressable header's fans or strip). */
   resizeZone(device: number, zone: number, size: number): void {
     const body = Buffer.alloc(8);

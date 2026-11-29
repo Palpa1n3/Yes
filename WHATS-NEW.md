@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.29.0: Alton helps you count your LEDs
+
+Fans and strips can't tell the motherboard how many LEDs they have, so no app can read it. Alton
+can now help you count them instead.
+
+**How:** open **Lights**. Under your motherboard, each light header now has a **Count LEDs**
+button.
+
+1. Press **Count LEDs** next to a header. Everything else goes dark, and that header's LEDs
+   light up one by one in green, with the newest one white. The number counts up in Alton.
+2. Press **Stop** when the last LED on that header's fans or strip lights up.
+3. If you stopped a little early or late, use **−** and **+** until exactly the last LED is
+   lit, then press **Save**.
+4. **Cancel** puts everything back as it was. Either way, your lighting comes back afterwards.
+
+If several fans are chained on one header, the count covers the whole chain.
+
+**Worth knowing:** colours light every LED whatever the count, so the count is only for your
+information, and for any future per-LED effects. OpenRGB has also renamed your headers to
+"Addressable RGB Header 1–3" and found your Razer DeathAdder mouse.
+
 ## 1.28.2: lights come back on after Off
 
 After you pressed **Off**, your fans stayed dark. The cause was the LED-count boxes from 1.28.1.

@@ -12,11 +12,13 @@ import {
   zoneKey,
   stillApplied,
   tasklistNames,
+  type CountResult,
   type LightsResult,
   type LightsStatus,
 } from '@shared/lights';
 import type { MainContext } from '../context';
 import { LightPriority } from '../services/light-priority';
+import { LedCounter } from '../services/led-counter';
 import { PcLights } from '../services/openrgb';
 import { handle } from './handle';
 
@@ -92,7 +94,8 @@ export function registerLightsIpc(ctx: MainContext): void {
   let keeping = false;
   const keep = async (force = false): Promise<void> => {
     const last = ctx.settings.get().lightsLast;
-    if (keeping || !last) return;
+    // Not while LEDs are being counted (that lights them one by one on purpose).
+    if (keeping || !last || counter.running) return;
     keeping = true;
     try {
       const closed = ctx.settings.get().lightsPriority
@@ -120,6 +123,49 @@ export function registerLightsIpc(ctx: MainContext): void {
   });
   handle(IPC.lights.act, async (command) => lightsResult(await act(command)));
   handle(IPC.lights.priority, (on) => setPriority(on === true));
+  // Counting a header's LEDs (one by one, the user says when the last one is on).
+  const counter = new LedCounter();
+  const restore = async (): Promise<void> => {
+    const last = ctx.settings.get().lightsLast;
+    if (last) await lights.tool(commandFor(last));
+  };
+  handle(IPC.lights.count, async (action, device, zone): Promise<CountResult> => {
+    const out = (ok: boolean, message: string): CountResult => ({
+      ok,
+      message,
+      state: counter.state(),
+    });
+    try {
+      if (action === 'start') return out(true, await counter.start(String(device), String(zone)));
+      if (action === 'stop') return out(true, `Stopped at ${counter.stop().n}.`);
+      if (action === 'set') return out(true, `${counter.set(Number(zone)).n} lit.`);
+      if (action === 'save' || action === 'cancel') {
+        const st = counter.state();
+        const saved = await counter.finish(action === 'save');
+        if (saved !== null) {
+          ctx.settings.set({
+            lightsZoneSizes: {
+              ...ctx.settings.get().lightsZoneSizes,
+              [zoneKey(st.device, st.zone)]: saved,
+            },
+          });
+          ctx.audit.add('action', `Lights: counted ${saved} LEDs on ${st.zone}`);
+        }
+        await restore();
+        return out(
+          true,
+          saved !== null
+            ? `${st.zone} has ${saved} LEDs. Saved, and your lighting is back.`
+            : 'Cancelled: nothing changed, and your lighting is back.',
+        );
+      }
+      return out(true, '');
+    } catch (err) {
+      if (counter.running) await counter.finish(false).catch(() => null);
+      await restore().catch(() => undefined);
+      return out(false, err instanceof Error ? err.message : String(err));
+    }
+  });
   handle(IPC.lights.zoneSize, async (device, zone, leds): Promise<LightsResult> => {
     const n = Math.round(Number(leds));
     const key = zoneKey(String(device), String(zone));

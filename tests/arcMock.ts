@@ -72,6 +72,11 @@ export function installArcMock(): ArcAPI {
       act: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       priority: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       zoneSize: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      count: vi.fn(async () => ({
+        ok: true,
+        message: 'Done.',
+        state: { running: false, auto: false, n: 0, max: 0, device: '', zone: '' },
+      })),
     },
     timers: {
       list: vi.fn(async () => []),

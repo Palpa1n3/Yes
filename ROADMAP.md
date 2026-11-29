@@ -520,6 +520,13 @@ meanwhile. PIN authentication stays; no biometrics.
   went per-LED to just those 7 LEDs, so after Off the fans stayed dark. A single colour now
   always uses the device's Static mode when it has one (lights every LED whatever the counts);
   the LED-count boxes are removed and saved counts are no longer re-applied.
+- ✅ "Count my LEDs" (asked 29 Nov 2026: can Alton find the LED count?). ARGB fans and strips
+  can't report it (data only goes one way), so **1.29.0** adds a counting helper
+  (`services/led-counter.ts`, IPC `lights.count`): the header is set to its maximum, every other
+  light goes dark, LEDs light one by one (newest white, ~2 a second), Stop, nudge −/+, Save
+  (header resized to the count, saved) or Cancel (old size back); the user's lighting comes
+  back after either, and the keep-lighting check pauses during a count. Tested on the real
+  board. Tests: tests/main/lights-fix.test.ts.
 - ✅ Task Manager fixes (asked 29 Nov 2026). **1.27.0:** compared with the PC's real windows:
   every windowed app was listed, but 166 of 452 processes (run as administrator, services)
   always showed 0% CPU (now read from WMI: 12 left), Store apps showed as "ApplicationFrameHost"
