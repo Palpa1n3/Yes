@@ -38,20 +38,36 @@ interface UiState {
   settingsOpen: boolean;
   settingsTab: SettingsTab;
   setTab(tab: TabId): void;
-  openSettings(tab?: SettingsTab): void;
+  /** Open Settings (on a page, optionally already searching for something). */
+  openSettings(tab?: SettingsTab, query?: string): void;
   closeSettings(): void;
   setSettingsTab(tab: SettingsTab): void;
+  /** The settings search box's text. */
+  settingsQuery: string;
+  setSettingsQuery(q: string): void;
+  /** The Ctrl+K search. */
+  paletteOpen: boolean;
+  setPaletteOpen(open: boolean): void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
   tab: 'overview',
   settingsOpen: false,
   settingsTab: 'general',
+  settingsQuery: '',
+  paletteOpen: false,
   setTab: (tab) => set({ tab }),
-  openSettings: (tab) => {
+  openSettings: (tab, query) => {
     void import('@renderer/voice/sfx').then((m) => m.playSfx('open'));
-    set((s) => ({ settingsOpen: true, settingsTab: tab ?? s.settingsTab }));
+    set((s) => ({
+      settingsOpen: true,
+      settingsTab: tab ?? s.settingsTab,
+      settingsQuery: query ?? '',
+      paletteOpen: false,
+    }));
   },
   closeSettings: () => set({ settingsOpen: false }),
   setSettingsTab: (settingsTab) => set({ settingsTab }),
+  setSettingsQuery: (settingsQuery) => set({ settingsQuery }),
+  setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
 }));

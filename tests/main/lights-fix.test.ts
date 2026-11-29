@@ -289,7 +289,8 @@ describe('counting a header’s LEDs', () => {
     const { b, counter } = await counterOn();
     b.zones[1]!.max = 6;
     await counter.start('ASUS TUF GAMING B850-PLUS WIFI', 'Aura Addressable 1');
-    await wait(250);
+    // Wait for the run to finish (timing varies when the PC is busy).
+    for (let i = 0; i < 200 && counter.state().auto; i++) await wait(15);
     expect(counter.state()).toMatchObject({ n: 6, auto: false, running: true });
     await counter.finish(false);
   });

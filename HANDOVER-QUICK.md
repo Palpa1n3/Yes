@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.30.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.31.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.31.0** Phase 7 Stage C (PC shell): `lib/navigation.ts` (NAV_GROUPS, SETTINGS_GROUPS, search
+  scoring), `Sidebar` (auto icons-only < 1360 px), `CommandPalette` (Ctrl+K), `QuickActions` on
+  Home, `navStyle`/`sidebarCollapsed` settings, `settingsQuery` in uiStore, Ctrl+number moved
+  to TopBar. Next: D1 (Alton's work).
 - **1.30.0** Phase 7 Stage B (design system): `shared/design-tokens.ts` (palettes moved from
   renderer, `lightVariant`, `themeColors`, `contrast`, scales), `themeMode` setting, phone
   `applyPalette()` (full palette, `look.mode`), kit in `components/ui` (Button, askConfirm/

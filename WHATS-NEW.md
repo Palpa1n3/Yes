@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.31.0: the new sidebar and Ctrl+K (expansion, stage C)
+
+Alton's layout now has a **sidebar** instead of the hidden sections button.
+
+- **Sidebar:** every part of Alton, grouped: **Home, Assistant, Alton's work, Life, PC,
+  Games**. On smaller windows it shows icons only (hover for names), and the button at the
+  bottom expands or collapses it.
+- **Ctrl+K:** search everything. Jump to any section or settings page, run a quick action
+  (new chat, lights on/off, timers, light/dark mode), or search every setting.
+- **Home:** quick buttons under the greeting, plus a reminder when something is waiting for
+  your approval.
+- **Settings:** pages are now grouped under headings.
+- **Classic layout:** still there if you prefer it: Settings › Appearance › Navigation ›
+  **Classic**.
+- **Fixed:** Ctrl+1…9 section shortcuts now work with either layout.
+
+**What to test:** press **Ctrl+K** and type "lights" or "voice". Click around the sidebar,
+collapse it, and try the quick buttons on Home.
+
 ## 1.30.0: the new design system (expansion, stage B)
 
 This is the first step of the big redesign. It changes almost nothing you'll notice yet, but it

@@ -46,6 +46,8 @@ import { bindTimers, timerTitle, useTimersStore } from '@renderer/stores/timersS
 import { startAlarm, stopAlarm } from '@renderer/voice/alarm';
 import { RingingBanner } from '@renderer/components/hud/RingingBanner';
 import { ConfirmHost } from '@renderer/components/ui/ConfirmDialog';
+import { CommandPalette } from '@renderer/components/hud/CommandPalette';
+import { Sidebar } from '@renderer/components/hud/Sidebar';
 import { AgentPanel } from '@renderer/components/hud/AgentPanel';
 import { ApprovalCards, bindApprovals } from '@renderer/components/hud/ApprovalCards';
 import { SuggestionToast, bindSuggestions } from '@renderer/components/hud/SuggestionToast';
@@ -197,6 +199,12 @@ export function App() {
         e.preventDefault();
         useUiStore.getState().openSettings();
       }
+      // Ctrl+K: search sections, settings and quick actions.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const ui = useUiStore.getState();
+        ui.setPaletteOpen(!ui.paletteOpen);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -234,24 +242,27 @@ export function App() {
         <AmbientTint />
         {screensaver && <Screensaver onClose={closeScreensaver} />}
         <TopBar assistantName={settings.assistantName} maximized={maximized} />
-        <main className="relative z-10 min-h-0 flex-1 px-5 pb-2 pt-4">
-          <h1 className="sr-only">
-            {settings.assistantName}: {TABS.find((t) => t.id === tab)?.label}
-          </h1>
-          <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="h-full">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={tab}
-                className="h-full"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              >
-                <View />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </main>
+        <div className="relative z-10 flex min-h-0 flex-1">
+          {settings.navStyle === 'sidebar' && <Sidebar />}
+          <main className="relative z-10 min-h-0 min-w-0 flex-1 px-5 pb-2 pt-4">
+            <h1 className="sr-only">
+              {settings.assistantName}: {TABS.find((t) => t.id === tab)?.label}
+            </h1>
+            <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="h-full">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  className="h-full"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                >
+                  <View />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </main>
+        </div>
         <StatusBar />
         <SettingsPanel />
         <DropZone />
@@ -259,6 +270,7 @@ export function App() {
         <AgentPanel />
         <ApprovalCards />
         <ConfirmHost />
+        <CommandPalette />
         <SuggestionToast />
         {import.meta.env.DEV && <DevStateSwitcher />}
         {booting && <BootSequence onDone={() => setBooting(false)} />}

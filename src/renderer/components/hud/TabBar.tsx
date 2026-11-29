@@ -24,7 +24,6 @@ export function useSectionShortcuts(): void {
  *  (one place that fits any window size, instead of a row of tabs). */
 export function SectionButton() {
   const tab = useUiStore((s) => s.tab);
-  useSectionShortcuts();
   const t = TABS.find((x) => x.id === tab) ?? TABS[0];
   if (!t) return null;
   const Icon = t.icon;

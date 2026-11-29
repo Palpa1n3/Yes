@@ -520,3 +520,58 @@ shifts colours towards your chosen theme.
 
 **Next: Stage C**, the PC shell: sidebar, Home dashboard, regrouped settings, and Ctrl+K search
 over features and settings.
+
+### Stage C: PC shell (1.31.0, 29 Nov 2026)
+
+**Changes:**
+
+- **Sidebar** (`hud/Sidebar.tsx`):
+  - **Groups:** Home · Assistant · Alton's work · Life · PC · Games. Every section is in
+    exactly one place, with clearer names ("System & performance", "Cyberpunk mods").
+  - **Navigation:** the current page is highlighted (`aria-current`), and arrow keys move
+    between sections.
+  - **Bottom:** search, settings and collapse buttons.
+  - **Collapsing:** it collapses to icons (saved), and windows narrower than 1360 px show
+    icons only automatically, so the dashboard keeps its room.
+  - **Classic option:** Settings › Appearance › Navigation still offers the old sections button.
+- **Ctrl+K search** (`hud/CommandPalette.tsx`): all sections and settings pages, quick actions
+  (new chat, research chat, lights on/off, 5-minute timer, 25-minute focus, light/dark mode),
+  and "Search all settings for …", which opens Settings already searching. Arrow keys and Enter;
+  Esc closes. Risky actions are deliberately not in it (they open their section instead).
+- **Home:** a quick-actions row under the greeting (new chat, search, focus 25 min, Lights,
+  Engine Room), with an amber "N waiting for your approval" chip when anything is waiting.
+- **Settings:** the page list is grouped under headings (You & Alton, Look, Smarts,
+  Connections, Games, Safety, More), and arrow keys follow that order. The search text now
+  lives in the UI store, so other screens can open Settings already searching.
+- **Fixed on the way:** Ctrl+1…9 only worked while the old sections button was on screen. It
+  now works with either navigation.
+- **Navigation model:** in `renderer/lib/navigation.ts` (groups, labels, keywords, settings
+  groups, search scoring), one place for later stages to add sections.
+
+**Files:**
+
+- **New:** `lib/navigation.ts`, `hud/Sidebar.tsx`, `hud/CommandPalette.tsx`,
+  `hud/QuickActions.tsx`.
+- **Changed:** `App.tsx`, `hud/TopBar.tsx`, `hud/TabBar.tsx`, `settings/SettingsPanel.tsx`,
+  `settings/OtherTabs.tsx`, `tabs/OverviewTab.tsx`, `stores/uiStore.ts`, `shared/types.ts`,
+  `shared/settings.ts`.
+- **Tests:** `tests/navigation.test.tsx` (7); `tests/TopBar.test.tsx` updated for both
+  navigation styles.
+
+**Tests:** 966 passing; typecheck, lint and builds clean. In the dev copy: Home with the
+sidebar, Ctrl+K searching "perf", and the automatic icons-only sidebar at 1280 px.
+
+**Limitations:**
+
+- **Groups waiting for content:** "Alton's work" only has Routines and "Life" only has Notes
+  for now. Stage D1 and D2 fill them.
+- **Home:** it is still the existing dashboard plus quick actions. Today's shift, payday and
+  work-in-progress summaries come with D1 and D2, when that data reaches the PC.
+- **Search:** searches sections, settings and actions. Personal data (notes, lists, memories)
+  is Stage F.
+
+**Risks:** low. The new layout is the default but Classic is one click away, and nothing was
+removed.
+
+**Next: Stage D1**, "Alton's work" on the PC: background tasks and projects, approvals and
+their history, Agent Mode, and results.

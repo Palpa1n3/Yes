@@ -179,6 +179,10 @@ export interface Settings {
   theme: ThemeId;
   /** Dark (Alton's usual look), light, or follow Windows. */
   themeMode: import('./design-tokens').ThemeMode;
+  /** Navigation: the sidebar (new) or the classic sections button. */
+  navStyle: 'sidebar' | 'classic';
+  /** The sidebar shows icons only. */
+  sidebarCollapsed: boolean;
   scanlines: boolean;
   particles: boolean;
   reduceMotion: ReduceMotion;
@@ -398,6 +402,8 @@ export const DEFAULT_SETTINGS: Settings = {
   personality: DEFAULT_PERSONALITY,
   theme: 'arc-cyan',
   themeMode: 'dark',
+  navStyle: 'sidebar',
+  sidebarCollapsed: false,
   scanlines: false,
   particles: true,
   reduceMotion: 'system',

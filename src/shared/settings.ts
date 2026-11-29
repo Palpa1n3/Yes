@@ -141,6 +141,8 @@ export function sanitizeSettings(raw: unknown): Settings {
     },
     theme: THEMES.includes(r['theme'] as ThemeId) ? (r['theme'] as ThemeId) : d.theme,
     themeMode: r['themeMode'] === 'light' || r['themeMode'] === 'system' ? r['themeMode'] : 'dark',
+    navStyle: r['navStyle'] === 'classic' ? 'classic' : 'sidebar',
+    sidebarCollapsed: r['sidebarCollapsed'] === true,
     scanlines: bool('scanlines'),
     particles: bool('particles'),
     reduceMotion: MOTION.includes(r['reduceMotion'] as ReduceMotion)

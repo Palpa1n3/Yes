@@ -17,10 +17,11 @@ import {
   type LucideIcon,
   LayoutGrid,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { Fragment, useEffect, useRef, type ComponentType } from 'react';
 import { useReducedMotion } from '@renderer/hooks/useReducedMotion';
 import { useSettingsStore } from '@renderer/stores/settingsStore';
-import { SETTINGS_TABS, useUiStore, type SettingsTab } from '@renderer/stores/uiStore';
+import { SETTINGS_GROUPS, SETTINGS_ORDER } from '@renderer/lib/navigation';
+import { useUiStore, type SettingsTab } from '@renderer/stores/uiStore';
 import { SectionsTab } from './SectionsTab';
 import { SettingsSearch } from './controls';
 import {
@@ -44,7 +45,7 @@ interface Page {
   View: ComponentType;
 }
 
-const PAGES: Record<SettingsTab, Page> = {
+export const PAGES: Record<SettingsTab, Page> = {
   sections: {
     label: 'Sections',
     blurb: 'Every part of Alton',
@@ -113,15 +114,19 @@ export function SettingsPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<Element | null>(null);
-  const [query, setQuery] = useState('');
+  // The search text lives in the UI store, so Ctrl+K can open Settings already searching.
+  const query = useUiStore((s) => s.settingsQuery);
+  const setQuery = useUiStore((s) => s.setSettingsQuery);
   const searching = query.trim().length >= 2;
 
   useEffect(() => {
     if (!settingsOpen) return;
     returnFocus.current = document.activeElement;
-    setQuery('');
+    const q = useUiStore.getState().settingsQuery;
     requestAnimationFrame(() =>
-      panelRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus(),
+      panelRef.current
+        ?.querySelector<HTMLElement>(q ? '#settings-search' : '[role="tab"][aria-selected="true"]')
+        ?.focus(),
     );
     return () => {
       (returnFocus.current as HTMLElement | null)?.focus?.();
@@ -249,11 +254,11 @@ export function SettingsPanel() {
                 onKeyDown={(e) => {
                   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
                   e.preventDefault();
-                  const i = SETTINGS_TABS.indexOf(settingsTab);
+                  const i = SETTINGS_ORDER.indexOf(settingsTab);
                   const next =
-                    SETTINGS_TABS[
-                      (i + (e.key === 'ArrowDown' ? 1 : SETTINGS_TABS.length - 1)) %
-                        SETTINGS_TABS.length
+                    SETTINGS_ORDER[
+                      (i + (e.key === 'ArrowDown' ? 1 : SETTINGS_ORDER.length - 1)) %
+                        SETTINGS_ORDER.length
                     ];
                   if (next) {
                     setQuery('');
@@ -264,46 +269,54 @@ export function SettingsPanel() {
                   }
                 }}
               >
-                {SETTINGS_TABS.map((t) => {
+                {SETTINGS_ORDER.map((t) => {
                   const p = PAGES[t];
                   const active = settingsTab === t && !searching;
+                  const group = SETTINGS_GROUPS.find((g) => g.pages[0] === t);
                   return (
-                    <button
-                      key={t}
-                      id={`stab-${t}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={settingsTab === t}
-                      aria-controls="settings-body"
-                      tabIndex={settingsTab === t ? 0 : -1}
-                      onClick={() => {
-                        setQuery('');
-                        setSettingsTab(t);
-                      }}
-                      className={`group relative flex items-center gap-3 rounded-[8px] px-3 py-2 text-left transition-colors ${
-                        active
-                          ? 'bg-gradient-to-r from-accent/[0.16] to-accent/[0.03] text-ice shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.35)]'
-                          : 'text-text-muted hover:bg-accent/[0.05] hover:text-text-primary'
-                      }`}
-                    >
-                      {active && (
-                        <span
-                          className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-accent shadow-glow-sm"
-                          aria-hidden
+                    <Fragment key={t}>
+                      {group ? (
+                        <p className="micro-label px-3 pb-0.5 pt-2.5 first:pt-0.5" aria-hidden>
+                          {group.label}
+                        </p>
+                      ) : null}
+                      <button
+                        key={t}
+                        id={`stab-${t}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={settingsTab === t}
+                        aria-controls="settings-body"
+                        tabIndex={settingsTab === t ? 0 : -1}
+                        onClick={() => {
+                          setQuery('');
+                          setSettingsTab(t);
+                        }}
+                        className={`group relative flex items-center gap-3 rounded-[8px] px-3 py-2 text-left transition-colors ${
+                          active
+                            ? 'bg-gradient-to-r from-accent/[0.16] to-accent/[0.03] text-ice shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.35)]'
+                            : 'text-text-muted hover:bg-accent/[0.05] hover:text-text-primary'
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            className="absolute inset-y-2 left-0 w-[2px] rounded-full bg-accent shadow-glow-sm"
+                            aria-hidden
+                          />
+                        )}
+                        <p.Icon
+                          size={16}
+                          strokeWidth={1.5}
+                          className={active ? 'text-accent' : 'group-hover:text-accent'}
                         />
-                      )}
-                      <p.Icon
-                        size={16}
-                        strokeWidth={1.5}
-                        className={active ? 'text-accent' : 'group-hover:text-accent'}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-[13px] leading-tight">{p.label}</span>
-                        <span className="block truncate text-[10.5px] leading-tight text-text-muted">
-                          {p.blurb}
+                        <span className="min-w-0">
+                          <span className="block text-[13px] leading-tight">{p.label}</span>
+                          <span className="block truncate text-[10.5px] leading-tight text-text-muted">
+                            {p.blurb}
+                          </span>
                         </span>
-                      </span>
-                    </button>
+                      </button>
+                    </Fragment>
                   );
                 })}
               </nav>
@@ -323,7 +336,7 @@ export function SettingsPanel() {
                         <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">
                           Settings matching “{query.trim()}”
                         </p>
-                        {SETTINGS_TABS.map((t) => {
+                        {SETTINGS_ORDER.map((t) => {
                           const P = PAGES[t];
                           return (
                             <div key={t} className="settings-page mb-2" data-searching="true">

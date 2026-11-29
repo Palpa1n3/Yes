@@ -21,6 +21,7 @@ import { useSettingsStore } from '@renderer/stores/settingsStore';
 import { useSystemStore } from '@renderer/stores/systemStore';
 import { WeatherPanel } from '@renderer/components/weather/WeatherPanel';
 import { Columns } from './Columns';
+import { QuickActions } from '@renderer/components/hud/QuickActions';
 
 /* ── Left ──────────────────────────────────────────── */
 
@@ -270,6 +271,7 @@ export function OverviewTab() {
       center={
         <>
           <Greeting />
+          <QuickActions />
           <Core />
           <ConsolePanel
             assistantName={assistantName}

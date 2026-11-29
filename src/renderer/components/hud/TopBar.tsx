@@ -2,6 +2,7 @@ import { Settings2 } from 'lucide-react';
 import { useClock } from '@renderer/hooks/useClock';
 import { fmtClock } from '@renderer/lib/format';
 import { useSystemStore } from '@renderer/stores/systemStore';
+import { useSettingsStore } from '@renderer/stores/settingsStore';
 import { useUiStore } from '@renderer/stores/uiStore';
 import { Palette } from './Palette';
 import { WeatherChip } from '@renderer/components/weather/WeatherChip';
@@ -11,7 +12,7 @@ import { SpendChip } from './SpendChip';
 import { OpenMicChip } from './OpenMicChip';
 import { UpdateChip } from './UpdateChip';
 import { TimerChip } from './TimerChip';
-import { SectionButton } from './TabBar';
+import { SectionButton, useSectionShortcuts } from './TabBar';
 import { WindowControls } from './WindowControls';
 
 interface Props {
@@ -35,6 +36,9 @@ const shortOs = (name: string): string => name.replace(/^Windows/, 'Win');
 export function TopBar({ assistantName, maximized }: Props) {
   const now = useClock();
   const info = useSystemStore((s) => s.info);
+  const navStyle = useSettingsStore((s) => s.settings.navStyle);
+  // Ctrl+1…9 jumps to a section, whichever navigation is used.
+  useSectionShortcuts();
 
   return (
     <header
@@ -56,7 +60,7 @@ export function TopBar({ assistantName, maximized }: Props) {
         </span>
       </div>
 
-      <SectionButton />
+      {navStyle === 'classic' && <SectionButton />}
 
       <div className="ml-auto flex items-center gap-5 pl-4">
         <UpdateChip />

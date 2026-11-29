@@ -229,6 +229,17 @@ export function AppearanceTab() {
         </div>
       </Section>
       <Section title="Theme">
+        <Field label="Navigation">
+          <Segmented
+            label="Navigation"
+            value={s.navStyle}
+            onChange={(v) => void update({ navStyle: v })}
+            options={[
+              { value: 'sidebar', label: 'Sidebar' },
+              { value: 'classic', label: 'Classic' },
+            ]}
+          />
+        </Field>
         <Field label="Light or dark">
           <Segmented
             label="Light or dark"
