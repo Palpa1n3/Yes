@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.34.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.34.1, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.34.1** Orbit: the big side core inside sections replaced by a small core button at the
+  start of the strip (owner disliked "Alton on the side"); subtitles above the dock; halos on
+  the strip.
 - **1.34.0** Phase 7 Stage X done: the owner picked the "Mix" layout (LAYOUT-OPTIONS.md).
   `components/orbit/OrbitShell.tsx` is the default shell (`navStyle: 'orbit'`; `layoutVersion: 2`
   moves older settings to it once; Sidebar and Classic stay). It follows `useUiStore.tab`;

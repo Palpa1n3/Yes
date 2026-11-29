@@ -3,6 +3,16 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.34.1: sections get the full width
+
+Inside a section, Alton no longer sits in a big column on the left. He's a small core at the
+start of the section strip (click it, or press Esc, to go back to the orbit), and the section
+uses the whole width. Alton's last words show above the input instead. The strip's names also
+stay readable over bright backgrounds.
+
+**What to test:** open Today or Work and check the section fills the window. Click the small
+core to go back to the orbit.
+
 ## 1.34.0: the orbit, Alton's new layout (expansion, stage X)
 
 You picked the Mix, so it's now Alton's layout on the PC. Your theme, background, avatar and

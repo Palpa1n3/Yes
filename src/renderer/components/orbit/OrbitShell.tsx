@@ -549,7 +549,7 @@ function SectionStrip({ place, go }: { place: Place; go(p: Place | null): void }
         <button
           type="button"
           onClick={() => go(null)}
-          className="whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] text-text-muted hover:text-ice"
+          className="whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] text-text-muted hover:text-ice [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]"
         >
           Orbit
         </button>
@@ -571,7 +571,7 @@ function SectionStrip({ place, go }: { place: Place; go(p: Place | null): void }
               className={`relative whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] transition ${
                 on
                   ? `text-ice ${HALO} [text-shadow:0_0_14px_rgb(var(--accent)/.8)]`
-                  : 'text-text-muted hover:text-ice'
+                  : `text-text-muted hover:text-ice ${HALO}`
               }`}
             >
               {g.label}
@@ -603,7 +603,7 @@ function SectionStrip({ place, go }: { place: Place; go(p: Place | null): void }
               aria-current={p === place ? 'page' : undefined}
               onClick={() => go(p)}
               className={`whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] transition ${
-                p === place ? 'bg-accent/15 text-ice' : 'text-text-muted hover:text-ice'
+                p === place ? 'bg-accent/15 text-ice' : `text-text-muted hover:text-ice ${HALO}`
               }`}
             >
               {placeLabel(p)}
@@ -718,48 +718,39 @@ export function OrbitShell({
           ) : (
             <motion.div
               key="inside"
-              className={`absolute inset-0 flex ${narrow ? 'flex-col' : ''}`}
+              className="absolute inset-0 flex flex-col"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <div
-                className={`relative shrink-0 ${narrow ? 'flex h-16 items-center gap-2 px-2' : 'flex w-[220px] flex-col items-center pt-1'}`}
-              >
+              {/* The section gets the full width; Alton is a small core at the start of the
+                  strip (click it, or press Esc, to go back to the orbit). */}
+              <div className={`flex shrink-0 items-start gap-2 pb-2 ${narrow ? 'px-2' : 'px-4'}`}>
                 <button
                   type="button"
                   onClick={() => go(null)}
                   aria-label="Back to the orbit (Esc)"
                   title="Back to the orbit (Esc)"
-                  className={`no-drag relative shrink-0 ${narrow ? 'h-14 w-14' : 'h-[180px] w-[180px]'}`}
+                  className={`no-drag relative shrink-0 rounded-full ${narrow ? 'h-10 w-10' : 'h-11 w-11'}`}
                 >
                   <LiveCore />
                 </button>
-                {narrow ? (
-                  <div className="min-w-0 flex-1">
-                    <SectionStrip place={place} go={go} />
-                  </div>
-                ) : (
-                  <div className="mt-3 w-full px-5">
-                    <Subtitles max={1} />
-                  </div>
+                <div className="min-w-0 flex-1 pt-1.5">
+                  <SectionStrip place={place} go={go} />
+                </div>
+                {!narrow && (
+                  <button
+                    type="button"
+                    onClick={() => go(null)}
+                    aria-label="Close section (Esc)"
+                    className="no-drag mt-2 shrink-0 rounded-full p-1.5 text-text-muted hover:bg-accent/10 hover:text-accent"
+                  >
+                    <X size={16} />
+                  </button>
                 )}
               </div>
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-1 pr-4">
-                {!narrow && (
-                  <div className="flex items-start pb-2">
-                    <SectionStrip place={place} go={go} />
-                    <button
-                      type="button"
-                      onClick={() => go(null)}
-                      aria-label="Close section (Esc)"
-                      className="no-drag ml-auto mt-0.5 shrink-0 rounded-full p-1.5 text-text-muted hover:bg-accent/10 hover:text-accent"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                )}
+              <div className={`flex min-h-0 min-w-0 flex-1 flex-col pb-1 ${narrow ? '' : 'px-4'}`}>
                 <div
                   id="tab-panel"
                   className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}
@@ -805,7 +796,7 @@ export function OrbitShell({
       </div>
 
       <div className="no-drag relative z-10 mx-auto w-[min(720px,92%)] pb-3 pt-2">
-        {(place == null || narrow) && <Subtitles max={narrow ? 1 : 2} />}
+        {place !== 'chat' && <Subtitles max={place == null && !narrow ? 2 : 1} />}
         {/* Chat has its own input */}
         {place !== 'chat' && (
           <div className="mt-2 opacity-80 transition focus-within:opacity-100 hover:opacity-100">
