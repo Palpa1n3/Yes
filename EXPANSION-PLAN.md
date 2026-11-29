@@ -5,8 +5,7 @@ interface, every phone feature on the PC, a responsive phone redesign, and unive
 management (library, browsing and downloads, installed mods, recommendations, compatibility,
 Clean Mods).
 
-**Status: awaiting the owner's review.** Nothing below has been built yet. Stage B starts only
-after the open questions in section 10 are answered and the plan is approved.
+**Status: reviewed. The owner's decisions are in section 10.** Building starts with Stage B.
 
 ---
 
@@ -425,7 +424,24 @@ alongside the old navigation until you're happy with it.
 
 ---
 
-## 10. Questions for the owner (needed before Stage B)
+## 10. Owner's decisions (29 Nov 2026)
+
+1. **Work:** build **both**, separately: **"Alton's work"** (background tasks, projects,
+   approvals, Agent Mode, results) and your job's Work (shifts, payday, payslips, money, sleep)
+   under **Life** on the PC.
+2. **Naming:** **Download Mode stays the Steam feature**; the mod side is **"Mods"** (Browse,
+   Installed, Recommended, Compatibility, Clean) inside **Games**.
+3. **Order:** **design system and PC shell first** (B → C → D1/D2 → E → F → G → H → I → J → K →
+   L).
+4. **Mod sources:** **all of them**. Nexus, Modrinth and Steam Workshop first. CurseForge and
+   mod.io adapters are built ready, and switched on once the owner has applied for their API keys
+   (Alton can't create accounts or accept terms for the owner; the app shows the steps).
+5. _(open)_ Which games get install profiles first: Cyberpunk and Minecraft are carried over;
+   others to be chosen when Stage H starts.
+6. _(default unless the owner says otherwise)_ The phone stays a separate lightweight app sharing
+   logic and design tokens, not rewritten in React.
+
+## Original questions
 
 1. **"Work":** the phone's Work tab is **your job** (shifts, pay, money, sleep). The brief's
    Work list (requests, active and queued tasks, agents, approvals, projects) describes

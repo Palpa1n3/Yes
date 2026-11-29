@@ -482,8 +482,9 @@ meanwhile. PIN authentication stays; no biometrics.
 ## Phase 7: Major expansion (unified PC and phone UI, universal mod management)
 
 Asked 29 Nov 2026. The full audit, design and staged plan are in **EXPANSION-PLAN.md**.
-**Waiting for the owner's review and answers (EXPANSION-PLAN.md §10) before Stage B starts:
-do not start these automatically.**
+Reviewed 29 Nov 2026: decisions in EXPANSION-PLAN.md §10 (both Alton's work and Life on the PC;
+Download Mode stays the Steam feature, the mod side is "Mods"; design and PC shell first; all mod
+sources, with CurseForge/mod.io switched on once the owner has their API keys).
 
 - ✅ A. Audit and architecture (EXPANSION-PLAN.md).
 - ⬜ B. Unified design system (tokens, PC component kit, light variants, accessibility).
