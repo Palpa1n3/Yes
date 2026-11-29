@@ -55,6 +55,7 @@ describe('IPC channel contract', () => {
         'voice',
         'weather',
         'window',
+        'work',
       ].sort(),
     );
   });

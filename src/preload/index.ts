@@ -245,6 +245,13 @@ const api: ArcAPI = {
     onChange: (cb) => subscribe(IPC.routines.onChange, cb),
     onProgress: (cb) => subscribe(IPC.routines.onProgress, cb),
   },
+  work: {
+    state: () => invoke(IPC.work.state),
+    add: (g, s) => invoke(IPC.work.add, g, s),
+    task: (id, a, v) => invoke(IPC.work.task, id, a, v),
+    project: (id, a) => invoke(IPC.work.project, id, a),
+    startProject: (g, h, d) => invoke(IPC.work.startProject, g, h, d),
+  },
   hardware: {
     status: () => invoke(IPC.hardware.status),
     mode: (m) => invoke(IPC.hardware.mode, m),

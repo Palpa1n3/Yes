@@ -1,0 +1,115 @@
+# Alton expansion: progress checklist
+
+How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
+stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
+
+**Progress: 4 of 13 stages done** (A, B, C, D1) · last updated 29 Nov 2026 · version 1.32.0
+
+---
+
+## ✅ A. Audit and plan
+
+- [x] Everything on the PC listed (13 sections, 12 settings pages, 84 tools)
+- [x] Everything on the phone listed (6 screens, phone-only powers, 37 tools)
+- [x] What the phone has that the PC doesn't
+- [x] Mods, game detection, sync and safety checked
+- [x] Design, navigation and the order of work agreed with you
+
+## ✅ B. Design system (1.30.0)
+
+- [x] One set of colours, spacing and text sizes shared by the PC and phone
+- [x] Light mode (Dark / Light / Match Windows)
+- [x] Phone follows your whole theme, not just the accent
+- [x] Shared buttons, dialogs, empty/error/loading states
+- [x] Every theme checked for readability
+
+## ✅ C. New PC layout (1.31.0)
+
+- [x] Sidebar with grouped sections (collapses; icons only on smaller windows)
+- [x] Ctrl+K search (sections, settings, quick actions)
+- [x] Quick actions on Home
+- [x] Settings grouped under headings
+- [x] Classic layout still available
+
+## ✅ D1. Alton's work on the PC (1.32.0)
+
+- [x] New "Work & projects" screen
+- [x] Ask Alton to work on something (pick who does it, or let it choose)
+- [x] Active, queued and finished work, with details and checked results
+- [x] Pause, resume, cancel (asks first), change priority, edit queued work
+- [x] Projects: start, pause, resume, cancel, next run
+- [x] Agent Mode status with pause and stop
+- [x] Approvals waiting, and the history of what you approved or denied
+
+## ⬜ D2. Life on the PC (your job, money, personal)
+
+- [ ] Shifts screen (see and edit)
+- [ ] Payday and pay (every 4 weeks, payday week not included)
+- [ ] Payslips
+- [ ] Money: spending, price watches, offers, things you're selling
+- [ ] Sleep
+- [ ] People
+- [ ] Reminders
+- [ ] Goals editable on both PC and phone
+- [ ] Better sync: no duplicates or lost edits when both sides change
+
+## ⬜ E. Phone redesign
+
+- [ ] Phone uses the shared design (same look as the PC)
+- [ ] New bottom bar: Home, Chat, Life, PC & Games, More
+- [ ] Bigger touch targets, cleaner screens
+- [ ] Alton's work and Life screens on the phone too
+- [ ] Phone code split up so it's safer to change
+
+## ⬜ F. Search everything
+
+- [ ] Search notes, lists, goals and memories
+- [ ] Search work and projects
+- [ ] Search games and mods
+- [ ] Search from the phone too
+
+## ⬜ G. Game library
+
+- [ ] Steam and Epic (with versions, moves, uninstalls)
+- [ ] GOG, Xbox, EA, Ubisoft, Battle.net
+- [ ] Add a game by hand
+- [ ] Refresh button, and clear messages for what can't be detected
+
+## ⬜ H. Mods: browse, download, install
+
+- [ ] Mod sources: Nexus, Modrinth, Steam Workshop
+- [ ] CurseForge and mod.io (switched on once you have their keys)
+- [ ] Browse, search and mod details
+- [ ] Downloads with progress, retry and hash checks
+- [ ] Install plan reviewed before anything changes
+- [ ] Installed mods: update, disable, uninstall
+- [ ] Cyberpunk and Minecraft moved into the new Games area
+
+## ⬜ I. Compatibility and recommendations
+
+- [ ] Compatibility checker (clearly says how sure it is)
+- [ ] "Find mods that make … more realistic" style requests
+- [ ] Recommendations that take your installed mods into account
+- [ ] Pick several, one install plan with dependencies
+
+## ⬜ J. Clean Mods
+
+- [ ] Scan a game and sort files (mod / likely mod / unknown / game file / your data)
+- [ ] Review screen (unknown and protected files never ticked)
+- [ ] First confirmation
+- [ ] Second confirmation (type the game's name; voice and agents can't confirm)
+- [ ] Moved to quarantine, not deleted
+- [ ] History and one-click restore
+
+## ⬜ K. Mods on the phone
+
+- [ ] Recommendations, installed mods and compatibility on the phone
+- [ ] Download progress and notifications
+- [ ] Review install and removal plans (final removal confirm stays on the PC)
+
+## ⬜ L. Final testing
+
+- [ ] PC and phone sync tested both ways
+- [ ] Security and bypass attempts
+- [ ] Speed and accessibility
+- [ ] Long-running and crash-recovery tests

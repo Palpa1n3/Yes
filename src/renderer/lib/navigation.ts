@@ -13,7 +13,7 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'home', label: 'Home', items: ['overview'] },
   { id: 'assistant', label: 'Assistant', items: ['chat'] },
-  { id: 'work', label: 'Alton’s work', items: ['routines'] },
+  { id: 'work', label: 'Alton’s work', items: ['agents', 'routines'] },
   { id: 'life', label: 'Life', items: ['notes'] },
   {
     id: 'pc',
@@ -26,6 +26,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Clearer names in the sidebar than the old tab labels. */
 export const NAV_LABEL: Partial<Record<TabId, string>> = {
   overview: 'Home',
+  agents: 'Work & projects',
   notes: 'Notes & lists',
   mods: 'Cyberpunk mods',
   minecraft: 'Minecraft mods',
@@ -48,6 +49,7 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   minecraft: 'minecraft mods lunar fabric modrinth',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',
+  agents: 'alton work background tasks projects research agent mode approvals queue results',
 };
 
 export const navLabel = (id: TabId, fallback: string): string => NAV_LABEL[id] ?? fallback;

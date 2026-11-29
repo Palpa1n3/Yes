@@ -36,6 +36,11 @@ export interface MainContext {
     cancel(): Promise<string>;
     download?: import('./services/download-mode').DownloadMode;
   };
+  /** Alton's background work: tasks and projects (the same services as the chat tools). */
+  work?: {
+    tasks: import('./services/bg-tasks').BackgroundTasks;
+    projects: import('./services/projects').Projects;
+  };
   /** Engine Room (performance modes, power plans, GPU power limit; set once registered). */
   hardware?: { tool(raw: unknown): Promise<unknown> };
   /** PC lighting (the Lights tab and the pc_lights tool; set once registered). */

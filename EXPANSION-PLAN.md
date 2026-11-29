@@ -575,3 +575,55 @@ removed.
 
 **Next: Stage D1**, "Alton's work" on the PC: background tasks and projects, approvals and
 their history, Agent Mode, and results.
+
+### Stage D1: Alton's work on the PC (1.32.0, 29 Nov 2026)
+
+**Changes:**
+
+- **New "Work & projects" section** (sidebar › Alton's work; `tabs/WorkTab.tsx`, tab id
+  `agents`; voice: "open my work", "background tasks"). It has:
+  - **New request:** what to do, plus who does it (or "Choose for me").
+  - **Agent Mode:** what it's doing, step x of y, pause/resume and stop.
+  - **Tasks:** Active / Queued / Finished / All with counts, "x of 3 running", and a
+    spending-limit warning at 80%.
+  - **Details:** who did it, timings, steps and cost, the checked result (confidence, issues),
+    the start of the result, and Open in Notes. Actions are pause/resume, cancel (asks first),
+    priority, and editing queued work.
+  - **Projects:** runs, next run, until; pause/resume/cancel (asks first); start a project
+    (every N hours for N days).
+  - **Approvals:** what's waiting, and the history of approved/denied answers from the action
+    history.
+- **Same work as chat:** `ipc/work.ts` (state, add, task, project, startProject) goes through
+  the existing BackgroundTasks and Projects instances and their own commands (now exposed as
+  `ctx.work`). Chat and the screen therefore always agree, and limits, budget hold-back,
+  recovery and audit logging are unchanged.
+- **Shared model** (`src/shared/work.ts`): filters, counts, allowed actions per state, durations.
+  The phone uses it later.
+- **Accessibility:** task and project buttons have distinct names ("Pause task",
+  "Pause project: …").
+- **Progress checklist:** `EXPANSION-CHECKLIST.md` (asked for during this stage).
+
+**Files:**
+
+- **New:** `src/shared/work.ts`, `src/main/ipc/work.ts`, `tabs/WorkTab.tsx`,
+  `EXPANSION-CHECKLIST.md`.
+- **Changed:** `context.ts`, `ipc/toolbox.ts`, `ipc/index.ts`, `shared/ipc.ts`, `preload`,
+  `arcMock`, `uiStore`, `arcCommands`, `registry`, `App.tsx`, `arcActions`, `lib/navigation.ts`,
+  the anthropic-provider control_arc text.
+- **Tests:** `tests/work.test.tsx` (7).
+
+**Tests:** 973 passing; typecheck, lint and builds clean. In the dev copy, the screen showed the
+two real finished jobs (the Switch price search and the Great Wall fact-check) with their checked
+results.
+
+**Limitations:**
+
+- **Agent Mode tasks** are still started from chat (the panel shows and controls them).
+- **Full results** are in Notes; the screen shows the start.
+- **Recurring routines** stay in Routines (same sidebar group).
+- **Phone:** Alton's work comes to the phone in Stage E.
+
+**Risks:** low. It adds a screen over existing services, with no change to how work runs.
+
+**Next: Stage D2**, Life on the PC: shifts, payday and pay, payslips, money, sleep, people,
+reminders, goals two-way, and better sync.

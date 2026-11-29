@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.32.0: Alton's work on the PC (expansion, stage D1)
+
+A new **Work & projects** screen (sidebar › Alton's work) shows everything Alton is doing in
+the background. Before, you could only ask about it in chat.
+
+- **Ask for something new:** type what you want and pick who does it (research, shopping,
+  plans, fact-checks, writing), or let Alton choose.
+- **Your tasks:** see what's running, waiting and finished. Open one for its details: how long
+  it took, what it cost, how well the result checked out, and the start of the result.
+- **Control tasks:** pause, resume, cancel (it asks first), change priority, or edit something
+  that hasn't started yet.
+- **Projects:** start, pause or cancel projects that repeat over days, and see when the next
+  run is.
+- **Agent Mode:** see what it's doing and pause or stop it.
+- **Approvals:** see what's waiting for you, and what you've approved or denied before.
+
+It's the same work as in chat, so both always agree.
+
+**New: a progress checklist** (EXPANSION-CHECKLIST.md) shows how far the whole expansion has
+got. I'll send it after every stage.
+
+**What to test:** open **Alton's work** in the sidebar and start a small request, e.g. "find
+the best-rated budget air fryer". Watch it move from Active to Finished.
+
 ## 1.31.0: the new sidebar and Ctrl+K (expansion, stage C)
 
 Alton's layout now has a **sidebar** instead of the hidden sections button.

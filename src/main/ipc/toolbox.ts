@@ -116,6 +116,8 @@ export function registerToolbox(
       ctx.audit.add('action', `Project finished: ${p.goal}`);
     },
   });
+  // The Alton's work screen uses these same services.
+  ctx.work = { tasks: bg, projects };
   // Tasks cut off when Alton last closed carry on a little after start-up (from their saved
   // progress), before the projects check what's due.
   setTimeout(() => {

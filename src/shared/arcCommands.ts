@@ -42,6 +42,7 @@ export const ARC_TABS = [
   'minecraft',
   'lights',
   'hardware',
+  'agents',
 ] as const;
 export type ArcTab = (typeof ARC_TABS)[number];
 
@@ -58,6 +59,10 @@ const TAB_WORDS: Array<[RegExp, ArcTab]> = [
   [/^(mods?|cyberpunk( mods)?|game mods)$/, 'mods'],
   [/^(minecraft( mods)?|lunar( client)?|mc mods)$/, 'minecraft'],
   [/^((pc |rgb |my )?lights?|lighting|rgb|leds?)$/, 'lights'],
+  [
+    /^(alton'?s work|your work|background (tasks?|work|jobs?)|projects?|agents?|work queue)$/,
+    'agents',
+  ],
   [
     /^(engine room|performance mode|performance|hardware|gpu|graphics card|fans?|power plans?)$/,
     'hardware',

@@ -489,7 +489,7 @@ sources, with CurseForge/mod.io switched on once the owner has their API keys).
 - ✅ A. Audit and architecture (EXPANSION-PLAN.md).
 - ✅ B. Unified design system (tokens, PC component kit, light variants, accessibility). **1.30.0**, report in EXPANSION-PLAN.md §11.
 - ✅ C. PC shell: sidebar, Home dashboard, regrouped settings, Ctrl+K search. **1.31.0**, report in EXPANSION-PLAN.md §11.
-- ⬜ D1. "Alton's work" on the PC (background tasks, projects, approvals, Agent Mode, results).
+- ✅ D1. "Alton's work" on the PC (background tasks, projects, approvals, Agent Mode, results). **1.32.0**, report in EXPANSION-PLAN.md §11. Progress checklist: EXPANSION-CHECKLIST.md (update it after every stage).
 - ⬜ D2. Life on the PC (shifts, payday, payslips, money, sleep, people, reminders, goals) and sync v2.
 - ⬜ E. Phone redesign (shared tokens and components, new navigation, main.ts split by screen).
 - ⬜ F. Universal search across data (PC and phone).

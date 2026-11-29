@@ -44,6 +44,7 @@ import type { AgentStatus } from './agent';
 import type { UsageSummary } from './usage';
 import type { CountAction, CountResult, LightsResult, LightsStatus } from './lights';
 import type { HardwareStatus, PerfMode } from './hardware';
+import type { ProjectAction, TaskAction, WorkResult, WorkState } from './work';
 import type { Suggestion } from './initiative';
 import type { ActionRecord } from './audit';
 import type { EndTaskResult, TaskList } from './tasks';
@@ -265,6 +266,13 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  work: {
+    state: 'work:state',
+    add: 'work:add',
+    task: 'work:task',
+    project: 'work:project',
+    startProject: 'work:start-project',
+  },
   hardware: {
     status: 'hardware:status',
     mode: 'hardware:mode',
@@ -365,6 +373,17 @@ export interface InvokeMap {
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
   [IPC.lights.status]: { args: []; result: LightsStatus };
   [IPC.hardware.status]: { args: []; result: HardwareStatus };
+  [IPC.work.state]: { args: []; result: WorkState };
+  [IPC.work.add]: {
+    args: [goal: string, specialist?: import('./specialists').SpecialistId];
+    result: WorkResult;
+  };
+  [IPC.work.task]: { args: [id: string, action: TaskAction, value?: string]; result: WorkResult };
+  [IPC.work.project]: { args: [id: string, action: ProjectAction]; result: WorkResult };
+  [IPC.work.startProject]: {
+    args: [goal: string, everyHours: number, days: number];
+    result: WorkResult;
+  };
   [IPC.hardware.mode]: { args: [mode: PerfMode]; result: LightsResult };
   [IPC.hardware.plan]: { args: [guid: string]; result: LightsResult };
   [IPC.hardware.gpuPower]: { args: [watts: number | 'default']; result: LightsResult };
@@ -927,6 +946,15 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  work: {
+    /** Background tasks and projects (the same ones the chat tools manage). */
+    state(): Promise<WorkState>;
+    /** Ask Alton to work on something in the background (research by default). */
+    add(goal: string, specialist?: import('./specialists').SpecialistId): Promise<WorkResult>;
+    task(id: string, action: TaskAction, value?: string): Promise<WorkResult>;
+    project(id: string, action: ProjectAction): Promise<WorkResult>;
+    startProject(goal: string, everyHours: number, days: number): Promise<WorkResult>;
   };
   hardware: {
     /** Graphics card figures, power plans, the current mode and what this PC can't do. */
