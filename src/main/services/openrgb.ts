@@ -25,6 +25,7 @@ const P = {
   CLIENT_NAME: 50,
   PROFILES: 150,
   LOAD_PROFILE: 152,
+  RESIZE_ZONE: 1000,
   UPDATE_LEDS: 1050,
   CUSTOM_MODE: 1100,
   UPDATE_MODE: 1101,
@@ -88,6 +89,10 @@ export type Controller = LightDevice & {
   modeColors: number[];
   /** Its light zones are sized 0 in OpenRGB (addressable headers start that way). */
   zonesUnsized: boolean;
+  /** Each zone: name and LED count (with the range OpenRGB allows). */
+  zones: Array<{ name: string; leds: number; min: number; max: number }>;
+  /** The colour each LED holds now (as OpenRGB last set it). */
+  colors: Rgb[];
 };
 
 export function parseController(buf: Buffer, index: number, proto = PROTOCOL): Controller {
@@ -132,12 +137,14 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
   }
   const numZones = r.u16();
   let zonesUnsized = false;
+  const zones: Controller['zones'] = [];
   for (let i = 0; i < numZones; i++) {
-    r.str(); // name
+    const zoneName = r.str();
     r.i32(); // type
-    r.u32(); // leds min
+    const ledsMin = r.u32();
     const ledsMax = r.u32();
     const ledsCount = r.u32();
+    zones.push({ name: zoneName, leds: ledsCount, min: ledsMin, max: ledsMax });
     if (ledsCount === 0 && ledsMax > 0) zonesUnsized = true;
     r.skip(r.u16()); // matrix (its byte length, height and width included)
     if (proto >= 4) {
@@ -151,6 +158,21 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
     }
   }
   const numLeds = r.u16();
+  // Then each LED (name, value) and each LED's colour. Older or odd data may stop early.
+  const colors: Rgb[] = [];
+  try {
+    for (let i = 0; i < numLeds; i++) {
+      r.str();
+      r.u32();
+    }
+    const numColors = r.u16();
+    for (let i = 0; i < numColors; i++) {
+      const c = r.u32();
+      colors.push({ r: c & 0xff, g: (c >> 8) & 0xff, b: (c >> 16) & 0xff });
+    }
+  } catch {
+    /* colours unknown */
+  }
   return {
     index,
     name,
@@ -161,6 +183,8 @@ export function parseController(buf: Buffer, index: number, proto = PROTOCOL): C
     activeMode,
     modeColors,
     zonesUnsized,
+    zones,
+    colors,
   };
 }
 
@@ -183,8 +207,11 @@ export function modeFor(modes: string[], effect: string): number {
     static: ['static', 'direct'],
     wave: ['rainbow wave', 'wave'],
   };
-  const list = wants[e] ?? [e];
   const lower = modes.map((m) => m.toLowerCase());
+  // The device's own effect by its exact name first (the Lights tab's buttons send these).
+  const exact = lower.indexOf(e);
+  if (exact >= 0) return exact;
+  const list = wants[e] ?? [e];
   for (const w of list) {
     const i = lower.findIndex((m) => m === w);
     if (i >= 0) return i;
@@ -292,14 +319,26 @@ export class OpenRgbClient {
    *  unsized addressable header) its own Static mode with that colour. Says how, or false if
    *  neither is possible. */
   setColor(d: Controller, c: Rgb): 'leds' | 'static' | false {
+    // Some zones have no LED count (fans or strips on addressable headers): per-LED colour
+    // can't reach them, but the board's own Static mode colours every zone.
+    const s = d.modes.findIndex((m, i) => /^static$/i.test(m) && (d.modeColors[i] ?? 0) > 0);
+    if ((d.zonesUnsized || d.leds === 0) && s >= 0) {
+      this.setModeColor(d, s, c);
+      return 'static';
+    }
     if (d.leds > 0) {
       this.setLeds(d, c);
       return 'leds';
     }
-    const s = d.modes.findIndex((m, i) => /^static$/i.test(m) && (d.modeColors[i] ?? 0) > 0);
-    const raw = d.rawModes[s];
-    const n = d.modeColors[s] ?? 0;
-    if (s < 0 || !raw || !n) return false;
+    return false;
+  }
+
+  /** Switch to one of the device's modes, with this colour in every colour slot it has
+   *  (effects like Breathing store a colour; on some boards it's black until set). */
+  setModeColor(d: Controller, mode: number, c: Rgb): void {
+    const raw = d.rawModes[mode];
+    const n = d.modeColors[mode] ?? 0;
+    if (!raw) return;
     const copy = Buffer.from(raw);
     for (let k = 0; k < n; k++) {
       const at = copy.length - (n - k) * 4;
@@ -308,8 +347,15 @@ export class OpenRgbClient {
       copy[at + 2] = c.b;
       copy[at + 3] = 0;
     }
-    this.sendMode(d.index, s, copy);
-    return 'static';
+    this.sendMode(d.index, mode, copy);
+  }
+
+  /** Tell OpenRGB how many LEDs are on a zone (an addressable header's fans or strip). */
+  resizeZone(device: number, zone: number, size: number): void {
+    const body = Buffer.alloc(8);
+    body.writeInt32LE(zone, 0);
+    body.writeInt32LE(size, 4);
+    this.send(P.RESIZE_ZONE, device, body);
   }
 
   /** Every LED of a device to one colour (switches it to its direct/custom mode first). */
@@ -398,6 +444,7 @@ export class PcLights {
       active: string;
       /** Some zones have no LED count set in OpenRGB (single colours can't reach them). */
       unsized: boolean;
+      zones: Controller['zones'];
     }>;
   }> {
     const c = this.d.client?.() ?? new OpenRgbClient();
@@ -417,6 +464,7 @@ export class PcLights {
           modes: d.modes,
           active: d.modes[d.activeMode] ?? '',
           unsized: d.zonesUnsized,
+          zones: d.zones,
         })),
       };
     } catch (err) {
@@ -425,6 +473,45 @@ export class PcLights {
         error: `OpenRGB didn't answer: ${err instanceof Error ? err.message : String(err)}`,
         devices: [],
       };
+    } finally {
+      c.close();
+    }
+  }
+
+  /** Set the LED counts of light headers ({ "device|zone": count }), only where OpenRGB's count
+   *  differs and within the range it allows. Returns what changed, and what didn't take. */
+  async applyZoneSizes(
+    sizes: Record<string, number>,
+  ): Promise<{ changed: string[]; failed: string[] }> {
+    const changed: string[] = [];
+    const failed: string[] = [];
+    if (!Object.keys(sizes).length) return { changed, failed };
+    const c = this.d.client?.() ?? new OpenRgbClient();
+    try {
+      await c.connect();
+      const before = await c.devices();
+      const want: Array<{ d: Controller; z: number; n: number; label: string }> = [];
+      for (const d of before)
+        d.zones.forEach((zone, z) => {
+          const n = sizes[`${d.name}|${zone.name}`];
+          if (n === undefined || n === zone.leds) return;
+          const label = `${zone.name} → ${n} LEDs`;
+          if (n < zone.min || n > zone.max)
+            failed.push(`${label} (allowed ${zone.min}–${zone.max})`);
+          else want.push({ d, z, n, label });
+        });
+      for (const w of want) c.resizeZone(w.d.index, w.z, w.n);
+      if (!want.length) return { changed, failed };
+      await new Promise((r) => setTimeout(r, 400));
+      const after = await c.devices();
+      for (const w of want) {
+        const zone = after.find((x) => x.index === w.d.index)?.zones[w.z];
+        (zone?.leds === w.n ? changed : failed).push(w.label);
+      }
+      return { changed, failed };
+    } catch (err) {
+      failed.push(`OpenRGB: ${err instanceof Error ? err.message : String(err)}`);
+      return { changed, failed };
     } finally {
       c.close();
     }
@@ -478,22 +565,56 @@ export class PcLights {
       let said = '';
       /** Devices that took no colour (no LEDs and no Static mode to use instead). */
       const cantColour: typeof devs = [];
+      /** What each device should show afterwards (checked by reading OpenRGB back). */
+      const expect = new Map<number, { mode: (m: string) => boolean; color?: Rgb }>();
+      const same =
+        (name: string) =>
+        (m: string): boolean =>
+          m.toLowerCase() === name.toLowerCase();
+      const oneOf =
+        (...names: string[]) =>
+        (m: string): boolean =>
+          names.includes(m.toLowerCase());
+      /** Colour went through the board's Static mode (reaches unsized headers too). */
+      const viaStatic: string[] = [];
+      /** Colour reached only the counted LEDs (headers without an LED count missed out). */
+      const ledsOnly: string[] = [];
+      const colourDevice = (d: Controller, col: Rgb): void => {
+        const how = c.setColor(d, col);
+        if (how === false) cantColour.push(d);
+        else if (how === 'static') {
+          viaStatic.push(d.name);
+          expect.set(d.index, { mode: oneOf('static') });
+        } else {
+          if (d.zonesUnsized) ledsOnly.push(d.name);
+          expect.set(d.index, { mode: oneOf('direct', 'custom', 'static'), color: col });
+        }
+      };
+      const parsedColor = parseColor(String(o.color ?? ''));
       if (action === 'off') {
         for (const d of devs) {
           const off = d.modes.findIndex((m) => m.toLowerCase() === 'off');
-          if (off >= 0) c.setMode(d, off);
-          else c.setColor(d, { r: 0, g: 0, b: 0 });
+          if (off >= 0) {
+            c.setMode(d, off);
+            expect.set(d.index, { mode: oneOf('off') });
+          } else colourDevice(d, { r: 0, g: 0, b: 0 });
         }
       } else if (action === 'effect') {
         const effect = String(o.effect ?? 'rainbow');
+        // Effects that use a colour get a real one: on some boards it's stored as black, so
+        // Breathing or Chase looked like nothing happened.
+        const effColor = atBrightness(parsedColor ?? color, brightness);
         const done: string[] = [];
         const none: string[] = [];
         for (const d of devs) {
           const m = modeFor(d.modes, effect);
           if (m < 0) none.push(d.name);
           else {
-            c.setMode(d, m);
-            done.push(`${d.name}: ${d.modes[m]}`);
+            if ((d.modeColors[m] ?? 0) > 0) c.setModeColor(d, m, effColor);
+            else c.setMode(d, m);
+            const name = d.modes[m] ?? '';
+            expect.set(d.index, { mode: same(name) });
+            done.push(`${d.name}: ${name}`);
           }
         }
         if (!done.length)
@@ -505,10 +626,13 @@ export class PcLights {
       } else if (action === 'on' && !this.last && typeof o.brightness !== 'number') {
         // Back to how they were before Alton changed them (or their own colour mode).
         for (const d of devs) {
-          const m =
-            this.before.get(d.name) ?? d.modes.findIndex((x) => /^(static|direct)$/i.test(x));
-          if (m >= 0 && d.modes[m]?.toLowerCase() !== 'off') c.setMode(d, m);
-          else c.setColor(d, color);
+          const m = this.before.get(d.name) ?? -1;
+          // Its effect from before Alton changed it, if that needs no colour; else a colour.
+          if (m >= 0 && d.modes[m]?.toLowerCase() !== 'off' && (d.modeColors[m] ?? 0) === 0) {
+            c.setMode(d, m);
+            const name = d.modes[m] ?? '';
+            expect.set(d.index, { mode: same(name) });
+          } else colourDevice(d, atBrightness(color, brightness));
         }
         said = 'Lights back on as they were.';
       } else {
@@ -522,16 +646,37 @@ export class PcLights {
         }
         if (typeof o.brightness === 'number') brightness = Math.max(1, Math.min(100, o.brightness));
         else if (action === 'on' && brightness < 5) brightness = 100;
-        for (const d of devs)
-          if (c.setColor(d, atBrightness(color, brightness)) === false) cantColour.push(d);
+        for (const d of devs) colourDevice(d, atBrightness(color, brightness));
         this.last = { color, brightness };
         if (cantColour.length === devs.length)
           return {
             error: `${cantColour.map((d) => d.name).join(', ')} can't take a single colour from Alton: OpenRGB shows ${cantColour.length === 1 ? 'it' : 'them'} with no LEDs. In OpenRGB, select ${cantColour.length === 1 ? 'it' : 'each one'}, press Resize on its zones and enter how many LEDs are connected. Effects (rainbow, breathing…) work meanwhile.`,
           };
       }
-      // Give the server a moment to send the updates before the connection closes.
-      await new Promise((r) => setTimeout(r, 150));
+      // Give the server a moment, then read it back: did each device take it?
+      await new Promise((r) => setTimeout(r, 250));
+      const notTaken: string[] = [];
+      try {
+        const after = await c.devices();
+        for (const [index, want] of expect) {
+          const d = after.find((x) => x.index === index);
+          if (!d) continue;
+          const mode = d.modes[d.activeMode] ?? '';
+          const colourOk =
+            !want.color ||
+            !d.colors.length ||
+            d.colors.every(
+              (x) =>
+                Math.abs(x.r - (want.color?.r ?? 0)) <= 2 &&
+                Math.abs(x.g - (want.color?.g ?? 0)) <= 2 &&
+                Math.abs(x.b - (want.color?.b ?? 0)) <= 2,
+            );
+          if (!want.mode(mode) || !colourOk)
+            notTaken.push(`${d.name} (shows ${mode || 'nothing'})`);
+        }
+      } catch {
+        /* couldn't read back: report what was sent */
+      }
       const which =
         devs.length === all.length ? 'all your PC lights' : devs.map((d) => d.name).join(', ');
       const rivals = (await this.d.rivals?.().catch(() => [])) ?? [];
@@ -548,7 +693,22 @@ export class PcLights {
           : {}),
         ...(cantColour.length
           ? {
-              notColoured: `${cantColour.map((d) => d.name).join(', ')}: OpenRGB shows no LEDs, so ${cantColour.length === 1 ? 'it' : 'they'} kept ${cantColour.length === 1 ? 'its' : 'their'} colour (resize the zones in OpenRGB).`,
+              notColoured: `${cantColour.map((d) => d.name).join(', ')}: OpenRGB shows no LEDs, so ${cantColour.length === 1 ? 'it' : 'they'} kept ${cantColour.length === 1 ? 'its' : 'their'} colour (set how many LEDs are on its headers in the Lights tab).`,
+            }
+          : {}),
+        ...(viaStatic.length
+          ? {
+              how: `Used the board’s own Static mode on ${viaStatic.join(', ')}, so fans and strips on its light headers change too (Alton doesn’t know how many LEDs they have yet).`,
+            }
+          : {}),
+        ...(ledsOnly.length
+          ? {
+              partly: `Only the board’s own LEDs on ${ledsOnly.join(', ')} changed: its light headers have no LED count, so fans or strips on them didn’t.`,
+            }
+          : {}),
+        ...(notTaken.length
+          ? {
+              notTaken: `OpenRGB didn’t take the change on ${notTaken.join(', ')}. Another lighting app may be in control.`,
             }
           : {}),
       };

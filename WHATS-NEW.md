@@ -3,6 +3,39 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.28.1: your lights, properly fixed
+
+I diagnosed this first: OpenRGB and the priority takeover were working. The real problems were:
+
+- **Colours only reached the 2 lights on the motherboard itself.** Your board has three more
+  light headers, where fans and strips plug in. OpenRGB doesn't know how many LEDs are on them,
+  so Alton's colour never reached them, yet it still said "all your PC lights".
+- **Four effects were set to black.** Breathing, Flashing, Chase Fade and Chase use a stored
+  colour that was black, so they looked like nothing happened.
+- **The takeover could half-work.** It could change ASUS's lighting service halfway, then
+  wrongly remember the change as how it was before you started.
+
+**Fixed:**
+
+- **Colours reach every header now:** fans and strips included, through the board's own Static
+  mode.
+- **LED counts:** the Lights tab lists each light header with a box for how many LEDs it has.
+  Fill those in and press Set, and Alton can colour every single LED directly. It remembers
+  them, even after OpenRGB restarts.
+- **Effects:** they now use your colour (or the last one you picked) instead of black. "Rainbow"
+  is now Rainbow, not Spectrum Cycle.
+- **Honest results:** after every change, Alton reads the board back. If the change didn't take,
+  it now says so instead of "done".
+- **Priority:** the takeover can no longer half-apply. It checks the result, remembers the
+  original setting properly, and logs failures.
+
+ASUS's lighting service is no longer installed on your PC (it looks like Armoury Crate was just
+removed), so nothing is competing with Alton for your lights any more.
+
+**What to test:** open **Lights**, pick a colour, and check your **fans and strips** change too.
+Try **Breathing**, then **Off** and **On**. If you know how many LEDs your fans or strips have,
+enter them next to each header and press **Set**.
+
 ## 1.28.0: Engine Room, and the roadmap is finished
 
 **New: Engine Room** (Sections › Engine Room, or say "open engine room"), Alton's own page for

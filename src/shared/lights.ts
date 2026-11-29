@@ -156,7 +156,10 @@ export function sanitizeLightSetting(raw: unknown): LightSetting | null {
   if (o.action === 'off') return { action: 'off', device, at };
   if (o.action === 'effect') {
     const effect = str(o.effect, 40).trim();
-    return effect ? { action: 'effect', effect, device, at } : null;
+    const c = parseColor(str(o.color, 20));
+    return effect
+      ? { action: 'effect', effect, device, at, ...(c ? { color: toHex(c) } : {}) }
+      : null;
   }
   if (o.action === 'color') {
     const c = parseColor(str(o.color, 20));
@@ -184,9 +187,11 @@ export function settingFromCommand(
     case 'off':
       return { action: 'off', device, at: now };
     case 'effect':
+      // The effect's colour (Breathing, Chase…): the one asked for, else the last colour used.
       return sanitizeLightSetting({
         action: 'effect',
         effect: args.effect ?? 'rainbow',
+        color: args.color ?? last?.color,
         device,
         at: now,
       });
@@ -220,7 +225,13 @@ export function settingFromCommand(
 /** The pc_lights command that puts a remembered setting back. */
 export function commandFor(s: LightSetting): Record<string, unknown> {
   if (s.action === 'off') return { action: 'off', device: s.device ?? '' };
-  if (s.action === 'effect') return { action: 'effect', effect: s.effect, device: s.device ?? '' };
+  if (s.action === 'effect')
+    return {
+      action: 'effect',
+      effect: s.effect,
+      device: s.device ?? '',
+      ...(s.color ? { color: s.color } : {}),
+    };
   return { action: 'color', color: s.color, brightness: s.brightness, device: s.device ?? '' };
 }
 
@@ -305,6 +316,8 @@ export interface LightsStatus {
     modes: string[];
     active: string;
     unsized: boolean;
+    /** Each zone with its LED count and the range OpenRGB allows (0 = not set yet). */
+    zones: Array<{ name: string; leds: number; min: number; max: number }>;
   }>;
   last: LightSetting | null;
   priority: PriorityStatus;
@@ -322,12 +335,14 @@ export interface LightsResult {
 export function lightsResult(r: unknown): LightsResult {
   const o = r && typeof r === 'object' ? (r as Record<string, unknown>) : {};
   if (typeof o.error === 'string') return { ok: false, message: o.error };
-  const note = [o.note, o.notColoured].filter((x): x is string => typeof x === 'string').join(' ');
-  return {
-    ok: true,
-    message: typeof o.result === 'string' ? o.result : 'Done.',
-    ...(note ? { note } : {}),
-  };
+  const note = [o.how, o.partly, o.notColoured, o.note]
+    .filter((x): x is string => typeof x === 'string')
+    .join(' ');
+  const said = typeof o.result === 'string' ? o.result : 'Done.';
+  // Read back from OpenRGB and it didn't take: say so, not "done".
+  if (typeof o.notTaken === 'string')
+    return { ok: false, message: o.notTaken, note: `Asked for: ${said}${note ? ` ${note}` : ''}` };
+  return { ok: true, message: said, ...(note ? { note } : {}) };
 }
 
 /** Whether the devices still show the remembered lighting (by their active effect). */
@@ -342,4 +357,24 @@ export function stillApplied(
     if (s.action === 'effect') return a.includes(want) || want.includes(a);
     return a === 'direct' || a === 'static' || a === 'custom';
   });
+}
+
+/** Saved LED counts for light headers ("device|zone" → count), re-applied if OpenRGB forgets. */
+export type ZoneSizes = Record<string, number>;
+export const zoneKey = (device: string, zone: string): string => `${device}|${zone}`;
+
+/** Stored zone sizes, checked (whole numbers 1–300, at most 32 entries). */
+export function sanitizeZoneSizes(raw: unknown): ZoneSizes {
+  const out: ZoneSizes = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 32))
+    if (
+      /^[^|]{1,80}\|[^|]{1,80}$/.test(k) &&
+      typeof v === 'number' &&
+      Number.isInteger(v) &&
+      v >= 1 &&
+      v <= 300
+    )
+      out[k] = v;
+  return out;
 }

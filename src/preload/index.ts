@@ -255,6 +255,7 @@ const api: ArcAPI = {
     status: () => invoke(IPC.lights.status),
     act: (c) => invoke(IPC.lights.act, c),
     priority: (on) => invoke(IPC.lights.priority, on),
+    zoneSize: (d, z, n) => invoke(IPC.lights.zoneSize, d, z, n),
   },
   timers: {
     list: () => invoke(IPC.timers.list),

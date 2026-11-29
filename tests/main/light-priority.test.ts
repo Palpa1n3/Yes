@@ -25,8 +25,18 @@ function fakePc(o: { service?: 'RUNNING' | 'STOPPED' | null; start?: string; amb
 
 function make(
   o: Parameters<typeof fakePc>[0],
-  elevated = vi.fn<(script: string) => Promise<void>>(async () => undefined),
+  given?: ReturnType<typeof vi.fn<(script: string) => Promise<void>>>,
 ) {
+  // Like Windows: the admin script really stops/starts the service and changes its start type.
+  const elevated =
+    given ??
+    vi.fn<(script: string) => Promise<void>>(async (script) => {
+      if (script.includes('Stop-Service')) o.service = 'STOPPED';
+      if (script.includes('StartupType Manual')) o.start = 'DEMAND_START';
+      if (script.includes('StartupType Automatic')) o.start = 'AUTO_START';
+      if (script.includes('StartupType Disabled')) o.start = 'DISABLED';
+      if (script.includes('Start-Service')) o.service = 'RUNNING';
+    });
   const pc = fakePc(o);
   const state: { on: boolean; start: StartMode } = { on: false, start: 'auto' };
   const save = vi.fn((on: boolean, s?: StartMode) => {
@@ -121,5 +131,42 @@ describe('Alton priority over the lights', () => {
       asusStart: 'manual',
       others: ['Corsair iCUE'],
     });
+  });
+
+  it('the admin script stops first and stops at the first error (no half-done change)', async () => {
+    const { p, elevated } = make({ service: 'RUNNING', start: 'AUTO_START' });
+    await p.take();
+    const script = elevated.mock.calls[0]?.[0] ?? '';
+    expect(script.startsWith("$ErrorActionPreference = 'Stop'")).toBe(true);
+    expect(script.indexOf('Stop-Service')).toBeLessThan(script.indexOf('StartupType Manual'));
+  });
+
+  it('doesn’t claim priority when the service is still running afterwards', async () => {
+    const stubborn = vi.fn<(script: string) => Promise<void>>(async () => undefined);
+    const { p, state } = make({ service: 'RUNNING', start: 'AUTO_START' }, stubborn);
+    await expect(p.take()).rejects.toThrow(/still running, so Alton doesn’t have priority yet/);
+    expect(state.on).toBe(false);
+  });
+
+  it('a half-done earlier attempt isn’t saved as the original start mode (owner’s case)', async () => {
+    // Found stopped and set to start by hand, without Alton holding priority.
+    const { p, state, elevated } = make({ service: 'STOPPED', start: 'DEMAND_START' });
+    state.start = 'auto';
+    await p.take();
+    expect(state).toEqual({ on: true, start: 'unknown' });
+    expect(elevated).not.toHaveBeenCalled();
+    // Handing back goes to ASUS's normal automatic start, and starts it.
+    await p.giveBack();
+    const script = elevated.mock.calls.at(-1)?.[0] ?? '';
+    expect(script).toContain('StartupType Automatic');
+    expect(script).toContain('Start-Service');
+  });
+
+  it('a saved "manual" (from the old bug) still hands back as automatic', async () => {
+    const { p, state, elevated } = make({ service: 'STOPPED', start: 'DEMAND_START' });
+    state.on = true;
+    state.start = 'manual';
+    expect(await p.giveBack()).toMatch(/running again/);
+    expect(elevated.mock.calls.at(-1)?.[0]).toContain('StartupType Automatic');
   });
 });

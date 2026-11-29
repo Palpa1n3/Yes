@@ -9,6 +9,7 @@ import {
   findRivals,
   lightsResult,
   settingFromCommand,
+  zoneKey,
   stillApplied,
   tasklistNames,
   type LightsResult,
@@ -63,12 +64,27 @@ export function registerLightsIpc(ctx: MainContext): void {
 
   const setPriority = async (on: boolean): Promise<LightsResult> => {
     try {
-      const message = on ? await priority.take() : await priority.giveBack();
+      let message = on ? await priority.take() : await priority.giveBack();
+      // Taking priority: put your lighting on now and check OpenRGB really took it.
+      const last = ctx.settings.get().lightsLast;
+      if (on && last) {
+        const r = lightsResult(await lights.tool(commandFor(last)));
+        message += r.ok
+          ? ' Your lighting is applied.'
+          : ` But your lighting didn’t apply: ${r.message}`;
+      }
       ctx.audit.add('action', `Lights: ${message}`);
-      if (on) void keep(true);
       return { ok: true, message };
     } catch (err) {
-      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+      const message = err instanceof Error ? err.message : String(err);
+      // Failures are recorded too (before, a failed attempt left no trace).
+      ctx.audit.add(
+        'action',
+        `Lights: ${on ? 'taking' : 'handing back'} priority failed: ${message}`,
+        false,
+      );
+      ctx.errors.add('warn', 'lights', `Priority ${on ? 'take' : 'hand-back'} failed: ${message}`);
+      return { ok: false, message };
     }
   };
 
@@ -79,6 +95,10 @@ export function registerLightsIpc(ctx: MainContext): void {
     if (keeping || !last) return;
     keeping = true;
     try {
+      // OpenRGB forgets header LED counts set this way when it restarts: put them back.
+      const sizes = ctx.settings.get().lightsZoneSizes;
+      const resized = (await lights.applyZoneSizes(sizes)).changed.length > 0;
+      if (resized) force = true;
       const closed = ctx.settings.get().lightsPriority
         ? await priority.closeAmbient().catch(() => false)
         : false;
@@ -104,6 +124,32 @@ export function registerLightsIpc(ctx: MainContext): void {
   });
   handle(IPC.lights.act, async (command) => lightsResult(await act(command)));
   handle(IPC.lights.priority, (on) => setPriority(on === true));
+  handle(IPC.lights.zoneSize, async (device, zone, leds): Promise<LightsResult> => {
+    const n = Math.round(Number(leds));
+    const key = zoneKey(String(device), String(zone));
+    const sizes = { ...ctx.settings.get().lightsZoneSizes };
+    if (!(n >= 0 && n <= 300))
+      return { ok: false, message: 'Enter a number of LEDs from 1 to 300.' };
+    if (n === 0) {
+      ctx.settings.set({
+        lightsZoneSizes: Object.fromEntries(Object.entries(sizes).filter(([k]) => k !== key)),
+      });
+      return { ok: true, message: `Forgot the LED count for ${String(zone)}.` };
+    }
+    const r = await lights.applyZoneSizes({ [key]: n });
+    if (r.failed.length)
+      return { ok: false, message: `OpenRGB didn’t take it: ${r.failed.join('; ')}.` };
+    sizes[key] = n;
+    ctx.settings.set({ lightsZoneSizes: sizes });
+    ctx.audit.add('action', `Lights: ${String(zone)} set to ${n} LEDs`);
+    // Put the current lighting back on so the newly counted LEDs get it too.
+    const last = ctx.settings.get().lightsLast;
+    if (last) await lights.tool(commandFor(last));
+    return {
+      ok: true,
+      message: `${String(zone)} now has ${n} LEDs in OpenRGB${last ? ', and your lighting is on them' : ''}.`,
+    };
+  });
 
   // Start-up and wake from sleep: the board may have gone back to its own lighting.
   setTimeout(() => void keep(true), 20_000).unref?.();

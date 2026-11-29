@@ -308,6 +308,8 @@ export interface Settings {
   lightsPriority: boolean;
   /** How ASUS's lighting service started before Alton paused it (put back on hand-back). */
   lightsAsusStart: import('./lights').StartMode;
+  /** LED counts set for light headers (re-applied if OpenRGB forgets them). */
+  lightsZoneSizes: import('./lights').ZoneSizes;
   /** Phone companion: serve a web app on the home network (pair with a code). */
   phoneAccess: boolean;
   /** Also allow unencrypted connections over the home Wi-Fi (plain http://192.168…). Off: only
@@ -460,6 +462,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lightsLast: null,
   lightsPriority: false,
   lightsAsusStart: 'auto',
+  lightsZoneSizes: {},
   monthlyBudget: 0,
   budgetAction: 'pause-background',
   agentTaskLimit: 1.3,

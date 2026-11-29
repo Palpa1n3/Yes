@@ -62,7 +62,69 @@ function ResultLine({ r }: { r: LightsResult | null }) {
   );
 }
 
-function DevicesPanel({ st }: { st: LightsStatus | null }) {
+/** One light header's LED count (addressable zones only; the board's own LEDs are fixed). */
+function ZoneRow({
+  device,
+  zone,
+  refresh,
+}: {
+  device: string;
+  zone: { name: string; leds: number; min: number; max: number };
+  refresh(): Promise<void>;
+}) {
+  const [n, setN] = useState(zone.leds ? String(zone.leds) : '');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<LightsResult | null>(null);
+  const fixed = zone.min === zone.max;
+  const id = `zone-${device}-${zone.name}`.replace(/\W+/g, '-');
+  return (
+    <li className="text-[12px]">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="min-w-0 truncate text-text-muted">
+          {zone.name}
+        </label>
+        {fixed ? (
+          <span className="font-mono text-[11px] text-text-muted">{zone.leds} LEDs</span>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1.5">
+            <input
+              id={id}
+              inputMode="numeric"
+              value={n}
+              placeholder="LEDs"
+              disabled={busy}
+              onChange={(e) => setN(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              className={`h-7 w-14 rounded-[4px] border bg-panel-raised px-1.5 text-right font-mono text-[12px] text-text-primary focus:border-accent focus:outline-none ${zone.leds ? 'border-line' : 'border-amber/60'}`}
+            />
+            <button
+              type="button"
+              className="hud-button !px-2 !py-0.5"
+              disabled={busy || !n || Number(n) === zone.leds}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  setResult(await window.arc.lights.zoneSize(device, zone.name, Number(n)));
+                  await refresh();
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Set
+            </button>
+          </span>
+        )}
+      </div>
+      {result ? (
+        <p role="status" className={`mt-1 ${result.ok ? 'text-text-muted' : 'text-alert'}`}>
+          {result.message}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function DevicesPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Promise<void> }) {
   const unsized = st?.devices.filter((d) => d.unsized) ?? [];
   return (
     <Panel
@@ -82,16 +144,25 @@ function DevicesPanel({ st }: { st: LightsStatus | null }) {
       {st && !st.connected ? (
         <p className="text-[12px] leading-snug text-text-muted">{st.error}</p>
       ) : null}
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {(st?.devices ?? []).map((d) => (
-          <li key={d.name} className="flex items-baseline justify-between gap-3 text-[12px]">
-            <span className="min-w-0">
-              <span className="block truncate text-text-primary">{d.name}</span>
-              <span className="micro-label">
-                {d.type} · {d.leds} LED{d.leds === 1 ? '' : 's'}
+          <li key={d.name} className="text-[12px]">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block truncate text-text-primary">{d.name}</span>
+                <span className="micro-label">
+                  {d.type} · {d.leds} LED{d.leds === 1 ? '' : 's'}
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 font-mono text-[11px] text-text-muted">{d.active}</span>
+              <span className="shrink-0 font-mono text-[11px] text-text-muted">{d.active}</span>
+            </div>
+            {d.zones.length > 1 ? (
+              <ul className="mt-2 space-y-1.5 border-l border-line/60 pl-3">
+                {d.zones.map((z) => (
+                  <ZoneRow key={z.name} device={d.name} zone={z} refresh={refresh} />
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -102,10 +173,10 @@ function DevicesPanel({ st }: { st: LightsStatus | null }) {
       ) : null}
       {unsized.length ? (
         <p className="mt-3 text-[12px] leading-snug text-amber">
-          Some light headers on {unsized.map((d) => d.name).join(', ')} have no LED count, so a
-          single colour can’t reach fans or strips plugged into them (effects still work). In
-          OpenRGB, select the board, press <b>Resize</b> on each addressable zone and enter how many
-          LEDs are connected.
+          The light headers with no LED count (amber boxes) are where fans and strips plug in. Until
+          you enter how many LEDs each one has, {an()} colours them through the board’s own Static
+          mode, which works but can’t do per-LED effects. Count the LEDs on each fan or strip (often
+          8–24 per fan) and press Set.
         </p>
       ) : null}
     </Panel>
@@ -300,7 +371,7 @@ function PriorityPanel({ st, refresh }: { st: LightsStatus | null; refresh(): Pr
       className="shrink-0"
     >
       <p className="text-[12px] leading-snug text-text-muted">
-        Other lighting software can keep putting its own lighting back, which undoes what {an()}
+        Other lighting software can keep putting its own lighting back, which undoes what {an()}{' '}
         sets. With priority, {an()} pauses ASUS’s lighting parts only and keeps your lighting: after
         start-up, after sleep, and if anything changes it back.
       </p>
@@ -371,7 +442,7 @@ export function LightsTab() {
   const { st, refresh } = useLights();
   return (
     <Columns
-      left={<DevicesPanel st={st} />}
+      left={<DevicesPanel st={st} refresh={refresh} />}
       center={<ControlPanel key={st ? 'ready' : 'loading'} st={st} refresh={refresh} />}
       right={<PriorityPanel st={st} refresh={refresh} />}
     />

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.28.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.28.1, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.28.1** Lights diagnosed and fixed: unsized addressable headers (Static-mode colour,
+  `resizeZone` + `lightsZoneSizes`), black effect colours (`setModeColor`), read-back
+  (`notTaken`), takeover verification and "unknown" original start mode. Real board: 4 zones
+  (Mainboard 2 LEDs, Addressable 1–3 at 0, max 120). ASUS LightingService was uninstalled by
+  the owner on 29 Nov.
 - **1.28.0** Roadmap complete. Engine Room (`hardware` tab, `pc_performance`, GPU limit via
   `runElevated('& nvidia-smi -pl N')`, clamped min..default). `LogDedupe` on console-message.
   `session-end` also `bootGuard().markOk()`. 6.5 soak passed (40 min, ~2,800 calls, no growth). All of Phase 6 done.

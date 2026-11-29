@@ -502,6 +502,20 @@ meanwhile. PIN authentication stays; no biometrics.
   (`lightsLast`) and puts it back after start-up and sleep; with priority it checks every
   minute (`stillApplied`). pc_lights gained "priority" and "hand_back". Tests:
   tests/lights-tab.test.ts, tests/main/light-priority.test.ts.
+  **1.28.1 (lights still not working, diagnosed first):** OpenRGB and the takeover worked, but
+  (1) the board has 4 zones and only "Aura Mainboard" (2 LEDs) had a count; the three
+  addressable headers (fans/strips) were 0, so a colour reached only those 2 LEDs while saying
+  "all your PC lights"; (2) Static, Breathing, Flashing and Chase stored black, so those effects
+  looked like nothing; (3) the takeover could half-apply (start type changed, stop failed) and
+  then saved "manual" as the original. Fixed: colour goes through the Static mode while any
+  header is unsized (reaches every header); per-header LED counts in the Lights tab
+  (`resizeZone`, packet 1000, verified, saved in `lightsZoneSizes` and re-applied if OpenRGB
+  forgets); effects get the chosen/last colour (`setModeColor`); every change is read back and a
+  mismatch is reported as a failure (`notTaken`); exact effect names win in `modeFor`; the
+  admin script stops first with `$ErrorActionPreference = 'Stop'`, the result is verified, a
+  half-done state is saved as "unknown" and hand-back restores ASUS's automatic start; failed
+  attempts are logged. Tests: tests/main/lights-fix.test.ts (a fake OpenRGB modelled on the
+  board), tests/main/light-priority.test.ts.
 - ✅ Task Manager fixes (asked 29 Nov 2026). **1.27.0:** compared with the PC's real windows:
   every windowed app was listed, but 166 of 452 processes (run as administrator, services)
   always showed 0% CPU (now read from WMI: 12 left), Store apps showed as "ApplicationFrameHost"

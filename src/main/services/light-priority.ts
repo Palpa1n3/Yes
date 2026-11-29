@@ -115,20 +115,37 @@ export class LightPriority {
   async take(): Promise<string> {
     const s = await this.status();
     const done: string[] = [];
+    // How it started before Alton touched it. Already holding priority: keep what was saved.
+    // Found stopped and set to start by hand without Alton's priority: that's unusual for
+    // ASUS's service (an earlier attempt that half-worked could leave it so), so don't record
+    // it as the original ("unknown" hands back to ASUS's normal automatic start).
+    const original: StartMode = s.on
+      ? this.d.savedStart()
+      : s.asusService === 'stopped' && s.asusStart === 'manual'
+        ? 'unknown'
+        : s.asusStart;
     if (s.asusService !== 'missing' && (s.asusService === 'running' || s.asusStart === 'auto')) {
+      // Stop first, then stop it starting by itself; the first error stops the script, so a
+      // failure can't leave it half changed.
       await (this.d.elevated ?? runElevated)(
         [
+          "$ErrorActionPreference = 'Stop'",
           `$s = '${ASUS_LIGHTING_SERVICE}'`,
-          'Set-Service -Name $s -StartupType Manual',
           'Stop-Service -Name $s -Force',
+          'Set-Service -Name $s -StartupType Manual',
         ].join('; '),
       );
+      // Check it really happened before saying so.
+      const after = await this.status();
+      if (after.asusService === 'running')
+        throw new Error(
+          'Windows accepted the change, but ASUS’s Aura lighting service is still running, so Alton doesn’t have priority yet. Try again, or close Armoury Crate first.',
+        );
       done.push(
         'paused ASUS’s Aura lighting service (it won’t start by itself until you hand back)',
       );
     }
-    // Remember how it started before, unless Alton already changed it (taking twice).
-    this.d.save(true, s.on && s.asusStart === 'manual' ? this.d.savedStart() : s.asusStart);
+    this.d.save(true, original);
     if (await this.closeAmbient()) done.push('closed ASUS ambient lighting');
     return done.length
       ? `Alton has priority over the lights: ${done.join(' and ')}.`
@@ -138,10 +155,14 @@ export class LightPriority {
   /** Hand the lights back to ASUS: start mode as before, service running, ambient app open. */
   async giveBack(): Promise<string> {
     const s = await this.status();
+    let startsLater = false;
     if (s.asusService !== 'missing') {
-      const mode = startupTypeFor(this.d.savedStart());
+      // As it was: only "disabled" is kept as it was; otherwise ASUS's normal automatic start
+      // ("manual" can only come from Alton or a half-done change).
+      const mode = startupTypeFor(this.d.savedStart() === 'disabled' ? 'disabled' : 'auto');
       await (this.d.elevated ?? runElevated)(
         [
+          "$ErrorActionPreference = 'Stop'",
           `$s = '${ASUS_LIGHTING_SERVICE}'`,
           `Set-Service -Name $s -StartupType ${mode}`,
           mode === 'Disabled' ? '' : 'Start-Service -Name $s',
@@ -149,6 +170,8 @@ export class LightPriority {
           .filter(Boolean)
           .join('; '),
       );
+      const after = await this.status();
+      startsLater = mode !== 'Disabled' && after.asusService !== 'running';
     }
     this.d.save(false);
     if (existsSync(AMBIENT_PATH) && !s.ambientRunning)
@@ -157,6 +180,10 @@ export class LightPriority {
       } catch {
         /* it starts again at the next sign-in anyway */
       }
-    return 'Handed the lights back to Armoury Crate: ASUS’s lighting service is running again.';
+    if (s.asusService === 'missing')
+      return 'Handed the lights back (ASUS’s lighting service isn’t installed any more).';
+    return startsLater
+      ? 'Handed the lights back to Armoury Crate. ASUS’s lighting service is set to start with Windows again, but didn’t start just now.'
+      : 'Handed the lights back to Armoury Crate: ASUS’s lighting service is running again.';
   }
 }

@@ -275,6 +275,7 @@ export const IPC = {
     status: 'lights:status',
     act: 'lights:act',
     priority: 'lights:priority',
+    zoneSize: 'lights:zone-size',
   },
   timers: {
     list: 'timers:list',
@@ -368,6 +369,10 @@ export interface InvokeMap {
   [IPC.hardware.gpuPower]: { args: [watts: number | 'default']; result: LightsResult };
   [IPC.lights.act]: { args: [command: Record<string, unknown>]; result: LightsResult };
   [IPC.lights.priority]: { args: [on: boolean]; result: LightsResult };
+  [IPC.lights.zoneSize]: {
+    args: [device: string, zone: string, leds: number];
+    result: LightsResult;
+  };
   [IPC.routines.list]: { args: []; result: Routine[] };
   [IPC.voice.status]: { args: []; result: VoiceStatus };
   [IPC.tasks.list]: { args: []; result: TaskList };
@@ -934,6 +939,8 @@ export interface ArcAPI {
     act(command: Record<string, unknown>): Promise<LightsResult>;
     /** Give Alton priority over ASUS's lighting (a Windows admin prompt), or hand it back. */
     priority(on: boolean): Promise<LightsResult>;
+    /** How many LEDs are on a light header (fans or a strip); 0 forgets it. */
+    zoneSize(device: string, zone: string, leds: number): Promise<LightsResult>;
   };
   timers: {
     list(): Promise<TimerInfo[]>;
