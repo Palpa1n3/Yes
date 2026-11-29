@@ -35,6 +35,7 @@ import {
 
 const SETTINGS: Section = { id: 'settings', tab: null, label: 'Settings', Icon: Settings2 };
 /* A function, not a constant: LayoutLab imports this file, so SECTIONS isn't ready at load. */
+const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]';
 const moons = (): Section[] => [...SECTIONS, SETTINGS];
 
 function useSize<T extends HTMLElement>(): [RefObject<T>, { w: number; h: number }] {
@@ -86,7 +87,9 @@ function Annotation({
           {value}
         </div>
         {sub ? (
-          <div className="max-w-[200px] truncate text-[12px] text-text-muted">{sub}</div>
+          <div className="max-w-[200px] truncate text-[12px] text-ice/70 [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]">
+            {sub}
+          </div>
         ) : null}
       </div>
       <span className="flex items-center" aria-hidden>
@@ -187,7 +190,7 @@ function OrbitHome({ onChoose, narrow }: { onChoose(s: Section): void; narrow: b
             aria-hidden
           >
             {focused && (
-              <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+              <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]">
                 {focused.label}
                 {read[focused.id] ? ` · ${read[focused.id]}` : ''}
               </span>
@@ -237,11 +240,11 @@ function OrbitHome({ onChoose, narrow }: { onChoose(s: Section): void; narrow: b
                 </span>
                 {!small && (
                   <>
-                    <span className="whitespace-nowrap font-display text-[11px] uppercase tracking-[0.25em] text-ice">
+                    <span className="whitespace-nowrap font-display text-[11px] uppercase tracking-[0.25em] text-ice [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]">
                       {m.label}
                     </span>
                     {!narrow && (
-                      <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      <span className="whitespace-nowrap text-[11px] text-ice/70 [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]">
                         {read[m.id]}
                       </span>
                     )}
@@ -287,6 +290,22 @@ function OrbitHome({ onChoose, narrow }: { onChoose(s: Section): void; narrow: b
                 ))}
               </div>
             )
+          )}
+          {narrow && (
+            <div
+              className={`pointer-events-none absolute inset-x-0 flex justify-center gap-6 text-center text-[12px] text-ice/80 ${HALO}`}
+              style={{ top: cy + R + 44 }}
+            >
+              {waiting > 0 && <span className="text-amber">{waiting} need you</span>}
+              {ambient.slice(0, 2).map((a) => (
+                <span key={a.label}>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
+                    {a.label}
+                  </span>{' '}
+                  {a.value}
+                </span>
+              ))}
+            </div>
           )}
         </>
       )}
@@ -379,6 +398,7 @@ function Scene({ views, section }: { views: Record<TabId, ComponentType>; sectio
 export function Mix({ views }: { views: Record<TabId, ComponentType> }) {
   const [open, setOpen] = useState<number | null>(null);
   const [dir, setDir] = useState(1);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const narrow = useNarrow();
   const name = useSettingsStore((s) => s.settings.assistantName);
 
@@ -486,7 +506,22 @@ export function Mix({ views }: { views: Record<TabId, ComponentType> }) {
                     </button>
                   </div>
                 )}
-                <div className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}>
+                <div
+                  className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}
+                  onTouchStart={(e) => {
+                    const t = e.touches[0];
+                    if (t) swipe.current = { x: t.clientX, y: t.clientY };
+                  }}
+                  onTouchEnd={(e) => {
+                    const t = e.changedTouches[0];
+                    const s0 = swipe.current;
+                    swipe.current = null;
+                    if (!t || !s0 || open == null) return;
+                    const dx = t.clientX - s0.x;
+                    if (Math.abs(dx) < 70 || Math.abs(t.clientY - s0.y) > 50) return;
+                    go(dx < 0 ? Math.min(SECTIONS.length - 1, open + 1) : Math.max(0, open - 1));
+                  }}
+                >
                   <AnimatePresence mode="wait" custom={dir} initial={false}>
                     <motion.div
                       key={section.id}

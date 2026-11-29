@@ -16,7 +16,8 @@ You liked Orbit and asked for a mix, so this is option 4 and the first one in th
 - **Readouts point at the orbit.** PC load, what's playing and the weather sit either side as film-style annotations, each with a thin line and dot leading to the ring.
 - **Moving between sections is Horizon.** Open a section and a strip across the top lists them all. Slide with Q and E (or the arrow keys), jump with the number keys 1 to 8, or click a name. Sections slide in from the side you're heading.
 - **The feel is Presence.** Inside a section the core keeps watch in the top-left corner with Alton's last words under it; click it (or press Esc) to go back to the orbit. The voice input stays quiet until you use it.
-- **On the phone:** the ring of moons fills the screen around a smaller core. Inside a section, the core shrinks to a small button next to a swipeable strip of section names.
+- **Your background works.** The Mix sits on top of whichever background you choose in Settings › Appearance (the small Settings moon opens it). Labels have a dark halo, so they stay readable over bright ones like Event Horizon.
+- **On the phone:** the ring of moons fills the screen around a smaller core, with a short line of moments under it (PC load, what's playing, anything waiting for you). Inside a section, the core shrinks to a small button (tap it to go home) beside a strip of section names, and you swipe left or right to move between sections. The voice input stays at the bottom where your thumb is.
 
 |              | Good                                                                                                                           | Not so good                                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
