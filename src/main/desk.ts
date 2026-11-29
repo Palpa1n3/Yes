@@ -23,6 +23,14 @@ import {
   type HitRect,
 } from '@shared/desk';
 import { IPC, type DeskAction } from '@shared/ipc';
+import { trustedSenderUrl } from '@shared/ipc-trust';
+
+/** Only Alton's own interface may change the wallpaper or run desk actions. */
+const fromAlton = (e: { senderFrame?: { url?: string } | null }): boolean =>
+  trustedSenderUrl(
+    e.senderFrame?.url ?? '',
+    app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'],
+  );
 import type { NowPlaying } from '@shared/media';
 import type { NotesState } from '@shared/notes';
 import { upcomingShifts, currentShift, type Shift } from '@shared/shifts';
@@ -77,11 +85,13 @@ export class DeskService {
       }));
     });
     ipcMain.handle(IPC.desk.wallpapers, () => listWallpapers());
-    ipcMain.handle(IPC.desk.setWallpaper, (_e, p: unknown) =>
-      typeof p === 'string' ? setWallpaper(p) : { ok: false, error: 'No picture.' },
+    ipcMain.handle(IPC.desk.setWallpaper, (e, p: unknown) =>
+      fromAlton(e) && typeof p === 'string' ? setWallpaper(p) : { ok: false, error: 'No picture.' },
     );
     ipcMain.removeAllListeners(IPC.desk.action);
-    ipcMain.on(IPC.desk.action, (_e, a: DeskAction) => this.act(a));
+    ipcMain.on(IPC.desk.action, (e, a: DeskAction) => {
+      if (fromAlton(e)) this.act(a);
+    });
     ipcMain.removeAllListeners(IPC.desk.hits);
     ipcMain.on(IPC.desk.hits, (e, rects: unknown) => {
       const w = BrowserWindow.fromWebContents(e.sender);

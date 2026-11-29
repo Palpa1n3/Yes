@@ -444,7 +444,16 @@ meanwhile. PIN authentication stays; no biometrics.
   pool (~0.44 GB, ~1.6 s), only speech meant for Alton goes through the chosen model, a big
   chosen model is released after 10 idle minutes (back to ~0.4 GB; reloads in ~3 s), and
   switching models frees the old one. Start-up (~1.3–2.4 s) needed nothing.
-- ⬜ Security auditing.
+- ✅ Security auditing. **1.26.2 (29 Nov 2026):** checked: dependencies (npm audit: 0 known
+  issues), Electron windows (main and desk: context isolation, sandbox, no Node; helper windows
+  load only Alton's own built-in pages), navigation and new-window blocking, the interface's
+  content policy (scripts only from Alton), link opening (web links and plain mailto only), the
+  phone link (32-byte random tokens stored as hashes, constant-time compare, pairing locks after
+  10 wrong codes, private addresses only), secrets (main only), and the new admin step (fixed
+  script, Windows prompt). Fixed: IPC now accepts calls only from Alton's own interface
+  (`shared/ipc-trust.ts`, applied in `handle()`/`on()` and the desk widget's channels), as a
+  safety net behind sandboxing; the lights priority/hand-back is guarded against instructions
+  in outside content like other system changes.
 - ⬜ Long-duration reliability testing.
 - ⬜ Interface consistency.
 - ⬜ Error handling and recovery testing.

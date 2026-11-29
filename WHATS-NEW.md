@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.26.2: security check-up
+
+I went through Alton's security from top to bottom. Almost everything was already sound:
+
+- **Add-ons:** no known security problems in any add-on Alton uses.
+- **Windows:** Alton's windows are locked down and can't be steered to other websites.
+- **Phone link:** your phone's link to Alton uses long random keys, and pairing locks after
+  10 wrong codes.
+- **Passwords and keys:** they stay encrypted on the PC.
+
+**Tightened:**
+
+- **Only Alton's own screens can give Alton instructions.** Any other page, even a hidden
+  helper window, is now refused. This is a safety net: nothing was getting through before,
+  but now nothing can.
+- **The new lights priority switch is protected.** If Alton has just read a web page or an
+  email, it asks you before taking or handing back control of the lights. That stops text
+  hidden in a page from triggering it.
+
+**What to test:** nothing should look different. Use Alton as normal and tell me if any button
+or tab stops working.
+
 ## 1.26.1: Alton uses far less memory
 
 Alton's own speed records showed your Alton using about **6.4 GB of memory** and some CPU even

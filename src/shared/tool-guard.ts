@@ -64,6 +64,11 @@ export function riskyTool(name: string, input: unknown): string | null {
       return 'move files back';
     case 'close_app':
       return 'close an app';
+    case 'pc_lights':
+      // Taking or handing back priority changes a Windows service.
+      return field(input, 'action') === 'priority' || field(input, 'action') === 'hand_back'
+        ? 'change which app controls the PC lights'
+        : null;
     case 'run_routine':
       return 'run a routine';
     case 'create_routine':

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.26.1, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.26.2, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.26.2** Phase 6.4 done (security audit). `shared/ipc-trust.ts` `trustedSenderUrl`:
+  `handle()`/`on()` reject senders that aren't the built renderer file (or the dev server
+  when not packaged); desk.ts setWallpaper/action too. `riskyTool('pc_lights')` for
+  priority/hand_back. Test-copy sweep: 35/35. Next: 6.5 long-duration reliability.
 - **1.26.1** Phase 6.3 done (performance). `WhisperService`: `transcribeQuick` (base, `lean` =
   `session_options.enableCpuMemArena: false`, used for the wake word's first listen via
   `voice.transcribe(audio, false, true)`), chosen model only for speech meant for Alton

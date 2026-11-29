@@ -1,4 +1,11 @@
-import { ipcMain, type BrowserWindow } from 'electron';
+import {
+  app,
+  ipcMain,
+  type BrowserWindow,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+} from 'electron';
+import { trustedSenderUrl } from '@shared/ipc-trust';
 import type {
   EventChannel,
   EventMap,
@@ -10,6 +17,13 @@ import type {
 
 type Awaitable<T> = T | Promise<T>;
 
+/** Only Alton's own interface may call into main (see shared/ipc-trust.ts). */
+function trusted(event: IpcMainEvent | IpcMainInvokeEvent): boolean {
+  const url = event.senderFrame?.url ?? '';
+  const dev = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'];
+  return trustedSenderUrl(url, dev);
+}
+
 /** Channels with a handler or listener in main (for the start-up health check). */
 export const handledChannels = new Set<string>();
 
@@ -19,7 +33,10 @@ export function handle<C extends InvokeChannel>(
   fn: (...args: InvokeMap[C]['args']) => Awaitable<InvokeMap[C]['result']>,
 ): void {
   ipcMain.removeHandler(channel);
-  ipcMain.handle(channel, (_event, ...args) => fn(...(args as InvokeMap[C]['args'])));
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!trusted(event)) throw new Error('Not allowed.');
+    return fn(...(args as InvokeMap[C]['args']));
+  });
   handledChannels.add(channel);
 }
 
@@ -30,7 +47,9 @@ export function on<C extends SendChannel>(
   getWindow: () => BrowserWindow | null,
 ): void {
   ipcMain.removeAllListeners(channel);
-  ipcMain.on(channel, (_event, ...args) => fn(getWindow(), ...(args as SendMap[C])));
+  ipcMain.on(channel, (event, ...args) => {
+    if (trusted(event)) fn(getWindow(), ...(args as SendMap[C]));
+  });
   handledChannels.add(channel);
 }
 
