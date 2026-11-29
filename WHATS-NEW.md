@@ -3,6 +3,31 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.37.0: Alton sets up RDR2 mods for you
+
+**Games › Red Dead mods › Set up a mod** gets a mod, unpacks it and puts every file in the right
+place.
+
+- **Three ways in:** paste a Nexus link (with Nexus Premium it downloads by itself; on a free
+  account it opens the page for you to press "Manual download"), use **From my Downloads** for
+  your newest download, or **Install a file**. .zip, .7z and .rar all work.
+- **Sorts it out:** .asi scripts and their files go next to RDR2.exe. Lenny's Mod Loader mods
+  go into lml/ under their own name, loose stream folders included. Script Hook's own zip unpacks
+  from its bin folder.
+- **Shows you first:** every file and where it goes, anything it would replace, anything it
+  left out, what else the mod needs (Script Hook or LML), and the in-game keys from its readme
+  (like "Press F5 to open the trainer"). Nothing changes until you press **Install**.
+- **Checks the file:** it's matched against Nexus, so you know it's the real mod, or warned if
+  it isn't.
+- **Safe:** programs in a mod (.exe, .bat and so on) are never copied or run. A file it
+  replaces is kept in "Alton disabled mods/replaced". **Take out** moves a mod's files aside and
+  puts back what it replaced. Nothing happens while the game is running.
+- **By hand:** mods that need OpenIV (.rpf files) or have an installer with choices (FOMOD) are
+  handed back with a note to follow their readme.
+
+**What to test:** download a small RDR2 mod from Nexus, press From my Downloads, read the
+preview, then Install. Try Take out afterwards.
+
 ## 1.36.0: Red Dead Redemption 2 mods
 
 RDR2 isn't modded like other games, so it gets its own page: **Games › Red Dead mods**.

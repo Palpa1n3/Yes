@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 29 Nov 2026 · version 1.36.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 29 Nov 2026 · version 1.37.0
 
 ---
 
@@ -80,7 +80,10 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Mods on and off by moving them, never deleting (1.36.0)
 - [x] “Ready for Online” and “Mods back on” (1.36.0)
 - [x] Warns when the game was updated after Script Hook (1.36.0)
-- [ ] Downloading RDR2 mods from Nexus: comes with mod sources (stage H)
+- [x] Sets mods up for you: Nexus link, newest download or a file; unpacks, places every file, shows a preview first (1.37.0)
+- [x] Checks files against Nexus, never runs anything from a mod, keeps what it replaces, "Take out" (1.37.0)
+- [x] In-game keys and notes pulled from the mod's readme (1.37.0)
+- [ ] Script Hook RDR2 by itself: it isn't on Nexus (waiting for your OK to allow its own site)
 
 ## ⬜ E. Phone redesign
 

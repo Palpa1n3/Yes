@@ -272,6 +272,14 @@ export const IPC = {
     online: 'rdr2:online',
     pickFolder: 'rdr2:pick-folder',
     openFolder: 'rdr2:open-folder',
+    fromNexus: 'rdr2:from-nexus',
+    fromDownloads: 'rdr2:from-downloads',
+    pickFile: 'rdr2:pick-file',
+    install: 'rdr2:install',
+    cancel: 'rdr2:cancel',
+    installed: 'rdr2:installed',
+    remove: 'rdr2:remove',
+    progress: 'rdr2:progress',
   },
   life: {
     state: 'life:state',
@@ -391,6 +399,14 @@ export interface InvokeMap {
   [IPC.rdr2.online]: { args: [ready: boolean]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.openFolder]: { args: []; result: undefined };
+  [IPC.rdr2.fromNexus]: { args: [input: string]; result: import('./rdr2').Rdr2Prepared };
+  [IPC.rdr2.fromDownloads]: { args: []; result: import('./rdr2').Rdr2Prepared };
+  [IPC.rdr2.pickFile]: { args: []; result: import('./rdr2').Rdr2Prepared };
+  [IPC.rdr2.install]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.cancel]: { args: [id: string]; result: undefined };
+  [IPC.rdr2.installed]: { args: []; result: import('./rdr2').Rdr2Installed[] };
+  [IPC.rdr2.remove]: { args: [name: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.progress]: { args: []; result: { name: string; pct: number } | null };
   [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
   [IPC.life.save]: {
     args: [
@@ -991,6 +1007,18 @@ export interface ArcAPI {
     online(ready: boolean): Promise<import('./rdr2').Rdr2Result>;
     pickFolder(): Promise<import('./rdr2').Rdr2Result>;
     openFolder(): Promise<undefined>;
+    /** Set a mod up: get it from Nexus (link or id), the newest download, or a chosen file.
+     *  These only unpack and plan; nothing changes until install(id). */
+    fromNexus(input: string): Promise<import('./rdr2').Rdr2Prepared>;
+    fromDownloads(): Promise<import('./rdr2').Rdr2Prepared>;
+    pickFile(): Promise<import('./rdr2').Rdr2Prepared>;
+    /** Copy a planned mod in (anything it replaces is kept aside first). */
+    install(id: string): Promise<import('./rdr2').Rdr2Result>;
+    cancel(id: string): Promise<undefined>;
+    /** Mods Alton set up, and taking one back out (moved aside, never deleted). */
+    installed(): Promise<import('./rdr2').Rdr2Installed[]>;
+    remove(name: string): Promise<import('./rdr2').Rdr2Result>;
+    progress(): Promise<{ name: string; pct: number } | null>;
   };
   life: {
     /** Life data shared with the phone: people, payslips, price watches, reminders, pay and

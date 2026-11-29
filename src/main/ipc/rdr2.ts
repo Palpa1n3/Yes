@@ -7,6 +7,8 @@ import { RDR2_EXE, RDR2_STEAM_ID, type Rdr2Status } from '@shared/rdr2';
 import type { MainContext } from '../context';
 import { epicGames, steamGames } from '../services/installed-games';
 import { Rdr2Mods, rdr2Running, rockstarDir } from '../services/rdr2-mods';
+import { Rdr2Installer } from '../services/rdr2-installer';
+import { nexusModId } from '@shared/rdr2-install';
 import { handle } from './handle';
 import { steamPath } from './games';
 
@@ -45,7 +47,47 @@ export function registerRdr2Ipc(ctx: MainContext): void {
     log: (line) => ctx.audit.add('action', line),
   });
 
+  const installer = new Rdr2Installer({
+    status: () => mods.status(),
+    log: (line) => ctx.audit.add('action', line),
+    openExternal: (url) => {
+      if (/^https:\/\/www\.nexusmods\.com\//.test(url)) void shell.openExternal(url);
+    },
+  });
+  const failed = (e: unknown) => ({
+    result: { ok: false, message: e instanceof Error ? e.message : 'Something went wrong.' },
+  });
+
   handle(IPC.rdr2.status, () => mods.status());
+  handle(IPC.rdr2.fromNexus, async (input) => {
+    const id = nexusModId(String(input ?? ''));
+    if (!id)
+      return {
+        result: { ok: false, message: 'Paste a Red Dead Redemption 2 mod link from Nexus.' },
+      };
+    return installer.fromNexus(id).catch(failed);
+  });
+  handle(IPC.rdr2.fromDownloads, () => installer.fromDownloads().catch(failed));
+  handle(IPC.rdr2.pickFile, async () => {
+    const win = ctx.getWindow();
+    const opts = {
+      title: 'Choose a mod to set up (.zip, .7z or .rar)',
+      properties: ['openFile' as const],
+      filters: [{ name: 'Mod archives', extensions: ['zip', '7z', 'rar'] }],
+    };
+    const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+    const f = r.canceled ? '' : (r.filePaths[0] ?? '');
+    if (!f) return { result: { ok: false, message: 'No file chosen.' } };
+    return installer.prepare(f).catch(failed);
+  });
+  handle(IPC.rdr2.install, (id) => installer.install(String(id ?? '')));
+  handle(IPC.rdr2.cancel, (id): undefined => {
+    installer.cancel(String(id ?? ''));
+    return undefined;
+  });
+  handle(IPC.rdr2.installed, () => installer.installed());
+  handle(IPC.rdr2.remove, (name) => installer.remove(String(name ?? '')));
+  handle(IPC.rdr2.progress, () => installer.progress);
   handle(IPC.rdr2.toggle, (id, on) => mods.toggle(String(id ?? ''), on === true));
   handle(IPC.rdr2.online, (ready) => (ready === true ? mods.readyForOnline() : mods.modsBackOn()));
   handle(IPC.rdr2.pickFolder, async () => {

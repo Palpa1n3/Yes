@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.36.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.37.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,20 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.37.0** RDR2 mod setup:
+  - `shared/rdr2-install.ts`: `planInstall` (layouts: own lml folder, install.xml, stream or
+    replace, asi/loader root; skips runnable files; .rpf/FOMOD/unknown are handed back),
+    `setupHints`, `nexusModId`.
+  - `services/rdr2-installer.ts`:
+    - Gets the archive from Nexus (Premium download_link, else opens the page), the newest
+      download, or a file.
+    - Unpacks with System32 `tar.exe` into `userData/rdr2-staging`, walking files without
+      symlinks and with size limits, and checks the MD5 against Nexus `md5_search`.
+    - Previews, then installs with `COPYFILE_EXCL`; anything replaced is moved to "Alton
+      disabled mods/replaced" first, and a failure is undone.
+    - Records installs in `rdr2-installed.json`; removal moves files to "removed".
+  - Channels: `rdr2.fromNexus/fromDownloads/pickFile/install/cancel/installed/remove/progress`.
+  - UI: `tabs/Rdr2Setup.tsx`.
 - **1.36.0** RDR2 mods (owner's request): `shared/rdr2.ts` (classifyRoot, parseInstallXml,
   summarise incl. LML as version.dll + lml folder, onlineMoves, rdr2Warnings),
   `services/rdr2-mods.ts` (status, toggle by move, readyForOnline with a manifest, modsBackOn;

@@ -67,6 +67,14 @@ export function installArcMock(): ArcAPI {
       online: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       pickFolder: vi.fn(async () => ({ ok: true, message: 'Got it.' })),
       openFolder: vi.fn(async () => undefined),
+      fromNexus: vi.fn(async () => ({ result: { ok: true, message: 'Opened.' } })),
+      fromDownloads: vi.fn(async () => ({ result: { ok: false, message: 'None.' } })),
+      pickFile: vi.fn(async () => ({ result: { ok: false, message: 'None.' } })),
+      install: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      cancel: vi.fn(async () => undefined),
+      installed: vi.fn(async () => []),
+      remove: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      progress: vi.fn(async () => null),
     },
     life: {
       state: vi.fn(async () => ({

@@ -4,6 +4,7 @@
 import { FolderOpen, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
+import { Rdr2Setup } from './Rdr2Setup';
 import { rdr2Warnings, type Rdr2Mod, type Rdr2Result, type Rdr2Status } from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -224,6 +225,8 @@ export function Rdr2Tab() {
           ))}
         </div>
       )}
+
+      <Rdr2Setup locked={busy || s.running || s.onlineReady} onChanged={load} />
 
       <div className="mx-auto grid w-full max-w-[1100px] gap-10 md:grid-cols-2">
         <ModList

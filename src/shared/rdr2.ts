@@ -164,3 +164,28 @@ export function rdr2Warnings(s: Rdr2Status): string[] {
     );
   return w;
 }
+
+/** A mod unpacked and planned, waiting for the owner's yes (see main/services/rdr2-installer). */
+export interface Rdr2Preview {
+  id: string;
+  name: string;
+  kind: 'asi' | 'lml' | 'mixed' | 'unknown';
+  files: string[];
+  replaces: string[];
+  skipped: Array<{ path: string; why: string }>;
+  hints: string[];
+  missing: string[];
+  source: string;
+  problem?: string;
+}
+export interface Rdr2Prepared {
+  result: Rdr2Result;
+  preview?: Rdr2Preview;
+}
+export interface Rdr2Installed {
+  name: string;
+  at: number;
+  source: string;
+  files: string[];
+  replaced: Array<{ to: string; backup: string }>;
+}

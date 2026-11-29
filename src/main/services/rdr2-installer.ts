@@ -1,0 +1,471 @@
+/** Setting up RDR2 mods for the owner: get the archive (Nexus, a file, or the newest download),
+ *  unpack it into Alton's own staging folder with Windows' tar, plan where everything goes
+ *  (shared/rdr2-install.ts), show that plan, and only then copy, after the owner says yes.
+ *
+ *  Safety (same rules as every mod tool): downloads come only from Nexus's own servers and are
+ *  checked against Nexus by MD5; nothing from a mod is ever run (programs aren't even copied);
+ *  a file that would be replaced is first moved into "Alton disabled mods/replaced" (never
+ *  overwritten); removing a mod moves its files out (never deletes); nothing happens while the
+ *  game is running. Every step goes in the audit log. */
+import { app, safeStorage } from 'electron';
+import { execFile } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  constants,
+  copyFileSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve, sep } from 'node:path';
+import { mainFiles } from '@shared/cpdeps';
+import {
+  DISABLED_DIR,
+  type Rdr2Installed,
+  type Rdr2Preview,
+  type Rdr2Result,
+  type Rdr2Status,
+} from '@shared/rdr2';
+import { planInstall, setupHints, type InstallPlan } from '@shared/rdr2-install';
+import { SecretStore } from './secret-store';
+
+const GAME = 'reddeadredemption2';
+const API = 'https://api.nexusmods.com/v1';
+const ARCHIVE = /\.(zip|7z|rar)$/i;
+const MAX_FILES = 20_000;
+const MAX_BYTES = 30 * 1024 ** 3;
+
+interface Staged {
+  preview: Rdr2Preview;
+  staging: string;
+  plan: InstallPlan;
+}
+
+export interface InstallerDeps {
+  status(): Promise<Rdr2Status>;
+  log(line: string): void;
+  openExternal(url: string): void;
+  /** Where downloads, staging and the install record live (userData). */
+  home?: string;
+  tar?: string;
+}
+
+const inside = (root: string, p: string): boolean => {
+  const r = resolve(root) + sep;
+  return resolve(p).startsWith(r);
+};
+
+export class Rdr2Installer {
+  private staged = new Map<string, Staged>();
+  private readonly home: string;
+  private readonly key: SecretStore;
+  progress: { name: string; pct: number } | null = null;
+
+  constructor(private readonly deps: InstallerDeps) {
+    this.home = deps.home ?? app.getPath('userData');
+    this.key = new SecretStore(join(this.home, 'nexus-key.bin'), safeStorage);
+  }
+
+  /* ── Getting the archive ── */
+
+  /** A Nexus mod (link or id): Premium downloads it here; otherwise its Files page opens and
+   *  "From my Downloads" picks it up afterwards. */
+  async fromNexus(modId: number): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+    const ready = await this.gameReady();
+    if (ready) return { result: ready };
+    const k = await this.key.get().catch(() => '');
+    const page = `https://www.nexusmods.com/${GAME}/mods/${modId}?tab=files`;
+    if (!k) {
+      this.deps.openExternal(page);
+      return {
+        result: {
+          ok: true,
+          message:
+            'Opened it on Nexus. Download the main file (“Manual download”), then press “From my Downloads”. (Add your Nexus key in Games › Cyberpunk mods to let Premium downloads happen by themselves.)',
+        },
+      };
+    }
+    const me = await this.nexus('/users/validate.json', k);
+    if (!(me.json as { is_premium?: boolean } | null)?.is_premium) {
+      this.deps.openExternal(page);
+      return {
+        result: {
+          ok: true,
+          message:
+            'Opened it on Nexus. Free accounts download by hand: press “Manual download” on the main file, then “From my Downloads” here.',
+        },
+      };
+    }
+    const r = await this.nexus(`/games/${GAME}/mods/${modId}/files.json`, k);
+    const files = ((r.json as { files?: unknown[] } | null)?.files ?? []) as Array<{
+      file_id?: number;
+      file_name?: string;
+      category_name?: string | null;
+      is_primary?: boolean;
+      uploaded_timestamp?: number;
+      md5?: string;
+    }>;
+    const main = mainFiles(
+      files.map((f) => ({
+        id: f.file_id ?? 0,
+        name: f.file_name ?? '',
+        category: f.category_name ?? '',
+        primary: f.is_primary === true,
+        at: f.uploaded_timestamp ?? 0,
+      })),
+    )[0];
+    const file = files.find((f) => f.file_id === main?.id);
+    if (!file?.file_id || !ARCHIVE.test(file.file_name ?? '')) {
+      this.deps.openExternal(page);
+      return {
+        result: { ok: true, message: 'It has no single main archive, so I opened its Files page.' },
+      };
+    }
+    const links = await this.nexus(
+      `/games/${GAME}/mods/${modId}/files/${file.file_id}/download_link.json`,
+      k,
+    );
+    const url = ((Array.isArray(links.json) ? links.json : []) as Array<{ URI?: string }>).find(
+      (l) => typeof l.URI === 'string',
+    )?.URI;
+    if (!url || !/^https:\/\/[\w.-]*nexus[\w.-]*\.(com|net)\//i.test(url))
+      return { result: { ok: false, message: 'Nexus didn’t give a download link.' } };
+    const dest = join(
+      this.home,
+      'rdr2-downloads',
+      (file.file_name ?? `${modId}.zip`).replace(/[<>:"/\\|?*]+/g, '_'),
+    );
+    await this.download(url, dest, file.file_name ?? 'mod');
+    return this.prepare(dest);
+  }
+
+  /** The newest .zip/.7z/.rar in the owner's Downloads folder (from the last 3 hours). */
+  async fromDownloads(): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+    const dir = join(homedir(), 'Downloads');
+    const newest = readdirSync(dir)
+      .filter((f) => ARCHIVE.test(f))
+      .map((f) => ({ f, t: statSync(join(dir, f)).mtimeMs }))
+      .filter((x) => Date.now() - x.t < 3 * 3600_000)
+      .sort((a, b) => b.t - a.t)[0];
+    if (!newest)
+      return { result: { ok: false, message: 'No mod archive downloaded in the last 3 hours.' } };
+    return this.prepare(join(dir, newest.f));
+  }
+
+  /* ── Planning ── */
+
+  /** Unpack into staging and plan it. Nothing in the game folder changes yet. */
+  async prepare(archive: string): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+    const ready = await this.gameReady();
+    if (ready) return { result: ready };
+    if (!ARCHIVE.test(archive) || !existsSync(archive))
+      return { result: { ok: false, message: 'That isn’t a .zip, .7z or .rar file I can find.' } };
+    const id = randomUUID();
+    const staging = join(this.home, 'rdr2-staging', id);
+    mkdirSync(staging, { recursive: true });
+    const name = archive.split(/[\\/]/).pop() ?? 'mod.zip';
+    this.deps.log(`RDR2: unpacking ${name} to look at it`);
+    const ok = await this.unpack(archive, staging);
+    const files = ok ? this.walk(staging) : null;
+    if (!files) {
+      rmSync(staging, { recursive: true, force: true });
+      return {
+        result: {
+          ok: false,
+          message: `I couldn’t unpack ${name} (damaged, password-protected, or too big).`,
+        },
+      };
+    }
+    const plan = planInstall(files, name);
+    const s = await this.deps.status();
+    const missing: string[] = [];
+    if (plan.needs.scriptHook && !s.scriptHook)
+      missing.push(
+        'Script Hook RDR2 (script mods need it): get it from dev-c.com, then install it here with “Install a file”.',
+      );
+    if (plan.needs.lml && !s.lml)
+      missing.push(
+        'Lenny’s Mod Loader (lml mods need it): find it on Nexus and set it up here first.',
+      );
+    const hints = plan.readmes
+      .slice(0, 3)
+      .flatMap((r) => {
+        try {
+          return setupHints(readFileSync(join(staging, r), 'utf8').slice(0, 64_000));
+        } catch {
+          return [];
+        }
+      })
+      .slice(0, 8);
+    const preview: Rdr2Preview = {
+      id,
+      name: plan.name,
+      kind: plan.kind,
+      files: plan.placements.map((p) => p.to),
+      replaces: plan.placements.filter((p) => existsSync(join(s.dir, p.to))).map((p) => p.to),
+      skipped: plan.skipped,
+      hints,
+      missing,
+      source: await this.identify(archive),
+      ...(plan.problem ? { problem: plan.problem } : {}),
+    };
+    this.staged.set(id, { preview, staging, plan });
+    return {
+      result: plan.problem
+        ? { ok: false, message: plan.problem }
+        : {
+            ok: true,
+            message: `Ready to set up ${plan.name}: check the list, then press Install.`,
+          },
+      preview,
+    };
+  }
+
+  cancel(id: string): void {
+    const s = this.staged.get(id);
+    if (s) rmSync(s.staging, { recursive: true, force: true });
+    this.staged.delete(id);
+  }
+
+  /* ── Installing ── */
+
+  async install(id: string): Promise<Rdr2Result> {
+    const st = this.staged.get(id);
+    if (!st || st.plan.kind === 'unknown')
+      return { ok: false, message: 'Nothing ready to install.' };
+    const ready = await this.gameReady();
+    if (ready) return ready;
+    const s = await this.deps.status();
+    const game = s.dir;
+    const stamp = Date.now();
+    const backupRoot = join(game, DISABLED_DIR, 'replaced', String(stamp));
+    const done: string[] = [];
+    const replaced: Rdr2Installed['replaced'] = [];
+    try {
+      for (const p of st.plan.placements) {
+        const from = join(st.staging, p.from);
+        const to = join(game, p.to);
+        if (!inside(st.staging, from) || !inside(game, to) || inside(join(game, DISABLED_DIR), to))
+          throw new Error(`unsafe path ${p.to}`);
+        if (existsSync(to)) {
+          const backup = join(backupRoot, p.to);
+          mkdirSync(dirname(backup), { recursive: true });
+          renameSync(to, backup);
+          replaced.push({ to: p.to, backup });
+        }
+        mkdirSync(dirname(to), { recursive: true });
+        copyFileSync(from, to, constants.COPYFILE_EXCL);
+        done.push(p.to);
+      }
+    } catch (e) {
+      // Undo: what was copied moves aside (not deleted), what was replaced goes back.
+      const aside = join(game, DISABLED_DIR, 'failed-install', String(stamp));
+      for (const f of done) {
+        try {
+          mkdirSync(dirname(join(aside, f)), { recursive: true });
+          renameSync(join(game, f), join(aside, f));
+        } catch {
+          /* left in place; listed in the log */
+        }
+      }
+      for (const r of replaced) {
+        try {
+          renameSync(r.backup, join(game, r.to));
+        } catch {
+          /* the backup stays in "replaced" */
+        }
+      }
+      this.deps.log(
+        `RDR2 install of ${st.plan.name} failed and was undone: ${e instanceof Error ? e.message : e}`,
+      );
+      return {
+        ok: false,
+        message: `Couldn’t finish setting up ${st.plan.name}, so I undid it. Is a file in use?`,
+      };
+    }
+    const rec: Rdr2Installed = {
+      name: st.plan.name,
+      at: stamp,
+      source: st.preview.source,
+      files: done,
+      replaced,
+    };
+    this.saveInstalled([rec, ...this.installed().filter((x) => x.name !== rec.name)]);
+    this.cancel(id);
+    this.deps.log(
+      `RDR2: set up ${rec.name} (${done.length} files, ${replaced.length} replaced and kept)`,
+    );
+    return {
+      ok: true,
+      message: `${rec.name} is set up (${done.length} file${done.length === 1 ? '' : 's'}${replaced.length ? `, ${replaced.length} older file${replaced.length === 1 ? '' : 's'} kept in “Alton disabled mods/replaced”` : ''}).`,
+    };
+  }
+
+  installed(): Rdr2Installed[] {
+    try {
+      const j = JSON.parse(readFileSync(join(this.home, 'rdr2-installed.json'), 'utf8')) as unknown;
+      return Array.isArray(j) ? (j as Rdr2Installed[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Take a mod Alton set up back out: its files move into "Alton disabled mods/removed", and
+   *  anything it replaced goes back. */
+  async remove(name: string): Promise<Rdr2Result> {
+    const ready = await this.gameReady();
+    if (ready) return ready;
+    const rec = this.installed().find((x) => x.name === name);
+    if (!rec) return { ok: false, message: 'I didn’t set that one up.' };
+    const game = (await this.deps.status()).dir;
+    const aside = join(
+      game,
+      DISABLED_DIR,
+      'removed',
+      `${rec.name.replace(/[<>:"/\\|?*]+/g, '_')}-${Date.now()}`,
+    );
+    let moved = 0;
+    for (const f of rec.files) {
+      const from = join(game, f);
+      if (!inside(game, from) || !existsSync(from)) continue;
+      mkdirSync(dirname(join(aside, f)), { recursive: true });
+      renameSync(from, join(aside, f));
+      moved++;
+    }
+    for (const r of rec.replaced)
+      if (existsSync(r.backup) && !existsSync(join(game, r.to)))
+        renameSync(r.backup, join(game, r.to));
+    this.saveInstalled(this.installed().filter((x) => x.name !== name));
+    this.deps.log(
+      `RDR2: took out ${rec.name} (${moved} files moved to Alton disabled mods/removed)`,
+    );
+    return {
+      ok: true,
+      message: `${rec.name} is out (${moved} files moved to “Alton disabled mods”).`,
+    };
+  }
+
+  /* ── Helpers ── */
+
+  private async gameReady(): Promise<Rdr2Result | null> {
+    const s = await this.deps.status();
+    if (!s.found) return { ok: false, message: 'I can’t find Red Dead Redemption 2.' };
+    if (s.running) return { ok: false, message: 'Close Red Dead Redemption 2 first.' };
+    if (s.onlineReady)
+      return { ok: false, message: 'Mods are off for Online. Use “Mods back on” first.' };
+    return null;
+  }
+
+  private unpack(archive: string, dest: string): Promise<boolean> {
+    const tar =
+      this.deps.tar ?? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
+    return new Promise((ok) =>
+      execFile(
+        tar,
+        ['-xf', archive, '-C', dest],
+        { windowsHide: true, timeout: 10 * 60_000 },
+        (e) => ok(!e),
+      ),
+    );
+  }
+
+  /** Every regular file under the staging folder (no links), or null if it's too big. */
+  private walk(root: string): string[] | null {
+    const out: string[] = [];
+    let bytes = 0;
+    const go = (dir: string, rel: string): boolean => {
+      for (const n of readdirSync(dir)) {
+        const p = join(dir, n);
+        const st = lstatSync(p);
+        if (st.isSymbolicLink()) continue;
+        const r = rel ? `${rel}/${n}` : n;
+        if (st.isDirectory()) {
+          if (!go(p, r)) return false;
+        } else if (st.isFile()) {
+          out.push(r);
+          bytes += st.size;
+          if (out.length > MAX_FILES || bytes > MAX_BYTES) return false;
+        }
+      }
+      return true;
+    };
+    return go(root, '') ? out : null;
+  }
+
+  /** Is this file really from Nexus? Looks its MD5 up there. */
+  private async identify(archive: string): Promise<string> {
+    const k = await this.key.get().catch(() => '');
+    if (!k)
+      return 'Not checked against Nexus (no Nexus key). Only install it if you trust where it came from.';
+    const md5 = await new Promise<string>((ok, bad) => {
+      const h = createHash('md5');
+      createReadStream(archive)
+        .on('data', (d) => h.update(d))
+        .on('end', () => ok(h.digest('hex')))
+        .on('error', bad);
+    }).catch(() => '');
+    if (!md5) return 'Couldn’t read the file to check it.';
+    const r = await this.nexus(`/games/${GAME}/mods/md5_search/${md5}.json`, k).catch(() => null);
+    const hit = (Array.isArray(r?.json) ? r.json : [])[0] as
+      { mod?: { name?: string; mod_id?: number }; file_details?: { name?: string } } | undefined;
+    return hit?.mod?.name
+      ? `Checked: this is exactly “${hit.file_details?.name ?? 'a file'}” from ${hit.mod.name} on Nexus.`
+      : 'Not found on Nexus. Only install it if you trust where it came from.';
+  }
+
+  private async nexus(path: string, k: string): Promise<{ status: number; json: unknown }> {
+    const r = await fetch(`${API}${path}`, {
+      headers: {
+        apikey: k,
+        accept: 'application/json',
+        'Application-Name': 'Alton',
+        'Application-Version': app.getVersion(),
+      },
+      signal: AbortSignal.timeout(20_000),
+    });
+    return { status: r.status, json: await r.json().catch(() => null) };
+  }
+
+  private async download(url: string, dest: string, name: string): Promise<void> {
+    mkdirSync(dirname(dest), { recursive: true });
+    const res = await fetch(url, { signal: AbortSignal.timeout(30 * 60_000) });
+    if (!res.ok || !res.body) throw new Error(`download failed (${res.status})`);
+    const total = Number(res.headers.get('content-length')) || 0;
+    const out = createWriteStream(`${dest}.part`);
+    this.progress = { name, pct: 0 };
+    let got = 0;
+    try {
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        got += value.length;
+        if (!out.write(value)) await new Promise<void>((ok) => out.once('drain', () => ok()));
+        if (total) this.progress = { name, pct: Math.round((got / total) * 100) };
+      }
+      await new Promise<void>((ok, bad) => out.end((e?: Error | null) => (e ? bad(e) : ok())));
+    } catch (e) {
+      out.destroy();
+      rmSync(`${dest}.part`, { force: true });
+      throw e;
+    } finally {
+      this.progress = null;
+    }
+    renameSync(`${dest}.part`, dest);
+  }
+
+  private saveInstalled(list: Rdr2Installed[]): void {
+    const f = join(this.home, 'rdr2-installed.json');
+    writeFileSync(`${f}.tmp`, JSON.stringify(list.slice(0, 500)));
+    renameSync(`${f}.tmp`, f);
+  }
+}
