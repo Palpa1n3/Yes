@@ -31,15 +31,16 @@ import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import { useWeatherStore } from '@renderer/stores/weatherStore';
 import { describeWeather } from '@shared/weather';
 import { workSummary, type WorkState } from '@shared/work';
+import { Mix } from './MixLayout';
 
-export type LabKind = 'orbit' | 'horizon' | 'presence';
+export type LabKind = 'mix' | 'orbit' | 'horizon' | 'presence';
 const KEY = 'altonLayoutLab';
 
 /** Which prototype is switched on (null: the normal app). */
 export function labLayout(): LabKind | null {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'orbit' || v === 'horizon' || v === 'presence' ? v : null;
+    return v === 'mix' || v === 'orbit' || v === 'horizon' || v === 'presence' ? v : null;
   } catch {
     return null;
   }
@@ -87,14 +88,14 @@ function useNextShift(): string {
   return s;
 }
 
-interface Section {
+export interface Section {
   id: string;
   tab: TabId | null;
   label: string;
   Icon: LucideIcon;
 }
 /** The sections every layout offers (each opens Alton's real screen). */
-const SECTIONS: Section[] = [
+export const SECTIONS: Section[] = [
   { id: 'chat', tab: 'chat', label: 'Chat', Icon: MessagesSquare },
   { id: 'work', tab: 'agents', label: 'Work', Icon: Bot },
   { id: 'life', tab: 'notes', label: 'Life', Icon: NotebookPen },
@@ -104,7 +105,7 @@ const SECTIONS: Section[] = [
   { id: 'tasks', tab: 'tasks', label: 'Tasks', Icon: ListChecks },
 ];
 
-function useReadouts(): Record<string, string> {
+export function useReadouts(): Record<string, string> {
   const stats = useSystemStore((s) => s.stats);
   const work = useWork();
   const shift = useNextShift();
@@ -128,7 +129,7 @@ function useReadouts(): Record<string, string> {
 
 /* ── Shared pieces ────────────────────────────────────────────────────────────────────── */
 
-function LiveCore({ compact = false }: { compact?: boolean }) {
+export function LiveCore({ compact = false }: { compact?: boolean }) {
   const stats = useSystemStore((s) => s.stats);
   const { state, stateDetail } = useAssistantStore();
   const theme = useSettingsStore((s) => s.settings.theme);
@@ -149,7 +150,7 @@ function LiveCore({ compact = false }: { compact?: boolean }) {
 }
 
 /** Alton's last words as film subtitles (and what you said, smaller, above). */
-function Subtitles({ max = 2 }: { max?: number }) {
+export function Subtitles({ max = 2 }: { max?: number }) {
   const msgs = useConversationStore((s) => s.messages);
   const last = msgs.filter((m) => m.role === 'user' || m.role === 'assistant').slice(-max);
   return (
@@ -220,7 +221,7 @@ function Hologram({
   );
 }
 
-function TopStrip({ children }: { children?: ReactNode }) {
+export function TopStrip({ children }: { children?: ReactNode }) {
   const maximized = false;
   return (
     <div className="drag relative z-20 flex h-10 shrink-0 items-center px-5">
@@ -232,7 +233,7 @@ function TopStrip({ children }: { children?: ReactNode }) {
   );
 }
 
-function Clock() {
+export function Clock() {
   const now = useClock();
   return (
     <span className="numeric whitespace-nowrap text-[15px] font-light text-ice">
@@ -245,7 +246,7 @@ function Clock() {
 }
 
 /** True on a phone-width window (the layouts re-arrange themselves). */
-function useNarrow(): boolean {
+export function useNarrow(): boolean {
   const [n, setN] = useState(() => window.innerWidth < 640);
   useEffect(() => {
     const f = (): void => setN(window.innerWidth < 640);
@@ -268,7 +269,7 @@ function Floating({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-function useAmbient(): Array<{ label: string; value: string; sub?: string }> {
+export function useAmbient(): Array<{ label: string; value: string; sub?: string }> {
   const stats = useSystemStore((s) => s.stats);
   const weather = useWeatherStore((s) => s.data);
   const media = useMediaStore((s) => s.now);
@@ -645,14 +646,15 @@ function Presence({ views }: { views: Record<TabId, ComponentType> }) {
 /* ── The lab ────────────────────────────────────────────────────────────────────────────── */
 
 export function LayoutLab({ kind, views }: { kind: LabKind; views: Record<TabId, ComponentType> }) {
-  const Shell = kind === 'orbit' ? Orbit : kind === 'horizon' ? Horizon : Presence;
+  const Shell =
+    kind === 'mix' ? Mix : kind === 'orbit' ? Orbit : kind === 'horizon' ? Horizon : Presence;
   return (
     <div className="relative z-10 h-full">
       <Shell views={views} />
       {/* Switch between the prototypes (dev copy only) */}
       <div className="no-drag fixed bottom-2 left-2 z-[80] flex items-center gap-1 rounded-full border border-line/60 bg-void/70 px-2 py-1 text-[11px] backdrop-blur">
         <span className="px-1 text-text-muted">Layout lab</span>
-        {(['orbit', 'horizon', 'presence'] as const).map((k) => (
+        {(['mix', 'orbit', 'horizon', 'presence'] as const).map((k) => (
           <button
             key={k}
             type="button"

@@ -8,6 +8,25 @@ The sections themselves (Work, Life, PC and so on) still use today's boxed panel
 
 ---
 
+## ★ Mix: Orbit with the best of the other two (your request)
+
+You liked Orbit and asked for a mix, so this is option 4 and the first one in the Layout lab switch.
+
+- **Home is Orbit, improved.** The moons sit on a true circle with faint orbit tracks, tick marks and spokes. Point at a moon (mouse or keyboard) and it locks on: a bright line runs from the core, a dashed targeting ring spins round it, and its name and live note appear under the core. Settings is a small eighth moon. Work shows a badge when something is waiting for your OK.
+- **Readouts point at the orbit.** PC load, what's playing and the weather sit either side as film-style annotations, each with a thin line and dot leading to the ring.
+- **Moving between sections is Horizon.** Open a section and a strip across the top lists them all. Slide with Q and E (or the arrow keys), jump with the number keys 1 to 8, or click a name. Sections slide in from the side you're heading.
+- **The feel is Presence.** Inside a section the core keeps watch in the top-left corner with Alton's last words under it; click it (or press Esc) to go back to the orbit. The voice input stays quiet until you use it.
+- **On the phone:** the ring of moons fills the screen around a smaller core. Inside a section, the core shrinks to a small button next to a swipeable strip of section names.
+
+|              | Good                                                                                                                           | Not so good                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Navigation   | One tap from home, and you can switch section without going home (fixes Orbit's main weakness). Keyboard and gamepad friendly. | Two ways to move (orbit and strip) to learn.                              |
+| Looks        | Keeps Orbit's game-menu feel, with more detail and life.                                                                       | Still busy when lots is going on.                                         |
+| Screen space | Sections get almost the full width; the core corner is small.                                                                  | The orbit home uses the whole screen for navigation.                      |
+| Phone        | The ring works well with thumbs; the strip swipes.                                                                             | The section screens themselves still need their phone redesign (stage E). |
+
+---
+
 ## 1 · Orbit: the core is the menu
 
 The core sits in the middle of the screen with your sections around it like moons: Chat, Work, Life, PC, Lights, Games and Tasks. Each moon shows a live note ("All quiet", "11% CPU"). Weather, PC load and what's playing float in the corners with no boxes around them. Alton's words appear as subtitles above the input.
@@ -71,4 +90,4 @@ Open a section and the core moves aside while the section appears as a hologram,
 | Weakest at       | Switching inside a section      | Far jumps            | Discoverability          |
 | Phone            | Good                            | Best                 | Good (with a bottom bar) |
 
-No pick is forced. You can also mix them: for example, Orbit's home screen with Presence's rail inside sections, or Horizon's scenes with Orbit's moons on Home.
+No pick is forced. You can also mix them differently: for example, Orbit's home screen with Presence's rail inside sections, or Horizon's scenes with Orbit's moons on Home.

@@ -46,6 +46,7 @@ stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 _First try (three plain standalone designs) dropped: too office-like, not Alton. Second try keeps Alton's look (space, the core, your themes) and changes the layout._
 
 - [x] Three genuinely different layouts: Orbit, Horizon, Presence (no sidebar, no dashboard grid)
+- [x] A fourth, "Mix", from your feedback: Orbit home, Horizon-style switching inside sections, Presence calm
 - [x] Working previews inside the dev copy with live data and the real screens: Home, Chat, Work, Life, PC, Lights, Games and Mods, Tasks
 - [x] How each would look on the phone (phone-width screenshots)
 - [x] Pros and cons of each (LAYOUT-OPTIONS.md)
