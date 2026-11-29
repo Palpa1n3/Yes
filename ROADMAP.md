@@ -416,7 +416,16 @@ meanwhile. PIN authentication stays; no biometrics.
 
 ## Phase 6: Final stability and version 1.0
 
-- ⬜ Full integration testing.
+- 🔶 Full integration testing. **1.25.1 (started 29 Nov 2026):** a separate test copy of the
+  built app runs alongside the owner's Alton with its own data folder (`electron .
+--user-data-dir=<scratch> --remote-debugging-port=9223`, localhost only) and is driven through
+  the DevTools protocol (a small script calls `window.arc` and takes screenshots). Passed: all 34
+  read-only functions across every part of the app; settings round trip (initiative level, junk
+  rejected, saved to disk); chat through window → main → offline model; the start-up health check
+  ran clean. Fixed: the initiative control squeezed its settings row (now stacked); the health
+  check used Electron's deprecated sync encryption check (now async: if Electron removed it,
+  every start would have failed the check and could have rolled back a good version). Still to
+  do: the Claude-dependent features (needs a key in the test copy).
 - ⬜ Desktop and mobile synchronization testing.
 - ⬜ Performance optimization.
 - ⬜ Security auditing.

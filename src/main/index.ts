@@ -644,7 +644,9 @@ async function startHealthCheck(): Promise<void> {
           ? { alive: true, crashed: w.webContents.isCrashed(), url: w.webContents.getURL() }
           : null;
       },
-      encryption: () => Promise.resolve(safeStorage.isEncryptionAvailable()),
+      // The async check (the sync one is deprecated and will be removed from Electron; if it
+      // vanished, every start would fail this check and could roll back a good version).
+      encryption: () => safeStorage.isAsyncEncryptionAvailable(),
       unlocks: async (file) => (await new SecretStore(file, safeStorage).get()) !== null,
       ...(ctx.phoneLink ? { phoneLink: ctx.phoneLink } : {}),
       recentErrors: () => errors.recentErrors(Math.round(process.uptime() * 1000)),

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.25.0, 28 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.25.1, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.25.1** Phase 6 started: test copy = `electron . --user-data-dir=<dir>
+--remote-debugging-port=9223` (isolated; own single-instance lock), driven via CDP
+  (scratchpad cdp.mjs: eval / shot). Fixes: initiative Field `stacked`; health check uses
+  `safeStorage.isAsyncEncryptionAvailable()`.
 - **1.25.0** Phase 5.7 follow-ups (Phase 5 done): shared/personal-touch.ts (`eventDay`, `followUps`,
   `personalNote`, `BREAK_MS`); assistant.ts `personalFor()` adds the note to the brief after a 6 h
   gap, followed-up.json remembers what was asked. Next: Phase 6 final stability.

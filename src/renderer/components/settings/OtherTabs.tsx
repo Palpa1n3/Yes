@@ -996,6 +996,7 @@ export function SmartTab() {
         <Field
           label="Offer help unprompted"
           hint={`${s.assistantName} speaks up now and then: an app hogging memory, rain before an event, an important email, an evening wind-down. Never during gaming or quiet hours.`}
+          stacked
         >
           <Segmented<string>
             label="How much Alton offers help"

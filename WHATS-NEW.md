@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.25.1: fixes from testing a separate copy
+
+Phase 6 (final stability) has started. I'm running a separate test copy of Alton, with its own
+data, next to yours, and checking things in the real app rather than only in automated tests.
+
+- **Tested and working:**
+  - every part of the app that shows information (34 of them);
+  - settings saving properly;
+  - chat;
+  - the start-up health check.
+- **Fixed:**
+  - **Settings › Smart features:** the new "How much Alton offers help" control squashed its row,
+    so the text wrapped awkwardly. It's laid out properly now.
+  - **The start-up health check** used a Windows encryption check that Electron is about to
+    remove. Once removed, every start would have failed the check, and Alton could even have
+    rolled back a good update. It now uses the supported check.
+
 ## 1.25.0: Alton asks how things went (Phase 5 complete)
 
 Phase 5 (personality refinement), item 7, the last one. **Phase 5 is finished.**
