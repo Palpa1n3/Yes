@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 4 of 13 stages done** (A, B, C, D1) · last updated 29 Nov 2026 · version 1.32.0
+**Progress: 4 of 14 stages done** (A, B, C, D1), D2 half done · last updated 29 Nov 2026 · version 1.33.0
 
 ---
 
@@ -61,7 +61,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [ ] People
 - [ ] Reminders
 - [ ] Goals editable on both PC and phone
-- [ ] Better sync: no duplicates or lost edits when both sides change
+- [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
+- [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
+- [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)
 
 ## ⬜ E. Phone redesign
 

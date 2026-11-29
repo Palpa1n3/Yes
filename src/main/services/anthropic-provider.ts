@@ -64,6 +64,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   analyze_arc_code: 'Reading my code…',
   pc_lights: 'Changing the lights…',
   pc_performance: 'Checking the Engine Room…',
+  life_info: 'Looking at your pay and plans…',
   improvement_ideas: 'Thinking about how to improve…',
   dev_sandbox: 'Working on my development copy…',
   self_test: 'Testing myself…',

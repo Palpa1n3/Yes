@@ -492,7 +492,8 @@ sources, with CurseForge/mod.io switched on once the owner has their API keys).
 - ✅ D1. "Alton's work" on the PC (background tasks, projects, approvals, Agent Mode, results). **1.32.0**, report in EXPANSION-PLAN.md §11. Progress checklist: EXPANSION-CHECKLIST.md (update it after every stage).
 - ⬜ D2. Life on the PC (shifts, payday, payslips, money, sleep, people, reminders, goals) and sync v2.
   Split (owner's design request, 29 Nov 2026): **D2a** sync v2 and the Life data on the PC
-  (design-independent, now); **D2b** the Life screens, built in the design the owner picks after X.
+  (design-independent) ✅ **1.33.0**, report in EXPANSION-PLAN.md §11; **D2b** the Life screens,
+  built in the design the owner picks after X.
 - ⬜ X. Design exploration (asked 29 Nov 2026, comes before any more screen work: D2b, E, H–K
   screens). At least three genuinely distinct UI directions (layout, navigation, interaction,
   visual identity, not just colours; no default sidebar, dashboard, cards, floating chat or SaaS

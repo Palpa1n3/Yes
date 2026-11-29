@@ -210,6 +210,21 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'life_info',
+    description:
+      'The user’s life admin, synced from their phone app (read-only): "payday" (next payday, the period it pays for, hours, gross and estimated take-home, as the phone worked it out; the user is paid every 4 weeks and the payday week isn’t included), "payslips" (latest first: pay date, period, hours, gross, tax, NI, pension, net), "pay" (rate, unpaid break, pay cycle), "people" (saved contacts by name), "watches" (price watches: item, price, lowest), "reminders" (upcoming), "sleep" (bedtime settings). Use for questions like "when’s my next payday?", "how much will I get?", "what did my last payslip say?".',
+    input_schema: {
+      type: 'object',
+      properties: {
+        what: {
+          type: 'string',
+          enum: ['payday', 'payslips', 'pay', 'people', 'watches', 'reminders', 'sleep', 'all'],
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'pc_performance',
     description:
       'Engine Room: the PC’s performance mode and graphics card. action "status" (mode, power plan, GPU temperature, fan %, power, clocks, use, and what this PC can’t do), "mode" with mode silent | balanced | turbo (silent = power saver plan + graphics card held to a lower power limit, so cooler and quieter; turbo = highest-performance plan, GPU at its normal limit; e.g. "turbo mode", "make the fans quiet" → silent), "gpu_power" with watts (only between the card’s minimum and its default, never above; or "default"), "reset" (balanced). Changing the GPU limit shows a Windows prompt the user confirms. Case/CPU fan speeds, fan curves, CPU temperature and overclocking are NOT available on this PC: say so plainly if asked.',

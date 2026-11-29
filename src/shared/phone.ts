@@ -130,6 +130,8 @@ export interface SyncFromPc {
   /** One Claude spending limit for both: this month's total (PC + phone), the limit (0 = none) and
    *  what happens at it. */
   budget?: { month: number; budget: number; action: 'warn' | 'pause-background' | 'pause-all' };
+  /** Sync v2: the PC's Life records (newest change per record wins on the phone). */
+  life?: import('./life-sync').LifeRecord[];
   at: number;
 }
 
@@ -149,6 +151,8 @@ export interface SyncToPc {
   phone?: import('./desk').PhoneStatus;
   /** The phone's own Claude costs per day (for the shared spending limit). */
   usage?: import('./usage').DayUsage[];
+  /** Sync v2: Life records (people, payslips, price watches, reminders, pay, sleep, payday). */
+  life?: import('./life-sync').LifeRecord[];
 }
 
 /* ── Encoding for the URL fragment (never sent to any server) ─────────────── */

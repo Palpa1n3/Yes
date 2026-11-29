@@ -648,3 +648,65 @@ results.
 
 **Next: Stage D2**, Life on the PC: shifts, payday and pay, payslips, money, sleep, people,
 reminders, goals two-way, and better sync.
+
+### Stage D2a: sync v2 and Life data on the PC (1.33.0, 29 Nov 2026)
+
+**Changes:**
+
+- **Sync v2** (`src/shared/life-sync.ts`):
+  - **Records:** every Life item becomes a record with a key, the time it last changed, and a
+    deleted marker.
+  - **Merging:** the later change wins per record (ties keep what's there), and deletions carry
+    across.
+  - **Detecting changes:** the phone spots its own changes at sync time (`detectChanges`, a
+    fingerprint per item), so none of its many edit points had to change.
+  - **Taking in the PC's changes:** `applyRecords` brings the PC's newer changes back and updates
+    the phone's memory, so nothing echoes back. Junk and unknown record types are refused.
+- **What syncs:**
+  - **Collections:** people, payslips, price watches, reminders, pay settings (rate, break,
+    cycle, payday week, travel) and sleep settings.
+  - **The phone's payday working-out** (it has every shift, worked ones included; the PC only
+    gets upcoming shifts).
+  - **Phone-only:** PIN, alarms, spending apps and the like stay on the phone.
+- **PC:**
+  - **`LifeStore`** (`life.json`, atomic saves, damaged-file recovery) is wired into
+    `/api/import` and `/api/sync` (`life` in SyncToPc / SyncFromPc), with the import log and
+    reply counting Life records.
+  - **New read-only tool `life_info`:** payday (as the phone worked it out), payslips, pay
+    settings, people, price watches, reminders and sleep. Alton on the PC can already answer
+    "when's my next payday and how much?".
+- **Phone:** `lifeData()` and `takeLife()`. It sends Life records when anything changed (or on
+  the first sync) and takes the PC's newer ones back.
+
+**Files:**
+
+- **New:** `shared/life-sync.ts`, `main/services/life-store.ts`, `main/services/life-info.ts`.
+- **Changed:** `context.ts`, `index.ts`, `safe-json.ts`, `shared/phone.ts`, `ipc/remote-api.ts`,
+  `extra-tool-defs.ts`, `anthropic-provider.ts`, `ipc/toolbox.ts`, `phone/src/main.ts`.
+- **Tests:** `tests/life-sync.test.ts` (6), `tests/main/life-store.test.ts` (4),
+  `tests/main/phoneApi.test.ts` updated.
+
+**Tests:**
+
+- **Suite:** 983 passing; typecheck, lint and both builds clean.
+- **End to end over the dev copy's real phone link** (port 47616, paired by code):
+  - **Arrival:** 3 records taken in.
+  - **No duplicates:** resending the same records changed nothing.
+  - **Order respected:** an older edit was ignored and a newer one won.
+  - **Deletion:** kept and passed on.
+
+**Limitations:**
+
+- **Goals:** still owned by the PC (the phone shows them). Two-way goal editing comes with the
+  Life screens (D2b).
+- **No Life screens yet:** they wait for the chosen design (Stage X). Until then the data is
+  visible through Alton (`life_info`).
+- **Spending log:** bank notifications stay on the phone (only spending on Claude syncs, as
+  before).
+
+**Risks:**
+
+- **Merging:** low to medium; it's new merging logic, but tested both in units and end to end.
+  Older phone apps that don't send `life` keep working.
+
+**Next: Stage X**, three design prototypes for you to choose from.

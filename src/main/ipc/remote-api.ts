@@ -306,6 +306,7 @@ export function makePhoneRoutes(
           name: st.voiceName,
         },
         budget: ctx.usage.shared(),
+        life: ctx.life.records(),
         at: Date.now(),
       };
       return ok({ payload, appUrl: st.phoneAppUrl });
@@ -355,6 +356,7 @@ export function makePhoneRoutes(
       const shifts = ctx.shifts.merge(data.shifts);
       if (data.phone) setPhoneStatus(data.phone);
       if (data.usage) ctx.usage.setPhoneDays(data.usage);
+      const life = ctx.life.merge(data.life);
       // A conversation you've just been having on the phone: say where to carry on with it here.
       const recent = (Array.isArray(data.chats) ? data.chats : [])
         .map((c) => ({
@@ -375,9 +377,9 @@ export function makePhoneRoutes(
       }
       ctx.audit.add(
         'action',
-        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${notes} notes, ${shifts} shifts`,
+        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${notes} notes, ${shifts} shifts, ${life} life records`,
       );
-      return ok({ messages, memories, items, ops, notes, shifts });
+      return ok({ messages, memories, items, ops, notes, shifts, life });
     }
     if (a === 'power' && method === 'POST') {
       // The tap (and confirm) on the phone is the approval.

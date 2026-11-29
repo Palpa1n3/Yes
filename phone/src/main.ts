@@ -38,6 +38,13 @@ import {
   type UiStyle,
 } from '@shared/ui-style';
 import { THEMES, themeColors, type ThemeMode } from '@shared/design-tokens';
+import {
+  applyRecords,
+  detectChanges,
+  type LifeData,
+  type LifeMeta,
+  type LifeRecord,
+} from '@shared/life-sync';
 import { isSpaceArt, paintSpace } from '../../src/renderer/components/core/spaceArt';
 import { startBgMotion } from '../../src/renderer/components/core/bgMotion';
 import '@shared/space-backdrops.css';
@@ -401,6 +408,10 @@ interface State {
   payLag: number;
   /** The payday's own week isn't paid (the period ends the Sunday before payday). */
   payWeekOff: boolean;
+  /** Sync v2: what each Life record looked like when last seen (shared/life-sync.ts). */
+  lifeMeta: LifeMeta;
+  /** When Life records were last sent to the PC. */
+  lifeSentAt: number;
   paydaysAdded: string[];
   /** Minutes to get to work, for "leave by". */
   travel: number;
@@ -549,6 +560,8 @@ const DEFAULTS: State = {
   payCycle: 28,
   payLag: 0,
   payWeekOff: true,
+  lifeMeta: {},
+  lifeSentAt: 0,
   paydaysAdded: [],
   travel: 0,
   shiftWords: 'shift, work',
@@ -1708,6 +1721,74 @@ function showPcContinue(): void {
   };
 }
 
+/* ── Sync v2: Life data (people, payslips, price watches, reminders, pay, sleep, payday) ── */
+function lifeData(): LifeData {
+  const p = payInfo();
+  return {
+    people: S.people,
+    payslips: S.payslips ?? [],
+    priceWatches: S.priceWatches ?? [],
+    reminders: S.reminders,
+    pay: [
+      {
+        payRate: S.payRate,
+        unpaidBreak: S.unpaidBreak,
+        breakAll: S.breakAll,
+        payNext: S.payNext,
+        payCycle: S.payCycle,
+        payLag: S.payLag,
+        payWeekOff: S.payWeekOff,
+        travel: S.travel,
+      },
+    ],
+    sleep: [{ sleepOn: S.sleepOn, sleepHours: S.sleepHours }],
+    // The phone's own working-out (it has every shift, worked ones included). Its time is the
+    // day it's for, so it only counts as changed when the figures do.
+    payday: p
+      ? [
+          {
+            day: p.day,
+            periodStart: p.period.start,
+            periodEnd: p.period.end,
+            hours: p.hours,
+            gross: p.gross,
+            net: p.net,
+            shifts: p.shifts,
+            at: 0,
+          },
+        ]
+      : [],
+  };
+}
+/** The PC's newer Life changes into the phone's own lists and settings. */
+function takeLife(records: LifeRecord[] | undefined): void {
+  if (!Array.isArray(records) || !records.length) return;
+  const r = applyRecords(lifeData(), S.lifeMeta, records);
+  S.lifeMeta = r.meta;
+  if (!r.changed) return;
+  S.people = r.data.people;
+  S.payslips = r.data.payslips;
+  S.priceWatches = r.data.priceWatches;
+  S.reminders = r.data.reminders;
+  const pay = r.data.pay[0];
+  if (pay) {
+    S.payRate = pay.payRate;
+    S.unpaidBreak = pay.unpaidBreak;
+    S.breakAll = pay.breakAll;
+    S.payNext = pay.payNext;
+    S.payCycle = pay.payCycle;
+    S.payLag = pay.payLag;
+    S.payWeekOff = pay.payWeekOff;
+    S.travel = pay.travel;
+  }
+  const sleep = r.data.sleep[0];
+  if (sleep) {
+    S.sleepOn = sleep.sleepOn;
+    S.sleepHours = sleep.sleepHours;
+  }
+  save();
+}
+
 /* ── Live sync: send what changed here, then take the PC's latest ── */
 let syncing = false;
 async function syncWithPc(manual = false): Promise<void> {
@@ -1737,7 +1818,19 @@ async function syncWithPc(manual = false): Promise<void> {
     const usage = S.usage.slice(-40);
     const uk = JSON.stringify(usage);
     const sendUsage = uk !== lastUsageSent;
-    if (chats.length || n.m || n.i || n.o || n.t || sendShifts || sendPhone || sendUsage) {
+    const life = detectChanges(lifeData(), S.lifeMeta, since);
+    const sendLife = life.records.some((r) => r.updatedAt > S.lifeSentAt) || !S.lifeSentAt;
+    if (
+      chats.length ||
+      n.m ||
+      n.i ||
+      n.o ||
+      n.t ||
+      sendShifts ||
+      sendPhone ||
+      sendUsage ||
+      sendLife
+    ) {
       const data: SyncToPc = {
         v: 1,
         chats,
@@ -1748,8 +1841,13 @@ async function syncWithPc(manual = false): Promise<void> {
         ...(sendShifts ? { shifts } : {}),
         phone,
         usage,
+        ...(sendLife ? { life: life.records } : {}),
       };
       await pcApi(c, 'POST', '/api/import', { data }, 30_000);
+      if (sendLife) {
+        S.lifeMeta = life.meta;
+        S.lifeSentAt = since;
+      }
       lastPhoneSent = pk;
       lastUsageSent = uk;
       // Anything added while that was on its way stays for next time.
@@ -1769,6 +1867,7 @@ async function syncWithPc(manual = false): Promise<void> {
       30_000,
     );
     applyFromPc(r.payload);
+    takeLife(r.payload.life);
     applyLook();
     renderSpend(); // the shared PC + phone total just changed
     if (view === 'chat') renderMsgs();

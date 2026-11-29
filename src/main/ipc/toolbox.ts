@@ -49,6 +49,7 @@ import {
 import { handle } from './handle';
 import { movesLanded } from '@shared/verify';
 import { sessionGuard } from '../services/session-guard';
+import { lifeInfo } from '../services/life-info';
 
 const DISCORD_RE =
   /^https:\/\/(?:canary\.|ptb\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
@@ -478,6 +479,7 @@ export function registerToolbox(
   });
 
   return {
+    life_info: async (raw) => lifeInfo(ctx, raw),
     pc_performance: async (raw) =>
       ctx.hardware
         ? ctx.hardware.tool(raw)

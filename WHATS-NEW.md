@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.33.0: your phone's life admin reaches the PC (expansion, stage D2a)
+
+Your pay settings, payday, payslips, people, price watches, reminders and sleep settings now
+sync from your phone to the PC, and back.
+
+- **Better sync:** each item keeps track of when it last changed, so if something is edited on
+  both, the later change wins. Deleting something on one side deletes it on the other. No more
+  duplicates.
+- **Ask Alton on the PC:** "When's my next payday and how much will I get?" (worked out the way
+  your pay works: every 4 weeks, payday week not included) or "What did my last payslip say?".
+- **Still phone-only:** your PIN, alarms and banking-app notifications.
+
+The PC screens for all this come after you've picked a design (next up: three design
+prototypes for you to choose from).
+
+**What to test:** open the phone app so it syncs with the PC. Then ask Alton on the PC "when's
+my next payday?".
+
 ## 1.32.0: Alton's work on the PC (expansion, stage D1)
 
 A new **Work & projects** screen (sidebar › Alton's work) shows everything Alton is doing in

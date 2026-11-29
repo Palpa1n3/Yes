@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.32.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.33.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.33.0** Phase 7 Stage D2a (sync v2): `shared/life-sync.ts` (records, detectChanges,
+  mergeRecords, applyRecords), PC `LifeStore` (`ctx.life`, life.json) on `/api/import` and
+  `/api/sync`, phone `lifeData()`/`takeLife()`, tool `life_info`. Stage X (design exploration,
+  owner's request) comes next, before D2b/E. E2E test script: scratchpad life-e2e.mjs.
 - **1.32.0** Phase 7 Stage D1: Alton's work screen (`WorkTab`, tab id `agents`), `ipc/work.ts`
   over `ctx.work` (the toolbox's BackgroundTasks/Projects), `shared/work.ts`. Progress checklist
   for the owner: **EXPANSION-CHECKLIST.md** (tick it and send it after every stage). Next: D2.

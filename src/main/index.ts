@@ -44,6 +44,7 @@ import { ArcTray, resourcePath } from './tray';
 import { DEFAULT_SIZE, MIN_SIZE, loadWindowState, trackWindowState } from './window-state';
 import { recoveries, recoveryNotice } from './services/safe-json';
 import { LogDedupe } from '@shared/log-dedupe';
+import { LifeStore } from './services/life-store';
 
 let mainWindow: BrowserWindow | null = null;
 let quitting = false;
@@ -109,6 +110,7 @@ const ctx: MainContext = {
     notices.length = Math.min(notices.length, 20);
   },
   shifts: new ShiftStore(join(app.getPath('userData'), 'shifts.json')),
+  life: new LifeStore(join(app.getPath('userData'), 'life.json')),
   workflows: new WorkflowStore(join(app.getPath('userData'), 'workflows.json')),
   perf: new PerfTracker({
     file: join(app.getPath('userData'), 'perf.json'),

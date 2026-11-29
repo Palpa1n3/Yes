@@ -1,3 +1,4 @@
+import { LifeStore } from '../../src/main/services/life-store';
 import { ShiftStore } from '../../src/main/services/shift-store';
 import { UsageTracker } from '../../src/main/services/usage-tracker';
 import { mkdtempSync } from 'node:fs';
@@ -23,6 +24,7 @@ function setup() {
     command,
     audit: { add: vi.fn() },
     shifts: new ShiftStore(),
+    life: new LifeStore(),
     usage: new UsageTracker({ budget: () => 2, action: () => 'pause-all' }),
     settings: { get: () => ({ ...DEFAULT_SETTINGS, screenAware: false }) },
     timers: {
@@ -120,7 +122,15 @@ describe('phone-only app sync', () => {
         listItems: [{ list: 'Shopping', text: 'eggs' }],
       },
     })) as { json: { messages: number; memories: number; items: number } };
-    expect(r.json).toEqual({ messages: 2, memories: 1, items: 1, ops: 0, notes: 0, shifts: 0 });
+    expect(r.json).toEqual({
+      messages: 2,
+      memories: 1,
+      items: 1,
+      ops: 0,
+      notes: 0,
+      shifts: 0,
+      life: 0,
+    });
     // Sending the same chat again (with one more message) adds only the new one, to the same chat.
     phoneChat.messages.push({ role: 'user', text: 'thanks', at: 30 });
     const again = (await call('POST', '/api/import', {

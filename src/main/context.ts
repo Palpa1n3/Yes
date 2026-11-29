@@ -50,6 +50,8 @@ export interface MainContext {
   };
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
+  /** The phone's Life data kept in step (people, payslips, price watches, reminders, pay, sleep). */
+  life: import('./services/life-store').LifeStore;
   compact: CompactController;
   hotkey: Hotkey;
   voiceHotkey: Hotkey;
