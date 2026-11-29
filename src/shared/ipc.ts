@@ -266,6 +266,13 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  rdr2: {
+    status: 'rdr2:status',
+    toggle: 'rdr2:toggle',
+    online: 'rdr2:online',
+    pickFolder: 'rdr2:pick-folder',
+    openFolder: 'rdr2:open-folder',
+  },
   life: {
     state: 'life:state',
     save: 'life:save',
@@ -379,6 +386,11 @@ export interface InvokeMap {
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
   [IPC.lights.status]: { args: []; result: LightsStatus };
   [IPC.hardware.status]: { args: []; result: HardwareStatus };
+  [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
+  [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.online]: { args: [ready: boolean]; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.openFolder]: { args: []; result: undefined };
   [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
   [IPC.life.save]: {
     args: [
@@ -969,6 +981,16 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  rdr2: {
+    /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */
+    status(): Promise<import('./rdr2').Rdr2Status>;
+    /** Switch a mod on or off (moved, never deleted; only while the game is closed). */
+    toggle(id: string, on: boolean): Promise<import('./rdr2').Rdr2Result>;
+    /** true: move every loader and script out before Red Dead Online; false: put them back. */
+    online(ready: boolean): Promise<import('./rdr2').Rdr2Result>;
+    pickFolder(): Promise<import('./rdr2').Rdr2Result>;
+    openFolder(): Promise<undefined>;
   };
   life: {
     /** Life data shared with the phone: people, payslips, price watches, reminders, pay and

@@ -345,6 +345,8 @@ export interface Settings {
   musicReactive: boolean;
   /** ARC's project folder, read-only, so Claude can read its own code ('' = not set). */
   sourceDir: string;
+  /** Red Dead Redemption 2's folder, if the owner chose it by hand ('' = find it). */
+  rdr2Dir: string;
   /** The Alton project folder (with git) that the phone can update: unpack + commit + push. */
   projectDir: string;
   /** Encrypted daily backups go here too, ideally another drive ('' = off). */
@@ -464,6 +466,7 @@ export const DEFAULT_SETTINGS: Settings = {
   desktopWidget: false,
   holoNotifications: true,
   sourceDir: '',
+  rdr2Dir: '',
   projectDir: '',
   offsiteFolder: '',
   whisper: false,

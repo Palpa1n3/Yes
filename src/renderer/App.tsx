@@ -11,6 +11,7 @@ import { AppsTab } from '@renderer/components/tabs/AppsTab';
 import { NetworkTab } from '@renderer/components/tabs/NetworkTab';
 import { OverviewTab, TodayOrbit } from '@renderer/components/tabs/OverviewTab';
 import { LifeTab } from '@renderer/components/tabs/LifeTab';
+import { Rdr2Tab } from '@renderer/components/tabs/Rdr2Tab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
 import { RoutinesTab } from '@renderer/components/tabs/RoutinesTab';
@@ -89,6 +90,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   hardware: HardwareTab,
   agents: WorkTab,
   life: LifeTab,
+  rdr2: Rdr2Tab,
 };
 
 export function App() {

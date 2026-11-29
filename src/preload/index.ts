@@ -245,6 +245,13 @@ const api: ArcAPI = {
     onChange: (cb) => subscribe(IPC.routines.onChange, cb),
     onProgress: (cb) => subscribe(IPC.routines.onProgress, cb),
   },
+  rdr2: {
+    status: () => invoke(IPC.rdr2.status),
+    toggle: (id, on) => invoke(IPC.rdr2.toggle, id, on),
+    online: (ready) => invoke(IPC.rdr2.online, ready),
+    pickFolder: () => invoke(IPC.rdr2.pickFolder),
+    openFolder: () => invoke(IPC.rdr2.openFolder),
+  },
   life: {
     state: () => invoke(IPC.life.state),
     save: (c, item, prev) => invoke(IPC.life.save, c, item, prev),

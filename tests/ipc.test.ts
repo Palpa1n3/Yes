@@ -44,6 +44,7 @@ describe('IPC channel contract', () => {
         'notes',
         'offsite',
         'previews',
+        'rdr2',
         'remote',
         'routines',
         'settings',

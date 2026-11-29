@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.35.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.36.0, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.36.0** RDR2 mods (owner's request): `shared/rdr2.ts` (classifyRoot, parseInstallXml,
+  summarise incl. LML as version.dll + lml folder, onlineMoves, rdr2Warnings),
+  `services/rdr2-mods.ts` (status, toggle by move, readyForOnline with a manifest, modsBackOn;
+  game must be closed; never deletes or overwrites), `ipc/rdr2.ts` (finds Steam 1174180, Epic,
+  the Rockstar registry, or `settings.rdr2Dir`), `tabs/Rdr2Tab.tsx` (tab `rdr2` in Games).
+  Tests: tests/main/rdr2-mods.test.ts. Nexus downloads for RDR2 come with stage H.
 - **1.35.0** Phase 7 Stage D2b: Life screen (`tabs/LifeTab.tsx`, tab id `life`, Life group
   `['life','notes']`, orbit Life moon). IPC `life.state/save/remove/addShift`
   (`main/ipc/life.ts`), with edits checked by `shared/life-edit.ts` (cleanItem, editRecords with

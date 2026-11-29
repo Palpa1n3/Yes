@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.36.0: Red Dead Redemption 2 mods
+
+RDR2 isn't modded like other games, so it gets its own page: **Games › Red Dead mods**.
+
+- **Finds the game:** Steam, Epic or the Rockstar Games Launcher, or a folder you choose.
+- **Shows your setup:** Script Hook RDR2, the ASI loader and Lenny's Mod Loader (including the
+  newer version.dll kind), each .asi script mod, and each LML mod with its name, author and
+  version from install.xml.
+- **Mods on and off:** a switch per mod. Switching one off moves it into "Alton disabled mods"
+  in the game folder, and switching it on moves it back. Nothing is ever deleted or overwritten.
+- **Ready for Online:** one button moves Script Hook, the loaders and every script mod out
+  before you play Red Dead Online (mods there risk a ban). **Mods back on** puts back exactly
+  the same files afterwards.
+- **Warnings:** it tells you if the game was updated after Script Hook (script mods stop loading
+  until Script Hook is updated), if mods are on while you might go online, or if a loader a mod
+  needs is missing.
+- **Safe:** only changes files while the game is closed, and never runs installers.
+
+**What to test:** open Games › Red Dead mods. Switch one script mod off and on, and check the
+game folder.
+
 ## 1.35.0: your life on the PC (expansion, stage D2b)
 
 The **Life** moon now opens your life admin on the PC, in the same calm style as Today. It's

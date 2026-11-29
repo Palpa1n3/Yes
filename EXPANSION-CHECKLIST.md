@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 29 Nov 2026 · version 1.35.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 29 Nov 2026 · version 1.36.0
 
 ---
 
@@ -72,6 +72,15 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
 - [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
 - [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)
+
+## ✅ Extra: Red Dead Redemption 2 mods (your request)
+
+- [x] Finds RDR2 (Steam, Epic, Rockstar launcher, or a folder you choose) (1.36.0)
+- [x] Shows Script Hook, the ASI loader, Lenny’s Mod Loader, script mods and LML mods (1.36.0)
+- [x] Mods on and off by moving them, never deleting (1.36.0)
+- [x] “Ready for Online” and “Mods back on” (1.36.0)
+- [x] Warns when the game was updated after Script Hook (1.36.0)
+- [ ] Downloading RDR2 mods from Nexus: comes with mod sources (stage H)
 
 ## ⬜ E. Phone redesign
 

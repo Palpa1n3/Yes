@@ -50,6 +50,24 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    rdr2: {
+      status: vi.fn(async () => ({
+        found: false,
+        dir: '',
+        store: null,
+        running: false,
+        scriptHook: false,
+        asiLoader: false,
+        lml: false,
+        scriptHookOutdated: false,
+        onlineReady: false,
+        mods: [],
+      })),
+      toggle: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      online: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      pickFolder: vi.fn(async () => ({ ok: true, message: 'Got it.' })),
+      openFolder: vi.fn(async () => undefined),
+    },
     life: {
       state: vi.fn(async () => ({
         people: [],

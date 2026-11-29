@@ -229,6 +229,7 @@ export function sanitizeSettings(raw: unknown): Settings {
       ? (r['avatar'] as Settings['avatar'])
       : d.avatar,
     sourceDir: str('sourceDir', 400).trim(),
+    rdr2Dir: str('rdr2Dir', 400).trim(),
     projectDir: str('projectDir', 400).trim(),
     offsiteFolder: str('offsiteFolder', 400).trim(),
     whisper: bool('whisper'),
