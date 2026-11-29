@@ -41,7 +41,17 @@ stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 - [x] Agent Mode status with pause and stop
 - [x] Approvals waiting, and the history of what you approved or denied
 
+## ⬜ X. Design exploration (your request: comes before more screens)
+
+- [ ] At least three genuinely different designs (not just colours, no default sidebar or dashboard)
+- [ ] Working previews of each: Home, Chat, Work, navigation, personal, system, Games and Mods
+- [ ] How each would look on the phone
+- [ ] Pros and cons of each (navigation, looks, space, accessibility, phone, room to grow)
+- [ ] You pick one, and it becomes Alton's look on PC and phone
+
 ## ⬜ D2. Life on the PC (your job, money, personal)
+
+_Split: the data and sync part now; the screens after you've picked a design._
 
 - [ ] Shifts screen (see and edit)
 - [ ] Payday and pay (every 4 weeks, payday week not included)

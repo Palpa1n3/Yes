@@ -460,6 +460,27 @@ alongside the old navigation until you're happy with it.
 
 ---
 
+## 10b. Design exploration (owner's request, 29 Nov 2026)
+
+The owner doesn't like generic AI dashboard designs, nor the current cockpit look. Before any more
+screens are built, **Stage X** explores at least three genuinely different directions as working
+previews in the dev environment. Each previews Home, Chat, Work, navigation, personal utilities,
+system tools, and Games and Mods, and is evaluated for navigation, usability, visual appeal,
+screen space, accessibility, discoverability, desktop, mobile and scalability.
+
+- **No assumed design:** no sidebar, dashboard or cards by default, chat doesn't have to be the
+  centre, no copy of the current cockpit or of other AI apps.
+- **The owner decides;** the chosen design becomes the foundation for PC and phone.
+
+**Effect on the order:**
+
+- **D2 splits:** **D2a** (sync v2 and Life data on the PC, design-independent) continues now;
+  **D2b** (Life screens) waits for X.
+- **E and the mod screens** are built in the chosen design.
+- **What was built in B–D1 is the baseline, not the answer.** The shared tokens, the components'
+  behaviour (dialogs, accessibility), the navigation model, the work model and the IPC all carry
+  over to any design. The sidebar and HUD look are just the current skin.
+
 ## 11. Stage reports
 
 ### Stage B: unified design system (1.30.0, 29 Nov 2026)
