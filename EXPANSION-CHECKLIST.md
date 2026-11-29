@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 5 of 14 stages done** (A, B, C, D1, X), D2 half done · last updated 29 Nov 2026 · version 1.34.2
+**Progress: 5 of 14 stages done** (A, B, C, D1, X), D2 half done · last updated 29 Nov 2026 · version 1.34.3
 
 ---
 
@@ -52,6 +52,7 @@ _First try (three plain standalone designs) dropped: too office-like, not Alton.
 - [x] Pros and cons of each (LAYOUT-OPTIONS.md)
 - [x] You picked the Mix: it's now Alton's layout on the PC (1.34.0); the phone gets it in stage E
 - [x] Your background, theme and avatar show through it
+- [x] One tidy top row; themes behind one colour button (1.34.3)
 - [x] Sections use the full width, with Alton as a small core in the strip (1.34.1)
 - [x] Today redone as a calm glance: next shift or event, timers, weather, music (1.34.2); every old panel under "All panels"
 - [x] Old layouts kept: Settings › Appearance › Navigation (Orbit, Sidebar, Classic)

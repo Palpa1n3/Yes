@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.34.3: less clutter at the top
+
+The top of the orbit layout is now one quiet row instead of two busy ones.
+
+- **Inside a section:** the small Alton core and the section names sit in the top row itself,
+  and the PC, Games and Work pages sit just under it. The "Orbit" button, the Q/E key hints and
+  the extra ✕ have gone. The core and Esc still take you home, and Q/E still work (hover over the
+  names for a reminder).
+- **Colour themes:** one colour button instead of ten swatches. Click it to pick a theme.
+- **Chips** (update ready, open mic, gaming, downloads, timer, spending) still appear only when
+  they have something to say. The clock sits on the right, with the date when you hover it.
+  Weather lives on Today and beside the orbit.
+
+**What to test:** open a few sections, change the theme from the colour button, and check you can
+still get everywhere.
+
 ## 1.34.2: a calmer Today
 
 Today is now a glance, not a dashboard: a greeting and three big things, which are what's

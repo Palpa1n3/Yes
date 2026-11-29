@@ -17,7 +17,6 @@ import {
   MessagesSquare,
   NotebookPen,
   Settings2,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -44,7 +43,6 @@ import { UpdateChip } from '@renderer/components/hud/UpdateChip';
 import { WindowControls } from '@renderer/components/hud/WindowControls';
 import { CommandInput } from '@renderer/components/input/CommandInput';
 import { TABS } from '@renderer/components/tabs/registry';
-import { WeatherChip } from '@renderer/components/weather/WeatherChip';
 import { useClock } from '@renderer/hooks/useClock';
 import { fmtClock } from '@renderer/lib/format';
 import { NAV_GROUPS, navLabel } from '@renderer/lib/navigation';
@@ -278,50 +276,91 @@ function Annotation({ label, value, sub, side }: Reading & { side: 'left' | 'rig
   );
 }
 
-function TopStrip({ maximized, children }: { maximized: boolean; children?: ReactNode }) {
+/** One quiet top row. On the orbit: the name. Inside a section: the small core and the
+ *  section names (passed as `lead`). Chips only appear when they have something to say; the
+ *  theme colours sit behind one button. */
+function TopStrip({ maximized, lead }: { maximized: boolean; lead?: ReactNode }) {
   const now = useClock();
   const name = useSettingsStore((s) => s.settings.assistantName);
   const narrow = useNarrow();
   return (
     <header
-      className="drag relative z-20 flex h-11 shrink-0 items-center gap-5 pl-5"
+      className={`drag relative z-20 flex h-12 shrink-0 items-center gap-4 ${narrow ? 'pl-2' : 'pl-4'}`}
       onDoubleClick={(e) => {
         if (e.target === e.currentTarget) window.arc.window.toggleMaximize();
       }}
     >
-      <span className={`font-display text-[13px] uppercase tracking-[0.4em] text-ice ${HALO}`}>
-        {name}
-      </span>
-      <span
-        className={`numeric whitespace-nowrap text-[15px] font-light text-ice ${HALO}`}
-        aria-label="Current time"
-      >
-        {fmtClock(now)}
-        {!narrow && (
-          <span className="ml-2 text-[11px] text-text-muted">
-            {now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
-          </span>
-        )}
-      </span>
-      {children}
-      <div className="ml-auto flex items-center gap-5">
+      {lead ?? (
+        <span
+          className={`pl-1 font-display text-[13px] uppercase tracking-[0.4em] text-ice ${HALO}`}
+        >
+          {name}
+        </span>
+      )}
+      <div className="ml-auto flex shrink-0 items-center gap-4">
         <UpdateChip />
         {!narrow && (
           <>
             <OpenMicChip />
             <GamingChip />
             <DownloadChip />
-            <WeatherChip />
             <TimerChip />
             <SpendChip />
-            <Palette />
+            <ThemeButton />
           </>
         )}
+        <span
+          className={`numeric whitespace-nowrap text-[14px] font-light text-ice/90 ${HALO}`}
+          aria-label="Current time"
+          title={now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}
+        >
+          {fmtClock(now)}
+        </span>
         <div className="self-start">
           <WindowControls maximized={maximized} />
         </div>
       </div>
     </header>
+  );
+}
+
+/** The theme colours behind one button (they were ten swatches across the top). */
+function ThemeButton() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent): void => {
+      if (
+        e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)
+      )
+        setOpen(false);
+    };
+    window.addEventListener('mousedown', close);
+    window.addEventListener('keydown', close);
+    return () => {
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="no-drag relative">
+      <button
+        type="button"
+        aria-label="Colour theme"
+        aria-expanded={open}
+        title="Colour theme"
+        onClick={() => setOpen((o) => !o)}
+        className="grid h-7 w-7 place-items-center rounded-full border border-accent/40 hover:border-accent"
+      >
+        <span className="h-3 w-3 rounded-full bg-accent shadow-[0_0_8px_rgb(var(--accent))]" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-9 z-50 rounded-[12px] border border-line/70 bg-void/90 p-2 shadow-xl backdrop-blur-md">
+          <Palette />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -529,7 +568,11 @@ function OrbitHome({ onMoon, narrow }: { onMoon(m: Moon): void; narrow: boolean 
 
 /* ── Inside: the strip ─────────────────────────────────────────────────────────────────── */
 
-function SectionStrip({ place, go }: { place: Place; go(p: Place | null): void }) {
+const STRIP_FADE =
+  '[mask-image:linear-gradient(90deg,transparent,black_16px,black_calc(100%-16px),transparent)] [scrollbar-width:none]';
+
+/** The section names (Q/E or the arrow keys slide between them). */
+function GroupsNav({ place, go }: { place: Place; go(p: Place | null): void }) {
   const ref = useRef<HTMLElement>(null);
   const group = GROUPS.find((g) => g.items.includes(place)) ?? GROUPS[0];
   useEffect(() => {
@@ -537,81 +580,65 @@ function SectionStrip({ place, go }: { place: Place; go(p: Place | null): void }
       ?.querySelector('[aria-current="page"]')
       ?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [place]);
-  const fade =
-    '[mask-image:linear-gradient(90deg,transparent,black_20px,black_calc(100%-20px),transparent)] [scrollbar-width:none]';
   return (
-    <div className="min-w-0">
-      <nav
-        ref={ref}
-        aria-label="Sections"
-        className={`no-drag flex items-center gap-1 overflow-x-auto px-2 ${fade}`}
-      >
+    <nav
+      ref={ref}
+      aria-label="Sections"
+      title="Q and E (or the arrow keys) move between sections; Esc goes back to the orbit"
+      className={`no-drag flex min-w-0 items-center gap-1 overflow-x-auto ${STRIP_FADE}`}
+    >
+      {GROUPS.map((g) => {
+        const on = g.id === group?.id;
+        const first = g.items[0];
+        return (
+          <button
+            key={g.id}
+            type="button"
+            aria-current={on ? 'page' : undefined}
+            onClick={() => first && go(on ? place : first)}
+            className={`relative whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] transition ${
+              on
+                ? `text-ice ${HALO} [text-shadow:0_0_14px_rgb(var(--accent)/.8)]`
+                : `text-text-muted hover:text-ice ${HALO}`
+            }`}
+          >
+            {g.label}
+            {on && (
+              <motion.span
+                layoutId="orbit-strip-bar"
+                className="absolute inset-x-3 -bottom-0.5 h-px bg-accent shadow-[0_0_8px_rgb(var(--accent))]"
+              />
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** A group's pages (PC, Games, Work), under the top row. */
+function PagesNav({ place, go }: { place: Place; go(p: Place | null): void }) {
+  const group = GROUPS.find((g) => g.items.includes(place));
+  if (!group || group.items.length < 2) return null;
+  return (
+    <nav
+      aria-label={`${group.label} pages`}
+      className={`no-drag flex shrink-0 gap-1 overflow-x-auto pb-2 ${STRIP_FADE}`}
+    >
+      {group.items.map((p) => (
         <button
+          key={p}
           type="button"
-          onClick={() => go(null)}
-          className="whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] text-text-muted hover:text-ice [text-shadow:0_0_4px_rgb(0_0_0),0_0_12px_rgb(0_0_0/.9)]"
+          aria-current={p === place ? 'page' : undefined}
+          onClick={() => go(p)}
+          className={`whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] transition ${
+            p === place ? 'bg-accent/15 text-ice' : `text-text-muted hover:text-ice ${HALO}`
+          }`}
         >
-          Orbit
+          {placeLabel(p)}
         </button>
-        <kbd
-          className="mx-1 rounded border border-line px-1.5 font-mono text-[10px] text-text-muted"
-          title="Q: previous section"
-        >
-          Q
-        </kbd>
-        {GROUPS.map((g) => {
-          const on = g.id === group?.id;
-          const first = g.items[0];
-          return (
-            <button
-              key={g.id}
-              type="button"
-              aria-current={on ? 'page' : undefined}
-              onClick={() => first && go(on ? place : first)}
-              className={`relative whitespace-nowrap px-3 py-1 font-display text-[12px] uppercase tracking-[0.3em] transition ${
-                on
-                  ? `text-ice ${HALO} [text-shadow:0_0_14px_rgb(var(--accent)/.8)]`
-                  : `text-text-muted hover:text-ice ${HALO}`
-              }`}
-            >
-              {g.label}
-              {on && (
-                <motion.span
-                  layoutId="orbit-strip-bar"
-                  className="absolute inset-x-3 -bottom-0.5 h-px bg-accent shadow-[0_0_8px_rgb(var(--accent))]"
-                />
-              )}
-            </button>
-          );
-        })}
-        <kbd
-          className="mx-1 rounded border border-line px-1.5 font-mono text-[10px] text-text-muted"
-          title="E: next section"
-        >
-          E
-        </kbd>
-      </nav>
-      {group && group.items.length > 1 && (
-        <nav
-          aria-label={`${group.label} pages`}
-          className={`no-drag mt-1 flex gap-1 overflow-x-auto px-2 ${fade}`}
-        >
-          {group.items.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-current={p === place ? 'page' : undefined}
-              onClick={() => go(p)}
-              className={`whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] transition ${
-                p === place ? 'bg-accent/15 text-ice' : `text-text-muted hover:text-ice ${HALO}`
-              }`}
-            >
-              {placeLabel(p)}
-            </button>
-          ))}
-        </nav>
-      )}
-    </div>
+      ))}
+    </nav>
   );
 }
 
@@ -697,7 +724,25 @@ export function OrbitShell({
 
   return (
     <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-      <TopStrip maximized={maximized} />
+      <TopStrip
+        maximized={maximized}
+        lead={
+          place != null && View ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => go(null)}
+                aria-label="Back to the orbit (Esc)"
+                title="Back to the orbit (Esc)"
+                className="no-drag relative h-11 w-11 shrink-0 rounded-full"
+              >
+                <LiveCore />
+              </button>
+              <GroupsNav place={place} go={go} />
+            </div>
+          ) : undefined
+        }
+      />
       <h1 className="sr-only">
         {name}: {place == null ? 'Orbit' : placeLabel(place)}
       </h1>
@@ -724,33 +769,8 @@ export function OrbitShell({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              {/* The section gets the full width; Alton is a small core at the start of the
-                  strip (click it, or press Esc, to go back to the orbit). */}
-              <div className={`flex shrink-0 items-start gap-2 pb-2 ${narrow ? 'px-2' : 'px-4'}`}>
-                <button
-                  type="button"
-                  onClick={() => go(null)}
-                  aria-label="Back to the orbit (Esc)"
-                  title="Back to the orbit (Esc)"
-                  className={`no-drag relative shrink-0 rounded-full ${narrow ? 'h-10 w-10' : 'h-11 w-11'}`}
-                >
-                  <LiveCore />
-                </button>
-                <div className="min-w-0 flex-1 pt-1.5">
-                  <SectionStrip place={place} go={go} />
-                </div>
-                {!narrow && (
-                  <button
-                    type="button"
-                    onClick={() => go(null)}
-                    aria-label="Close section (Esc)"
-                    className="no-drag mt-2 shrink-0 rounded-full p-1.5 text-text-muted hover:bg-accent/10 hover:text-accent"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
-              </div>
               <div className={`flex min-h-0 min-w-0 flex-1 flex-col pb-1 ${narrow ? '' : 'px-4'}`}>
+                <PagesNav place={place} go={go} />
                 <div
                   id="tab-panel"
                   className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}

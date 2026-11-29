@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.34.2, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.34.3, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.34.3** Orbit top decluttered (owner): one header row. Inside sections `lead` = small core
+  - `GroupsNav`, with `PagesNav` under it. `ThemeButton` popover replaces the swatch row; the
+    weather chip is dropped from the strip; the clock shows the date on hover.
 - **1.34.2** Orbit Today redone as `orbit/TodayGlance.tsx` (owner: too busy, looked like a form;
   picked "few big things"): next shift/event, timers, weather, music; `TodayOrbit` panels behind
   "All panels".
