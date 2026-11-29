@@ -49,6 +49,7 @@ import { RingingBanner } from '@renderer/components/hud/RingingBanner';
 import { ConfirmHost } from '@renderer/components/ui/ConfirmDialog';
 import { CommandPalette } from '@renderer/components/hud/CommandPalette';
 import { Sidebar } from '@renderer/components/hud/Sidebar';
+import { LayoutLab, labLayout } from '@renderer/layout-lab/LayoutLab';
 import { AgentPanel } from '@renderer/components/hud/AgentPanel';
 import { ApprovalCards, bindApprovals } from '@renderer/components/hud/ApprovalCards';
 import { SuggestionToast, bindSuggestions } from '@renderer/components/hud/SuggestionToast';
@@ -66,6 +67,9 @@ import { useWindowState } from '@renderer/hooks/useWindowState';
 import { bindSettingsSync, useSettingsStore } from '@renderer/stores/settingsStore';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import { applyTheme } from '@renderer/themes/themes';
+
+/** Stage X layout prototypes (dev copy only; see layout-lab/LayoutLab.tsx). */
+const LAB = labLayout();
 
 const VIEWS: Record<TabId, ComponentType> = {
   overview: OverviewTab,
@@ -243,29 +247,40 @@ export function App() {
         <AmbientBack />
         <AmbientTint />
         {screensaver && <Screensaver onClose={closeScreensaver} />}
-        <TopBar assistantName={settings.assistantName} maximized={maximized} />
-        <div className="relative z-10 flex min-h-0 flex-1">
-          {settings.navStyle === 'sidebar' && <Sidebar />}
-          <main className="relative z-10 min-h-0 min-w-0 flex-1 px-5 pb-2 pt-4">
-            <h1 className="sr-only">
-              {settings.assistantName}: {TABS.find((t) => t.id === tab)?.label}
-            </h1>
-            <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="h-full">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={tab}
+        {LAB ? (
+          <LayoutLab kind={LAB} views={VIEWS} />
+        ) : (
+          <>
+            <TopBar assistantName={settings.assistantName} maximized={maximized} />
+            <div className="relative z-10 flex min-h-0 flex-1">
+              {settings.navStyle === 'sidebar' && <Sidebar />}
+              <main className="relative z-10 min-h-0 min-w-0 flex-1 px-5 pb-2 pt-4">
+                <h1 className="sr-only">
+                  {settings.assistantName}: {TABS.find((t) => t.id === tab)?.label}
+                </h1>
+                <div
+                  id="tab-panel"
+                  role="tabpanel"
+                  aria-labelledby={`tab-${tab}`}
                   className="h-full"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
                 >
-                  <View />
-                </motion.div>
-              </AnimatePresence>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={tab}
+                      className="h-full"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                    >
+                      <View />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </main>
             </div>
-          </main>
-        </div>
-        <StatusBar />
+            <StatusBar />
+          </>
+        )}
         <SettingsPanel />
         <DropZone />
         <RingingBanner />
