@@ -436,7 +436,14 @@ meanwhile. PIN authentication stays; no biometrics.
   once when resent), and a wrong token refused. Fixed: the phone's spending bar didn't update
   after a sync; Enter didn't add in the phone's list and note boxes; the PC showed the wrong
   port in a test copy.
-- ⬜ Performance optimization.
+- ✅ Performance optimization. **1.26.1 (29 Nov 2026):** Alton's own speed records showed the
+  owner's Alton at ~6.4 GB and ~14% CPU while idle. Measured cause: the local speech model
+  (Whisper medium) runs on every stretch of speech the wake-word mic hears, and onnxruntime's
+  memory pool grows from 1.1 GB to ~5.8 GB on the first sentence and never shrinks. Fix
+  (`services/whisper.ts`): the always-on listener screens speech with Whisper base without the
+  pool (~0.44 GB, ~1.6 s), only speech meant for Alton goes through the chosen model, a big
+  chosen model is released after 10 idle minutes (back to ~0.4 GB; reloads in ~3 s), and
+  switching models frees the old one. Start-up (~1.3–2.4 s) needed nothing.
 - ⬜ Security auditing.
 - ⬜ Long-duration reliability testing.
 - ⬜ Interface consistency.

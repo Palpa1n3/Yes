@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.26.1: Alton uses far less memory
+
+Alton's own speed records showed your Alton using about **6.4 GB of memory** and some CPU even
+when idle. I found why: the speech recogniser you chose (the "Best (accents)" one) was listening
+to everything your mic heard for the wake word, and once used it holds about 5.8 GB until Alton
+closes.
+
+**Now:**
+
+- **The wake word listens with the small, quick recogniser:** about 0.4 GB, and much lighter
+  on the CPU.
+- **Your requests still use your chosen recogniser,** so accents are heard just as well. Alton
+  listens with it only once it knows you're talking to it.
+- **The big recogniser is let go after 10 minutes without a voice request,** which gives the
+  memory back. The first request after that takes about 3 seconds longer while it loads again.
+- **Switching recognisers in Settings** now frees the old one too.
+
+**What to test:** use Alton by voice as normal ("Alton, what's the time?"). Then leave it for
+15 minutes and check Task Manager: ARC should be using well under 1 GB instead of about 6 GB.
+Speak to it again; it should still understand you, with a slightly slower first answer.
+
 ## 1.26.0: a Lights tab, and Alton takes priority
 
 **Why your light controls didn't work:** ASUS's own lighting software (the Aura lighting

@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.26.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.26.1, 29 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,17 +53,19 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.26.1** Phase 6.3 done (performance). `WhisperService`: `transcribeQuick` (base, `lean` =
+  `session_options.enableCpuMemArena: false`, used for the wake word's first listen via
+  `voice.transcribe(audio, false, true)`), chosen model only for speech meant for Alton
+  (`accurate()` in useWakeWord), `IDLE_RELEASE_MS` 10 min release with `dispose`, quiet reload,
+  old model disposed on switch. Measured: medium 5.8 GB once used, base lean 0.44 GB. Next: 6.4
+  security auditing (queued owner requests: Task Manager, hardware page).
 - **1.26.0** Lights tab + priority (owner's request). Cause of "lights don't work": ASUS
   LightingService + AacAmbientLighting.exe re-apply their lighting. `ipc/lights.ts` owns the one
   PcLights (also behind the pc_lights tool, via `ctx.lights`), remembers `lightsLast`, re-applies
   after start-up (20 s) and resume (8 s), and every 60 s with `lightsPriority`.
   `services/light-priority.ts`: `runElevated` (fixed script, UAC prompt is the approval),
   take/giveBack, saved start mode `lightsAsusStart`. Never touches fan control or
-  ArmouryCrate.Service. Paused, unfinished: Phase 6.3 performance. Finding so far: the real
-  Alton's main process holds ~5.8 GB because the Whisper "medium" model's onnxruntime memory
-  pool grows to ~5.7 GB on the first sentence (1.1 GB after load); next step was testing
-  `session_options: { enableCpuMemArena: false }` (script in the scratchpad memtest/run.mjs).
-  Queued from the owner (via another session): Task Manager missing apps; own hardware page.
+  ArmouryCrate.Service. Queued from the owner (via another session): Task Manager missing apps; own hardware page.
 - **1.25.3** Phase 6.2 done (desktop/mobile sync testing). Test-copy-only switches in
   ipc/remote.ts, ignored when `app.isPackaged`: `ALTON_REMOTE_PORT` (`linkPort()`, also used
   for the shown addresses) and `ALTON_TEST_PHONE_ORIGIN` (an http://127.0.0.1 origin allowed

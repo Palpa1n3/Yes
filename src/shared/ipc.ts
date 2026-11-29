@@ -477,7 +477,10 @@ export interface InvokeMap {
     args: [text: string, prosody?: { speed: number; volume: number }];
     result: Uint8Array;
   };
-  [IPC.voice.transcribe]: { args: [samples: Float32Array, raw?: boolean]; result: string };
+  [IPC.voice.transcribe]: {
+    args: [samples: Float32Array, raw?: boolean, quick?: boolean];
+    result: string;
+  };
   [IPC.routines.save]: { args: [routine: Routine]; result: Routine[] };
   [IPC.routines.remove]: { args: [id: string]; result: Routine[] };
   [IPC.routines.startup]: { args: []; result: Routine[] };
@@ -886,7 +889,8 @@ export interface ArcAPI {
     speak(text: string, prosody?: { speed: number; volume: number }): Promise<Uint8Array>;
     /** 16 kHz mono samples → text (local Whisper). */
     /** raw: exactly what the speech model heard (no learnt fixes), for voice training. */
-    transcribe(samples: Float32Array, raw?: boolean): Promise<string>;
+    /** quick: a fast first listen with a small model (the wake word's screening). */
+    transcribe(samples: Float32Array, raw?: boolean, quick?: boolean): Promise<string>;
     /** Download/load the speech model ahead of first use. */
     prepare(): void;
     onStatus(cb: (s: VoiceStatus) => void): Unsubscribe;

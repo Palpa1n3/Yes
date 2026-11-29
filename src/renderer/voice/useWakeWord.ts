@@ -134,10 +134,24 @@ export function useWakeWord(): void {
       const speaking = a.speechActive;
       busy = true;
       try {
-        const text = (await window.arc.voice.transcribe(audio)).trim();
-        if (!text || isPhantom(text)) return;
-        const { assistantName, wakeWords } = useSettingsStore.getState().settings;
-        const rest = matchAnyWake(text, [assistantName, ...wakeWords]);
+        // A quick first listen with a small model (is this for Alton?): the mic hears all sorts,
+        // and the chosen (bigger, slower) model only gets what's meant for Alton.
+        const quick = (await window.arc.voice.transcribe(audio, false, true)).trim();
+        if (!quick || isPhantom(quick)) return;
+        const { assistantName, wakeWords, whisperModel } = useSettingsStore.getState().settings;
+        const names = [assistantName, ...wakeWords];
+        const quickRest = matchAnyWake(quick, names);
+        let text = quick;
+        let rest = quickRest;
+        /** The request, heard again by the chosen model (better with accents). */
+        const accurate = async (): Promise<void> => {
+          if (whisperModel === 'base') return; // the quick listen already used it
+          const t = (await window.arc.voice.transcribe(audio)).trim();
+          if (!t || isPhantom(t)) return;
+          text = t;
+          // The small model heard the name; if the big one spelled it differently, keep it all.
+          rest = matchAnyWake(t, names) ?? (quickRest !== null ? t : null);
+        };
         // Interrupting: while Alton talks, only "stop" (or the name + a new request) counts,
         // so its own voice coming back through the mic is ignored.
         if (speaking) {
@@ -156,16 +170,18 @@ export function useWakeWord(): void {
           if (rest === null || rest.split(/\s+/).filter(Boolean).length < 2) return;
           stopSpeaking();
           lastVoice = performance.now();
-          await useConversationStore.getState().send(rest);
+          await accurate();
+          await useConversationStore.getState().send(rest ?? text);
           return;
         }
         const following = performance.now() < followUntil;
         const open = useVoiceStore.getState().openMic || following;
         if (open) {
           // Everything counts; a leading name is simply dropped.
-          const request = rest ?? text;
-          if (request.split(/\s+/).filter(Boolean).length < 2 && rest === null && !following)
+          if ((rest ?? text).split(/\s+/).filter(Boolean).length < 2 && rest === null && !following)
             return;
+          await accurate();
+          const request = rest ?? text;
           lastHeard = performance.now();
           lastVoice = lastHeard;
           followUntil = 0;
@@ -180,9 +196,10 @@ export function useWakeWord(): void {
         window.arc.window.peek();
         playSfx('open', true);
         stopSpeaking();
-        if (rest.split(' ').filter(Boolean).length >= 2)
-          await useConversationStore.getState().send(rest);
-        else toggleListening(); // "Alton" … then the request
+        if (rest.split(' ').filter(Boolean).length >= 2) {
+          await accurate();
+          await useConversationStore.getState().send(rest ?? text);
+        } else toggleListening(); // "Alton" … then the request
       } catch {
         /* a failed transcription just means we missed one; keep listening */
       } finally {

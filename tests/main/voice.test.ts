@@ -220,3 +220,96 @@ describe('WhisperService', () => {
     await expect(svc.prepare()).rejects.toThrow(); // a new attempt, not a cached failure
   });
 });
+
+describe('WhisperService memory (quick listener and idle release)', () => {
+  function setup(opts: { chosen?: 'base' | 'medium'; baseDownloaded?: boolean } = {}) {
+    let model: 'base' | 'medium' = opts.chosen ?? 'medium';
+    const statuses: SttStatus[] = [];
+    const disposed: string[] = [];
+    const load = vi.fn(
+      async (id: string, _p: (n: number) => void, o?: { lean?: boolean }): Promise<Transcriber> => {
+        const run: Transcriber = async () => ({ text: `${id}${o?.lean ? ' lean' : ''}` });
+        run.dispose = () => disposed.push(id);
+        return run;
+      },
+    );
+    const svc = new WhisperService({
+      load,
+      model: () => model,
+      onStatus: (s) => statuses.push(s),
+      available: (m) => m !== 'base' || opts.baseDownloaded !== false,
+      idleMs: 1000,
+    });
+    return { svc, load, disposed, statuses, setModel: (m: 'base' | 'medium') => (model = m) };
+  }
+  const second = new Float32Array(16_000);
+
+  it('screens with the small model (no memory pool), commands use the chosen one', async () => {
+    const { svc, load } = setup();
+    expect(await svc.transcribeQuick(second)).toBe('Xenova/whisper-base.en lean');
+    expect(await svc.transcribe(second)).toBe('Xenova/whisper-medium.en');
+    expect(load.mock.calls.map((c) => [c[0], c[2]?.lean])).toEqual([
+      ['Xenova/whisper-base.en', true],
+      ['Xenova/whisper-medium.en', false],
+    ]);
+    expect(svc.quickIsSeparate()).toBe(true);
+    // The quick listener stays loaded (it's small).
+    await svc.transcribeQuick(second);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the chosen model when that is the small one, or the small one isn’t downloaded', async () => {
+    const a = setup({ chosen: 'base' });
+    expect(await a.svc.transcribeQuick(second)).toBe('Xenova/whisper-base.en lean');
+    expect(a.load).toHaveBeenCalledTimes(1);
+    expect(a.svc.quickIsSeparate()).toBe(false);
+    const b = setup({ baseDownloaded: false });
+    expect(await b.svc.transcribeQuick(second)).toBe('Xenova/whisper-medium.en');
+    expect(b.load.mock.calls.map((c) => c[0])).toEqual(['Xenova/whisper-medium.en']);
+  });
+
+  it('lets a big model go when idle, and quietly reloads it when needed', async () => {
+    vi.useFakeTimers();
+    try {
+      const { svc, load, disposed, statuses } = setup();
+      await svc.transcribe(second);
+      expect(svc.getStatus().state).toBe('ready');
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(disposed).toEqual(['Xenova/whisper-medium.en']);
+      // Still "ready" for the wake word: it reloads on demand without a loading flash.
+      expect(svc.getStatus().state).toBe('ready');
+      const before = statuses.length;
+      expect(await svc.transcribe(second)).toBe('Xenova/whisper-medium.en');
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(statuses.slice(before).map((s) => s.state)).not.toContain('loading');
+      // Use keeps it loaded: each transcription restarts the countdown.
+      await vi.advanceTimersByTimeAsync(800);
+      await svc.transcribe(second);
+      await vi.advanceTimersByTimeAsync(800);
+      expect(disposed).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('frees the old model when the setting changes', async () => {
+    const { svc, disposed, setModel } = setup({ chosen: 'base' });
+    await svc.prepare();
+    setModel('medium');
+    await svc.prepare();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(disposed).toEqual(['Xenova/whisper-base.en']);
+  });
+
+  it('the small chosen model is never released', async () => {
+    vi.useFakeTimers();
+    try {
+      const { svc, disposed } = setup({ chosen: 'base' });
+      await svc.transcribe(second);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(disposed).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -232,7 +232,7 @@ const api: ArcAPI = {
     setFishKey: (k) => invoke(IPC.voice.setFishKey, k),
     clearFishKey: () => invoke(IPC.voice.clearFishKey),
     speak: (t, pr) => invoke(IPC.voice.speak, t, pr),
-    transcribe: (s, raw) => invoke(IPC.voice.transcribe, s, raw),
+    transcribe: (s, raw, quick) => invoke(IPC.voice.transcribe, s, raw, quick),
     prepare: () => send(IPC.voice.prepare),
     onStatus: (cb) => subscribe(IPC.voice.onStatus, cb),
   },

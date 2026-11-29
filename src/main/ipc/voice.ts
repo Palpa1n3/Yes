@@ -65,6 +65,7 @@ export function registerVoiceIpc(ctx: MainContext): void {
   setInterval(() => void loadNames().catch(() => undefined), 60 * 60_000).unref?.();
   const whisper = new WhisperService({
     load: transformersLoader(modelsDir),
+    available: (m) => existsSync(join(modelsDir, WHISPER_MODELS[m].id, 'onnx')),
     model: () => ctx.settings.get().whisperModel,
     onStatus: push,
     prompt: () => {
@@ -123,9 +124,12 @@ export function registerVoiceIpc(ctx: MainContext): void {
     return fish.speak(String(text).slice(0, 1000), undefined, undefined, pr);
   });
 
-  handle(IPC.voice.transcribe, (samples, raw) => {
+  handle(IPC.voice.transcribe, (samples, raw, quick) => {
     if (!(samples instanceof Float32Array)) throw new Error('Expected audio samples.');
-    return whisper.transcribe(samples, raw === true);
+    // quick: the always-on listener's first listen (a small model; is this for Alton?).
+    return quick === true
+      ? whisper.transcribeQuick(samples)
+      : whisper.transcribe(samples, raw === true);
   });
 
   on(IPC.voice.prepare, () => void whisper.prepare().catch(() => undefined), ctx.getWindow);
