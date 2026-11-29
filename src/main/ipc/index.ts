@@ -23,6 +23,7 @@ import { registerTimersIpc } from './timers';
 import { registerLightsIpc } from './lights';
 import { registerHardwareIpc } from './hardware';
 import { registerWorkIpc } from './work';
+import { registerLifeIpc } from './life';
 import { registerWeatherIpc } from './weather';
 import { registerCalendarIpc } from './calendar';
 import { registerChatsIpc } from './chats';
@@ -287,6 +288,7 @@ export function registerIpc(ctx: MainContext): void {
   registerLightsIpc(ctx);
   registerHardwareIpc(ctx);
   registerWorkIpc(ctx);
+  registerLifeIpc(ctx);
   registerVoiceIpc(ctx);
   registerSettingsIpc(ctx);
   registerAppIpc(ctx);

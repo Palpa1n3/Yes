@@ -14,7 +14,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { id: 'home', label: 'Home', items: ['overview'] },
   { id: 'assistant', label: 'Assistant', items: ['chat'] },
   { id: 'work', label: 'Alton’s work', items: ['agents', 'routines'] },
-  { id: 'life', label: 'Life', items: ['notes'] },
+  { id: 'life', label: 'Life', items: ['life', 'notes'] },
   {
     id: 'pc',
     label: 'PC',
@@ -28,6 +28,7 @@ export const NAV_LABEL: Partial<Record<TabId, string>> = {
   overview: 'Home',
   agents: 'Work & projects',
   notes: 'Notes & lists',
+  life: 'Pay, shifts & people',
   mods: 'Cyberpunk mods',
   minecraft: 'Minecraft mods',
   system: 'System & performance',
@@ -50,6 +51,7 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',
   agents: 'alton work background tasks projects research agent mode approvals queue results',
+  life: 'life shifts rota pay payday wages payslips people contacts reminders sleep price watches money',
 };
 
 export const navLabel = (id: TabId, fallback: string): string => NAV_LABEL[id] ?? fallback;

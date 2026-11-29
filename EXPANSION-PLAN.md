@@ -751,3 +751,35 @@ reminders, goals two-way, and better sync.
 
 **Not yet:** section screens other than Today still use their boxed panels (to be restyled as
 each stage touches them: D2b next), and the phone app gets this layout in stage E.
+
+### Stage D2b: Life screens on the PC (1.35.0, 29 Nov 2026)
+
+**Changes:**
+
+- **Life screen** (`tabs/LifeTab.tsx`, tab `life`, in the Life group before Notes; the orbit's
+  Life moon opens it): glances for payday, next shift and sleep, then Shifts & pay, Payslips,
+  People, Reminders, Price watches and Sleep. It's unboxed with halos, like Today.
+- **Channels** (`main/ipc/life.ts`): `life.state`, `life.save` (people, reminders, pay, sleep),
+  `life.remove` (people, reminders, payslips, price watches) and `life.addShift`. Each change is
+  logged in the audit trail.
+- **Checks** (`shared/life-edit.ts`): every PC edit is checked before it becomes a sync v2
+  record, because the phone puts records straight into its lists. Renames remove the old key.
+  Removals are deletion records. Shifts are built from day and times (overnight works) and must
+  not be over already.
+
+**Tested:**
+
+- **Automated:** tests/life-edit.test.ts (4) covers the checks, a rename agreeing on the phone
+  through `applyRecords`, a removal winning, and shifts. tests/life-tab.test.tsx (3) covers the
+  payday glance, adding a shift and a person, and a rename passing the old key. 997 passing in
+  all.
+- **Dev copy:** a person, a reminder and a shift saved, then a paired test phone's `/api/sync`
+  received them (`people:…`, `reminders:…`, `pay:settings`, `payday:next`, plus the shift). The
+  test items were removed afterwards.
+
+**Not done (moved):**
+
+- **Goals two-way:** needs the phone side, so it moves to stage E.
+- **Shifts:** can only be added on the PC; changing or removing them stays on the phone, which
+  owns the rota.
+- **Spending:** stays on the phone, as before.

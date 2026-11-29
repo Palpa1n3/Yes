@@ -72,7 +72,7 @@ const MOONS: Moon[] = [
   { id: 'today', to: 'today', label: 'Today', Icon: LayoutDashboard },
   { id: 'chat', to: 'chat', label: 'Chat', Icon: MessagesSquare },
   { id: 'work', to: 'agents', label: 'Work', Icon: Bot },
-  { id: 'life', to: 'notes', label: 'Life', Icon: NotebookPen },
+  { id: 'life', to: 'life', label: 'Life', Icon: NotebookPen },
   { id: 'pc', to: 'system', label: 'PC', Icon: Gauge },
   { id: 'lights', to: 'lights', label: 'Lights', Icon: Lightbulb },
   { id: 'games', to: 'mods', label: 'Games', Icon: Gamepad2 },
@@ -152,7 +152,7 @@ function useReadouts(): Record<string, string> {
           ? `${sum.queued} queued`
           : 'All quiet'
       : '',
-    life: 'Notes & lists',
+    life: 'Pay, shifts, people',
     pc: stats ? `${Math.round(stats.cpu.load)}% CPU` : '',
     lights: 'Colour & effects',
     games: 'Mods & library',

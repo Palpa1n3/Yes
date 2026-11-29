@@ -266,6 +266,12 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  life: {
+    state: 'life:state',
+    save: 'life:save',
+    remove: 'life:remove',
+    addShift: 'life:add-shift',
+  },
   work: {
     state: 'work:state',
     add: 'work:add',
@@ -373,6 +379,23 @@ export interface InvokeMap {
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
   [IPC.lights.status]: { args: []; result: LightsStatus };
   [IPC.hardware.status]: { args: []; result: HardwareStatus };
+  [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
+  [IPC.life.save]: {
+    args: [
+      collection: import('./life-edit').EditableCollection,
+      item: unknown,
+      previousKey?: string,
+    ];
+    result: import('./life-edit').LifeResult;
+  };
+  [IPC.life.remove]: {
+    args: [collection: import('./life-sync').Collection, key: string];
+    result: import('./life-edit').LifeResult;
+  };
+  [IPC.life.addShift]: {
+    args: [day: string, from: string, to: string, title: string, location: string];
+    result: import('./life-edit').LifeResult;
+  };
   [IPC.work.state]: { args: []; result: WorkState };
   [IPC.work.add]: {
     args: [goal: string, specialist?: import('./specialists').SpecialistId];
@@ -946,6 +969,30 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  life: {
+    /** Life data shared with the phone: people, payslips, price watches, reminders, pay and
+     *  sleep settings, the phone's payday working-out, and upcoming shifts. */
+    state(): Promise<import('./life-edit').LifeState>;
+    /** Add or change a person, reminder, or the pay or sleep settings (reaches the phone). */
+    save(
+      collection: import('./life-edit').EditableCollection,
+      item: unknown,
+      previousKey?: string,
+    ): Promise<import('./life-edit').LifeResult>;
+    /** Remove an item (by its sync key); the phone removes it too. */
+    remove(
+      collection: import('./life-sync').Collection,
+      key: string,
+    ): Promise<import('./life-edit').LifeResult>;
+    /** Add a shift to the rota (reaches the phone on its next sync). */
+    addShift(
+      day: string,
+      from: string,
+      to: string,
+      title: string,
+      location: string,
+    ): Promise<import('./life-edit').LifeResult>;
   };
   work: {
     /** Background tasks and projects (the same ones the chat tools manage). */

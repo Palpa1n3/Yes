@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.35.0: your life on the PC (expansion, stage D2b)
+
+The **Life** moon now opens your life admin on the PC, in the same calm style as Today. It's
+the same data as the phone, and anything you change on one reaches the other at the next sync.
+If both change the same thing, the later change wins.
+
+- **At the top:** your next payday (take-home, hours and shifts, as your phone works it out),
+  your next shift and your sleep setting.
+- **Shifts & pay:** upcoming shifts, and adding a shift (changing or removing shifts stays on
+  the phone, which keeps your rota). How you're paid, which you can change: rate, break, every
+  4 weeks, next payday, and that the payday week isn't included.
+- **Payslips:** each one's take-home, gross, tax, NI, pension and holiday. You can remove one.
+- **People:** add, change or remove. Renaming someone doesn't leave a duplicate.
+- **Reminders:** add or remove. Your phone does the reminding.
+- **Price watches:** see prices and the lowest seen, open the page, remove a watch.
+- **Sleep:** turn wind-down reminders on or off and set your hours.
+
+Removing anything asks first. Notes & lists stay next door (Life › Notes & lists).
+
+**What to test:** open Life from the orbit, add a reminder for tomorrow, then open the phone app
+so it syncs and check the reminder arrived.
+
 ## 1.34.3: less clutter at the top
 
 The top of the orbit layout is now one quiet row instead of two busy ones.

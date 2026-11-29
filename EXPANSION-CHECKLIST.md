@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 5 of 14 stages done** (A, B, C, D1, X), D2 half done · last updated 29 Nov 2026 · version 1.34.3
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 29 Nov 2026 · version 1.35.0
 
 ---
 
@@ -57,18 +57,18 @@ _First try (three plain standalone designs) dropped: too office-like, not Alton.
 - [x] Today redone as a calm glance: next shift or event, timers, weather, music (1.34.2); every old panel under "All panels"
 - [x] Old layouts kept: Settings › Appearance › Navigation (Orbit, Sidebar, Classic)
 
-## ⬜ D2. Life on the PC (your job, money, personal)
+## ✅ D2. Life on the PC (your job, money, personal)
 
 _Split: the data and sync part now; the screens after you've picked a design._
 
-- [ ] Shifts screen (see and edit)
-- [ ] Payday and pay (every 4 weeks, payday week not included)
-- [ ] Payslips
-- [ ] Money: spending, price watches, offers, things you're selling
-- [ ] Sleep
-- [ ] People
-- [ ] Reminders
-- [ ] Goals editable on both PC and phone
+- [x] Shifts: see them, and add one on the PC (changing or removing stays on the phone, which keeps the rota) (1.35.0)
+- [x] Payday and pay (every 4 weeks, payday week not included), editable on the PC (1.35.0)
+- [x] Payslips (1.35.0)
+- [x] Money: price watches (1.35.0). Spending from bank notifications stays on the phone; offers and selling come with the phone redesign (E)
+- [x] Sleep (1.35.0)
+- [x] People, with renames that don’t leave duplicates (1.35.0)
+- [x] Reminders (1.35.0)
+- [ ] Goals editable on both PC and phone: moved to the phone redesign (E), as it needs the phone side
 - [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
 - [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
 - [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)

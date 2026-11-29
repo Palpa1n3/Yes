@@ -50,6 +50,21 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    life: {
+      state: vi.fn(async () => ({
+        people: [],
+        payslips: [],
+        priceWatches: [],
+        reminders: [],
+        pay: [],
+        sleep: [],
+        payday: [],
+        shifts: [],
+      })),
+      save: vi.fn(async () => ({ ok: true, message: 'Saved.' })),
+      remove: vi.fn(async () => ({ ok: true, message: 'Removed.' })),
+      addShift: vi.fn(async () => ({ ok: true, message: 'Added.' })),
+    },
     work: {
       state: vi.fn(async () => ({ tasks: [], projects: [], maxRunning: 3, budgetPct: 0 })),
       add: vi.fn(async () => ({ ok: true, message: 'Done.' })),

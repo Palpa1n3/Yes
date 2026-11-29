@@ -10,6 +10,7 @@ import { TopBar } from '@renderer/components/hud/TopBar';
 import { AppsTab } from '@renderer/components/tabs/AppsTab';
 import { NetworkTab } from '@renderer/components/tabs/NetworkTab';
 import { OverviewTab, TodayOrbit } from '@renderer/components/tabs/OverviewTab';
+import { LifeTab } from '@renderer/components/tabs/LifeTab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
 import { RoutinesTab } from '@renderer/components/tabs/RoutinesTab';
@@ -87,6 +88,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   lights: LightsTab,
   hardware: HardwareTab,
   agents: WorkTab,
+  life: LifeTab,
 };
 
 export function App() {

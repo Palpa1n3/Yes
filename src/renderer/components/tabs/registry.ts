@@ -13,6 +13,7 @@ import {
   Lightbulb,
   Gauge,
   Bot,
+  HeartPulse,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -39,4 +40,5 @@ export const TABS: TabDef[] = [
   { id: 'lights', label: 'Lights', code: 'SEC.12', icon: Lightbulb },
   { id: 'hardware', label: 'Engine Room', code: 'SEC.13', icon: Gauge },
   { id: 'agents', label: 'Alton’s work', code: 'SEC.14', icon: Bot },
+  { id: 'life', label: 'Life', code: 'SEC.15', icon: HeartPulse },
 ];
