@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.39.1: RDR2 buttons no longer greyed out
+
+The Get and Install buttons were greyed out because Alton didn't yet have permission to change
+files in your RDR2 folder, and the page didn't say so.
+
+- **Getting mods works straight away:** downloading and checking them never touches the game
+  folder.
+- **Install asks when it needs to:** Install (and the mod switches, Ready for Online and Take
+  out) asks for the one-time permission at that moment: a confirm, then one Windows prompt.
+- **A reason, not just grey:** if something really can't happen (the game is running, or mods are
+  off for Online), the page says why.
+
+**What to test:** "Find them" on your list, then "Get", then "Install" and say yes at the
+Windows prompt.
+
 ## 1.39.0: give Alton your RDR2 mod list
 
 **Games › Red Dead mods › Set up a list.** Paste your list as you'd write it: names, Nexus or

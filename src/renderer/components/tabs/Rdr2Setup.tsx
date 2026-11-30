@@ -114,7 +114,18 @@ function Preview({
   );
 }
 
-export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged(): void }) {
+export function Rdr2Setup({
+  blocked,
+  ensureWritable,
+  onChanged,
+}: {
+  /** Why changes can't happen right now ('' when they can). */
+  blocked: string;
+  /** Before changing files: ask for the one-time folder permission if it's needed. */
+  ensureWritable(): Promise<boolean>;
+  onChanged(): void;
+}) {
+  const locked = !!blocked;
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
@@ -232,6 +243,11 @@ export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged():
           <FileArchive size={12} /> Install a file
         </button>
       </form>
+      {blocked && (
+        <p className={`mt-2 text-[13px] text-amber ${HALO}`} role="status">
+          {blocked}
+        </p>
+      )}
       {busy && (
         <p className={`mt-2 text-[13px] text-ice/70 ${HALO}`} role="status">
           {progress ? `Downloading ${progress.name}… ${progress.pct}%` : 'Working…'}
@@ -249,7 +265,11 @@ export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged():
         <Preview
           p={preview}
           busy={busy || locked}
-          onInstall={() => void done(window.arc.rdr2.install(preview.id))}
+          onInstall={() =>
+            void ensureWritable().then((ok) => {
+              if (ok) void done(window.arc.rdr2.install(preview.id));
+            })
+          }
           onCancel={() => {
             void window.arc.rdr2.cancel(preview.id);
             setPreview(null);
@@ -280,8 +300,9 @@ export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged():
                       title: `Take ${m.name} out?`,
                       body: 'Its files move into “Alton disabled mods/removed” (nothing is deleted), and anything it replaced goes back.',
                       confirm: 'Take it out',
-                    }).then((yes) => {
-                      if (yes) void done(window.arc.rdr2.remove(m.name));
+                    }).then(async (yes) => {
+                      if (yes && (await ensureWritable()))
+                        void done(window.arc.rdr2.remove(m.name));
                     })
                   }
                 >

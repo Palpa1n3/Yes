@@ -133,7 +133,17 @@ function Row({
   );
 }
 
-export function Rdr2List({ locked, onChanged }: { locked: boolean; onChanged(): void }) {
+export function Rdr2List({
+  blocked,
+  ensureWritable,
+  onChanged,
+}: {
+  /** Why changes can't happen right now ('' when they can). */
+  blocked: string;
+  /** Before changing files: ask for the one-time folder permission if it's needed. */
+  ensureWritable(): Promise<boolean>;
+  onChanged(): void;
+}) {
   const [text, setText] = useState('');
   const [view, setView] = useState<BatchView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -222,6 +232,11 @@ export function Rdr2List({ locked, onChanged }: { locked: boolean; onChanged(): 
               />
             ))}
           </ul>
+          {blocked && !running && (
+            <p className={`mt-3 text-[13px] text-amber ${HALO}`} role="status">
+              {blocked}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {running ? (
               <>
@@ -244,7 +259,7 @@ export function Rdr2List({ locked, onChanged }: { locked: boolean; onChanged(): 
                   <button
                     type="button"
                     className={pill}
-                    disabled={busy || locked}
+                    disabled={busy || !!blocked}
                     onClick={() => void go(window.arc.rdr2.listStart())}
                   >
                     {view?.mode === 'updates'
@@ -256,8 +271,9 @@ export function Rdr2List({ locked, onChanged }: { locked: boolean; onChanged(): 
                   <button
                     type="button"
                     className={pill}
-                    disabled={busy || locked}
-                    onClick={() => {
+                    disabled={busy || !!blocked}
+                    onClick={async () => {
+                      if (!(await ensureWritable())) return;
                       const replaces = ready.reduce(
                         (n, i) => n + (i.preview?.replaces.length ?? 0),
                         0,

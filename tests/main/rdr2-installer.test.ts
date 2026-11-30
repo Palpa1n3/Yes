@@ -129,3 +129,21 @@ describe.runIf(canRun)('RDR2 installer', () => {
     expect(existsSync(join(home, 'rdr2-staging', r.preview?.id ?? 'x'))).toBe(false);
   });
 });
+
+describe.runIf(canRun)('RDR2 installer without folder permission', () => {
+  it('still gets and plans a mod, but won’t install it', async () => {
+    const { Rdr2Installer } = await import('../../src/main/services/rdr2-installer');
+    const inst = new Rdr2Installer({
+      status: async () => ({ ...(await status()), writable: false }),
+      log: () => undefined,
+      openExternal: () => undefined,
+      home,
+      tar: TAR,
+    });
+    const r = await inst.prepare(zip('Mod.zip', { 'Mod.asi': 'x' }));
+    expect(r.result.ok).toBe(true);
+    const done = await inst.install(r.preview?.id ?? '');
+    expect(done.ok).toBe(false);
+    expect(done.message).toMatch(/Let Alton manage mods here/);
+  });
+});

@@ -507,7 +507,7 @@ export class Rdr2Installer {
     const st = this.staged.get(id);
     if (!st || st.plan.kind === 'unknown')
       return { ok: false, message: 'Nothing ready to install.' };
-    const ready = await this.gameReady();
+    const ready = await this.gameReady(true);
     if (ready) return ready;
     const s = await this.deps.status();
     const game = s.dir;
@@ -592,7 +592,7 @@ export class Rdr2Installer {
   /** Take a mod Alton set up back out: its files move into "Alton disabled mods/removed", and
    *  anything it replaced goes back. */
   async remove(name: string): Promise<Rdr2Result> {
-    const ready = await this.gameReady();
+    const ready = await this.gameReady(true);
     if (ready) return ready;
     const rec = this.installed().find((x) => x.name === name);
     if (!rec) return { ok: false, message: 'I didn’t set that one up.' };
@@ -626,13 +626,15 @@ export class Rdr2Installer {
 
   /* ── Helpers ── */
 
-  private async gameReady(): Promise<Rdr2Result | null> {
+  /** Can we go ahead? Getting and planning a mod never touches the game folder, so only
+   *  installing and taking out need permission to change files there. */
+  private async gameReady(needWrite = false): Promise<Rdr2Result | null> {
     const s = await this.deps.status();
     if (!s.found) return { ok: false, message: 'I can’t find Red Dead Redemption 2.' };
     if (s.running) return { ok: false, message: 'Close Red Dead Redemption 2 first.' };
     if (s.onlineReady)
       return { ok: false, message: 'Mods are off for Online. Use “Mods back on” first.' };
-    if (!s.writable) return { ok: false, message: NO_WRITE };
+    if (needWrite && !s.writable) return { ok: false, message: NO_WRITE };
     return null;
   }
 

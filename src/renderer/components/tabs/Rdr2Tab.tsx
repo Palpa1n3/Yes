@@ -154,8 +154,35 @@ export function Rdr2Tab() {
   const core = s.mods.filter((m) => m.kind === 'core');
   const asi = s.mods.filter((m) => m.kind === 'asi');
   const lml = s.mods.filter((m) => m.kind === 'lml');
-  const toggle = (m: Rdr2Mod): void => void act(window.arc.rdr2.toggle(m.id, !m.enabled));
+  /** Before changing files: ask for the one-time permission on Rockstar's admin-only folder. */
+  const ensureWritable = async (): Promise<boolean> => {
+    if (s.writable) return true;
+    const yes = await askConfirm({
+      title: 'Let Alton manage mods in your RDR2 folder?',
+      body: `Windows only lets administrators change files in “${s.dir}”. After one Windows prompt, your own account can change files in that folder (and only that folder), so Alton can install, switch and update mods. Nothing else about the folder or your PC changes.`,
+      confirm: 'Continue',
+    });
+    if (!yes) return false;
+    setBusy(true);
+    try {
+      const r = await window.arc.rdr2.allowWrites();
+      setMsg(r);
+      load();
+      return r.ok;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const toggle = (m: Rdr2Mod): void =>
+    void ensureWritable().then((ok) => {
+      if (ok) void act(window.arc.rdr2.toggle(m.id, !m.enabled));
+    });
   const locked = busy || s.running || s.onlineReady;
+  const blocked = s.running
+    ? 'Close Red Dead Redemption 2 to change mods.'
+    : s.onlineReady
+      ? 'Mods are off for Online: press “Mods back on” first.'
+      : '';
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-7 overflow-y-auto px-2 pb-4 pt-2">
@@ -183,7 +210,11 @@ export function Rdr2Tab() {
             type="button"
             className={pill}
             disabled={busy || s.running}
-            onClick={() => void act(window.arc.rdr2.online(false))}
+            onClick={() =>
+              void ensureWritable().then((ok) => {
+                if (ok) void act(window.arc.rdr2.online(false));
+              })
+            }
           >
             Mods back on
           </button>
@@ -197,8 +228,8 @@ export function Rdr2Tab() {
                 title: 'Get ready for Red Dead Online?',
                 body: 'I’ll move Script Hook, the ASI loader, Lenny’s Mod Loader and every script mod into “Alton disabled mods” in the game folder. Nothing is deleted, and “Mods back on” puts back exactly the same files.',
                 confirm: 'Move them out',
-              }).then((yes) => {
-                if (yes) void act(window.arc.rdr2.online(true));
+              }).then(async (yes) => {
+                if (yes && (await ensureWritable())) void act(window.arc.rdr2.online(true));
               })
             }
           >
@@ -248,9 +279,9 @@ export function Rdr2Tab() {
         </div>
       )}
 
-      <Rdr2List locked={busy || s.running || s.onlineReady || !s.writable} onChanged={load} />
+      <Rdr2List blocked={blocked} ensureWritable={ensureWritable} onChanged={load} />
 
-      <Rdr2Setup locked={busy || s.running || s.onlineReady || !s.writable} onChanged={load} />
+      <Rdr2Setup blocked={blocked} ensureWritable={ensureWritable} onChanged={load} />
 
       <div className="mx-auto grid w-full max-w-[1100px] gap-10 md:grid-cols-2">
         <ModList

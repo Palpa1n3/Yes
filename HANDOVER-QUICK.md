@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.39.0, 30 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.39.1, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,9 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.39.1** RDR2: `gameReady(needWrite)`, so only install and remove need a writable folder.
+  The UI's `blocked` reason and `ensureWritable` (confirm plus `allowWrites`) replace the silent
+  `locked` greying. Tests: `tests/rdr2-list-ui.test.tsx`.
 - **1.39.0** RDR2 lists and updates:
   - `parseModList` handles the owner's format (names plus next-line links, headings, "or"
     groups, by-hand hosts, duplicates).
