@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.41.0: the orbit comes to your phone (expansion, stage E part 1)
+
+The phone app gets the same look as the PC.
+
+- **Home is the orbit:** Alton's core in the middle with your sections around it (Chat, Today,
+  Pay, Lists, PC, More). Underneath, only what matters now: your next shift, payday and your
+  next reminder. The phone opens on Home.
+- **A simpler bar:** Home, Chat, Life, PC, More, with bigger buttons.
+- **Life** gathers Today, Shifts & pay and Lists under one tab, with a strip across the top.
+  Swipe left or right to move between them; Life remembers where you were.
+- Everything else works as before; your themes and space backgrounds carry through.
+
+**What to test:** open the phone app (it updates itself), tap a few moons on Home, then try Life
+and swipe between its pages.
+
 ## 1.40.0: Skyrim mods, for someone new to modding
 
 **Games › Skyrim mods.** Alton works with Vortex, which does the hard parts of Skyrim modding

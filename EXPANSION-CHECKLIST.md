@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.40.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.41.0
 
 ---
 
@@ -96,11 +96,11 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Play with mods (through SKSE) (1.40.0)
 - [x] Mod list and updates, with Vortex doing the installing (1.40.0)
 
-## ⬜ E. Phone redesign
+## 🟨 E. Phone redesign
 
-- [ ] Phone uses the shared design (same look as the PC)
-- [ ] New bottom bar: Home, Chat, Life, PC & Games, More
-- [ ] Bigger touch targets, cleaner screens
+- [x] Phone uses the shared design: themes, space backgrounds and now the orbit (1.41.0)
+- [x] New bottom bar: Home, Chat, Life, PC, More; Home is the orbit (1.41.0)
+- [x] Bigger touch targets on the bar and Home; Life pages behind one tab with swipe (1.41.0)
 - [ ] Alton's work and Life screens on the phone too
 - [ ] Phone code split up so it's safer to change
 

@@ -1945,6 +1945,203 @@
           transition: none !important;
         }
       }
+
+      /* ── Stage E: the orbit look on the phone (Home), the Life strip, a five-button bar ── */
+      #homeView {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        padding: 6px 12px 18px;
+        overflow-y: auto;
+      }
+      #homeView.on {
+        display: flex;
+      }
+      .orbit {
+        position: relative;
+        width: min(92vw, 420px);
+        aspect-ratio: 1;
+        margin: 4px auto 0;
+      }
+      .orbit .track {
+        position: absolute;
+        inset: 9%;
+        border-radius: 50%;
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      }
+      .orbit .track.dash {
+        inset: 4%;
+        border: 1px dashed color-mix(in srgb, var(--accent) 18%, transparent);
+        animation: orbit-spin 160s linear infinite;
+      }
+      @keyframes orbit-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .orbit .core {
+        position: absolute;
+        inset: 31%;
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle at 50% 45%,
+            color-mix(in srgb, var(--accent) 85%, #fff) 0%,
+            var(--accent) 18%,
+            transparent 62%
+          ),
+          radial-gradient(
+            circle,
+            color-mix(in srgb, var(--accent) 22%, transparent) 0%,
+            transparent 70%
+          );
+        box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent);
+        animation: core-breathe 4.5s ease-in-out infinite;
+        display: grid;
+        place-items: center;
+        color: var(--ice);
+        font-size: 12px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        text-shadow: 0 0 8px #000;
+      }
+      .orbit .core::after {
+        content: '';
+        position: absolute;
+        inset: -6%;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        border-top-color: color-mix(in srgb, var(--accent) 70%, transparent);
+        border-bottom-color: color-mix(in srgb, var(--accent) 40%, transparent);
+        animation: orbit-spin 9s linear infinite;
+      }
+      @keyframes core-breathe {
+        50% {
+          transform: scale(1.04);
+          filter: brightness(1.15);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orbit .track.dash,
+        .orbit .core,
+        .orbit .core::after {
+          animation: none;
+        }
+      }
+      .orbit .moon {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 64px;
+        min-height: 64px;
+        background: none;
+        border: 0;
+        color: var(--ice);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        text-shadow:
+          0 0 4px #000,
+          0 0 12px rgba(0, 0, 0, 0.9);
+      }
+      .orbit .moon span.ic {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        background: rgba(5, 10, 16, 0.55);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 22%, transparent);
+        color: var(--accent);
+      }
+      .orbit .moon:active span.ic {
+        transform: scale(1.08);
+        border-color: var(--accent);
+      }
+      .orbit .moon svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .orbit .moon .badge {
+        position: absolute;
+        top: -2px;
+        right: 6px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: var(--amber);
+        color: #000;
+        font-size: 11px;
+        letter-spacing: 0;
+        display: grid;
+        place-items: center;
+        padding: 0 4px;
+      }
+      .moments {
+        width: 100%;
+        max-width: 460px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 18px;
+        margin-top: 10px;
+        text-align: center;
+        text-shadow:
+          0 0 4px #000,
+          0 0 12px rgba(0, 0, 0, 0.9);
+      }
+      .moments .m b {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .moments .m span {
+        display: block;
+        font-size: 20px;
+        color: var(--ice);
+        margin-top: 2px;
+      }
+      .moments .m small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .lifestrip {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        padding: 8px 10px 4px;
+      }
+      .lifestrip[hidden] {
+        display: none;
+      }
+      .lifestrip button {
+        min-height: 38px;
+        padding: 0 14px;
+        border-radius: 19px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .lifestrip button.on {
+        border-color: var(--accent);
+        color: var(--ice);
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      nav.tabs button {
+        min-height: 58px;
+      }
     </style>
   </head>
   <body>
@@ -2132,7 +2329,11 @@
         <b>Update ready</b> <span id="updVer"></span> · tap to update
       </button>
       <main id="main">
-        <section id="chatView" class="view on">
+        <section id="homeView" class="view on" aria-label="Home">
+          <div class="orbit" id="orbit"></div>
+          <div class="moments" id="moments"></div>
+        </section>
+        <section id="chatView" class="view">
           <button class="updbar" id="pcContinue" hidden></button>
           <div class="msgs" id="msgs"></div>
           <div class="composer">
@@ -2173,6 +2374,11 @@
             <input type="file" id="photo" accept="image/*,application/pdf" multiple hidden />
           </div>
         </section>
+        <nav class="lifestrip" id="lifeStrip" aria-label="Life" hidden>
+          <button data-life="today">Today</button>
+          <button data-life="work">Shifts &amp; pay</button>
+          <button data-life="people">Lists</button>
+        </nav>
         <section id="todayView" class="view">
           <div class="card" id="tdHead">
             <h2 id="tdHello" style="margin: 0 0 2px"></h2>
@@ -3785,30 +3991,22 @@
         </section>
       </main>
       <nav class="tabs">
-        <button data-v="chat" class="on">
+        <button data-v="home" class="on">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.2" />
+            <circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3" /></svg
+          >Home
+        </button>
+        <button data-v="chat">
           <svg viewBox="0 0 24 24">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg
           >Chat
         </button>
-        <button data-v="today">
+        <button data-v="life">
           <svg viewBox="0 0 24 24">
             <rect x="3" y="5" width="18" height="16" rx="2" />
             <path d="M3 10h18M8 3v4M16 3v4" /></svg
-          >Today
-        </button>
-        <button data-v="work">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="7" width="18" height="13" rx="2" />
-            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></svg
-          >Work
-        </button>
-        <button data-v="people">
-          <svg viewBox="0 0 24 24">
-            <path d="M9 6h11M9 12h11M9 18h11" />
-            <circle cx="4.5" cy="6" r="1.3" />
-            <circle cx="4.5" cy="12" r="1.3" />
-            <circle cx="4.5" cy="18" r="1.3" /></svg
-          >Lists
+          >Life
         </button>
         <button data-v="pc">
           <svg viewBox="0 0 24 24">
@@ -3822,7 +4020,7 @@
             <path
               d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
             /></svg
-          >Settings
+          >More
         </button>
       </nav>
       <div class="scrim" id="scrim"></div>

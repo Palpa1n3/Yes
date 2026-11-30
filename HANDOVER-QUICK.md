@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.40.0, 30 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.41.0, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,13 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.41.0** Phase 7 stage E part 1 (phone):
+  - `#homeView` is the orbit: `renderHome` builds the moons and moments (next shift, payday,
+    reminder) and is the default view.
+  - The bar is now `home/chat/life/pc/set`; `life` maps to `lifeView` (today, work or people)
+    with `#lifeStrip` and swipe. The ping moved to the Life button.
+  - CSS is in the phone's style block ("Stage E").
+  - Next: E2 (goals two-way, Alton's work on the phone), then E3 (split main.ts).
 - **1.40.0** Skyrim SE mods (owner's request), with Vortex doing the installing:
   - `shared/skyrim.ts`: `parseVortexFolder` (3 name styles), `activeFromPluginsTxt`,
     `addressLibraryFor`, `parseCrashLog`, `skyrimIssues`.

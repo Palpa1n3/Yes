@@ -18,7 +18,7 @@ import {
   type SyncFromPc,
   type SyncToPc,
 } from '@shared/phone';
-import { md, plain } from './md';
+import { esc, md, plain } from './md';
 import { digestForAi, groupMessages, quickSummary, type PhoneMsg } from '@shared/messages';
 import { guardText, warningFor } from '@shared/injection';
 import { checkFirstNote } from '@shared/confidence';
@@ -666,7 +666,10 @@ function readPdf(f: File): Promise<string> {
     r.readAsDataURL(f);
   });
 }
-let view = 'chat';
+let view = 'home';
+/** The Life tab remembers which of its pages you were on. */
+let lifeView = 'today';
+const LIFE = ['today', 'work', 'people'];
 
 /* ── DOM helpers ── */
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -7618,28 +7621,37 @@ async function checkKey(k: string): Promise<string | null> {
 
 /* ── Wiring ── */
 function setView(v: string): void {
+  if (v === 'life') v = lifeView;
   view = v;
-  for (const x of ['chat', 'today', 'work', 'people', 'pc', 'set'])
+  if (LIFE.includes(v)) lifeView = v;
+  for (const x of ['home', 'chat', 'today', 'work', 'people', 'pc', 'set'])
     $(`${x}View`).classList.toggle('on', x === v);
+  document.querySelectorAll('nav.tabs button').forEach((b) => {
+    const d = b.getAttribute('data-v');
+    b.classList.toggle('on', d === v || (d === 'life' && LIFE.includes(v)));
+  });
+  $('lifeStrip').hidden = !LIFE.includes(v);
   document
-    .querySelectorAll('nav.tabs button')
-    .forEach((b) => b.classList.toggle('on', b.getAttribute('data-v') === v));
+    .querySelectorAll('#lifeStrip button')
+    .forEach((b) => b.classList.toggle('on', b.getAttribute('data-life') === v));
   for (const id of ['menuBtn', 'newBtn', 'researchBtn', 'handsBtn', 'shareBtn'])
     $(id).style.display = v === 'chat' ? '' : 'none';
   $('title').textContent =
-    v === 'chat'
-      ? chat()
-        ? cleanTitle(chat()?.title ?? '')
-        : S.name
-      : v === 'today'
-        ? 'Today'
-        : v === 'work'
-          ? 'Work'
-          : v === 'people'
-            ? 'Lists'
-            : v === 'pc'
-              ? 'PC'
-              : 'Settings';
+    v === 'home'
+      ? S.name
+      : v === 'chat'
+        ? chat()
+          ? cleanTitle(chat()?.title ?? '')
+          : S.name
+        : v === 'today'
+          ? 'Today'
+          : v === 'work'
+            ? 'Work'
+            : v === 'people'
+              ? 'Lists'
+              : v === 'pc'
+                ? 'PC'
+                : 'Settings';
   if (v === 'people') renderPeople();
   if (v === 'work') {
     renderShifts();
@@ -7662,6 +7674,80 @@ function setView(v: string): void {
     void renderPowers();
   }
   if (v === 'chat') renderMsgs();
+  if (v === 'home') renderHome();
+}
+
+/* ── Home: the orbit (stage E, the same look as the PC) ── */
+
+const MOONS: Array<{ v: string; label: string; icon: string }> = [
+  {
+    v: 'chat',
+    label: 'Chat',
+    icon: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  },
+  {
+    v: 'today',
+    label: 'Today',
+    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  },
+  {
+    v: 'work',
+    label: 'Pay',
+    icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  },
+  {
+    v: 'people',
+    label: 'Lists',
+    icon: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
+  },
+  {
+    v: 'pc',
+    label: 'PC',
+    icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  },
+  {
+    v: 'set',
+    label: 'More',
+    icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  },
+];
+
+function renderHome(): void {
+  const orbit = $('orbit');
+  const R = 41; // percent of the box
+  orbit.innerHTML =
+    '<div class="track dash"></div><div class="track"></div>' +
+    `<div class="core">${esc(S.name)}</div>` +
+    MOONS.map((m, i) => {
+      const a = ((-90 + (i * 360) / MOONS.length) * Math.PI) / 180;
+      const x = 50 + Math.cos(a) * R;
+      const y = 50 + Math.sin(a) * R;
+      return `<button class="moon" data-go="${m.v}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"><span class="ic"><svg viewBox="0 0 24 24">${m.icon}</svg></span>${m.label}</button>`;
+    }).join('');
+  orbit.querySelectorAll<HTMLButtonElement>('.moon').forEach((b) => {
+    b.onclick = () => setView(b.dataset.go ?? 'chat');
+  });
+  // Moments: only what matters now.
+  const out: string[] = [];
+  const cur = currentShift(S.shifts);
+  const next = cur ?? nextShift(S.shifts, new Date(), 24 * 14)?.shift ?? null;
+  if (next)
+    out.push(
+      `<div class="m"><b>${cur ? 'At work' : 'Next shift'}</b><span>${esc(cur ? `until ${next.end.slice(11, 16)}` : next.start.slice(11, 16))}</span><small>${esc(cur ? '' : new Date(next.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }))}</small></div>`,
+    );
+  const pay = payInfo();
+  if (pay)
+    out.push(
+      `<div class="m"><b>Payday</b><span>£${pay.net.toFixed(2)}</span><small>${esc(pay.label)}</small></div>`,
+    );
+  const rem = S.reminders.filter((r) => r.at > Date.now()).sort((a, b) => a.at - b.at)[0];
+  if (rem)
+    out.push(
+      `<div class="m"><b>Reminder</b><span style="font-size:15px">${esc(rem.what)}</span><small>${esc(new Date(rem.at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div>`,
+    );
+  $('moments').innerHTML =
+    out.join('') ||
+    '<div class="m" style="grid-column:1/-1"><small>Nothing coming up.</small></div>';
 }
 
 function start(): void {
@@ -7930,7 +8016,23 @@ function wire(): void {
     void flushQueue();
   });
   document.querySelectorAll('nav.tabs button').forEach((b) => {
-    (b as HTMLButtonElement).onclick = () => setView(b.getAttribute('data-v') ?? 'chat');
+    (b as HTMLButtonElement).onclick = () => setView(b.getAttribute('data-v') ?? 'home');
+  });
+  document.querySelectorAll('#lifeStrip button').forEach((b) => {
+    (b as HTMLButtonElement).onclick = () => setView(b.getAttribute('data-life') ?? 'today');
+  });
+  // Swipe left/right between the Life pages.
+  let touchX: number | null = null;
+  $('main').addEventListener('touchstart', (e) => {
+    touchX = LIFE.includes(view) ? (e.touches[0]?.clientX ?? null) : null;
+  });
+  $('main').addEventListener('touchend', (e) => {
+    const x = e.changedTouches[0]?.clientX;
+    if (touchX === null || x === undefined || Math.abs(x - touchX) < 80) return;
+    const i = LIFE.indexOf(view) + (x < touchX ? 1 : -1);
+    const next = LIFE[i];
+    if (next) setView(next);
+    touchX = null;
   });
   $('keySave').onclick = async () => {
     const k = $<HTMLInputElement>('keyInput').value.trim();
@@ -8089,7 +8191,7 @@ function wire(): void {
   // A dot on Today when the shift card or the backup reminder wants attention.
   const dot = (): void => {
     const on = !$('shiftCard').hidden || !$('backupNudge').hidden;
-    document.querySelector('nav.tabs button[data-v="today"]')?.classList.toggle('ping', on);
+    document.querySelector('nav.tabs button[data-v="life"]')?.classList.toggle('ping', on);
   };
   const mo = new MutationObserver(dot);
   for (const id of ['shiftCard', 'backupNudge'])
