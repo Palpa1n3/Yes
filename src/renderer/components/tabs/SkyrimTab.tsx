@@ -198,21 +198,9 @@ export function SkyrimTab() {
         </ul>
       </section>
 
-      <Rdr2List
-        api={window.arc.skyrim}
-        blocked={s.running ? 'Close Skyrim to change mods.' : ''}
-        ensureWritable={async () => true}
-        onChanged={load}
-        intro="Paste a Skyrim mod list (names or Nexus links, headings and “or” choices are fine). Alton finds each one, skips what Vortex already has, and gets the rest into Vortex, which installs them (and asks you about any options)."
-        example={
-          'SkyUI https://www.nexusmods.com/skyrimspecialedition/mods/12604\nUnofficial Skyrim Special Edition Patch\n…'
-        }
-        freeHint="Free Nexus account: press “Mod manager download” on each page that opens; Vortex catches it and Alton moves to the next."
-      />
-
       {mods.length > 0 && (
         <section aria-label="Mods in Vortex" className="mx-auto w-full max-w-[1100px]">
-          <Label>Mods in Vortex ({mods.length})</Label>
+          <Label>Your mods ({mods.length}) and what they do</Label>
           <ul className="mt-2 columns-1 gap-8 md:columns-2">
             {mods
               .slice()
@@ -235,6 +223,18 @@ export function SkyrimTab() {
           </ul>
         </section>
       )}
+
+      <Rdr2List
+        api={window.arc.skyrim}
+        blocked={s.running ? 'Close Skyrim to change mods.' : ''}
+        ensureWritable={async () => true}
+        onChanged={load}
+        intro="Paste a Skyrim mod list (names or Nexus links, headings and “or” choices are fine). Alton finds each one, skips what Vortex already has, and gets the rest into Vortex, which installs them (and asks you about any options)."
+        example={
+          'SkyUI https://www.nexusmods.com/skyrimspecialedition/mods/12604\nUnofficial Skyrim Special Edition Patch\n…'
+        }
+        freeHint="Free Nexus account: press “Mod manager download” on each page that opens; Vortex catches it and Alton moves to the next."
+      />
     </div>
   );
 }

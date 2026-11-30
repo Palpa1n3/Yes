@@ -210,6 +210,17 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'game_mods',
+    description:
+      'The user’s installed game mods and what each one does (read-only): game "skyrim" (Skyrim Special Edition through Vortex: every mod with its version and Nexus summary, whether they are actually in the game, SKSE, Address Library, problems, last crash) or "rdr2" (Red Dead Redemption 2: script and Lenny’s Mod Loader mods, on/off, what each does where known, warnings). Use for "what mods have I got?", "what does X do?", "is my Skyrim set up right?". Explain in plain words; the user is new to modding. To install or change mods, point them to Games › Skyrim mods or Red Dead mods.',
+    input_schema: {
+      type: 'object',
+      properties: { game: { type: 'string', enum: ['skyrim', 'rdr2'] } },
+      required: ['game'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'life_info',
     description:
       'The user’s life admin, synced from their phone app (read-only): "payday" (next payday, the period it pays for, hours, gross and estimated take-home, as the phone worked it out; the user is paid every 4 weeks and the payday week isn’t included), "payslips" (latest first: pay date, period, hours, gross, tax, NI, pension, net), "pay" (rate, unpaid break, pay cycle), "people" (saved contacts by name), "watches" (price watches: item, price, lowest), "reminders" (upcoming), "sleep" (bedtime settings). Use for questions like "when’s my next payday?", "how much will I get?", "what did my last payslip say?".',

@@ -38,6 +38,7 @@ import {
   isVanillaPlugin,
   parseCrashLog,
   parseVortexFolder,
+  skyrimIssues,
   type CrashSummary,
   type SkyrimStatus,
   type StagedMod,
@@ -112,8 +113,35 @@ export class SkyrimMods {
   private get appData(): string {
     return this.deps.appData ?? process.env.APPDATA ?? '';
   }
+  /** Where Vortex keeps the mods. When it deploys it often moves them next to the game (it has
+   *  to be the same drive), and its deployment record in Data says where: read that first. */
+  private stagingPath = '';
   private get staging(): string {
-    return join(this.appData, 'Vortex', 'skyrimse', 'mods');
+    return this.stagingPath || join(this.appData, 'Vortex', 'skyrimse', 'mods');
+  }
+  private findStaging(gameDir: string): void {
+    try {
+      const rec = JSON.parse(
+        readFileSync(join(gameDir, 'Data', 'vortex.deployment.json'), 'utf8'),
+      ) as { stagingPath?: unknown };
+      const p = typeof rec.stagingPath === 'string' ? rec.stagingPath : '';
+      if (p && isDir(p)) {
+        this.stagingPath = p;
+        return;
+      }
+    } catch {
+      /* no deployment yet: Vortex's usual place */
+    }
+    this.stagingPath = '';
+  }
+  /** Locate the game (and so Vortex's mods) without the rest of status(). */
+  private async locate(): Promise<{ dir: string; store: SkyrimStatus['store'] } | null> {
+    for (const c of await this.deps.candidates())
+      if (c.dir && existsSync(join(c.dir, 'SkyrimSE.exe'))) {
+        this.findStaging(c.dir);
+        return c;
+      }
+    return null;
   }
   private running(exe: string): Promise<boolean> {
     return this.deps.running
@@ -129,12 +157,7 @@ export class SkyrimMods {
   /* ── What's there ── */
 
   async status(): Promise<SkyrimStatus> {
-    let at: { dir: string; store: SkyrimStatus['store'] } | null = null;
-    for (const c of await this.deps.candidates())
-      if (c.dir && existsSync(join(c.dir, 'SkyrimSE.exe'))) {
-        at = c;
-        break;
-      }
+    const at = await this.locate();
     const staged: StagedMod[] = list(this.staging)
       .filter((f) => isDir(join(this.staging, f)))
       .map((f) => ({
@@ -197,8 +220,12 @@ export class SkyrimMods {
         (!!sksePlugins && list(sksePlugins).some((f) => /\.dll$/i.test(f))),
       skse: {
         installed: existsSync(loader),
+        // Windows reports SKSE 2.3.1 as "0.2.3.1".
         version: existsSync(loader)
-          ? ((await (this.deps.fileVersion ?? fileVersion)(loader)) ?? '')
+          ? ((await (this.deps.fileVersion ?? fileVersion)(loader)) ?? '').replace(
+              /^0\.(?=\d+\.\d+\.\d+$)/,
+              '',
+            )
           : '',
       },
       addressLibrary: addressLibraryFor(staged),
@@ -426,6 +453,7 @@ export class SkyrimMods {
   private described: { at: number; map: Record<string, string> } | null = null;
   async describe(): Promise<Record<string, string>> {
     if (this.described && Date.now() - this.described.at < 86_400_000) return this.described.map;
+    await this.locate();
     const staged = list(this.staging)
       .filter((f) => isDir(join(this.staging, f)))
       .map(parseVortexFolder)
@@ -440,6 +468,36 @@ export class SkyrimMods {
     }
     this.described = { at: Date.now(), map };
     return map;
+  }
+
+  /** For Alton's chat ("what mods have I got and what do they do?"): read-only. */
+  async tool(): Promise<unknown> {
+    const s = await this.status();
+    if (!s.found)
+      return { error: 'Skyrim Special Edition isn’t installed (or Alton can’t find it).' };
+    const about = await this.describe().catch(() => ({}) as Record<string, string>);
+    const mods = s.vortex.staged.filter((m) => !m.collection);
+    return {
+      game: `Skyrim Special Edition ${s.version}`,
+      modsInVortex: mods.length,
+      inTheGame: s.deployed,
+      skse: s.skse.installed ? `installed (${s.skse.version})` : 'missing',
+      addressLibrary: s.addressLibrary || 'unknown',
+      problems: skyrimIssues(s)
+        .filter((i) => i.level !== 'ok')
+        .map((i) => i.text),
+      lastCrash: s.crashes[0] ?? null,
+      mods: mods
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .slice(0, 200)
+        .map((m) => ({
+          name: m.name,
+          ...(m.version ? { version: m.version } : {}),
+          ...(about[m.folder] ? { whatItDoes: about[m.folder] } : {}),
+          ...(m.skse ? { needsSkse: true } : {}),
+        })),
+    };
   }
 
   async checkUpdates(): Promise<BatchView> {

@@ -53,6 +53,13 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.42.1** Skyrim:
+  - The staging path is read from `Data/vortex.deployment.json`'s `stagingPath`; Vortex moves
+    it to the game's drive on hardlink deploy, and the owner's is `D:\Vortex Mods\skyrimse`.
+  - The SKSE version drops Windows' leading "0.".
+  - The "Your mods and what they do" section moves above the list box.
+  - New read-only chat tool `game_mods` (skyrim | rdr2), via `skyrimTool` / `rdr2Tool` set in
+    `ipc/skyrim.ts` and `ipc/rdr2.ts`.
 - **1.42.0** PIN number pad (`#pinPad`, `pinKey`, `S.pinLen` auto-unlock, learned on the first unlock for older PINs); orbit avatar (`#orbitAvatar` via `mountAvatar`, `stopOrbit`); mod descriptions (`nexusDescribe` batches aliased GraphQL `mod()` queries, 20 per request, one-by-one fallback; `skyrim.describe` keyed by Vortex folder, `rdr2.describe` by mod id via sure name matches; 1-day cache). Stage E part 2, goals two-way:
   - `shared/goal-ops.ts`: `cleanGoalOp` and `applyGoalOps`.
   - Phone: `S.goalOps` is queued and sent as `goalOps` in `/api/import` (like `listOps`). The

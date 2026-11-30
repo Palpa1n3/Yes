@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.1
 
 ---
 
@@ -70,7 +70,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Reminders (1.35.0)
 - [x] Goals editable on both PC and phone (1.42.0)
 - [x] Phone lock has a number pad (1.42.0)
-- [x] Each mod you have says what it does (Skyrim, Red Dead) (1.42.0)
+- [x] Each mod you have says what it does (Skyrim, Red Dead) (1.42.0); ask Alton in chat too (1.42.1)
 - [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
 - [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
 - [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)

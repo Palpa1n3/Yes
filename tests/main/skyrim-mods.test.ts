@@ -123,6 +123,18 @@ describe('Skyrim with Vortex', () => {
     expect(Object.keys(about)).toHaveLength(2); // the collection folder has no mod number
   });
 
+  it('finds the mods where Vortex moved them when it deployed (its record in Data says where)', async () => {
+    const moved = join(root, 'Vortex Mods', 'skyrimse');
+    mkdirSync(join(moved, 'SkyUI-12604-5-2SE-1600000000'), { recursive: true });
+    writeFileSync(
+      join(game, 'Data', 'vortex.deployment.json'),
+      JSON.stringify({ deploymentMethod: 'hardlink_activator', stagingPath: moved, files: [] }),
+    );
+    const s = await (await make()).status();
+    expect(s.vortex.staged.map((m) => m.name)).toEqual(['SkyUI']);
+    expect(s.deployed).toBe(true);
+  });
+
   it('Play with mods needs SKSE, and won’t start anything without it', async () => {
     const r = await (await make()).play();
     expect(r.ok).toBe(false);

@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.42.1: Skyrim shows your mods again, and Alton can talk about them
+
+- **Your mods are back on the Skyrim page.** When you deployed, Vortex moved its mod storage to
+  D:\Vortex Mods (it has to be on the same drive as the game), and Alton was still looking in the
+  old place. Alton now reads where Vortex keeps them from its own deployment record in the
+  game folder.
+- **"Your mods and what they do" is near the top:** all 61, each with a line from its Nexus page.
+- **Ask Alton in chat:** "what mods have I got in Skyrim?", "what does Engine Fixes do?", "is my
+  Skyrim set up right?" (Red Dead works too). Before, the chat said it couldn't see them.
+- **SKSE's version** now shows as 2.3.1, not 0.2.3.1.
+
+**What to test:** open Games › Skyrim mods and check your mods are listed with descriptions.
+Then ask Alton in chat "what does each of my Skyrim mods do?".
+
 ## 1.42.0: goals on your phone, a number pad lock, Alton in the orbit, and what your mods do
 
 Your goals can now be changed on the phone, not just seen.

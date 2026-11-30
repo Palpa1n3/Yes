@@ -3,7 +3,7 @@ import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
-import { RDR2_EXE, RDR2_STEAM_ID, type Rdr2Status } from '@shared/rdr2';
+import { RDR2_EXE, RDR2_STEAM_ID, rdr2Warnings, type Rdr2Status } from '@shared/rdr2';
 import type { MainContext } from '../context';
 import { epicGames, steamGames } from '../services/installed-games';
 import { Rdr2Mods, rdr2Running, rockstarDir } from '../services/rdr2-mods';
@@ -13,6 +13,9 @@ import { nexusModId, pickMatch } from '@shared/rdr2-install';
 import { nexusSearch } from '../services/nexus-graphql';
 import { handle } from './handle';
 import { steamPath } from './games';
+
+/** Alton's chat reads RDR2 mods through this (set when the screen's channels start). */
+export let rdr2Tool: (() => Promise<unknown>) | null = null;
 
 export function registerRdr2Ipc(ctx: MainContext): void {
   const mods = new Rdr2Mods({
@@ -110,7 +113,7 @@ export function registerRdr2Ipc(ctx: MainContext): void {
   handle(IPC.rdr2.listInstall, () => batch.installAll());
   handle(IPC.rdr2.checkUpdates, () => batch.checkUpdates());
   let described: { at: number; map: Record<string, string> } | null = null;
-  handle(IPC.rdr2.describe, async () => {
+  const describe = async (): Promise<Record<string, string>> => {
     if (described && Date.now() - described.at < 86_400_000) return described.map;
     const s = await mods.status();
     const map: Record<string, string> = {};
@@ -125,7 +128,33 @@ export function registerRdr2Ipc(ctx: MainContext): void {
     }
     described = { at: Date.now(), map };
     return map;
-  });
+  };
+  handle(IPC.rdr2.describe, describe);
+  // For Alton's chat: what's installed and what each mod does (read-only).
+  rdr2Tool = async () => {
+    const s = await mods.status();
+    if (!s.found)
+      return { error: 'Red Dead Redemption 2 isn’t installed (or Alton can’t find it).' };
+    const about = await describe().catch(() => ({}) as Record<string, string>);
+    return {
+      game: 'Red Dead Redemption 2',
+      scriptHook: s.scriptHook,
+      lennysModLoader: s.lml,
+      readyForOnline: s.onlineReady,
+      problems: rdr2Warnings(s),
+      mods: s.mods.map((m) => ({
+        name: m.name,
+        kind:
+          m.kind === 'asi'
+            ? 'script mod (.asi)'
+            : m.kind === 'lml'
+              ? 'Lenny’s Mod Loader mod'
+              : 'loader',
+        on: m.enabled,
+        ...(about[m.id] ? { whatItDoes: about[m.id] } : m.about ? { whatItDoes: m.about } : {}),
+      })),
+    };
+  };
   handle(IPC.rdr2.toggle, (id, on) => mods.toggle(String(id ?? ''), on === true));
   handle(IPC.rdr2.online, (ready) => (ready === true ? mods.readyForOnline() : mods.modsBackOn()));
   handle(IPC.rdr2.pickFolder, async () => {

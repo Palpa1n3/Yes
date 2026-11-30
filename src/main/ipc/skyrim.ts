@@ -10,6 +10,9 @@ import { SkyrimMods } from '../services/skyrim-mods';
 import { handle } from './handle';
 import { steamPath } from './games';
 
+/** Alton's chat reads Skyrim mods through this (set when the screen's channels start). */
+export let skyrimTool: (() => Promise<unknown>) | null = null;
+
 export function registerSkyrimIpc(ctx: MainContext): void {
   const sky = new SkyrimMods({
     async candidates() {
@@ -42,6 +45,7 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   handle(IPC.skyrim.listView, () => sky.view());
   handle(IPC.skyrim.checkUpdates, () => sky.checkUpdates());
   handle(IPC.skyrim.describe, () => sky.describe().catch(() => ({})));
+  skyrimTool = () => sky.tool();
   handle(IPC.skyrim.pickFolder, async () => {
     const win = ctx.getWindow();
     const opts = {
