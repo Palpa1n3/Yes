@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.41.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.0
 
 ---
 
@@ -68,7 +68,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Sleep (1.35.0)
 - [x] People, with renames that don’t leave duplicates (1.35.0)
 - [x] Reminders (1.35.0)
-- [ ] Goals editable on both PC and phone: moved to the phone redesign (E), as it needs the phone side
+- [x] Goals editable on both PC and phone (1.42.0)
+- [x] Phone lock has a number pad (1.42.0)
+- [x] Each mod you have says what it does (Skyrim, Red Dead) (1.42.0)
 - [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
 - [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
 - [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)
@@ -101,7 +103,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Phone uses the shared design: themes, space backgrounds and now the orbit (1.41.0)
 - [x] New bottom bar: Home, Chat, Life, PC, More; Home is the orbit (1.41.0)
 - [x] Bigger touch targets on the bar and Home; Life pages behind one tab with swipe (1.41.0)
-- [ ] Alton's work and Life screens on the phone too
+- [ ] Alton's work on the phone (Life is there already; goals editable 1.42.0)
 - [ ] Phone code split up so it's safer to change
 
 ## ⬜ F. Search everything

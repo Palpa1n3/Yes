@@ -39,6 +39,13 @@ export function SkyrimTab() {
   const [s, setS] = useState<SkyrimStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
+  const [about, setAbout] = useState<Record<string, string>>({});
+  useEffect(() => {
+    void window.arc.skyrim
+      .describe()
+      .then(setAbout)
+      .catch(() => undefined);
+  }, []);
   const load = useCallback(
     () =>
       void window.arc.skyrim
@@ -220,6 +227,9 @@ export function SkyrimTab() {
                     {m.version ? ` · v${m.version}` : ''}
                     {m.skse ? ' · needs SKSE' : ''}
                   </span>
+                  {about[m.folder] && (
+                    <span className="block text-[12px] text-ice/60">{about[m.folder]}</span>
+                  )}
                 </li>
               ))}
           </ul>

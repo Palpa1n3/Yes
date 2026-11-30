@@ -42,7 +42,7 @@ import {
   type SkyrimStatus,
   type StagedMod,
 } from '@shared/skyrim';
-import { nexusSearch } from './nexus-graphql';
+import { nexusDescribe, nexusSearch } from './nexus-graphql';
 import { fileVersion } from './rdr2-installer';
 import { SecretStore } from './secret-store';
 
@@ -90,7 +90,11 @@ export interface SkyrimDeps {
   localAppData?: string;
   documents?: string;
   running?(exe: string): Promise<boolean>;
+  /** A file's version (Windows asks PowerShell; tests answer straight away). */
+  fileVersion?(path: string): Promise<string | null>;
   search?(q: { name?: string; id?: number }): Promise<ModHit[]>;
+  /** Mod summaries by number (replaceable in tests). */
+  describe?(ids: number[]): Promise<Map<number, { name: string; summary: string }>>;
 }
 
 export class SkyrimMods {
@@ -181,7 +185,7 @@ export class SkyrimMods {
       found: true,
       dir: at.dir,
       store: at.store,
-      version: (await fileVersion(join(at.dir, 'SkyrimSE.exe'))) ?? '',
+      version: (await (this.deps.fileVersion ?? fileVersion)(join(at.dir, 'SkyrimSE.exe'))) ?? '',
       running: await this.running('SkyrimSE.exe'),
       vortex,
       dataPlugins,
@@ -193,7 +197,9 @@ export class SkyrimMods {
         (!!sksePlugins && list(sksePlugins).some((f) => /\.dll$/i.test(f))),
       skse: {
         installed: existsSync(loader),
-        version: existsSync(loader) ? ((await fileVersion(loader)) ?? '') : '',
+        version: existsSync(loader)
+          ? ((await (this.deps.fileVersion ?? fileVersion)(loader)) ?? '')
+          : '',
       },
       addressLibrary: addressLibraryFor(staged),
       crashes: this.crashes(),
@@ -415,6 +421,27 @@ export class SkyrimMods {
   }
 
   /** Updates: Vortex's mods against Nexus's newest versions. */
+  /** What each of the owner's mods does: Nexus's summary for every mod Vortex has (kept for a
+   *  day, so opening the page again is instant). Keys are Vortex folder names. */
+  private described: { at: number; map: Record<string, string> } | null = null;
+  async describe(): Promise<Record<string, string>> {
+    if (this.described && Date.now() - this.described.at < 86_400_000) return this.described.map;
+    const staged = list(this.staging)
+      .filter((f) => isDir(join(this.staging, f)))
+      .map(parseVortexFolder)
+      .filter((m) => m.modId);
+    const got = await (this.deps.describe ?? ((ids: number[]) => nexusDescribe(GAME, ids)))(
+      staged.map((m) => m.modId as number),
+    );
+    const map: Record<string, string> = {};
+    for (const m of staged) {
+      const d = got.get(m.modId as number);
+      if (d?.summary) map[m.folder] = d.summary;
+    }
+    this.described = { at: Date.now(), map };
+    return map;
+  }
+
   async checkUpdates(): Promise<BatchView> {
     this.mode = 'updates';
     const s = await this.status();

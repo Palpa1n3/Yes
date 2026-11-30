@@ -9,7 +9,8 @@ import { epicGames, steamGames } from '../services/installed-games';
 import { Rdr2Mods, rdr2Running, rockstarDir } from '../services/rdr2-mods';
 import { Rdr2Installer } from '../services/rdr2-installer';
 import { Rdr2Batch } from '../services/rdr2-batch';
-import { nexusModId } from '@shared/rdr2-install';
+import { nexusModId, pickMatch } from '@shared/rdr2-install';
+import { nexusSearch } from '../services/nexus-graphql';
 import { handle } from './handle';
 import { steamPath } from './games';
 
@@ -108,6 +109,23 @@ export function registerRdr2Ipc(ctx: MainContext): void {
   handle(IPC.rdr2.listView, () => batch.view());
   handle(IPC.rdr2.listInstall, () => batch.installAll());
   handle(IPC.rdr2.checkUpdates, () => batch.checkUpdates());
+  let described: { at: number; map: Record<string, string> } | null = null;
+  handle(IPC.rdr2.describe, async () => {
+    if (described && Date.now() - described.at < 86_400_000) return described.map;
+    const s = await mods.status();
+    const map: Record<string, string> = {};
+    const game = { domain: 'reddeadredemption2', id: 3024 };
+    for (const m of s.mods.filter((x) => x.kind !== 'core' && x.file.toLowerCase() !== 'stream')) {
+      try {
+        const p = pickMatch(m.name, await nexusSearch(game, { name: m.name }));
+        if (p.best && p.sure && p.best.summary) map[m.id] = p.best.summary;
+      } catch {
+        /* no description for this one */
+      }
+    }
+    described = { at: Date.now(), map };
+    return map;
+  });
   handle(IPC.rdr2.toggle, (id, on) => mods.toggle(String(id ?? ''), on === true));
   handle(IPC.rdr2.online, (ready) => (ready === true ? mods.readyForOnline() : mods.modsBackOn()));
   handle(IPC.rdr2.pickFolder, async () => {

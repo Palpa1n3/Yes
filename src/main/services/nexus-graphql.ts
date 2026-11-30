@@ -43,3 +43,50 @@ export async function nexusSearch(
       version: String(n.version ?? '').slice(0, 30),
     }));
 }
+
+/** What each mod does (Nexus's one-line summary), by mod number: many at once (one request per
+ *  20), falling back to one at a time when a batch has a mod Nexus no longer has. */
+export async function nexusDescribe(
+  game: { domain: string; id: number },
+  ids: number[],
+): Promise<Map<number, { name: string; summary: string }>> {
+  const out = new Map<number, { name: string; summary: string }>();
+  const unique = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
+  for (let i = 0; i < unique.length; i += 20) {
+    const chunk = unique.slice(i, i + 20);
+    const query = `query { ${chunk.map((id) => `m${id}: mod(gameId: ${game.id}, modId: ${id}) { modId name summary }`).join(' ')} }`;
+    let ok = false;
+    try {
+      const res = await fetch(GQL, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'Application-Name': 'Alton',
+          'Application-Version': app.getVersion(),
+        },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const j = (await res.json().catch(() => null)) as {
+        data?: Record<string, { modId?: number; name?: string; summary?: string } | null> | null;
+      } | null;
+      if (j?.data) {
+        ok = true;
+        for (const v of Object.values(j.data))
+          if (v?.modId)
+            out.set(v.modId, {
+              name: String(v.name ?? ''),
+              summary: String(v.summary ?? '').slice(0, 300),
+            });
+      }
+    } catch {
+      /* fall back below */
+    }
+    if (!ok)
+      for (const id of chunk) {
+        const hit = (await nexusSearch(game, { id }).catch(() => []))[0];
+        if (hit) out.set(id, { name: hit.name, summary: hit.summary });
+      }
+  }
+  return out;
+}

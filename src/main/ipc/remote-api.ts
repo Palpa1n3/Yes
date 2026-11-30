@@ -1,3 +1,4 @@
+import { cleanGoalOp } from '@shared/goal-ops';
 import { phoneMessages } from '../services/phone-messages';
 import { setPhoneStatus } from '../services/phone-status';
 import { sanitizeInput, type RemoteInput } from '@shared/remote-input';
@@ -350,6 +351,18 @@ export function makePhoneRoutes(
       for (const o of (Array.isArray(data.listOps) ? data.listOps : []).slice(0, 300))
         if (o && typeof o.text === 'string' && (o.op === 'done' || o.op === 'remove'))
           ops += d.notes.updateItems(str(o.list, 60) || null, str(o.text, 200), o.op).length;
+      // Goals added or moved on the phone (stage E).
+      let goals = 0;
+      for (const raw of (Array.isArray(data.goalOps) ? data.goalOps : []).slice(0, 100)) {
+        const o = cleanGoalOp(raw);
+        if (!o) continue;
+        if (o.op === 'add') {
+          if (d.notes.addGoal(o.title)) goals++;
+        } else {
+          const g = d.notes.findGoal(o.title);
+          if (g && d.notes.goalProgress(g.id, o.progress ?? g.progress)) goals++;
+        }
+      }
       let notes = 0;
       for (const n of (Array.isArray(data.notes) ? data.notes : []).slice(0, 50))
         if (typeof n === 'string' && n.trim() && d.notes.addNote(n)) notes++;
@@ -377,9 +390,9 @@ export function makePhoneRoutes(
       }
       ctx.audit.add(
         'action',
-        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${notes} notes, ${shifts} shifts, ${life} life records`,
+        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${goals} goal changes, ${notes} notes, ${shifts} shifts, ${life} life records`,
       );
-      return ok({ messages, memories, items, ops, notes, shifts, life });
+      return ok({ messages, memories, items, ops, goals, notes, shifts, life });
     }
     if (a === 'power' && method === 'POST') {
       // The tap (and confirm) on the phone is the approval.

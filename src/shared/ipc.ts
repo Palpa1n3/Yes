@@ -278,6 +278,7 @@ export const IPC = {
     listView: 'skyrim:list-view',
     checkUpdates: 'skyrim:check-updates',
     pickFolder: 'skyrim:pick-folder',
+    describe: 'skyrim:describe',
   },
   rdr2: {
     status: 'rdr2:status',
@@ -303,6 +304,7 @@ export const IPC = {
     listView: 'rdr2:list-view',
     listInstall: 'rdr2:list-install',
     checkUpdates: 'rdr2:check-updates',
+    describe: 'rdr2:describe',
   },
   life: {
     state: 'life:state',
@@ -431,6 +433,8 @@ export interface InvokeMap {
   [IPC.skyrim.listView]: { args: []; result: import('./rdr2').BatchView };
   [IPC.skyrim.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
   [IPC.skyrim.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.skyrim.describe]: { args: []; result: Record<string, string> };
+  [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.online]: { args: [ready: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1070,6 +1074,8 @@ export interface ArcAPI {
     listView(): Promise<import('./rdr2').BatchView>;
     checkUpdates(): Promise<import('./rdr2').BatchView>;
     pickFolder(): Promise<import('./rdr2').Rdr2Result>;
+    /** What each mod Vortex has does (Nexus summaries), by Vortex folder name. */
+    describe(): Promise<Record<string, string>>;
   };
   rdr2: {
     /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */
@@ -1114,6 +1120,8 @@ export interface ArcAPI {
     }>;
     /** What's installed vs the newest on Nexus/GitHub (then listStart / listInstall). */
     checkUpdates(): Promise<import('./rdr2').BatchView>;
+    /** What each mod in the game does (Nexus summaries), by the mod's id on the page. */
+    describe(): Promise<Record<string, string>>;
   };
   life: {
     /** Life data shared with the phone: people, payslips, price watches, reminders, pay and

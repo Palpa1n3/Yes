@@ -18,6 +18,7 @@ import {
   type SyncFromPc,
   type SyncToPc,
 } from '@shared/phone';
+import { applyGoalOps, type GoalOp } from '@shared/goal-ops';
 import { esc, md, plain } from './md';
 import { digestForAi, groupMessages, quickSummary, type PhoneMsg } from '@shared/messages';
 import { guardText, warningFor } from '@shared/injection';
@@ -230,6 +231,8 @@ interface State {
   lastExport: number;
   /** Ticked off / deleted on the phone, not yet sent to the PC. */
   listOps: Array<{ list: string; text: string; op: 'done' | 'remove' }>;
+  /** Goal changes waiting to go to the PC. */
+  goalOps: GoalOp[];
   goals: Array<{ title: string; progress: number }>;
   notes: string[];
   newNotes: string[];
@@ -387,6 +390,8 @@ interface State {
   shiftsSent: string;
   /** App lock: salted SHA-256 of the PIN ('' = no lock). */
   pinHash: string;
+  /** How many digits the PIN has (0 = not known yet), so the pad unlocks by itself. */
+  pinLen: number;
   pinSalt: string;
   /** Shifts already put in the calendar (start/end keys), so they aren't added twice. */
   addedShifts: string[];
@@ -454,6 +459,7 @@ const DEFAULTS: State = {
   lastPcSync: 0,
   lastExport: 0,
   listOps: [],
+  goalOps: [],
   goals: [],
   notes: [],
   newNotes: [],
@@ -547,6 +553,7 @@ const DEFAULTS: State = {
   pcVersion: '',
   shiftsSent: '',
   pinHash: '',
+  pinLen: 0,
   pinSalt: '',
   addedShifts: [],
   shifts: [],
@@ -741,7 +748,8 @@ function applyFromPc(d: SyncFromPc): void {
           at: Date.now(),
         }
       : S.sharedBudget,
-    goals: d.goals ?? S.goals,
+    // The PC's goals, with this phone's not-yet-sent changes on top.
+    goals: applyGoalOps(d.goals ?? S.goals, S.goalOps ?? []),
     shifts: d.shifts?.length ? mergeShifts(S.shifts, cleanShifts(d.shifts)) : S.shifts,
     notes: [...S.newNotes, ...(d.notes ?? S.notes)],
     prompts: d.prompts && !S.promptsMine ? sanitizePrompts(d.prompts) : S.prompts,
@@ -1810,6 +1818,7 @@ async function syncWithPc(manual = false): Promise<void> {
       i: S.newListItems.length,
       o: S.listOps.length,
       t: S.newNotes.length,
+      g: (S.goalOps ?? []).length,
     };
     const chats = chatsToSend(S.chats, S.lastExport);
     const shifts = upcomingShifts(S.shifts);
@@ -1829,6 +1838,7 @@ async function syncWithPc(manual = false): Promise<void> {
       n.i ||
       n.o ||
       n.t ||
+      n.g ||
       sendShifts ||
       sendPhone ||
       sendUsage ||
@@ -1840,6 +1850,7 @@ async function syncWithPc(manual = false): Promise<void> {
         memories: S.newMemories.slice(0, n.m),
         listItems: S.newListItems.slice(0, n.i),
         listOps: S.listOps.slice(0, n.o),
+        ...(n.g ? { goalOps: S.goalOps.slice(0, n.g) } : {}),
         notes: S.newNotes.slice(0, n.t),
         ...(sendShifts ? { shifts } : {}),
         phone,
@@ -1857,6 +1868,7 @@ async function syncWithPc(manual = false): Promise<void> {
       S.newMemories = S.newMemories.slice(n.m);
       S.newListItems = S.newListItems.slice(n.i);
       S.listOps = S.listOps.slice(n.o);
+      S.goalOps = (S.goalOps ?? []).slice(n.g);
       S.newNotes = S.newNotes.slice(n.t);
       S.lastExport = since;
       if (sendShifts) S.shiftsSent = sk;
@@ -4716,16 +4728,48 @@ function lockNow(): void {
   if (!S.pinHash) return;
   $('lock').hidden = false;
   $<HTMLInputElement>('pinInput').value = '';
-  setTimeout(() => $('pinInput').focus(), 50);
+  renderPinDots();
+}
+/** The dots above the number pad: one per digit typed (the PIN's length when it's known). */
+function renderPinDots(): void {
+  const typed = $<HTMLInputElement>('pinInput').value.length;
+  const total = Math.max(S.pinLen || 4, typed);
+  $('pinDots').innerHTML = Array.from(
+    { length: total },
+    (_, i) => `<i class="${i < typed ? 'on' : ''}"></i>`,
+  ).join('');
+}
+/** A key on the lock's number pad (or the keyboard). */
+function pinKey(k: string): void {
+  const inp = $<HTMLInputElement>('pinInput');
+  $('pinMsg').textContent = '';
+  if (k === 'del') inp.value = inp.value.slice(0, -1);
+  else if (k === 'go') return void tryUnlock();
+  else if (/^\d$/.test(k) && inp.value.length < 8) inp.value += k;
+  renderPinDots();
+  // Unlock as soon as the whole PIN is in (when its length is known).
+  if (S.pinLen && inp.value.length === S.pinLen) void tryUnlock();
 }
 async function tryUnlock(): Promise<void> {
   const v = $<HTMLInputElement>('pinInput').value.trim();
+  if (!v) return;
   if ((await pinHashOf(v, S.pinSalt)) === S.pinHash) {
     $('lock').hidden = true;
     $('pinMsg').textContent = '';
+    $<HTMLInputElement>('pinInput').value = '';
+    // PINs set before the number pad: learn the length now, so next time it unlocks by itself.
+    if (!S.pinLen) {
+      S.pinLen = v.length;
+      save();
+    }
   } else {
     $('pinMsg').textContent = 'Wrong PIN.';
     $<HTMLInputElement>('pinInput').value = '';
+    const dots = $('pinDots');
+    dots.classList.remove('shake');
+    void dots.offsetWidth;
+    dots.classList.add('shake');
+    renderPinDots();
   }
 }
 async function setPin(): Promise<void> {
@@ -4733,6 +4777,7 @@ async function setPin(): Promise<void> {
     if (!confirm('Remove the PIN lock?')) return;
     S.pinHash = '';
     S.pinSalt = '';
+    S.pinLen = 0;
     save();
     renderSettings();
     return toast('PIN lock removed.');
@@ -4742,6 +4787,7 @@ async function setPin(): Promise<void> {
   if (prompt('Type it again')?.trim() !== a) return toast('Those didn’t match.');
   S.pinSalt = crypto.getRandomValues(new Uint32Array(2)).join('-');
   S.pinHash = await pinHashOf(a, S.pinSalt);
+  S.pinLen = a.length;
   save();
   renderSettings();
   toast('PIN lock on: asked when you open Alton or come back after 5 minutes.');
@@ -6751,22 +6797,58 @@ function renderPeople(): void {
     );
   const goals = $('goals');
   goals.textContent = '';
+  // Goals: edit them here too (stage E); changes go to the PC with the next sync.
+  const goalChange = (op: GoalOp): void => {
+    S.goalOps = [...(S.goalOps ?? []), op];
+    S.goals = applyGoalOps(S.goals, [op]);
+    save();
+    renderPeople();
+    void syncWithPc();
+  };
   S.goals.forEach((g) => {
     const row = el('div', 'li');
+    row.style.flexWrap = 'wrap';
     const t = el('span', undefined, g.title);
-    t.style.flex = '1';
+    t.style.flex = '1 1 100%';
     const bar = el('div', 'bar');
-    bar.style.width = '90px';
+    bar.style.flex = '1';
     const fill = el('i');
     fill.style.width = `${g.progress}%`;
     bar.appendChild(fill);
-    row.append(t, bar, el('span', 'muted', `${g.progress}%`));
+    const step = (d: number, label: string, aria: string): HTMLButtonElement => {
+      const b = el('button', 'btn sm', label) as HTMLButtonElement;
+      b.setAttribute('aria-label', aria);
+      b.onclick = () =>
+        goalChange({
+          title: g.title,
+          op: 'progress',
+          progress: Math.max(0, Math.min(100, g.progress + d)),
+        });
+      return b;
+    };
+    row.append(
+      t,
+      bar,
+      el('span', 'muted', `${g.progress}%`),
+      step(-10, '−', `${g.title}: 10% less`),
+      step(10, '+', `${g.title}: 10% more`),
+      step(100, '✓', `${g.title}: done`),
+    );
     goals.appendChild(row);
   });
   if (!S.goals.length)
-    goals.appendChild(
-      el('p', 'muted', 'Goals from the PC show here after a sync. Ask “my goal is to…” on the PC.'),
-    );
+    goals.appendChild(el('p', 'muted', 'No goals yet. Add one below, or say “my goal is to…”.'));
+  const addGoal = el('div', 'row');
+  const goalInput = el('input', 'input') as HTMLInputElement;
+  goalInput.placeholder = 'New goal';
+  goalInput.setAttribute('aria-label', 'New goal');
+  const addGoalBtn = el('button', 'btn', 'Add') as HTMLButtonElement;
+  addGoalBtn.onclick = () => {
+    const title = goalInput.value.trim();
+    if (title) goalChange({ title, op: 'add' });
+  };
+  addGoal.append(goalInput, addGoalBtn);
+  goals.appendChild(addGoal);
   const notes = $('notesList');
   notes.textContent = '';
   S.notes.slice(0, 30).forEach((n) => {
@@ -7712,18 +7794,26 @@ const MOONS: Array<{ v: string; label: string; icon: string }> = [
   },
 ];
 
+let stopOrbit: () => void = () => undefined;
 function renderHome(): void {
   const orbit = $('orbit');
   const R = 41; // percent of the box
   orbit.innerHTML =
     '<div class="track dash"></div><div class="track"></div>' +
-    `<div class="core">${esc(S.name)}</div>` +
+    // Alton himself in the middle (the same animated avatar as the header), or a glowing core
+    // if the avatar is switched off.
+    (S.avatar === 'none'
+      ? `<div class="core">${esc(S.name)}</div>`
+      : '<canvas class="orbit-avatar" id="orbitAvatar" aria-hidden="true"></canvas>') +
     MOONS.map((m, i) => {
       const a = ((-90 + (i * 360) / MOONS.length) * Math.PI) / 180;
       const x = 50 + Math.cos(a) * R;
       const y = 50 + Math.sin(a) * R;
       return `<button class="moon" data-go="${m.v}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"><span class="ic"><svg viewBox="0 0 24 24">${m.icon}</svg></span>${m.label}</button>`;
     }).join('');
+  stopOrbit();
+  const av = document.getElementById('orbitAvatar') as HTMLCanvasElement | null;
+  if (av) requestAnimationFrame(() => (stopOrbit = mountAvatar(av)));
   orbit.querySelectorAll<HTMLButtonElement>('.moon').forEach((b) => {
     b.onclick = () => setView(b.dataset.go ?? 'chat');
   });
@@ -7866,9 +7956,15 @@ function wire(): void {
       if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000) void checkUpdate();
     }
   });
-  $('pinGo').onclick = () => void tryUnlock();
-  $('pinInput').addEventListener('keydown', (e) => {
-    if ((e as KeyboardEvent).key === 'Enter') void tryUnlock();
+  document.querySelectorAll<HTMLButtonElement>('#pinPad button').forEach((b) => {
+    b.onclick = () => pinKey(b.dataset.k ?? '');
+  });
+  // A real keyboard works too, while the lock is showing.
+  document.addEventListener('keydown', (e) => {
+    if ($('lock').hidden) return;
+    if (/^\d$/.test(e.key)) pinKey(e.key);
+    else if (e.key === 'Backspace') pinKey('del');
+    else if (e.key === 'Enter') pinKey('go');
   });
   $('pinForgot').onclick = () => {
     if (
@@ -7879,6 +7975,7 @@ function wire(): void {
       return;
     S.pinHash = '';
     S.pinSalt = '';
+    S.pinLen = 0;
     save();
     apiKey = '';
     ls.del('alton-key');

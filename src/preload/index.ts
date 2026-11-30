@@ -257,6 +257,7 @@ const api: ArcAPI = {
     listView: () => invoke(IPC.skyrim.listView),
     checkUpdates: () => invoke(IPC.skyrim.checkUpdates),
     pickFolder: () => invoke(IPC.skyrim.pickFolder),
+    describe: () => invoke(IPC.skyrim.describe),
   },
   rdr2: {
     status: () => invoke(IPC.rdr2.status),
@@ -282,6 +283,7 @@ const api: ArcAPI = {
     listView: () => invoke(IPC.rdr2.listView),
     listInstall: () => invoke(IPC.rdr2.listInstall),
     checkUpdates: () => invoke(IPC.rdr2.checkUpdates),
+    describe: () => invoke(IPC.rdr2.describe),
   },
   life: {
     state: () => invoke(IPC.life.state),

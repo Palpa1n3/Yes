@@ -143,6 +143,8 @@ export interface SyncToPc {
   listItems: Array<{ list: string; text: string }>;
   /** Items ticked off or deleted on the phone. */
   listOps?: Array<{ list: string; text: string; op: 'done' | 'remove' }>;
+  /** Goals added or moved on the phone (stage E). */
+  goalOps?: import('./goal-ops').GoalOp[];
   /** Quick notes written on the phone. */
   notes?: string[];
   /** Work shifts read from rotas on the phone. */

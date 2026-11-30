@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.41.0, 30 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.42.0, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.42.0** PIN number pad (`#pinPad`, `pinKey`, `S.pinLen` auto-unlock, learned on the first unlock for older PINs); orbit avatar (`#orbitAvatar` via `mountAvatar`, `stopOrbit`); mod descriptions (`nexusDescribe` batches aliased GraphQL `mod()` queries, 20 per request, one-by-one fallback; `skyrim.describe` keyed by Vortex folder, `rdr2.describe` by mod id via sure name matches; 1-day cache). Stage E part 2, goals two-way:
+  - `shared/goal-ops.ts`: `cleanGoalOp` and `applyGoalOps`.
+  - Phone: `S.goalOps` is queued and sent as `goalOps` in `/api/import` (like `listOps`). The
+    PC's goals are merged with pending ops, and Lists › Goals has −, +, ✓ and Add.
+  - PC (`remote-api.ts`): `addGoal` / `goalProgress`, returning `goals` in the import result.
+  - Tests: `goal-ops`, `phoneApi`.
 - **1.41.0** Phase 7 stage E part 1 (phone):
   - `#homeView` is the orbit: `renderHome` builds the moons and moments (next shift, payday,
     reminder) and is the default view.

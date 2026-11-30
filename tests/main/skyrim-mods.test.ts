@@ -35,6 +35,9 @@ async function make() {
     localAppData: join(root, 'local'),
     documents: join(root, 'docs'),
     running: async () => false,
+    fileVersion: async () => '1.7.104.0',
+    describe: async (ids) =>
+      new Map(ids.map((id) => [id, { name: `mod ${id}`, summary: `What mod ${id} does` }])),
     search: async (q) =>
       q.id === 30379
         ? [hit(30379, 'Skyrim Script Extender (SKSE64)', '2.3.1')]
@@ -108,6 +111,16 @@ describe('Skyrim with Vortex', () => {
     expect(st('Engine Fixes')).toMatchObject({ state: 'update', have: '7.0.21', latest: '7.0.22' });
     expect(st('SKSE')?.state).toBe('found');
     expect(st('SkyUI')).toMatchObject({ state: 'found', match: { modId: 12604 } });
+  });
+
+  it('says what each of the owner’s mods does (by Vortex folder)', async () => {
+    const about = await (await make()).describe();
+    expect(
+      about[
+        'Engine Fixes 7.0.21 beta for Skyrim AE 1.7.99 17230 7.0.21 2026-08-24T16-52Z vlGiB9OkV'
+      ],
+    ).toBe('What mod 17230 does');
+    expect(Object.keys(about)).toHaveLength(2); // the collection folder has no mod number
   });
 
   it('Play with mods needs SKSE, and won’t start anything without it', async () => {

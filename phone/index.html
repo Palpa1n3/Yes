@@ -2142,6 +2142,74 @@
       nav.tabs button {
         min-height: 58px;
       }
+
+      /* Alton in the middle of the orbit. */
+      .orbit .orbit-avatar {
+        position: absolute;
+        left: 25%;
+        top: 25%;
+        width: 50%;
+        height: 50%;
+      }
+      /* The lock screen's number pad (no system keyboard). */
+      .pin-dots {
+        display: flex;
+        gap: 14px;
+        min-height: 18px;
+        margin: 16px 0 2px;
+      }
+      .pin-dots i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent);
+      }
+      .pin-dots i.on {
+        background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+      }
+      .pin-dots.shake {
+        animation: pin-shake 0.35s;
+      }
+      @keyframes pin-shake {
+        20%,
+        60% {
+          transform: translateX(-8px);
+        }
+        40%,
+        80% {
+          transform: translateX(8px);
+        }
+      }
+      .pinpad {
+        display: grid;
+        grid-template-columns: repeat(3, 76px);
+        gap: 14px 22px;
+        margin-top: 6px;
+      }
+      .pinpad button {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--ice);
+        font-size: 28px;
+        font-weight: 300;
+      }
+      .pinpad button:active {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        border-color: var(--accent);
+      }
+      .pinpad button[data-k='del'],
+      .pinpad button[data-k='go'] {
+        border-color: transparent;
+        background: none;
+        font-size: 24px;
+      }
+      .pinpad button[data-k='go'] {
+        color: var(--accent);
+      }
     </style>
   </head>
   <body>
@@ -2229,17 +2297,16 @@
     <div id="lock" hidden class="lock">
       <img src="./icon-192.png" width="64" height="64" alt="" style="border-radius: 16px" />
       <h2 style="margin: 10px 0 4px; font-weight: 500">Alton is locked</h2>
-      <input
-        id="pinInput"
-        class="input"
-        type="password"
-        inputmode="numeric"
-        autocomplete="off"
-        placeholder="PIN"
-        style="max-width: 200px; text-align: center; font-size: 20px; letter-spacing: 0.3em"
-      />
-      <button class="btn acc" id="pinGo" style="margin-top: 10px; min-width: 200px">Unlock</button>
+      <input id="pinInput" type="hidden" />
+      <div class="pin-dots" id="pinDots" aria-live="polite" aria-label="PIN digits entered"></div>
       <p class="muted" id="pinMsg"></p>
+      <div class="pinpad" id="pinPad" role="group" aria-label="Number pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button>
+        <button data-k="go" id="pinGo" aria-label="Unlock">✓</button>
+      </div>
       <button class="btn" id="pinForgot" style="margin-top: 18px; font-size: 13px">
         Forgot PIN
       </button>

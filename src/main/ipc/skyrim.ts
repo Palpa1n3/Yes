@@ -41,6 +41,7 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   handle(IPC.skyrim.listCancel, () => sky.cancel());
   handle(IPC.skyrim.listView, () => sky.view());
   handle(IPC.skyrim.checkUpdates, () => sky.checkUpdates());
+  handle(IPC.skyrim.describe, () => sky.describe().catch(() => ({})));
   handle(IPC.skyrim.pickFolder, async () => {
     const win = ctx.getWindow();
     const opts = {

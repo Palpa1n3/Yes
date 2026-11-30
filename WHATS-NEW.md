@@ -3,6 +3,30 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.42.0: goals on your phone, a number pad lock, Alton in the orbit, and what your mods do
+
+Your goals can now be changed on the phone, not just seen.
+
+- **On the phone:** under Life › Lists › Goals, use − and + to move a goal by 10%, ✓ when it's
+  done, or type a new one and press Add.
+- **On the PC:** the changes reach your goals at the next sync (straight away when the PC is
+  connected). Until then the phone shows your changes, so nothing jumps back.
+- Each goal's name now sits on its own line, with its bar and buttons underneath.
+
+- **Phone lock number pad:** the lock now has a big on-screen number pad, with dots showing how
+  many digits you've typed, and no phone keyboard. It unlocks as soon as the whole PIN is in. A
+  wrong PIN shakes and clears. Still PIN only, no fingerprint or face.
+- **Alton in the middle of the orbit** on the phone's Home: the same animated avatar as the
+  header, instead of a plain glowing ball.
+- **What each mod does:** on Games › Skyrim mods, every mod Vortex has now shows a line from its
+  Nexus page saying what it does (for example "Address Library: database to make SKSE plugins
+  version independent"). The Red Dead page does the same for mods it can match on Nexus.
+
+**What to test:** lock the phone app (More › Lock) and unlock with the pad, check Alton is in the
+middle of Home, then open the Skyrim page and read your mods' descriptions. On the phone, add a
+goal and press + on another. Then open Notes on the PC and
+check both changed.
+
 ## 1.41.0: the orbit comes to your phone (expansion, stage E part 1)
 
 The phone app gets the same look as the PC.

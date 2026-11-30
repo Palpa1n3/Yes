@@ -45,12 +45,15 @@ function ModList({
   busy,
   onToggle,
   empty,
+  about = {},
 }: {
   title: string;
   mods: Rdr2Mod[];
   busy: boolean;
   onToggle(m: Rdr2Mod): void;
   empty: string;
+  /** What each mod does (from Nexus), by mod id. */
+  about?: Record<string, string>;
 }) {
   return (
     <div>
@@ -76,6 +79,7 @@ function ModList({
                     .filter(Boolean)
                     .join(' · ')}
               </div>
+              {about[m.id] && <div className="text-[12px] text-ice/65">{about[m.id]}</div>}
             </div>
             <button
               type="button"
@@ -101,6 +105,13 @@ export function Rdr2Tab() {
   const [s, setS] = useState<Rdr2Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
+  const [about, setAbout] = useState<Record<string, string>>({});
+  useEffect(() => {
+    void window.arc.rdr2
+      .describe()
+      .then(setAbout)
+      .catch(() => undefined);
+  }, []);
   const load = useCallback(
     () =>
       void window.arc.rdr2
@@ -289,6 +300,7 @@ export function Rdr2Tab() {
           mods={asi}
           busy={locked}
           onToggle={toggle}
+          about={about}
           empty="No script mods. They’re .asi files that go next to RDR2.exe."
         />
         <ModList
@@ -296,6 +308,7 @@ export function Rdr2Tab() {
           mods={lml}
           busy={locked}
           onToggle={toggle}
+          about={about}
           empty="No LML mods. Each one is a folder inside the game’s lml folder."
         />
       </div>
@@ -305,6 +318,7 @@ export function Rdr2Tab() {
           mods={core}
           busy={locked}
           onToggle={toggle}
+          about={about}
           empty="No mod loaders installed."
         />
         <p className={`mt-3 text-[12px] text-ice/50 ${HALO}`}>

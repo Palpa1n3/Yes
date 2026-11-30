@@ -61,7 +61,7 @@ function setup() {
   });
   const call = (m: string, p: string, body: Record<string, unknown> = {}, q = '') =>
     api.route(m, p, body, new URLSearchParams(q));
-  return { api, call, chats, command, execute, ctx };
+  return { api, call, chats, command, execute, ctx, notes };
 }
 
 describe('phone-only app sync', () => {
@@ -127,6 +127,7 @@ describe('phone-only app sync', () => {
       memories: 1,
       items: 1,
       ops: 0,
+      goals: 0,
       notes: 0,
       shifts: 0,
       life: 0,
@@ -196,6 +197,33 @@ describe('shifts reach the phone', () => {
       json: { payload: { shifts?: Array<{ title: string; start: string }> } };
     };
     expect(s.json.payload.shifts?.map((x) => x.start)).toEqual([`${day}T07:00`]);
+  });
+
+  it('takes goals added and moved on the phone (stage E), ignoring junk', async () => {
+    const { call, notes } = setup();
+    notes.addGoal('Save £500');
+    const r = (await call('POST', '/api/import', {
+      data: {
+        v: 1,
+        chats: [],
+        memories: [],
+        listItems: [],
+        goalOps: [
+          { title: 'save £500', op: 'progress', progress: 60 },
+          { title: 'Learn to swim', op: 'add' },
+          { title: '', op: 'add' },
+          { title: 'Nope', op: 'delete' },
+        ],
+      },
+    })) as { json: { goals: number } };
+    expect(r.json.goals).toBe(2);
+    const s = (await call('GET', '/api/sync', {}, 'pc=http://192.168.1.5:47615')) as {
+      json: { payload: { goals?: Array<{ title: string; progress: number }> } };
+    };
+    expect(s.json.payload.goals).toEqual([
+      { title: 'Save £500', progress: 60 },
+      { title: 'Learn to swim', progress: 0 },
+    ]);
   });
 });
 

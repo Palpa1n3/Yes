@@ -106,6 +106,7 @@ export function installArcMock(): ArcAPI {
         mode: 'list' as const,
       })),
       pickFolder: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      describe: vi.fn(async () => ({})),
     },
     rdr2: {
       status: vi.fn(async () => ({
@@ -181,6 +182,7 @@ export function installArcMock(): ArcAPI {
         premium: null,
         mode: 'list' as const,
       })),
+      describe: vi.fn(async () => ({})),
     },
     life: {
       state: vi.fn(async () => ({
