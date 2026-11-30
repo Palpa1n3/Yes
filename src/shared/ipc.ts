@@ -266,6 +266,19 @@ export const IPC = {
     onChange: 'routines:changed',
     onProgress: 'routines:progress',
   },
+  skyrim: {
+    status: 'skyrim:status',
+    play: 'skyrim:play',
+    openVortex: 'skyrim:open-vortex',
+    getSkse: 'skyrim:get-skse',
+    listFind: 'skyrim:list-find',
+    listChoose: 'skyrim:list-choose',
+    listStart: 'skyrim:list-start',
+    listCancel: 'skyrim:list-cancel',
+    listView: 'skyrim:list-view',
+    checkUpdates: 'skyrim:check-updates',
+    pickFolder: 'skyrim:pick-folder',
+  },
   rdr2: {
     status: 'rdr2:status',
     toggle: 'rdr2:toggle',
@@ -404,6 +417,20 @@ export interface InvokeMap {
   [IPC.timers.list]: { args: []; result: TimerInfo[] };
   [IPC.lights.status]: { args: []; result: LightsStatus };
   [IPC.hardware.status]: { args: []; result: HardwareStatus };
+  [IPC.skyrim.status]: { args: []; result: import('./skyrim').SkyrimStatus };
+  [IPC.skyrim.play]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.skyrim.openVortex]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.skyrim.getSkse]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.skyrim.listFind]: { args: [text: string]; result: import('./rdr2').BatchView };
+  [IPC.skyrim.listChoose]: {
+    args: [key: string, pick: { modId?: number } | 'install' | 'skip'];
+    result: import('./rdr2').BatchView;
+  };
+  [IPC.skyrim.listStart]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.skyrim.listCancel]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.skyrim.listView]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.skyrim.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.skyrim.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.online]: { args: [ready: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1023,6 +1050,26 @@ export interface ArcAPI {
     startup(): Promise<Routine[]>;
     onChange(cb: (list: Routine[]) => void): Unsubscribe;
     onProgress(cb: (p: RoutineProgress) => void): Unsubscribe;
+  };
+  skyrim: {
+    /** Skyrim Special Edition: the game, Vortex's mods, SKSE, what's wrong and why. */
+    status(): Promise<import('./skyrim').SkyrimStatus>;
+    /** Start Skyrim through SKSE (mods load). */
+    play(): Promise<import('./rdr2').Rdr2Result>;
+    openVortex(): Promise<import('./rdr2').Rdr2Result>;
+    /** Get SKSE from Nexus into Vortex. */
+    getSkse(): Promise<import('./rdr2').Rdr2Result>;
+    /** A mod list: find each on Nexus, skip what Vortex has, then get them into Vortex. */
+    listFind(text: string): Promise<import('./rdr2').BatchView>;
+    listChoose(
+      key: string,
+      pick: { modId?: number } | 'install' | 'skip',
+    ): Promise<import('./rdr2').BatchView>;
+    listStart(): Promise<import('./rdr2').BatchView>;
+    listCancel(): Promise<import('./rdr2').BatchView>;
+    listView(): Promise<import('./rdr2').BatchView>;
+    checkUpdates(): Promise<import('./rdr2').BatchView>;
+    pickFolder(): Promise<import('./rdr2').Rdr2Result>;
   };
   rdr2: {
     /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */

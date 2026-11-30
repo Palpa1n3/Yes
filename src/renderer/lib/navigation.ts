@@ -20,7 +20,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'PC',
     items: ['system', 'tasks', 'apps', 'network', 'storage', 'hardware', 'lights'],
   },
-  { id: 'games', label: 'Games', items: ['mods', 'rdr2', 'minecraft'] },
+  { id: 'games', label: 'Games', items: ['mods', 'rdr2', 'skyrim', 'minecraft'] },
 ];
 
 /** Clearer names in the sidebar than the old tab labels. */
@@ -32,6 +32,7 @@ export const NAV_LABEL: Partial<Record<TabId, string>> = {
   mods: 'Cyberpunk mods',
   minecraft: 'Minecraft mods',
   rdr2: 'Red Dead mods',
+  skyrim: 'Skyrim mods',
   system: 'System & performance',
   tasks: 'Tasks & processes',
 };
@@ -50,6 +51,8 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   mods: 'mods cyberpunk vortex nexus load order crashes',
   minecraft: 'minecraft mods lunar fabric modrinth',
   rdr2: 'red dead redemption 2 rdr2 mods script hook lml lenny asi online',
+  skyrim:
+    'skyrim special edition anniversary mods skse vortex load order plugins crash address library',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',
   agents: 'alton work background tasks projects research agent mode approvals queue results',

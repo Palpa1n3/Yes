@@ -133,16 +133,39 @@ function Row({
   );
 }
 
+/** The list channels a game provides (RDR2: Alton installs; Skyrim: Vortex installs, so there's
+ *  no listInstall and "installed" means Vortex has it). */
+export interface ListApi {
+  listFind(text: string): Promise<BatchView>;
+  listChoose(
+    key: string,
+    pick: { modId?: number; repo?: string } | 'install' | 'skip',
+  ): Promise<BatchView>;
+  listStart(): Promise<BatchView>;
+  listCancel(): Promise<BatchView>;
+  listView(): Promise<BatchView>;
+  checkUpdates(): Promise<BatchView>;
+  listInstall?(): Promise<{ result: Rdr2Result; view: BatchView }>;
+}
+
 export function Rdr2List({
   blocked,
   ensureWritable,
   onChanged,
+  api = window.arc.rdr2,
+  intro,
+  freeHint,
+  example,
 }: {
   /** Why changes can't happen right now ('' when they can). */
   blocked: string;
   /** Before changing files: ask for the one-time folder permission if it's needed. */
   ensureWritable(): Promise<boolean>;
   onChanged(): void;
+  api?: ListApi;
+  intro?: string;
+  freeHint?: string;
+  example?: string;
 }) {
   const [text, setText] = useState('');
   const [view, setView] = useState<BatchView | null>(null);
@@ -152,9 +175,9 @@ export function Rdr2List({
   // While Alton is getting mods, keep the list fresh.
   useEffect(() => {
     if (!view?.running) return;
-    const t = setInterval(() => void window.arc.rdr2.listView().then(setView), 1200);
+    const t = setInterval(() => void api.listView().then(setView), 1200);
     return () => clearInterval(t);
-  }, [view?.running]);
+  }, [view?.running, api]);
 
   const go = useCallback(async (p: Promise<BatchView>) => {
     setBusy(true);
@@ -175,13 +198,14 @@ export function Rdr2List({
     <div className="mx-auto w-full max-w-[1100px]">
       <Label>Set up a list</Label>
       <p className={`mt-1 text-[13px] text-ice/60 ${HALO}`}>
-        Paste your mod list: names, Nexus or GitHub links, headings and “or” choices are all fine.
-        Alton finds each one, skips what you already have, and asks before installing.
+        {intro ??
+          'Paste your mod list: names, Nexus or GitHub links, headings and “or” choices are all fine. Alton finds each one, skips what you already have, and asks before installing.'}
       </p>
       <textarea
         aria-label="Mod list"
         className="mt-3 h-28 w-full rounded-[10px] border border-line/70 bg-void/50 p-3 font-mono text-[12px] text-ice outline-none focus:border-accent"
         placeholder={
+          example ??
           'Rampage Trainer https://www.nexusmods.com/reddeadredemption2/mods/233\nBetter Horses\n…'
         }
         value={text}
@@ -192,7 +216,7 @@ export function Rdr2List({
           type="button"
           className={pill}
           disabled={busy || running || !text.trim()}
-          onClick={() => void go(window.arc.rdr2.listFind(text))}
+          onClick={() => void go(api.listFind(text))}
         >
           <ListChecks size={12} /> Find them
         </button>
@@ -200,7 +224,7 @@ export function Rdr2List({
           type="button"
           className={pill}
           disabled={busy || running}
-          onClick={() => void go(window.arc.rdr2.checkUpdates())}
+          onClick={() => void go(api.checkUpdates())}
         >
           <RefreshCw size={12} /> Check for updates
         </button>
@@ -228,7 +252,7 @@ export function Rdr2List({
                 key={it.key}
                 it={it}
                 busy={busy || running}
-                onChoose={(pick) => void go(window.arc.rdr2.listChoose(it.key, pick))}
+                onChoose={(pick) => void go(api.listChoose(it.key, pick))}
               />
             ))}
           </ul>
@@ -242,14 +266,11 @@ export function Rdr2List({
               <>
                 <span className={`text-[13px] text-ice/70 ${HALO}`}>
                   {view?.premium === false
-                    ? 'Free Nexus account: press “Manual download” on each page that opens; Alton picks it up from Downloads.'
+                    ? (freeHint ??
+                      'Free Nexus account: press “Manual download” on each page that opens; Alton picks it up from Downloads.')
                     : 'Getting them…'}
                 </span>
-                <button
-                  type="button"
-                  className={pill}
-                  onClick={() => void go(window.arc.rdr2.listCancel())}
-                >
+                <button type="button" className={pill} onClick={() => void go(api.listCancel())}>
                   Stop
                 </button>
               </>
@@ -260,7 +281,7 @@ export function Rdr2List({
                     type="button"
                     className={pill}
                     disabled={busy || !!blocked}
-                    onClick={() => void go(window.arc.rdr2.listStart())}
+                    onClick={() => void go(api.listStart())}
                   >
                     {view?.mode === 'updates'
                       ? `Get ${todo} update${todo === 1 ? '' : 's'}`
@@ -286,7 +307,8 @@ export function Rdr2List({
                         if (!yes) return;
                         setBusy(true);
                         try {
-                          const r = await window.arc.rdr2.listInstall();
+                          const r = await api.listInstall?.();
+                          if (!r) return;
                           setView(r.view);
                           setMsg(r.result);
                           onChanged();

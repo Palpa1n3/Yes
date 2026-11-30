@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.39.1, 30 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.40.0, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,18 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.40.0** Skyrim SE mods (owner's request), with Vortex doing the installing:
+  - `shared/skyrim.ts`: `parseVortexFolder` (3 name styles), `activeFromPluginsTxt`,
+    `addressLibraryFor`, `parseCrashLog`, `skyrimIssues`.
+  - `services/skyrim-mods.ts`:
+    - Reads status from the Vortex staging folder `%APPDATA%/Vortex/skyrimse/mods`, Data,
+      plugins.txt, the skse64 loader and the crash logs in Documents.
+    - `play` runs skse64_loader on the owner's press. `getSkse` fetches Nexus 30379: Premium
+      downloads it and runs `Vortex --install-archive`; free accounts get the page opened.
+    - The list, choose, start and updates functions are like RDR2's; it waits for the Vortex
+      staging folder to show the mod.
+  - `services/nexus-graphql.ts` holds the shared GraphQL search (Skyrim gameId 1704).
+  - UI: `tabs/SkyrimTab.tsx`, reusing `Rdr2List` (now game-generic via `api`).
 - **1.39.1** RDR2: `gameReady(needWrite)`, so only install and remove need a writable folder.
   The UI's `blocked` reason and `ensureWritable` (confirm plus `allowWrites`) replace the silent
   `locked` greying. Tests: `tests/rdr2-list-ui.test.tsx`.

@@ -490,6 +490,7 @@ sources, with CurseForge/mod.io switched on once the owner has their API keys).
 - ✅ B. Unified design system (tokens, PC component kit, light variants, accessibility). **1.30.0**, report in EXPANSION-PLAN.md §11.
 - ✅ C. PC shell: sidebar, Home dashboard, regrouped settings, Ctrl+K search. **1.31.0**, report in EXPANSION-PLAN.md §11.
 - ✅ D1. "Alton's work" on the PC (background tasks, projects, approvals, Agent Mode, results). **1.32.0**, report in EXPANSION-PLAN.md §11. Progress checklist: EXPANSION-CHECKLIST.md (update it after every stage).
+- ✅ Extra (owner, 30 Nov 2026): Skyrim SE mods with Vortex (status and problems, SKSE, crash logs, Play with mods, list and updates), **1.40.0**.
 - ✅ Extra (owner, 29 Nov 2026): Red Dead Redemption 2 mods page (Script Hook, ASI, LML, Ready for Online), **1.36.0**. RDR2 Nexus downloads join stage H.
 - ✅ D2. Life on the PC (D2b Life screen ✅ **1.35.0**; goals two-way moved to E) (shifts, payday, payslips, money, sleep, people, reminders, goals) and sync v2.
   Split (owner's design request, 29 Nov 2026): **D2a** sync v2 and the Life data on the PC

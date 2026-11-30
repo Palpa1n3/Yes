@@ -3,6 +3,34 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.40.0: Skyrim mods, for someone new to modding
+
+**Games › Skyrim mods.** Alton works with Vortex, which does the hard parts of Skyrim modding
+(installers with options, load order), and tells you in plain words what's going on.
+
+- **What's set up:** your game version, how many mods Vortex has, whether they're actually in
+  the game, SKSE (the Script Extender most mods need), and whether Address Library matches your
+  game version.
+- **What's wrong, with a button to fix it.** On your PC right now:
+  - Vortex has 61 mods stored from your collection, but none are in the game yet. Open Vortex,
+    let it finish, then press Deploy.
+  - SKSE is missing, and 47 of your mods need it. **Get SKSE** fetches it from Nexus for Vortex
+    to install.
+  - Your Address Library (1.7.104) matches your game, which is good.
+- **Crashes:** if Skyrim crashes and you have a crash logger, Alton reads the newest log and says
+  which mods it points at.
+- **Play with mods:** starts Skyrim through SKSE. Starting it from Steam skips SKSE, and your
+  SKSE mods won't load.
+- **Set up a list / Check for updates:** paste a Skyrim mod list or links. Alton skips what
+  Vortex already has and gets the rest into Vortex: with Premium it downloads by itself; on a
+  free account it opens each mod's page, you press "Mod manager download", and Alton moves on
+  once Vortex has it. Updates compare Vortex's mods with Nexus.
+- **Safe:** downloads only from Nexus. Alton never touches Vortex's files or the game's Data
+  folder; Vortex installs and deploys.
+
+**What to test:** open Games › Skyrim mods. Press Open Vortex and Deploy, then Get SKSE, then
+Check again.
+
 ## 1.39.1: RDR2 buttons no longer greyed out
 
 The Get and Install buttons were greyed out because Alton didn't yet have permission to change

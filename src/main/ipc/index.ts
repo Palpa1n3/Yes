@@ -25,6 +25,7 @@ import { registerHardwareIpc } from './hardware';
 import { registerWorkIpc } from './work';
 import { registerLifeIpc } from './life';
 import { registerRdr2Ipc } from './rdr2';
+import { registerSkyrimIpc } from './skyrim';
 import { registerWeatherIpc } from './weather';
 import { registerCalendarIpc } from './calendar';
 import { registerChatsIpc } from './chats';
@@ -291,6 +292,7 @@ export function registerIpc(ctx: MainContext): void {
   registerWorkIpc(ctx);
   registerLifeIpc(ctx);
   registerRdr2Ipc(ctx);
+  registerSkyrimIpc(ctx);
   registerVoiceIpc(ctx);
   registerSettingsIpc(ctx);
   registerAppIpc(ctx);

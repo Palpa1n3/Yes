@@ -17,6 +17,7 @@ export const TAB_IDS = [
   'agents',
   'life',
   'rdr2',
+  'skyrim',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 

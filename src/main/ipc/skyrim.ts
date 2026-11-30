@@ -1,0 +1,58 @@
+/** Skyrim mods screen channels (see services/skyrim-mods.ts). */
+import { dialog, shell } from 'electron';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { IPC } from '@shared/ipc';
+import { SKYRIM_SE_STEAM_ID, type SkyrimStatus } from '@shared/skyrim';
+import type { MainContext } from '../context';
+import { steamGames } from '../services/installed-games';
+import { SkyrimMods } from '../services/skyrim-mods';
+import { handle } from './handle';
+import { steamPath } from './games';
+
+export function registerSkyrimIpc(ctx: MainContext): void {
+  const sky = new SkyrimMods({
+    async candidates() {
+      const out: Array<{ dir: string; store: SkyrimStatus['store'] }> = [];
+      const chosen = ctx.settings.get().skyrimDir;
+      if (chosen) out.push({ dir: chosen, store: 'chosen' });
+      const sp = await steamPath();
+      const steam = sp ? steamGames(sp).find((g) => g.id === SKYRIM_SE_STEAM_ID) : undefined;
+      if (steam) out.push({ dir: steam.dir, store: 'steam' });
+      return out;
+    },
+    log: (line) => ctx.audit.add('action', line),
+    openExternal: (url) => {
+      if (/^https:\/\/www\.nexusmods\.com\//.test(url)) void shell.openExternal(url);
+    },
+  });
+  const failed = (e: unknown) => ({
+    ok: false,
+    message: e instanceof Error ? e.message : 'Something went wrong.',
+  });
+
+  handle(IPC.skyrim.status, () => sky.status());
+  handle(IPC.skyrim.play, () => sky.play());
+  handle(IPC.skyrim.openVortex, () => sky.openVortex());
+  handle(IPC.skyrim.getSkse, () => sky.getSkse().catch(failed));
+  handle(IPC.skyrim.listFind, (text) => sky.find(String(text ?? '').slice(0, 50_000)));
+  handle(IPC.skyrim.listChoose, (key, pick) => sky.choose(String(key ?? ''), pick));
+  handle(IPC.skyrim.listStart, () => sky.start());
+  handle(IPC.skyrim.listCancel, () => sky.cancel());
+  handle(IPC.skyrim.listView, () => sky.view());
+  handle(IPC.skyrim.checkUpdates, () => sky.checkUpdates());
+  handle(IPC.skyrim.pickFolder, async () => {
+    const win = ctx.getWindow();
+    const opts = {
+      title: 'Choose your Skyrim Special Edition folder (the one with SkyrimSE.exe)',
+      properties: ['openDirectory' as const],
+    };
+    const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+    const dir = r.canceled ? '' : (r.filePaths[0] ?? '');
+    if (!dir) return { ok: false, message: 'No folder chosen.' };
+    if (!existsSync(join(dir, 'SkyrimSE.exe')))
+      return { ok: false, message: 'That folder doesn’t have SkyrimSE.exe in it.' };
+    ctx.updateSettings({ skyrimDir: dir });
+    return { ok: true, message: 'Got it.' };
+  });
+}

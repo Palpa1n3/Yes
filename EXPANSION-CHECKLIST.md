@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.39.1
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.40.0
 
 ---
 
@@ -87,6 +87,14 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Updates: checks your mods against Nexus/GitHub and updates them (1.39.0)
 - [x] Fixed: RDR2 folders only administrators can change (one-time “Let Alton manage mods here”) (1.39.0)
 - [x] Script Hook RDR2 from its own site (you allowed dev-c.com): shows your version and the newest, one-press update (1.38.0)
+
+## ✅ Extra: Skyrim mods (your request)
+
+- [x] Finds Skyrim SE, reads Vortex’s mods, checks they’re actually in the game (1.40.0)
+- [x] Plain-words problems with a fix button: not deployed, SKSE missing, Address Library mismatch (1.40.0)
+- [x] Crash logs: says which mods the last crash points at (1.40.0)
+- [x] Play with mods (through SKSE) (1.40.0)
+- [x] Mod list and updates, with Vortex doing the installing (1.40.0)
 
 ## ⬜ E. Phone redesign
 
