@@ -4726,6 +4726,7 @@ async function pinHashOf(pin: string, salt: string): Promise<string> {
 let hiddenAt = 0;
 function lockNow(): void {
   if (!S.pinHash) return;
+  $('lock').classList.remove('unlocking');
   $('lock').hidden = false;
   $<HTMLInputElement>('pinInput').value = '';
   renderPinDots();
@@ -4739,22 +4740,46 @@ function renderPinDots(): void {
     (_, i) => `<i class="${i < typed ? 'on' : ''}"></i>`,
   ).join('');
 }
-/** A key on the lock's number pad (or the keyboard). */
+/** A tiny buzz (Android); nothing where phones can't. */
+const buzz = (p: number | number[]): void => {
+  try {
+    navigator.vibrate?.(p);
+  } catch {
+    /* no vibration */
+  }
+};
+/** A key on the lock's number pad (or the keyboard). No tick to press: it unlocks by itself
+ *  as soon as the PIN is right. */
 function pinKey(k: string): void {
   const inp = $<HTMLInputElement>('pinInput');
   $('pinMsg').textContent = '';
   if (k === 'del') inp.value = inp.value.slice(0, -1);
-  else if (k === 'go') return void tryUnlock();
+  else if (k === 'go') return void tryUnlock(false);
   else if (/^\d$/.test(k) && inp.value.length < 8) inp.value += k;
+  else return;
   renderPinDots();
-  // Unlock as soon as the whole PIN is in (when its length is known).
-  if (S.pinLen && inp.value.length === S.pinLen) void tryUnlock();
+  const n = inp.value.length;
+  if (k === 'del' || n < 4) return;
+  if (S.pinLen) {
+    // Known length: check once it's all in.
+    if (n === S.pinLen) void tryUnlock(false);
+  } else {
+    // A PIN from before the pad (length unknown): check quietly from the 4th digit; only say
+    // "wrong" once the longest possible PIN is in.
+    void tryUnlock(n < 8);
+  }
 }
-async function tryUnlock(): Promise<void> {
+async function tryUnlock(quiet: boolean): Promise<void> {
   const v = $<HTMLInputElement>('pinInput').value.trim();
   if (!v) return;
   if ((await pinHashOf(v, S.pinSalt)) === S.pinHash) {
-    $('lock').hidden = true;
+    buzz(15);
+    const lock = $('lock');
+    lock.classList.add('unlocking');
+    setTimeout(() => {
+      lock.hidden = true;
+      lock.classList.remove('unlocking');
+    }, 280);
     $('pinMsg').textContent = '';
     $<HTMLInputElement>('pinInput').value = '';
     // PINs set before the number pad: learn the length now, so next time it unlocks by itself.
@@ -4762,7 +4787,8 @@ async function tryUnlock(): Promise<void> {
       S.pinLen = v.length;
       save();
     }
-  } else {
+  } else if (!quiet) {
+    buzz([30, 50, 30]);
     $('pinMsg').textContent = 'Wrong PIN.';
     $<HTMLInputElement>('pinInput').value = '';
     const dots = $('pinDots');
@@ -7956,8 +7982,18 @@ function wire(): void {
       if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000) void checkUpdate();
     }
   });
+  // The pad reacts the moment a finger touches a key (no waiting for the tap to finish).
   document.querySelectorAll<HTMLButtonElement>('#pinPad button').forEach((b) => {
-    b.onclick = () => pinKey(b.dataset.k ?? '');
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      b.classList.add('pressed');
+      buzz(8);
+      pinKey(b.dataset.k ?? '');
+    });
+    const up = (): void => b.classList.remove('pressed');
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointerleave', up);
+    b.addEventListener('pointercancel', up);
   });
   // A real keyboard works too, while the lock is showing.
   document.addEventListener('keydown', (e) => {

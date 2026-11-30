@@ -53,6 +53,11 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.42.2** Phone PIN:
+  - The ✓ key is gone. `pinKey` auto-checks: with a known `pinLen` it checks at that length;
+    otherwise it checks quietly from 4 digits and only shows "wrong" at 8.
+  - Keys respond on `pointerdown` (`.pressed` and `buzz` via `navigator.vibrate`); dots use
+    `pin-pop`; the lock fades out with `.lock.unlocking`.
 - **1.42.1** Skyrim:
   - The staging path is read from `Data/vortex.deployment.json`'s `stagingPath`; Vortex moves
     it to the game's drive on hardlink deploy, and the owner's is `D:\Vortex Mods\skyrimse`.

@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.42.2: a smoother PIN screen on the phone
+
+- **No tick to press:** it unlocks the moment your PIN is right. This also works for a PIN you
+  set before the number pad.
+- **Smoother:**
+  - Keys react as soon as your finger touches them, with a small buzz.
+  - Each dot pops as it fills.
+  - The lock fades away when it opens.
+  - A wrong PIN gives a double buzz with the shake.
+
+**What to test:** lock the phone app and type your PIN without pressing anything else.
+
 ## 1.42.1: Skyrim shows your mods again, and Alton can talk about them
 
 - **Your mods are back on the Skyrim page.** When you deployed, Vortex moved its mod storage to

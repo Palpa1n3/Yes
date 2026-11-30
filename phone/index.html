@@ -2164,9 +2164,53 @@
         border-radius: 50%;
         border: 1.5px solid var(--accent);
       }
+      .pin-dots i {
+        transition:
+          background 0.12s,
+          box-shadow 0.12s;
+      }
       .pin-dots i.on {
         background: var(--accent);
         box-shadow: 0 0 10px var(--accent);
+        animation: pin-pop 0.18s ease-out;
+      }
+      @keyframes pin-pop {
+        50% {
+          transform: scale(1.35);
+        }
+      }
+      .lock {
+        transition:
+          opacity 0.28s ease,
+          transform 0.28s ease;
+      }
+      .lock.unlocking {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+      .pinpad button {
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        transition:
+          transform 0.08s,
+          background 0.12s,
+          border-color 0.12s;
+      }
+      .pinpad button.pressed {
+        transform: scale(0.93);
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        border-color: var(--accent);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pin-dots i.on,
+        .pin-dots.shake {
+          animation: none;
+        }
+        .lock {
+          transition: none;
+        }
       }
       .pin-dots.shake {
         animation: pin-shake 0.35s;
@@ -2201,14 +2245,10 @@
         background: color-mix(in srgb, var(--accent) 25%, transparent);
         border-color: var(--accent);
       }
-      .pinpad button[data-k='del'],
-      .pinpad button[data-k='go'] {
+      .pinpad button[data-k='del'] {
         border-color: transparent;
         background: none;
         font-size: 24px;
-      }
-      .pinpad button[data-k='go'] {
-        color: var(--accent);
       }
     </style>
   </head>
@@ -2304,8 +2344,8 @@
         <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
         <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
         <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-        <button data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button>
-        <button data-k="go" id="pinGo" aria-label="Unlock">✓</button>
+        <span aria-hidden="true"></span><button data-k="0">0</button>
+        <button data-k="del" aria-label="Delete">⌫</button>
       </div>
       <button class="btn" id="pinForgot" style="margin-top: 18px; font-size: 13px">
         Forgot PIN
