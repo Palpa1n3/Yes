@@ -3,7 +3,13 @@
 import { Download, FileArchive, Inbox } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
-import type { Rdr2Installed, Rdr2Prepared, Rdr2Preview, Rdr2Result } from '@shared/rdr2';
+import type {
+  Rdr2Installed,
+  Rdr2Prepared,
+  Rdr2Preview,
+  Rdr2Result,
+  ScriptHookInfo,
+} from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const pill =
@@ -124,6 +130,13 @@ export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged():
     [],
   );
   useEffect(loadMine, [loadMine]);
+  const [hook, setHook] = useState<ScriptHookInfo | null>(null);
+  useEffect(() => {
+    void window.arc.rdr2
+      .scriptHookInfo()
+      .then(setHook)
+      .catch(() => undefined);
+  }, [mine]);
   useEffect(() => {
     if (!busy) return;
     const t = setInterval(() => void window.arc.rdr2.progress().then(setProgress), 700);
@@ -163,6 +176,28 @@ export function Rdr2Setup({ locked, onChanged }: { locked: boolean; onChanged():
         Paste a Nexus link, or use something you’ve downloaded. Alton unpacks it, shows you where
         everything goes, and only installs when you say.
       </p>
+      {hook && (
+        <div className={`mt-3 flex flex-wrap items-center gap-3 text-[13px] text-ice/80 ${HALO}`}>
+          <span>
+            Script Hook RDR2: {hook.installed ? `you have v${hook.installed}` : 'not installed'}
+            {hook.latest
+              ? hook.newer
+                ? ` · v${hook.latest} is out${hook.released ? ` (${hook.released})` : ''}`
+                : ' · that’s the newest there is'
+              : ' · couldn’t check its site'}
+          </span>
+          {hook.newer && (
+            <button
+              type="button"
+              className={pill}
+              disabled={locked || busy}
+              onClick={() => void get(window.arc.rdr2.getScriptHook())}
+            >
+              <Download size={12} /> {hook.installed ? 'Update Script Hook' : 'Get Script Hook'}
+            </button>
+          )}
+        </div>
+      )}
       <form
         className="mt-3 flex flex-wrap items-center gap-2"
         onSubmit={(e) => {

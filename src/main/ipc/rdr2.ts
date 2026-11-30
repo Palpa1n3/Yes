@@ -88,6 +88,12 @@ export function registerRdr2Ipc(ctx: MainContext): void {
   handle(IPC.rdr2.installed, () => installer.installed());
   handle(IPC.rdr2.remove, (name) => installer.remove(String(name ?? '')));
   handle(IPC.rdr2.progress, () => installer.progress);
+  handle(IPC.rdr2.scriptHookInfo, () =>
+    installer
+      .scriptHookInfo()
+      .catch(() => ({ installed: null, latest: null, released: '', newer: false })),
+  );
+  handle(IPC.rdr2.getScriptHook, () => installer.getScriptHook().catch(failed));
   handle(IPC.rdr2.toggle, (id, on) => mods.toggle(String(id ?? ''), on === true));
   handle(IPC.rdr2.online, (ready) => (ready === true ? mods.readyForOnline() : mods.modsBackOn()));
   handle(IPC.rdr2.pickFolder, async () => {

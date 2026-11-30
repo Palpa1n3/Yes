@@ -35,7 +35,16 @@ import {
   type Rdr2Result,
   type Rdr2Status,
 } from '@shared/rdr2';
-import { planInstall, setupHints, type InstallPlan } from '@shared/rdr2-install';
+import {
+  SCRIPTHOOK_HOST,
+  SCRIPTHOOK_PAGE,
+  compareVersions,
+  parseScriptHookPage,
+  planInstall,
+  setupHints,
+  trimScriptHookPlan,
+  type InstallPlan,
+} from '@shared/rdr2-install';
 import { SecretStore } from './secret-store';
 
 const GAME = 'reddeadredemption2';
@@ -58,6 +67,35 @@ export interface InstallerDeps {
   home?: string;
   tar?: string;
 }
+
+/** dev-c.com turns away requests that don't look like a browser. */
+const BROWSER = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 Alton',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-GB,en;q=0.9',
+};
+
+/** A DLL's file version (from Windows), or null. */
+export const fileVersion = (path: string): Promise<string | null> =>
+  existsSync(path)
+    ? new Promise((ok) =>
+        execFile(
+          'powershell.exe',
+          [
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            '[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:ALTON_FILE).FileVersion',
+          ],
+          { windowsHide: true, timeout: 15_000, env: { ...process.env, ALTON_FILE: path } },
+          (_e, out) => {
+            const v = /\d+(?:[.,]\s*\d+){1,3}/.exec(String(out ?? ''))?.[0];
+            ok(v ? v.replace(/,\s*/g, '.') : null);
+          },
+        ),
+      )
+    : Promise.resolve(null);
 
 const inside = (root: string, p: string): boolean => {
   const r = resolve(root) + sep;
@@ -161,10 +199,89 @@ export class Rdr2Installer {
     return this.prepare(join(dir, newest.f));
   }
 
+  /* ── Script Hook RDR2 (from dev-c.com, allowed by the owner for this one download) ── */
+
+  /** The installed Script Hook's version and the newest on its site. */
+  async scriptHookInfo(): Promise<{
+    installed: string | null;
+    latest: string | null;
+    released: string;
+    newer: boolean;
+  }> {
+    const s = await this.deps.status();
+    const installed = s.found ? await fileVersion(join(s.dir, 'ScriptHookRDR2.dll')) : null;
+    const page = await this.scriptHookPage().catch(() => null);
+    return {
+      installed,
+      latest: page?.version ?? null,
+      released: page?.released ?? '',
+      newer: !!page && (!installed || compareVersions(installed, page.version) < 0),
+    };
+  }
+
+  /** Download the newest Script Hook RDR2 and plan it (the owner still presses Install). */
+  async getScriptHook(): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+    const ready = await this.gameReady();
+    if (ready) return { result: ready };
+    const page = await this.scriptHookPage();
+    if (!page)
+      return {
+        result: {
+          ok: false,
+          message:
+            'Script Hook’s download page has changed, so I stopped. Get it by hand from dev-c.com.',
+        },
+      };
+    const url = `https://${SCRIPTHOOK_HOST}${page.file}`;
+    const dest = join(this.home, 'rdr2-downloads', `ScriptHookRDR2_${page.version}.zip`);
+    mkdirSync(dirname(dest), { recursive: true });
+    const res = await fetch(url, {
+      headers: { ...BROWSER, Referer: SCRIPTHOOK_PAGE },
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (new URL(res.url).host !== SCRIPTHOOK_HOST || !res.ok)
+      return { result: { ok: false, message: `Couldn’t download Script Hook (${res.status}).` } };
+    const buf = Buffer.from(await res.arrayBuffer());
+    // A real zip, and small (Script Hook is under 1 MB).
+    if (buf.length > 10 * 1024 ** 2 || buf.length < 1000 || buf.readUInt32LE(0) !== 0x04034b50)
+      return {
+        result: {
+          ok: false,
+          message: 'What dev-c.com sent isn’t the Script Hook zip, so I stopped.',
+        },
+      };
+    writeFileSync(dest, buf);
+    this.deps.log(`RDR2: downloaded Script Hook RDR2 ${page.version} from dev-c.com`);
+    const r = await this.prepare(dest, { scriptHook: page });
+    if (r.preview && !r.preview.files.some((f) => /^scripthookrdr2\.dll$/i.test(f))) {
+      this.cancel(r.preview.id);
+      return {
+        result: { ok: false, message: 'That zip had no ScriptHookRDR2.dll in it, so I stopped.' },
+      };
+    }
+    return r;
+  }
+
+  private async scriptHookPage(): Promise<{
+    file: string;
+    version: string;
+    released: string;
+  } | null> {
+    const res = await fetch(SCRIPTHOOK_PAGE, {
+      headers: BROWSER,
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok || new URL(res.url).host !== SCRIPTHOOK_HOST) return null;
+    return parseScriptHookPage((await res.text()).slice(0, 200_000));
+  }
+
   /* ── Planning ── */
 
   /** Unpack into staging and plan it. Nothing in the game folder changes yet. */
-  async prepare(archive: string): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+  async prepare(
+    archive: string,
+    opts: { scriptHook?: { version: string; released: string } } = {},
+  ): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
     const ready = await this.gameReady();
     if (ready) return { result: ready };
     if (!ARCHIVE.test(archive) || !existsSync(archive))
@@ -185,8 +302,10 @@ export class Rdr2Installer {
         },
       };
     }
-    const plan = planInstall(files, name);
     const s = await this.deps.status();
+    const plan = opts.scriptHook
+      ? trimScriptHookPlan(planInstall(files, name), s.asiLoader)
+      : planInstall(files, name);
     const missing: string[] = [];
     if (plan.needs.scriptHook && !s.scriptHook)
       missing.push(
@@ -215,7 +334,9 @@ export class Rdr2Installer {
       skipped: plan.skipped,
       hints,
       missing,
-      source: await this.identify(archive),
+      source: opts.scriptHook
+        ? `From Script Hook RDR2’s own site (dev-c.com): version ${opts.scriptHook.version}${opts.scriptHook.released ? `, released ${opts.scriptHook.released}` : ''}.`
+        : await this.identify(archive),
       ...(plan.problem ? { problem: plan.problem } : {}),
     };
     this.staged.set(id, { preview, staging, plan });

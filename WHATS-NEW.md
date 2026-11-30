@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.38.0: Script Hook RDR2, straight from its own site
+
+You allowed Alton to get Script Hook RDR2 from dev-c.com (its author's site; it isn't on
+Nexus). That's the only exception: every other mod still comes from Nexus.
+
+- **Which version you have:** "Set up a mod" shows your Script Hook version and the newest one
+  out. Right now you have v1.0.1491.17 (09 Feb 2023), which is the newest.
+- **One press to update:** when a newer one comes out, press **Update Script Hook**. Alton
+  downloads that exact zip from dev-c.com, checks it's a real Script Hook zip, and shows the
+  usual preview. Only ScriptHookRDR2.dll goes in, plus dinput8.dll if you have no ASI loader;
+  the sample trainer is left out. Your old Script Hook is kept, and nothing happens until you
+  press Install.
+
+**What to test:** open Games › Red Dead mods and check the Script Hook line under "Set up a mod".
+
 ## 1.37.0: Alton sets up RDR2 mods for you
 
 **Games › Red Dead mods › Set up a mod** gets a mod, unpacks it and puts every file in the right

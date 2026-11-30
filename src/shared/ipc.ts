@@ -280,6 +280,8 @@ export const IPC = {
     installed: 'rdr2:installed',
     remove: 'rdr2:remove',
     progress: 'rdr2:progress',
+    scriptHookInfo: 'rdr2:scripthook-info',
+    getScriptHook: 'rdr2:get-scripthook',
   },
   life: {
     state: 'life:state',
@@ -407,6 +409,8 @@ export interface InvokeMap {
   [IPC.rdr2.installed]: { args: []; result: import('./rdr2').Rdr2Installed[] };
   [IPC.rdr2.remove]: { args: [name: string]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.progress]: { args: []; result: { name: string; pct: number } | null };
+  [IPC.rdr2.scriptHookInfo]: { args: []; result: import('./rdr2').ScriptHookInfo };
+  [IPC.rdr2.getScriptHook]: { args: []; result: import('./rdr2').Rdr2Prepared };
   [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
   [IPC.life.save]: {
     args: [
@@ -1019,6 +1023,10 @@ export interface ArcAPI {
     installed(): Promise<import('./rdr2').Rdr2Installed[]>;
     remove(name: string): Promise<import('./rdr2').Rdr2Result>;
     progress(): Promise<{ name: string; pct: number } | null>;
+    /** Installed Script Hook RDR2 version and the newest on dev-c.com. */
+    scriptHookInfo(): Promise<import('./rdr2').ScriptHookInfo>;
+    /** Download the newest Script Hook from dev-c.com and plan it (install(id) to finish). */
+    getScriptHook(): Promise<import('./rdr2').Rdr2Prepared>;
   };
   life: {
     /** Life data shared with the phone: people, payslips, price watches, reminders, pay and

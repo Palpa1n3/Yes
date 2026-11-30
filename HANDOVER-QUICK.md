@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.37.0, 29 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.38.0, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,13 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.38.0** Script Hook RDR2 from dev-c.com (the owner allowed this host for this file only):
+  - **Shared:** `parseScriptHookPage`, `compareVersions` and `trimScriptHookPlan` in
+    `shared/rdr2-install.ts`.
+  - **Installer:** `scriptHookInfo` (file version via PowerShell FileVersionInfo) and
+    `getScriptHook` (browser headers plus Referer, host checked, zip magic, 10 MB cap,
+    ScriptHookRDR2.dll required), followed by the normal preview and install.
+  - **UI:** a line in `Rdr2Setup`.
 - **1.37.0** RDR2 mod setup:
   - `shared/rdr2-install.ts`: `planInstall` (layouts: own lml folder, install.xml, stream or
     replace, asi/loader root; skips runnable files; .rpf/FOMOD/unknown are handed back),

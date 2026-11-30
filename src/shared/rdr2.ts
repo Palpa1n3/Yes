@@ -149,7 +149,7 @@ export function rdr2Warnings(s: Rdr2Status): string[] {
   if (s.running) w.push('The game is running. Close it before changing mods.');
   if (s.scriptHookOutdated)
     w.push(
-      'RDR2 was updated after your Script Hook RDR2. If script mods stop loading, Script Hook needs updating for this game version (check its page for a new release).',
+      'RDR2 was updated after your Script Hook RDR2. If script mods stop loading, Script Hook needs updating for this game version: “Set up a mod” below shows whether a newer one is out.',
     );
   const asi = s.mods.some((m) => m.kind === 'asi' && m.enabled);
   if (asi && !s.scriptHook)
@@ -188,4 +188,11 @@ export interface Rdr2Installed {
   source: string;
   files: string[];
   replaced: Array<{ to: string; backup: string }>;
+}
+
+export interface ScriptHookInfo {
+  installed: string | null;
+  latest: string | null;
+  released: string;
+  newer: boolean;
 }

@@ -259,6 +259,8 @@ const api: ArcAPI = {
     installed: () => invoke(IPC.rdr2.installed),
     remove: (n) => invoke(IPC.rdr2.remove, n),
     progress: () => invoke(IPC.rdr2.progress),
+    scriptHookInfo: () => invoke(IPC.rdr2.scriptHookInfo),
+    getScriptHook: () => invoke(IPC.rdr2.getScriptHook),
   },
   life: {
     state: () => invoke(IPC.life.state),

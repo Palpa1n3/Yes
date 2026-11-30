@@ -215,3 +215,55 @@ export function nexusModId(input: string): number | null {
   const m = /nexusmods\.com\/reddeadredemption2\/mods\/(\d{1,7})/i.exec(t);
   return m ? Number(m[1]) : null;
 }
+
+/* ── Script Hook RDR2 from its own site (owner allowed dev-c.com for this, 30 Nov 2026) ── */
+
+export const SCRIPTHOOK_PAGE = 'https://www.dev-c.com/rdr2/scripthookrdr2/';
+export const SCRIPTHOOK_HOST = 'www.dev-c.com';
+
+/** The newest Script Hook RDR2 zip and its version from the download page (the SDK is left
+ *  out), or null if the page doesn't look as expected. */
+export function parseScriptHookPage(
+  html: string,
+): { file: string; version: string; released: string } | null {
+  const file = /href="(\/files\/ScriptHookRDR2_(\d+(?:\.\d+){1,4})\.zip)"/i.exec(html);
+  if (!file?.[1] || !file[2]) return null;
+  const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  const released = /Released\s+(\d{1,2} \w{3} \d{4})/i.exec(text)?.[1] ?? '';
+  return { file: file[1], version: file[2], released };
+}
+
+/** Compare dotted versions ("1.0.1491.17"): -1, 0 or 1 (missing parts count as 0). */
+export function compareVersions(a: string, b: string): number {
+  const x = a.split('.').map((n) => Number(n) || 0);
+  const y = b.split('.').map((n) => Number(n) || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/** From Script Hook's own zip, only what's needed: the hook itself, plus its ASI loader if there
+ *  isn't one already. Its sample trainer is left out. */
+export function trimScriptHookPlan(plan: InstallPlan, haveAsiLoader: boolean): InstallPlan {
+  const keep = (to: string): boolean =>
+    /^scripthookrdr2\.dll$/i.test(to) || (!haveAsiLoader && /^dinput8\.dll$/i.test(to));
+  return {
+    ...plan,
+    name: 'Script Hook RDR2',
+    placements: plan.placements.filter((p) => keep(p.to)),
+    skipped: [
+      ...plan.skipped,
+      ...plan.placements
+        .filter((p) => !keep(p.to))
+        .map((p) => ({
+          path: p.from,
+          why: /nativetrainer/i.test(p.to)
+            ? 'the sample trainer (not needed)'
+            : 'you already have an ASI loader',
+        })),
+    ],
+    needs: { scriptHook: false, lml: false },
+  };
+}

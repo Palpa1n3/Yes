@@ -84,3 +84,30 @@ describe('planning an RDR2 mod install', () => {
     );
   });
 });
+
+describe('Script Hook RDR2 from dev-c.com', () => {
+  it('reads the newest zip and version from the page, ignoring the SDK', async () => {
+    const { parseScriptHookPage, compareVersions } = await import('@shared/rdr2-install');
+    const html =
+      '<a href="/files/ScriptHookRDR2_1.0.1491.17.zip">Download</a><a href="/files/ScriptHookRDR2_SDK_1.0.1207.73.zip">SDK</a><td>Released</td><td>09 Feb 2023</td>';
+    expect(parseScriptHookPage(html)).toEqual({
+      file: '/files/ScriptHookRDR2_1.0.1491.17.zip',
+      version: '1.0.1491.17',
+      released: '09 Feb 2023',
+    });
+    expect(parseScriptHookPage('<html>moved</html>')).toBeNull();
+    expect(compareVersions('1.0.1491.17', '1.0.1491.17')).toBe(0);
+    expect(compareVersions('1.0.1436.31', '1.0.1491.17')).toBe(-1);
+    expect(compareVersions('1.0.1491.18', '1.0.1491.17')).toBe(1);
+  });
+
+  it('installs only the hook (and dinput8.dll when there is no ASI loader), not the sample trainer', async () => {
+    const { trimScriptHookPlan } = await import('@shared/rdr2-install');
+    const plan = planInstall(
+      ['bin/ScriptHookRDR2.dll', 'bin/dinput8.dll', 'bin/NativeTrainer.asi', 'readme.txt'],
+      'ScriptHookRDR2_1.0.1491.17.zip',
+    );
+    expect(to(trimScriptHookPlan(plan, true))).toEqual(['ScriptHookRDR2.dll']);
+    expect(to(trimScriptHookPlan(plan, false))).toEqual(['ScriptHookRDR2.dll', 'dinput8.dll']);
+  });
+});

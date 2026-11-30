@@ -75,6 +75,13 @@ export function installArcMock(): ArcAPI {
       installed: vi.fn(async () => []),
       remove: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       progress: vi.fn(async () => null),
+      scriptHookInfo: vi.fn(async () => ({
+        installed: null,
+        latest: null,
+        released: '',
+        newer: false,
+      })),
+      getScriptHook: vi.fn(async () => ({ result: { ok: false, message: 'None.' } })),
     },
     life: {
       state: vi.fn(async () => ({
