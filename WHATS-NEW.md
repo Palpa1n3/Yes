@@ -3,6 +3,33 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.39.0: give Alton your RDR2 mod list
+
+**Games › Red Dead mods › Set up a list.** Paste your list as you'd write it: names, Nexus or
+GitHub links on the same line or the next, headings like "VISUALS:", and "or" between choices.
+
+- **Finds each mod:** Nexus links are looked up directly. Names are searched on Nexus, picking
+  the real mod over translations. A GitHub link uses that project's latest release; you allowed
+  GitHub, and a GitHub match found by name always waits for your OK. Script Hook comes from
+  dev-c.com.
+- **Knows what you have:** mods already in your game are marked "Already have" and skipped (you
+  can still pick "Install anyway"), and so are mods whose files are byte-for-byte the same.
+- **"Or" choices:** only the first one is set up; you can switch to another.
+- **Sites Alton can't download from** (rdr2mods.com, Discord): an "Open page" button, then
+  "Install a file".
+- **One yes:** "Get N mods" downloads and plans them all (Nexus Premium does it by itself; on a
+  free account each mod's page opens and Alton catches the download). "Install N ready" asks
+  once, listing everything and what it replaces.
+- **Check for updates:** compares what Alton installed, and the mods already in your game, with
+  the newest on Nexus or GitHub, then updates them the same way.
+- **The failed install you hit:** Rockstar's installer lets only administrators change files in
+  your RDR2 folder, which is why "Upscaled Sky" failed (Alton undid it safely). There's now a
+  one-time **Let Alton manage mods here** button. After one Windows prompt, your own account
+  can change files in that folder, and only that folder.
+
+**What to test:** press "Let Alton manage mods here", paste your list, press "Find them", check
+what it found, then "Get" and "Install".
+
 ## 1.38.0: Script Hook RDR2, straight from its own site
 
 You allowed Alton to get Script Hook RDR2 from dev-c.com (its author's site; it isn't on

@@ -30,6 +30,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { mainFiles } from '@shared/cpdeps';
 import {
   DISABLED_DIR,
+  NO_WRITE,
   type Rdr2Installed,
   type Rdr2Preview,
   type Rdr2Result,
@@ -53,10 +54,18 @@ const ARCHIVE = /\.(zip|7z|rar)$/i;
 const MAX_FILES = 20_000;
 const MAX_BYTES = 30 * 1024 ** 3;
 
+/** Where a mod came from (kept with what's installed, for update checks). */
+export interface Origin {
+  modId?: number;
+  repo?: string;
+  version?: string;
+}
+
 interface Staged {
   preview: Rdr2Preview;
   staging: string;
   plan: InstallPlan;
+  origin: Origin;
 }
 
 export interface InstallerDeps {
@@ -96,6 +105,29 @@ export const fileVersion = (path: string): Promise<string | null> =>
         ),
       )
     : Promise.resolve(null);
+
+/** A file's hash (hex). */
+const hashFile = (path: string, algo: 'md5' | 'sha256'): Promise<string> =>
+  new Promise((ok, bad) => {
+    const h = createHash(algo);
+    createReadStream(path)
+      .on('data', (d) => h.update(d))
+      .on('end', () => ok(h.digest('hex')))
+      .on('error', bad);
+  });
+
+/** Are two files byte-for-byte the same (cheap size check first)? */
+function sameFile(a: string, b: string): boolean {
+  try {
+    const sa = statSync(a);
+    const sb = statSync(b);
+    if (!sa.isFile() || !sb.isFile() || sa.size !== sb.size) return false;
+    if (sa.size > 512 * 1024 ** 2) return false; // too big to compare quickly: treat as different
+    return readFileSync(a).equals(readFileSync(b));
+  } catch {
+    return false;
+  }
+}
 
 const inside = (root: string, p: string): boolean => {
   const r = resolve(root) + sep;
@@ -151,6 +183,7 @@ export class Rdr2Installer {
       is_primary?: boolean;
       uploaded_timestamp?: number;
       md5?: string;
+      version?: string;
     }>;
     const main = mainFiles(
       files.map((f) => ({
@@ -183,7 +216,104 @@ export class Rdr2Installer {
       (file.file_name ?? `${modId}.zip`).replace(/[<>:"/\\|?*]+/g, '_'),
     );
     await this.download(url, dest, file.file_name ?? 'mod');
-    return this.prepare(dest);
+    return this.prepare(dest, { origin: { modId, version: file.version ?? '' } });
+  }
+
+  /** Does the owner have Nexus Premium (downloads without pressing anything)? */
+  async isPremium(): Promise<boolean> {
+    const k = await this.key.get().catch(() => '');
+    if (!k) return false;
+    const me = await this.nexus('/users/validate.json', k);
+    return (me.json as { is_premium?: boolean } | null)?.is_premium === true;
+  }
+
+  /** Open a mod's Files page on Nexus (to download by hand). */
+  openNexusFiles(modId: number): void {
+    if (Number.isInteger(modId) && modId > 0)
+      this.deps.openExternal(`https://www.nexusmods.com/${GAME}/mods/${modId}?tab=files`);
+  }
+
+  /* ── GitHub (allowed by the owner, 30 Nov 2026): a project's latest release ── */
+
+  /** The latest release of a GitHub project: its tag and the archive to use. */
+  async githubLatest(repo: string): Promise<{
+    tag: string;
+    asset: { name: string; url: string; size: number; digest?: string } | null;
+  } | null> {
+    if (!/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(repo)) return null;
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'Alton' },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json().catch(() => null)) as {
+      tag_name?: string;
+      assets?: Array<{
+        name?: string;
+        browser_download_url?: string;
+        size?: number;
+        digest?: string;
+      }>;
+    } | null;
+    const assets = (j?.assets ?? []).filter(
+      (a) =>
+        ARCHIVE.test(a.name ?? '') && /^https:\/\/github\.com\//.test(a.browser_download_url ?? ''),
+    );
+    // Prefer the plain release over source/debug/symbols builds.
+    const pick =
+      assets.find((a) => !/source|src|debug|pdb|symbols/i.test(a.name ?? '')) ?? assets[0] ?? null;
+    return {
+      tag: String(j?.tag_name ?? ''),
+      asset: pick
+        ? {
+            name: String(pick.name),
+            url: String(pick.browser_download_url),
+            size: Number(pick.size) || 0,
+            ...(pick.digest ? { digest: pick.digest } : {}),
+          }
+        : null,
+    };
+  }
+
+  /** Download a GitHub project's latest release and plan it. */
+  async fromGitHub(repo: string): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
+    const ready = await this.gameReady();
+    if (ready) return { result: ready };
+    const rel = await this.githubLatest(repo);
+    if (!rel)
+      return { result: { ok: false, message: `Couldn’t find releases for ${repo} on GitHub.` } };
+    if (!rel.asset)
+      return {
+        result: {
+          ok: false,
+          message: `${repo}’s latest release (${rel.tag}) has no .zip/.7z/.rar to install. Its page says how to set it up.`,
+        },
+      };
+    if (rel.asset.size > 4 * 1024 ** 3)
+      return { result: { ok: false, message: 'That release is too big to set up automatically.' } };
+    const dest = join(this.home, 'rdr2-downloads', rel.asset.name.replace(/[<>:"/\\|?*]+/g, '_'));
+    await this.download(
+      rel.asset.url,
+      dest,
+      rel.asset.name,
+      /(^|\.)(github\.com|githubusercontent\.com)$/i,
+    );
+    if (rel.asset.digest?.startsWith('sha256:')) {
+      const got = await hashFile(dest, 'sha256');
+      if (got !== rel.asset.digest.slice(7).toLowerCase()) {
+        rmSync(dest, { force: true });
+        return {
+          result: {
+            ok: false,
+            message: 'The download didn’t match GitHub’s checksum, so I threw it away.',
+          },
+        };
+      }
+    }
+    return this.prepare(dest, {
+      origin: { repo, version: rel.tag },
+      source: `From GitHub: ${repo}, release ${rel.tag}${rel.asset.digest ? ' (checksum matched)' : ''}. GitHub isn’t moderated like Nexus: only install projects you trust.`,
+    });
   }
 
   /** The newest .zip/.7z/.rar in the owner's Downloads folder (from the last 3 hours). */
@@ -252,7 +382,7 @@ export class Rdr2Installer {
       };
     writeFileSync(dest, buf);
     this.deps.log(`RDR2: downloaded Script Hook RDR2 ${page.version} from dev-c.com`);
-    const r = await this.prepare(dest, { scriptHook: page });
+    const r = await this.prepare(dest, { scriptHook: page, origin: { version: page.version } });
     if (r.preview && !r.preview.files.some((f) => /^scripthookrdr2\.dll$/i.test(f))) {
       this.cancel(r.preview.id);
       return {
@@ -280,7 +410,12 @@ export class Rdr2Installer {
   /** Unpack into staging and plan it. Nothing in the game folder changes yet. */
   async prepare(
     archive: string,
-    opts: { scriptHook?: { version: string; released: string } } = {},
+    opts: {
+      scriptHook?: { version: string; released: string };
+      origin?: Origin;
+      /** Where it came from, in words (instead of the Nexus check). */
+      source?: string;
+    } = {},
   ): Promise<{ result: Rdr2Result; preview?: Rdr2Preview }> {
     const ready = await this.gameReady();
     if (ready) return { result: ready };
@@ -325,6 +460,7 @@ export class Rdr2Installer {
         }
       })
       .slice(0, 8);
+    let id2: { text: string; modId?: number; version?: string } | null = null;
     const preview: Rdr2Preview = {
       id,
       name: plan.name,
@@ -336,10 +472,18 @@ export class Rdr2Installer {
       missing,
       source: opts.scriptHook
         ? `From Script Hook RDR2’s own site (dev-c.com): version ${opts.scriptHook.version}${opts.scriptHook.released ? `, released ${opts.scriptHook.released}` : ''}.`
-        : await this.identify(archive),
+        : (opts.source ?? (id2 = await this.identify(archive)).text),
+      same: plan.placements
+        .filter((p) => sameFile(join(staging, p.from), join(s.dir, p.to)))
+        .map((p) => p.to),
       ...(plan.problem ? { problem: plan.problem } : {}),
     };
-    this.staged.set(id, { preview, staging, plan });
+    const origin: Origin = {
+      ...(id2?.modId ? { modId: id2.modId, version: id2.version ?? '' } : {}),
+      ...(opts.scriptHook ? { version: opts.scriptHook.version } : {}),
+      ...opts.origin,
+    };
+    this.staged.set(id, { preview, staging, plan, origin });
     return {
       result: plan.problem
         ? { ok: false, message: plan.problem }
@@ -410,7 +554,11 @@ export class Rdr2Installer {
       );
       return {
         ok: false,
-        message: `Couldn’t finish setting up ${st.plan.name}, so I undid it. Is a file in use?`,
+        message:
+          (e as NodeJS.ErrnoException)?.code === 'EPERM' ||
+          (e as NodeJS.ErrnoException)?.code === 'EACCES'
+            ? `Windows wouldn’t let me change files there, so I undid ${st.plan.name}. ${NO_WRITE}`
+            : `Couldn’t finish setting up ${st.plan.name}, so I undid it. Is a file in use?`,
       };
     }
     const rec: Rdr2Installed = {
@@ -419,6 +567,7 @@ export class Rdr2Installer {
       source: st.preview.source,
       files: done,
       replaced,
+      ...st.origin,
     };
     this.saveInstalled([rec, ...this.installed().filter((x) => x.name !== rec.name)]);
     this.cancel(id);
@@ -483,6 +632,7 @@ export class Rdr2Installer {
     if (s.running) return { ok: false, message: 'Close Red Dead Redemption 2 first.' };
     if (s.onlineReady)
       return { ok: false, message: 'Mods are off for Online. Use “Mods back on” first.' };
+    if (!s.writable) return { ok: false, message: NO_WRITE };
     return null;
   }
 
@@ -523,24 +673,31 @@ export class Rdr2Installer {
   }
 
   /** Is this file really from Nexus? Looks its MD5 up there. */
-  private async identify(archive: string): Promise<string> {
+  /** Is this file really from Nexus? Looks its MD5 up there (and learns which mod/version). */
+  private async identify(
+    archive: string,
+  ): Promise<{ text: string; modId?: number; version?: string }> {
     const k = await this.key.get().catch(() => '');
     if (!k)
-      return 'Not checked against Nexus (no Nexus key). Only install it if you trust where it came from.';
-    const md5 = await new Promise<string>((ok, bad) => {
-      const h = createHash('md5');
-      createReadStream(archive)
-        .on('data', (d) => h.update(d))
-        .on('end', () => ok(h.digest('hex')))
-        .on('error', bad);
-    }).catch(() => '');
-    if (!md5) return 'Couldn’t read the file to check it.';
+      return {
+        text: 'Not checked against Nexus (no Nexus key). Only install it if you trust where it came from.',
+      };
+    const md5 = await hashFile(archive, 'md5').catch(() => '');
+    if (!md5) return { text: 'Couldn’t read the file to check it.' };
     const r = await this.nexus(`/games/${GAME}/mods/md5_search/${md5}.json`, k).catch(() => null);
     const hit = (Array.isArray(r?.json) ? r.json : [])[0] as
-      { mod?: { name?: string; mod_id?: number }; file_details?: { name?: string } } | undefined;
+      | {
+          mod?: { name?: string; mod_id?: number };
+          file_details?: { name?: string; version?: string };
+        }
+      | undefined;
     return hit?.mod?.name
-      ? `Checked: this is exactly “${hit.file_details?.name ?? 'a file'}” from ${hit.mod.name} on Nexus.`
-      : 'Not found on Nexus. Only install it if you trust where it came from.';
+      ? {
+          text: `Checked: this is exactly “${hit.file_details?.name ?? 'a file'}” from ${hit.mod.name} on Nexus.`,
+          ...(hit.mod.mod_id ? { modId: hit.mod.mod_id } : {}),
+          ...(hit.file_details?.version ? { version: hit.file_details.version } : {}),
+        }
+      : { text: 'Not found on Nexus. Only install it if you trust where it came from.' };
   }
 
   private async nexus(path: string, k: string): Promise<{ status: number; json: unknown }> {
@@ -556,10 +713,13 @@ export class Rdr2Installer {
     return { status: r.status, json: await r.json().catch(() => null) };
   }
 
-  private async download(url: string, dest: string, name: string): Promise<void> {
+  private async download(url: string, dest: string, name: string, hosts?: RegExp): Promise<void> {
     mkdirSync(dirname(dest), { recursive: true });
     const res = await fetch(url, { signal: AbortSignal.timeout(30 * 60_000) });
     if (!res.ok || !res.body) throw new Error(`download failed (${res.status})`);
+    // Redirects may only end up on the expected servers.
+    if (hosts && !hosts.test(new URL(res.url).host))
+      throw new Error('the download went somewhere unexpected');
     const total = Number(res.headers.get('content-length')) || 0;
     const out = createWriteStream(`${dest}.part`);
     this.progress = { name, pct: 0 };

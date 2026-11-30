@@ -4,6 +4,7 @@
 import { FolderOpen, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
+import { Rdr2List } from './Rdr2List';
 import { Rdr2Setup } from './Rdr2Setup';
 import { rdr2Warnings, type Rdr2Mod, type Rdr2Result, type Rdr2Status } from '@shared/rdr2';
 
@@ -212,6 +213,27 @@ export function Rdr2Tab() {
         </button>
       </div>
 
+      {!s.writable && (
+        <div className={`mx-auto max-w-[760px] text-center ${HALO}`}>
+          <button
+            type="button"
+            className={pill}
+            disabled={busy}
+            onClick={() =>
+              void askConfirm({
+                title: 'Let Alton manage mods in your RDR2 folder?',
+                body: `Windows only lets administrators change files in “${s.dir}”. After one Windows prompt, your own account can change files in that folder (and only that folder), so Alton can install, switch and update mods. Nothing else about the folder or your PC changes.`,
+                confirm: 'Continue',
+              }).then((yes) => {
+                if (yes) void act(window.arc.rdr2.allowWrites());
+              })
+            }
+          >
+            Let Alton manage mods here
+          </button>
+        </div>
+      )}
+
       {(warnings.length > 0 || msg) && (
         <div
           className={`mx-auto max-w-[760px] space-y-1 text-center text-[13px] ${HALO}`}
@@ -226,7 +248,9 @@ export function Rdr2Tab() {
         </div>
       )}
 
-      <Rdr2Setup locked={busy || s.running || s.onlineReady} onChanged={load} />
+      <Rdr2List locked={busy || s.running || s.onlineReady || !s.writable} onChanged={load} />
+
+      <Rdr2Setup locked={busy || s.running || s.onlineReady || !s.writable} onChanged={load} />
 
       <div className="mx-auto grid w-full max-w-[1100px] gap-10 md:grid-cols-2">
         <ModList

@@ -111,3 +111,60 @@ describe('Script Hook RDR2 from dev-c.com', () => {
     expect(to(trimScriptHookPlan(plan, false))).toEqual(['ScriptHookRDR2.dll', 'dinput8.dll']);
   });
 });
+
+describe('a list of mods', () => {
+  it('reads a pasted list: bullets, numbers, links, commas, duplicates', async () => {
+    const { parseModList } = await import('@shared/rdr2-install');
+    const l = parseModList(
+      '1. Rampage Trainer\n- Lenny’s Mod Loader\n\nhttps://www.nexusmods.com/reddeadredemption2/mods/1133\nScript Hook, Better Horses\nrampage trainer',
+    );
+    // A link on its own line belongs to the name above it.
+    expect(l.map((q) => q.text)).toEqual([
+      'Rampage Trainer',
+      'Lenny’s Mod Loader',
+      'Script Hook',
+      'Better Horses',
+    ]);
+    expect(l[1]?.modId).toBe(1133);
+    expect(l[2]?.scriptHook).toBe(true);
+  });
+
+  it('picks the real mod over translations, and says when it isn’t sure', async () => {
+    const { pickMatch } = await import('@shared/rdr2-install');
+    const hit = (modId: number, name: string, endorsements: number) => ({
+      source: 'nexus' as const,
+      modId,
+      name,
+      endorsements,
+      summary: '',
+      author: '',
+      version: '',
+    });
+    const r = pickMatch('Rampage', [
+      hit(2697, 'Rampage Trainer - Russian Translation', 1607),
+      hit(233, 'Rampage Trainer', 63130),
+      hit(2116, 'Rampage Trainer - Chinese', 980),
+    ]);
+    expect(r.best?.modId).toBe(233);
+    expect(r.sure).toBe(true);
+    const unsure = pickMatch('Horses', [
+      hit(1, 'Better Horses', 900),
+      hit(2, 'Horse Overhaul', 850),
+    ]);
+    expect(unsure.sure).toBe(false);
+    expect(pickMatch('Something else entirely', [hit(3, 'Rampage Trainer', 1)]).best).toBeNull();
+  });
+
+  it('puts loaders first and recognises Nexus downloads by mod number', async () => {
+    const { installOrder, fromNexusMod } = await import('@shared/rdr2-install');
+    expect(
+      installOrder([
+        { name: 'Rampage Trainer' },
+        { name: 'Lenny’s Mod Loader' },
+        { name: 'Script Hook', scriptHook: true },
+      ]).map((x) => x.name),
+    ).toEqual(['Script Hook', 'Lenny’s Mod Loader', 'Rampage Trainer']);
+    expect(fromNexusMod('Rampage Trainer-233-1-6-9-1712345678.zip', 233)).toBe(true);
+    expect(fromNexusMod('Rampage Trainer-2330-1-6-9-1712345678.zip', 233)).toBe(false);
+  });
+});

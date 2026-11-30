@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.38.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.39.0
 
 ---
 
@@ -83,6 +83,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Sets mods up for you: Nexus link, newest download or a file; unpacks, places every file, shows a preview first (1.37.0)
 - [x] Checks files against Nexus, never runs anything from a mod, keeps what it replaces, "Take out" (1.37.0)
 - [x] In-game keys and notes pulled from the mod's readme (1.37.0)
+- [x] Give it a list: finds each mod (Nexus, GitHub, Script Hook’s site), skips what you already have, one yes installs them all (1.39.0)
+- [x] Updates: checks your mods against Nexus/GitHub and updates them (1.39.0)
+- [x] Fixed: RDR2 folders only administrators can change (one-time “Let Alton manage mods here”) (1.39.0)
 - [x] Script Hook RDR2 from its own site (you allowed dev-c.com): shows your version and the newest, one-press update (1.38.0)
 
 ## ⬜ E. Phone redesign

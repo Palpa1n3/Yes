@@ -267,3 +267,247 @@ export function trimScriptHookPlan(plan: InstallPlan, haveAsiLoader: boolean): I
     needs: { scriptHook: false, lml: false },
   };
 }
+
+/* ── A list of mods to find and set up (owner: "give it a list and it finds and installs") ── */
+
+export interface ModQuery {
+  /** The mod's name as the owner wrote it (or the link, if that's all there was). */
+  text: string;
+  /** The link they gave, if any. */
+  url: string | null;
+  /** A Nexus mod id if they gave a link or number. */
+  modId: number | null;
+  /** "owner/repo" if they gave a GitHub link. */
+  repo: string | null;
+  /** Script Hook RDR2 (comes from dev-c.com, not Nexus). */
+  scriptHook: boolean;
+  /** A link Alton can't download from (rdr2mods.com needs a login, Discord is an invite):
+   *  the owner gets it by hand, then uses "Install a file". */
+  byHand: string | null;
+  /** Lines joined by "or" share a group: only one of them is set up. */
+  group: number;
+}
+
+const URL_RE = /https?:\/\/[^\s<>"')]+/gi;
+const HEADING =
+  /^(rdr ?2 )?mod ?list\b|^(must haves?|visuals?|graphics|gameplay|scripts?|misc|optional|extras?|fixes|textures|audio|sounds?)\s*:?$/i;
+
+function queryFor(text: string, url: string | null, group: number): ModQuery {
+  const u = url ?? '';
+  const dev = /dev-c\.com\/rdr2\/scripthookrdr2/i.test(u);
+  const modId = u ? nexusModId(u) : nexusModId(text);
+  const repo = u ? githubRepo(u) : githubRepo(text);
+  const allowed = !u || dev || modId !== null || repo !== null;
+  return {
+    text: text || u,
+    url: url,
+    modId,
+    repo,
+    scriptHook: dev || (!u && /^script ?hook( ?rdr ?2)?$/i.test(text)),
+    byHand: allowed ? null : u,
+    group,
+  };
+}
+
+/** Read a mod list the way people write them: one per line, a name with its link on the same
+ *  or the next line, headings ("VISUALS:"), bullets and numbers, "or" between alternatives,
+ *  and duplicates. Up to 120 mods. */
+export function parseModList(text: string): ModQuery[] {
+  const out: ModQuery[] = [];
+  let pending: string | null = null;
+  let nextGroup = 0;
+  let joinGroup: number | null = null;
+  const push = (name: string, url: string | null): void => {
+    const g = joinGroup ?? nextGroup++;
+    joinGroup = null;
+    out.push(queryFor(name, url, g));
+  };
+  const flushPending = (): void => {
+    if (pending && !HEADING.test(pending) && !/:$/.test(pending)) {
+      for (const part of pending.split(/,(?![^(]*\))/)) {
+        const t = part.trim();
+        if (t.length >= 2) push(t, null);
+      }
+    }
+    pending = null;
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw
+      .replace(/^\s*(?:[-*•·]|\d+[.)])\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!line) continue;
+    const endsOr = /\bor$/i.test(line);
+    if (endsOr) line = line.replace(/\s*\bor$/i, '').trim();
+    const urls = line.match(URL_RE) ?? [];
+    const name = line
+      .replace(URL_RE, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/[\s:–-]+$/, '')
+      .trim()
+      .slice(0, 120);
+    if (!urls.length) {
+      flushPending();
+      pending = endsOr ? null : name;
+      if (endsOr && name) {
+        push(name, null);
+        joinGroup = out.at(-1)?.group ?? null;
+      }
+      continue;
+    }
+    // A link: its name is on this line, or the line before (or it's another choice for the
+    // mod just above, after an "or").
+    const label = name || pending || (joinGroup !== null ? (out.at(-1)?.text ?? '') : '');
+    pending = null;
+    urls.forEach((u, k) => {
+      if (k > 0) joinGroup = out.at(-1)?.group ?? null; // "A-link or B-link" on one line
+      push(label, u.replace(/[.,;]+$/, ''));
+    });
+    if (endsOr) joinGroup = out.at(-1)?.group ?? null;
+  }
+  flushPending();
+
+  // Duplicates (same Nexus mod, GitHub project, link or name) count once.
+  const seen = new Set<string>();
+  return out
+    .filter((q) => {
+      const k = q.modId
+        ? `n${q.modId}`
+        : q.repo
+          ? `g${q.repo.toLowerCase()}`
+          : q.url
+            ? `u${q.url.toLowerCase()}`
+            : `t${q.text.toLowerCase()}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 120);
+}
+
+export interface ModHit {
+  /** Where it comes from: Nexus (moderated, hash-checked) or a GitHub project's releases. */
+  source: 'nexus' | 'github';
+  /** Nexus mod id (0 for GitHub). */
+  modId: number;
+  /** "owner/repo" for GitHub. */
+  repo?: string;
+  name: string;
+  summary: string;
+  author: string;
+  endorsements: number;
+  version: string;
+}
+
+const words = (s: string): string[] =>
+  s
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter(
+      (w) =>
+        w &&
+        ![
+          'rdr2',
+          'rdr',
+          'red',
+          'dead',
+          'redemption',
+          '2',
+          'mod',
+          'mods',
+          'the',
+          'a',
+          'for',
+        ].includes(w),
+    );
+const OFFSHOOT =
+  /translation|russian|chinese|french|german|spanish|polish|portuguese|italian|japanese|korean|turkish|ukrainian|patch for|addon for|add-on for|preset for/i;
+
+/** How well a Nexus result matches what was asked (0 to 1). */
+export function matchScore(query: string, name: string): number {
+  const q = words(query);
+  const n = words(name);
+  if (!q.length || !n.length) return 0;
+  const qs = new Set(q);
+  const common = n.filter((w) => qs.has(w)).length;
+  let s = common / Math.max(q.length, Math.min(n.length, q.length + 2));
+  if (n.join(' ') === q.join(' ')) s = 1;
+  else if (n.join(' ').startsWith(q.join(' '))) s = Math.max(s, 0.85);
+  if (OFFSHOOT.test(name) && !OFFSHOOT.test(query)) s *= 0.4;
+  return Math.min(1, s);
+}
+
+/** The best match for a query, the next few, and whether it's clear enough to go ahead. */
+export function pickMatch(
+  query: string,
+  hits: ModHit[],
+): { best: ModHit | null; others: ModHit[]; sure: boolean } {
+  const ranked = hits
+    .map((h) => ({
+      h,
+      s: matchScore(query, h.name) + Math.min(0.15, Math.log10(1 + h.endorsements) / 40),
+    }))
+    .sort((a, b) => b.s - a.s);
+  const [first, second] = ranked;
+  if (!first || first.s < 0.45)
+    return { best: null, others: ranked.slice(0, 4).map((r) => r.h), sure: false };
+  const sure =
+    first.s >= 0.7 &&
+    (!second || first.s - second.s >= 0.12 || first.h.endorsements > second.h.endorsements * 5);
+  return { best: first.h, others: ranked.slice(1, 5).map((r) => r.h), sure };
+}
+
+/** Loaders first (Script Hook, then Lenny's Mod Loader), then the rest in list order. */
+export function installOrder<T extends { name: string; scriptHook?: boolean }>(items: T[]): T[] {
+  const rank = (i: T): number =>
+    i.scriptHook || /script ?hook/i.test(i.name)
+      ? 0
+      : /lenny|mod loader|\blml\b/i.test(i.name)
+        ? 1
+        : 2;
+  return items
+    .map((i, n) => ({ i, n }))
+    .sort((a, b) => rank(a.i) - rank(b.i) || a.n - b.n)
+    .map((x) => x.i);
+}
+
+/** Does a downloaded file come from this Nexus mod? ("Rampage Trainer-233-1-6-9-1712345678.zip") */
+export const fromNexusMod = (file: string, modId: number): boolean =>
+  new RegExp(`-${modId}-[\\w.-]*\\d{9,}\\.(zip|7z|rar)$`, 'i').test(file);
+
+/** "https://github.com/owner/repo/releases" → "owner/repo". */
+export function githubRepo(input: string): string | null {
+  const m = /github\.com\/([\w.-]{1,39})\/([\w.-]{1,100})/i.exec(input.trim());
+  if (!m?.[1] || !m[2]) return null;
+  return `${m[1]}/${m[2].replace(/\.git$/i, '')}`;
+}
+
+/** Is a GitHub project about RDR2 (so a name search doesn't pick something unrelated)? */
+export const aboutRdr2 = (text: string): boolean => /\brdr ?2\b|red ?dead/i.test(text);
+
+/** Version text for comparing ("v1.6.9" → "1.6.9"; "" if none). */
+export const cleanVersion = (v: string | null | undefined): string =>
+  /\d+(?:\.\d+){0,4}/.exec(String(v ?? ''))?.[0] ?? '';
+
+/** Is `latest` newer than `have`? null when either is unknown. */
+export function isNewer(
+  have: string | null | undefined,
+  latest: string | null | undefined,
+): boolean | null {
+  const a = cleanVersion(have);
+  const b = cleanVersion(latest);
+  if (!a || !b) return null;
+  return compareVersions(a, b) < 0;
+}
+
+/** Which of the owner's mods (by name) a Nexus/GitHub result looks like, if any. */
+export function alreadyHave(hitName: string, have: string[]): string | null {
+  let best: { n: string; s: number } | null = null;
+  for (const n of have) {
+    const sc = Math.max(matchScore(n, hitName), matchScore(hitName, n));
+    if (sc >= 0.75 && (!best || sc > best.s)) best = { n, s: sc };
+  }
+  return best?.n ?? null;
+}

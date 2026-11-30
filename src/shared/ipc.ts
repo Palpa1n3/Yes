@@ -282,6 +282,14 @@ export const IPC = {
     progress: 'rdr2:progress',
     scriptHookInfo: 'rdr2:scripthook-info',
     getScriptHook: 'rdr2:get-scripthook',
+    allowWrites: 'rdr2:allow-writes',
+    listFind: 'rdr2:list-find',
+    listChoose: 'rdr2:list-choose',
+    listStart: 'rdr2:list-start',
+    listCancel: 'rdr2:list-cancel',
+    listView: 'rdr2:list-view',
+    listInstall: 'rdr2:list-install',
+    checkUpdates: 'rdr2:check-updates',
   },
   life: {
     state: 'life:state',
@@ -411,6 +419,20 @@ export interface InvokeMap {
   [IPC.rdr2.progress]: { args: []; result: { name: string; pct: number } | null };
   [IPC.rdr2.scriptHookInfo]: { args: []; result: import('./rdr2').ScriptHookInfo };
   [IPC.rdr2.getScriptHook]: { args: []; result: import('./rdr2').Rdr2Prepared };
+  [IPC.rdr2.allowWrites]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.rdr2.listFind]: { args: [text: string]; result: import('./rdr2').BatchView };
+  [IPC.rdr2.listChoose]: {
+    args: [key: string, pick: { modId?: number; repo?: string } | 'install' | 'skip'];
+    result: import('./rdr2').BatchView;
+  };
+  [IPC.rdr2.listStart]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.rdr2.listCancel]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.rdr2.listView]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.rdr2.listInstall]: {
+    args: [];
+    result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
+  };
+  [IPC.rdr2.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
   [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
   [IPC.life.save]: {
     args: [
@@ -1027,6 +1049,24 @@ export interface ArcAPI {
     scriptHookInfo(): Promise<import('./rdr2').ScriptHookInfo>;
     /** Download the newest Script Hook from dev-c.com and plan it (install(id) to finish). */
     getScriptHook(): Promise<import('./rdr2').Rdr2Prepared>;
+    /** One Windows prompt so Alton can change files in the RDR2 folder (only that folder). */
+    allowWrites(): Promise<import('./rdr2').Rdr2Result>;
+    /** A list of mods: find each (Nexus, GitHub, Script Hook's site), mark what you already
+     *  have, get and plan them (listStart), then install them all after one yes (listInstall). */
+    listFind(text: string): Promise<import('./rdr2').BatchView>;
+    listChoose(
+      key: string,
+      pick: { modId?: number; repo?: string } | 'install' | 'skip',
+    ): Promise<import('./rdr2').BatchView>;
+    listStart(): Promise<import('./rdr2').BatchView>;
+    listCancel(): Promise<import('./rdr2').BatchView>;
+    listView(): Promise<import('./rdr2').BatchView>;
+    listInstall(): Promise<{
+      result: import('./rdr2').Rdr2Result;
+      view: import('./rdr2').BatchView;
+    }>;
+    /** What's installed vs the newest on Nexus/GitHub (then listStart / listInstall). */
+    checkUpdates(): Promise<import('./rdr2').BatchView>;
   };
   life: {
     /** Life data shared with the phone: people, payslips, price watches, reminders, pay and

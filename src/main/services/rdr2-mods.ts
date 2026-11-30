@@ -10,9 +10,11 @@ import {
   readFileSync,
   renameSync,
   statSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { runElevated } from './light-priority';
 import {
   DISABLED_DIR,
   ONLINE_DIR,
@@ -27,6 +29,7 @@ import {
   type Rdr2Mod,
   type Rdr2Result,
   type Rdr2Status,
+  NO_WRITE,
 } from '@shared/rdr2';
 
 export interface Rdr2Deps {
@@ -34,6 +37,12 @@ export interface Rdr2Deps {
   candidates(): Promise<Array<{ dir: string; store: Rdr2Status['store'] }>>;
   running(): Promise<boolean>;
   log(line: string): void;
+  /** Run a PowerShell script as administrator (one Windows prompt). */
+  elevated?(script: string): Promise<void>;
+  /** The signed-in Windows account's SID. */
+  userSid?(): Promise<string | null>;
+  /** Can this account change files in the folder (replaceable in tests). */
+  canWrite?(dir: string): boolean;
 }
 
 const list = (dir: string): string[] => {
@@ -50,6 +59,18 @@ const isDir = (p: string): boolean => {
     return false;
   }
 };
+/** Can this account create files in the folder? (A tiny probe file, removed straight away.) */
+export function canWrite(dir: string): boolean {
+  const probe = join(dir, `.alton-write-check-${process.pid}`);
+  try {
+    writeFileSync(probe, '');
+    rmSync(probe, { force: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const mtime = (p: string): number => {
   try {
     return statSync(p).mtimeMs;
@@ -79,6 +100,7 @@ export class Rdr2Mods {
       lml: false,
       scriptHookOutdated: false,
       onlineReady: false,
+      writable: false,
       mods: [],
     };
     if (!at) return empty;
@@ -109,6 +131,7 @@ export class Rdr2Mods {
       // A little slack: copying both at once can leave seconds between them.
       scriptHookOutdated: sh && mtime(join(dir, RDR2_EXE)) > mtime(hook) + 60_000,
       onlineReady: existsSync(join(off, ONLINE_DIR, ONLINE_MANIFEST)),
+      writable: (this.deps.canWrite ?? canWrite)(dir),
       mods: mods.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)),
     };
   }
@@ -150,6 +173,7 @@ export class Rdr2Mods {
     if (!s.found) return { ok: false, message: 'I can’t find Red Dead Redemption 2.' };
     if (s.running)
       return { ok: false, message: 'Close Red Dead Redemption 2 first, then try again.' };
+    if (!s.writable) return { ok: false, message: NO_WRITE };
     return { s };
   }
 
@@ -264,6 +288,43 @@ export class Rdr2Mods {
     this.deps.log(`RDR2 mods back on: ${back} files`);
     return { ok: true, message: `Mods back on: ${back} file${back === 1 ? '' : 's'} put back.` };
   }
+
+  /** One Windows administrator prompt that lets the signed-in account change files in the RDR2
+   *  folder (and only that folder). Nothing else about the folder or the PC changes. */
+  async allowWrites(): Promise<Rdr2Result> {
+    const s = await this.status();
+    if (!s.found) return { ok: false, message: 'I can’t find Red Dead Redemption 2.' };
+    if (s.writable) return { ok: true, message: 'Alton can already manage mods there.' };
+    if (!existsSync(join(s.dir, RDR2_EXE)))
+      return { ok: false, message: 'That isn’t the RDR2 folder.' };
+    const sid = await (this.deps.userSid ?? currentSid)();
+    if (!sid || !/^S-1-5-21-[\d-]+$/.test(sid))
+      return { ok: false, message: 'I couldn’t tell which Windows account you’re signed in as.' };
+    const dir = s.dir.replace(/'/g, "''");
+    const script = [
+      "$ErrorActionPreference = 'Stop'",
+      `& icacls.exe '${dir}' /grant '*${sid}:(OI)(CI)M' /C /Q`,
+      'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
+    ].join('; ');
+    try {
+      await (this.deps.elevated ?? runElevated)(script);
+    } catch (e) {
+      return {
+        ok: false,
+        message: e instanceof Error ? e.message : 'Windows didn’t make the change.',
+      };
+    }
+    this.deps.log(
+      `RDR2: your account can now change files in ${s.dir} (granted at the Windows prompt)`,
+    );
+    return (this.deps.canWrite ?? canWrite)(s.dir)
+      ? { ok: true, message: 'Done: Alton can now install and switch mods in your RDR2 folder.' }
+      : {
+          ok: false,
+          message:
+            'Windows said yes, but the folder still can’t be changed. Is it on a read-only drive?',
+        };
+  }
 }
 
 /* ── Windows lookups ───────────────────────────────────────────────────────────────────── */
@@ -291,3 +352,14 @@ export async function rockstarDir(): Promise<string | null> {
 
 export const rdr2Running = async (): Promise<boolean> =>
   /RDR2\.exe/i.test(await run('tasklist', ['/FI', `IMAGENAME eq ${RDR2_EXE}`, '/NH']));
+
+/** The signed-in account's SID (so the permission goes to you, not whoever approves the prompt). */
+export const currentSid = async (): Promise<string | null> =>
+  /S-1-5-21-[\d-]+/.exec(
+    await run('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      '[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value',
+    ]),
+  )?.[0] ?? null;

@@ -128,3 +128,62 @@ describe('RDR2 with newer Lenny’s Mod Loader', () => {
     expect(s.mods.find((m) => m.file === 'stream')?.about).toMatch(/Loose files/);
   });
 });
+
+describe('RDR2 folder only administrators can change', () => {
+  const locked = (scripts: string[], after: () => boolean) =>
+    new Rdr2Mods({
+      candidates: async () => [{ dir, store: 'rockstar' }],
+      running: async () => false,
+      log: () => undefined,
+      userSid: async () => 'S-1-5-21-111-222-333-1001',
+      elevated: async (s) => {
+        scripts.push(s);
+      },
+      canWrite: () => after(),
+    });
+
+  it('says so up front and changes nothing', async () => {
+    const m = locked([], () => false);
+    const s = await m.status();
+    expect(s.writable).toBe(false);
+    expect(rdr2Warnings(s)[0]).toMatch(/administrators/);
+    expect((await m.toggle('asi:NativeTrainer.asi', false)).message).toMatch(
+      /Let Alton manage mods here/,
+    );
+    expect(existsSync(join(dir, 'NativeTrainer.asi'))).toBe(true);
+  });
+
+  it('one Windows prompt gives the signed-in account change rights on that folder only', async () => {
+    const scripts: string[] = [];
+    let granted = false;
+    const m = locked(scripts, () => granted);
+    const elevated = m as unknown as { deps: { elevated: (s: string) => Promise<void> } };
+    const run = elevated.deps.elevated;
+    elevated.deps.elevated = async (s) => {
+      await run(s);
+      granted = true;
+    };
+    const r = await m.allowWrites();
+    expect(r.ok).toBe(true);
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).toContain(
+      `icacls.exe '${dir.replace(/'/g, "''")}' /grant '*S-1-5-21-111-222-333-1001:(OI)(CI)M'`,
+    );
+    // Only this account, only this folder: no Everyone/Users grants, no recursive /T, no takeown.
+    expect(scripts[0]).not.toMatch(/Everyone|Users:|\/T\b|takeown/i);
+  });
+
+  it('a refused Windows prompt leaves everything as it was', async () => {
+    const m = new Rdr2Mods({
+      candidates: async () => [{ dir, store: 'rockstar' }],
+      running: async () => false,
+      log: () => undefined,
+      userSid: async () => 'S-1-5-21-1-2-3-1001',
+      elevated: async () => {
+        throw new Error('You said no at the Windows prompt, so nothing changed.');
+      },
+      canWrite: () => false,
+    });
+    expect((await m.allowWrites()).message).toMatch(/said no/);
+  });
+});

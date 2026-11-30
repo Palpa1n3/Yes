@@ -8,6 +8,7 @@ import type { MainContext } from '../context';
 import { epicGames, steamGames } from '../services/installed-games';
 import { Rdr2Mods, rdr2Running, rockstarDir } from '../services/rdr2-mods';
 import { Rdr2Installer } from '../services/rdr2-installer';
+import { Rdr2Batch } from '../services/rdr2-batch';
 import { nexusModId } from '@shared/rdr2-install';
 import { handle } from './handle';
 import { steamPath } from './games';
@@ -94,6 +95,19 @@ export function registerRdr2Ipc(ctx: MainContext): void {
       .catch(() => ({ installed: null, latest: null, released: '', newer: false })),
   );
   handle(IPC.rdr2.getScriptHook, () => installer.getScriptHook().catch(failed));
+  handle(IPC.rdr2.allowWrites, () => mods.allowWrites());
+
+  const batch = new Rdr2Batch(installer, {
+    status: () => mods.status(),
+    log: (line) => ctx.audit.add('action', line),
+  });
+  handle(IPC.rdr2.listFind, (text) => batch.find(String(text ?? '').slice(0, 50_000)));
+  handle(IPC.rdr2.listChoose, (key, pick) => batch.choose(String(key ?? ''), pick));
+  handle(IPC.rdr2.listStart, () => batch.start());
+  handle(IPC.rdr2.listCancel, () => batch.cancel());
+  handle(IPC.rdr2.listView, () => batch.view());
+  handle(IPC.rdr2.listInstall, () => batch.installAll());
+  handle(IPC.rdr2.checkUpdates, () => batch.checkUpdates());
   handle(IPC.rdr2.toggle, (id, on) => mods.toggle(String(id ?? ''), on === true));
   handle(IPC.rdr2.online, (ready) => (ready === true ? mods.readyForOnline() : mods.modsBackOn()));
   handle(IPC.rdr2.pickFolder, async () => {

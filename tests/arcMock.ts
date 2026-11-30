@@ -61,6 +61,7 @@ export function installArcMock(): ArcAPI {
         lml: false,
         scriptHookOutdated: false,
         onlineReady: false,
+        writable: true,
         mods: [],
       })),
       toggle: vi.fn(async () => ({ ok: true, message: 'Done.' })),
@@ -82,6 +83,47 @@ export function installArcMock(): ArcAPI {
         newer: false,
       })),
       getScriptHook: vi.fn(async () => ({ result: { ok: false, message: 'None.' } })),
+      allowWrites: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      listFind: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listChoose: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listStart: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listCancel: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listView: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listInstall: vi.fn(async () => ({
+        result: { ok: true, message: 'Done.' },
+        view: { items: [], running: false, premium: null, mode: 'list' as const },
+      })),
+      checkUpdates: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
     },
     life: {
       state: vi.fn(async () => ({

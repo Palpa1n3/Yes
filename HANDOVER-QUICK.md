@@ -1,6 +1,6 @@
 # Alton (ARC) — quick handover
 
-A short, stand-alone handover (current to **1.38.0, 30 Nov 2026**). The full history and per-feature
+A short, stand-alone handover (current to **1.39.0, 30 Nov 2026**). The full history and per-feature
 detail is in `HANDOVER.md`; read this first if you need to pick the work up fast.
 
 ## What it is
@@ -53,6 +53,18 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.39.0** RDR2 lists and updates:
+  - `parseModList` handles the owner's format (names plus next-line links, headings, "or"
+    groups, by-hand hosts, duplicates).
+  - `services/rdr2-batch.ts` (find, choose, start, cancel, installAll, checkUpdates):
+    - Nexus look-up by id uses GraphQL v2 `mod(gameId: 3024, modId)`; name search uses `mods`
+      WILDCARD.
+    - GitHub uses releases/latest, with sha256 digests checked.
+  - "Already have" checks Alton's records (modId/repo/version) plus name matches against the
+    game's asi/lml mods; previews whose files are identical are skipped.
+  - Write check plus `allowWrites` (an elevated icacls grant to the user's SID, OI/CI Modify,
+    on the game folder only) fixes Rockstar's admin-only folder.
+  - Tests: rdr2-modlist, rdr2-batch, and rdr2-mods (permissions).
 - **1.38.0** Script Hook RDR2 from dev-c.com (the owner allowed this host for this file only):
   - **Shared:** `parseScriptHookPage`, `compareVersions` and `trimScriptHookPlan` in
     `shared/rdr2-install.ts`.

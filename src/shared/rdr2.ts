@@ -44,6 +44,9 @@ export interface Rdr2Status {
   /** RDR2.exe changed after Script Hook did: probably a game update Script Hook doesn't
    *  support yet. */
   scriptHookOutdated: boolean;
+  /** Can Alton change files in the game folder? (Rockstar's installer often lets only
+   *  administrators write there.) */
+  writable: boolean;
   /** Mods are off because of "Ready for Online". */
   onlineReady: boolean;
   mods: Rdr2Mod[];
@@ -142,10 +145,14 @@ export function safeName(name: string): boolean {
   );
 }
 
+export const NO_WRITE =
+  'Windows only lets administrators change files in your RDR2 folder, so Alton can’t install or switch mods yet. Press “Let Alton manage mods here” (once).';
+
 /** Plain-words warnings for the screen (and for Alton when asked). */
 export function rdr2Warnings(s: Rdr2Status): string[] {
   const w: string[] = [];
   if (!s.found) return w;
+  if (!s.writable) w.push(NO_WRITE);
   if (s.running) w.push('The game is running. Close it before changing mods.');
   if (s.scriptHookOutdated)
     w.push(
@@ -177,6 +184,8 @@ export interface Rdr2Preview {
   missing: string[];
   source: string;
   problem?: string;
+  /** Files already there with exactly the same contents. */
+  same: string[];
 }
 export interface Rdr2Prepared {
   result: Rdr2Result;
@@ -186,6 +195,10 @@ export interface Rdr2Installed {
   name: string;
   at: number;
   source: string;
+  /** Where it came from, for update checks. */
+  modId?: number;
+  repo?: string;
+  version?: string;
   files: string[];
   replaced: Array<{ to: string; backup: string }>;
 }
@@ -195,4 +208,48 @@ export interface ScriptHookInfo {
   latest: string | null;
   released: string;
   newer: boolean;
+}
+
+/* ── A list of mods / updates being set up (main/services/rdr2-batch.ts) ── */
+
+export type BatchState =
+  | 'looking'
+  | 'found'
+  | 'unsure'
+  | 'not-found'
+  | 'have'
+  | 'update'
+  | 'choice'
+  | 'by-hand'
+  | 'getting'
+  | 'waiting-download'
+  | 'ready'
+  | 'installed'
+  | 'failed'
+  | 'skipped';
+
+export interface BatchItem {
+  key: string;
+  text: string;
+  scriptHook: boolean;
+  /** Items from "A or B" lines share a group; only one of them is set up. */
+  group: number;
+  state: BatchState;
+  match: import('./rdr2-install').ModHit | null;
+  others: import('./rdr2-install').ModHit[];
+  /** Link to get it by hand (sites Alton doesn't download from). */
+  link?: string;
+  /** What's installed now, and the newest version out. */
+  have?: string;
+  latest?: string;
+  preview?: Rdr2Preview;
+  message?: string;
+}
+
+export interface BatchView {
+  items: BatchItem[];
+  running: boolean;
+  premium: boolean | null;
+  /** What this batch is: a list to set up, or updates for what's installed. */
+  mode: 'list' | 'updates';
 }

@@ -31,6 +31,7 @@ const status = async (): Promise<Rdr2Status> => ({
   lml: true,
   scriptHookOutdated: false,
   onlineReady: false,
+  writable: true,
   mods: [],
 });
 
