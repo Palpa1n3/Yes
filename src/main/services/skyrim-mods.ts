@@ -9,6 +9,7 @@
 import { app, safeStorage } from 'electron';
 import { execFile, spawn } from 'node:child_process';
 import {
+  cpSync,
   createWriteStream,
   existsSync,
   mkdirSync,
@@ -38,12 +39,18 @@ import {
   isVanillaPlugin,
   parseCrashLog,
   parseVortexFolder,
+  dllSources,
+  parseSksePluginLog,
+  pluginAdvice,
+  type PluginFix,
+  type PluginProblem,
   skyrimIssues,
   type CrashSummary,
   type SkyrimStatus,
   type StagedMod,
 } from '@shared/skyrim';
 import { nexusDescribe, nexusSearch } from './nexus-graphql';
+import { escPath, parseGet } from '@shared/vortex';
 import { fileVersion } from './rdr2-installer';
 import { SecretStore } from './secret-store';
 
@@ -186,6 +193,7 @@ export class SkyrimMods {
         skse: { installed: false, version: '' },
         addressLibrary: addressLibraryFor(staged),
         crashes: [],
+        pluginProblems: [],
       };
     const data = join(at.dir, 'Data');
     const dataFiles = list(data);
@@ -230,7 +238,152 @@ export class SkyrimMods {
       },
       addressLibrary: addressLibraryFor(staged),
       crashes: this.crashes(),
+      pluginProblems: this.pluginProblems(at.dir, staged),
     };
+  }
+
+  /** SKSE plugins that refused to load last time, each matched to the Vortex mod it came from
+   *  (Vortex's deployment record says which mod put each DLL there). Only if SKSE's log is
+   *  newer than the last time Alton fixed things, so fixed problems don't come back. */
+  private pluginProblems(gameDir: string, staged: StagedMod[]): PluginProblem[] {
+    const docs = this.deps.documents ?? app.getPath('documents');
+    const log = join(docs, 'My Games', 'Skyrim Special Edition', 'SKSE', 'skse64.log');
+    let text: string;
+    try {
+      text = readFileSync(log, 'utf8').slice(0, 400_000);
+    } catch {
+      return [];
+    }
+    let sources = new Map<string, string>();
+    try {
+      sources = dllSources(readFileSync(join(gameDir, 'Data', 'vortex.deployment.json'), 'utf8'));
+    } catch {
+      /* not deployed by Vortex */
+    }
+    const byFolder = new Map(staged.map((m) => [m.folder, m]));
+    return parseSksePluginLog(text)
+      .filter((p) => !this.offFolders.has(sources.get(p.dll.toLowerCase()) ?? ''))
+      .map((p) => {
+        const folder = sources.get(p.dll.toLowerCase());
+        const m = folder ? (byFolder.get(folder) ?? parseVortexFolder(folder)) : undefined;
+        return m
+          ? { ...p, mod: { folder: m.folder, name: m.name, modId: m.modId, version: m.version } }
+          : p;
+      });
+  }
+
+  /** Each mod whose SKSE plugins won't load: newer version? its own game plugins? advice. */
+  async pluginPlan(): Promise<PluginFix[]> {
+    const s = await this.status();
+    const byMod = new Map<string, PluginProblem[]>();
+    for (const p of s.pluginProblems)
+      if (p.mod) byMod.set(p.mod.folder, [...(byMod.get(p.mod.folder) ?? []), p]);
+    const ids = [...byMod.values()].map((ps) => ps[0]?.mod?.modId).filter((n): n is number => !!n);
+    const latest = ids.length ? await this.latestVersions(ids) : new Map<number, string>();
+    return [...byMod.entries()].map(([folder, ps]) => {
+      const m = ps[0]?.mod;
+      const last = m?.modId ? (latest.get(m.modId) ?? '') : '';
+      const dir = join(this.staging, folder);
+      const base = {
+        folder,
+        name: m?.name ?? folder,
+        modId: m?.modId ?? null,
+        version: m?.version ?? '',
+        latest: last,
+        canUpdate: isNewer(m?.version ?? '', last) === true,
+        dlls: ps.map((p) => p.dll),
+        reason: ps.some((p) => p.reason === 'game')
+          ? ('game' as const)
+          : (ps[0]?.reason ?? 'other'),
+        hasGamePlugins: list(dir).some((f) => /\.es[lmp]$/i.test(f)),
+      };
+      return { ...base, advice: pluginAdvice(base) };
+    });
+  }
+
+  /** Fix one mod the owner chose: update it if Nexus has newer, otherwise switch it off in
+   *  Vortex (only while Vortex and Skyrim are closed, after backing up Vortex's settings;
+   *  nothing is deleted, and it can be switched back on in Vortex). */
+  async fixPlugin(folder: string, action: 'update' | 'off'): Promise<Rdr2Result> {
+    const s = await this.status();
+    if (!s.found) return { ok: false, message: 'I can’t find Skyrim.' };
+    if (s.running) return { ok: false, message: 'Close Skyrim first.' };
+    const p = s.pluginProblems.find((x) => x.mod?.folder === folder);
+    if (!p?.mod)
+      return { ok: false, message: 'That mod isn’t one with a plugin problem any more.' };
+    if (action === 'update') {
+      if (!p.mod.modId)
+        return { ok: false, message: 'I don’t know its Nexus page, so I can’t update it.' };
+      const r = await this.getOne(p.mod.modId, p.mod.name);
+      this.deps.log(`Skyrim: updating ${p.mod.name} to fix its SKSE plugin`);
+      return r;
+    }
+    if (await this.running('Vortex.exe'))
+      return {
+        ok: false,
+        message: 'Close Vortex first (it only takes changes while it’s closed), then press again.',
+      };
+    const r = await this.switchOff([folder]);
+    if (!r.ok) return r;
+    this.deps.log(`Skyrim: switched off ${p.mod.name} in Vortex (its SKSE plugins wouldn’t load)`);
+    this.offFolders.add(folder);
+    return {
+      ok: true,
+      message: `${p.mod.name} is switched off in Vortex (its settings were backed up first). Open Vortex and press Deploy so the game stops loading it. You can switch it back on in Vortex any time.`,
+    };
+  }
+  /** Mods Alton switched off this session (their problems no longer count). */
+  private offFolders = new Set<string>();
+
+  /** Newest versions on Nexus, by mod number. */
+  private async latestVersions(ids: number[]): Promise<Map<number, string>> {
+    const out = new Map<number, string>();
+    for (const id of ids) {
+      const hit = (await this.search({ id }).catch(() => []))[0];
+      if (hit?.version) out.set(id, hit.version);
+    }
+    return out;
+  }
+
+  /** Switch mods off in Vortex's active Skyrim profile, through Vortex's own command line. */
+  private async switchOff(folders: string[]): Promise<Rdr2Result> {
+    const exe = await vortexExe().catch(() => '');
+    if (!exe) return { ok: false, message: 'Vortex isn’t installed where I expected.' };
+    const state = join(this.appData, 'Vortex', 'state.v2');
+    if (!existsSync(state))
+      return {
+        ok: false,
+        message: 'Vortex’s settings aren’t where I expected, so I changed nothing.',
+      };
+    // Back up Vortex's settings first (the last 3 are kept).
+    const root = join(app.getPath('userData'), 'vortex-backups-skyrim');
+    mkdirSync(root, { recursive: true });
+    cpSync(state, join(root, new Date().toISOString().replace(/[:.]/g, '-')), { recursive: true });
+    for (const old of readdirSync(root).sort().slice(0, -3))
+      rmSync(join(root, old), { recursive: true, force: true });
+    const cli = (args: string[]): Promise<{ out: string; err: string }> =>
+      new Promise((ok) =>
+        execFile(
+          exe,
+          args,
+          { windowsHide: true, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 },
+          (_e, out, err) => ok({ out: String(out ?? ''), err: String(err ?? '') }),
+        ),
+      );
+    const key = 'settings.profiles.lastActiveProfile.skyrimse';
+    const pid = parseGet((await cli(['--get', key])).out).get(key);
+    if (typeof pid !== 'string' || !pid)
+      return {
+        ok: false,
+        message: 'I couldn’t read Vortex’s Skyrim profile, so I changed nothing.',
+      };
+    const args = folders.flatMap((f) => [
+      '--set',
+      `persistent.profiles.${escPath(pid)}.modState.${escPath(f)}.enabled=false`,
+    ]);
+    const r = await cli(args);
+    if (r.err.trim()) return { ok: false, message: `Vortex said: ${r.err.trim().slice(0, 200)}` };
+    return { ok: true, message: 'Switched off.' };
   }
 
   /** The newest crash logs (Crash Logger and friends write them next to SKSE's logs). */

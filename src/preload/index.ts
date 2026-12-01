@@ -258,6 +258,8 @@ const api: ArcAPI = {
     checkUpdates: () => invoke(IPC.skyrim.checkUpdates),
     pickFolder: () => invoke(IPC.skyrim.pickFolder),
     describe: () => invoke(IPC.skyrim.describe),
+    pluginPlan: () => invoke(IPC.skyrim.pluginPlan),
+    fixPlugin: (f, a) => invoke(IPC.skyrim.fixPlugin, f, a),
   },
   rdr2: {
     status: () => invoke(IPC.rdr2.status),

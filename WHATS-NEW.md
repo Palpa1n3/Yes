@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.42.3: fixing Skyrim plugins that won't load
+
+The "SKSE Plugin Loader: a DLL plugin has failed to load" warning now shows up on the Skyrim page
+with what to do about each mod.
+
+- **Reads SKSE's own log** and finds which Vortex mod each failed plugin came from. On your PC:
+  Complete Alchemy and Cooking Overhaul (3 plugins), FormList Manipulator and Skyrim Cheat
+  Engine.
+- **For each mod:** "Update to X" when Nexus has a newer version, "Switch off in Vortex" (Vortex
+  closed, its settings backed up first, nothing deleted, switch it back on in Vortex any time),
+  and its Nexus page.
+- **Honest advice:** a mod with its own game plugins (like Complete Alchemy) warns that switching
+  it off mid-playthrough can damage saves. Its other features still work without those DLLs, so
+  only the warning is a nuisance. A tool like Skyrim Cheat Engine is safe to switch off. Right
+  now none of the three has a newer version on Nexus.
+
+**What to test:** open Games › Skyrim mods and read "Plugins that won't load". To switch one off,
+close Vortex first, then press Deploy in Vortex afterwards.
+
 ## 1.42.2: a smoother PIN screen on the phone
 
 - **No tick to press:** it unlocks the moment your PIN is right. This also works for a PIN you

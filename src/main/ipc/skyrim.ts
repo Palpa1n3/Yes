@@ -46,6 +46,10 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   handle(IPC.skyrim.checkUpdates, () => sky.checkUpdates());
   handle(IPC.skyrim.describe, () => sky.describe().catch(() => ({})));
   skyrimTool = () => sky.tool();
+  handle(IPC.skyrim.pluginPlan, () => sky.pluginPlan().catch(() => []));
+  handle(IPC.skyrim.fixPlugin, (folder, action) =>
+    sky.fixPlugin(String(folder ?? ''), action === 'update' ? 'update' : 'off').catch(failed),
+  );
   handle(IPC.skyrim.pickFolder, async () => {
     const win = ctx.getWindow();
     const opts = {

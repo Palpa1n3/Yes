@@ -279,6 +279,8 @@ export const IPC = {
     checkUpdates: 'skyrim:check-updates',
     pickFolder: 'skyrim:pick-folder',
     describe: 'skyrim:describe',
+    pluginPlan: 'skyrim:plugin-plan',
+    fixPlugin: 'skyrim:fix-plugin',
   },
   rdr2: {
     status: 'rdr2:status',
@@ -434,6 +436,11 @@ export interface InvokeMap {
   [IPC.skyrim.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
   [IPC.skyrim.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.skyrim.describe]: { args: []; result: Record<string, string> };
+  [IPC.skyrim.pluginPlan]: { args: []; result: import('./skyrim').PluginFix[] };
+  [IPC.skyrim.fixPlugin]: {
+    args: [folder: string, action: 'update' | 'off'];
+    result: import('./rdr2').Rdr2Result;
+  };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1076,6 +1083,10 @@ export interface ArcAPI {
     pickFolder(): Promise<import('./rdr2').Rdr2Result>;
     /** What each mod Vortex has does (Nexus summaries), by Vortex folder name. */
     describe(): Promise<Record<string, string>>;
+    /** Mods whose SKSE plugins won't load, with advice for each. */
+    pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
+    /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
+    fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
   };
   rdr2: {
     /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */

@@ -135,6 +135,61 @@ describe('Skyrim with Vortex', () => {
     expect(s.deployed).toBe(true);
   });
 
+  it('reads SKSE’s refused plugins, matches each to its Vortex mod, and updates where Nexus has newer', async () => {
+    const skse = join(root, 'docs', 'My Games', 'Skyrim Special Edition', 'SKSE');
+    writeFileSync(
+      join(skse, 'skse64.log'),
+      'plugin EngineFixes.dll (00000001 Engine Fixes 00000002) disabled, incompatible with current version of the game 0 (handle 0)\n',
+    );
+    const ef =
+      'Engine Fixes 7.0.21 beta for Skyrim AE 1.7.99 17230 7.0.21 2026-08-24T16-52Z vlGiB9OkV';
+    writeFileSync(
+      join(game, 'Data', 'vortex.deployment.json'),
+      JSON.stringify({
+        stagingPath: join(root, 'appdata', 'Vortex', 'skyrimse', 'mods'),
+        files: [{ relPath: 'SKSE\\Plugins\\EngineFixes.dll', source: ef }],
+      }),
+    );
+    const sky = await make();
+    const s = await sky.status();
+    expect(s.pluginProblems).toEqual([
+      expect.objectContaining({
+        dll: 'EngineFixes.dll',
+        reason: 'game',
+        mod: expect.objectContaining({ folder: ef, modId: 17230 }),
+      }),
+    ]);
+    // Nexus has 7.0.22 (newer than 7.0.21): the advice is to update, and it has no game plugins.
+    const [plan] = await sky.pluginPlan();
+    expect(plan).toMatchObject({
+      folder: ef,
+      canUpdate: true,
+      latest: '7.0.22',
+      hasGamePlugins: false,
+    });
+    expect(plan?.advice).toMatch(/7\.0\.22 is out/);
+    // Updating on a free account opens its Nexus page (no Vortex change).
+    const r = await sky.fixPlugin(ef, 'update');
+    expect(r.ok).toBe(true);
+    expect(r.message).toMatch(/Opened .*Engine Fixes/);
+  });
+
+  it('advice: a mod with game plugins warns about saves; one without says it’s safe', async () => {
+    const { pluginAdvice } = await import('@shared/skyrim');
+    const base = {
+      folder: 'x',
+      name: 'x',
+      modId: 1,
+      version: '1',
+      latest: '1',
+      canUpdate: false,
+      dlls: ['a.dll'],
+      reason: 'game' as const,
+    };
+    expect(pluginAdvice({ ...base, hasGamePlugins: true })).toMatch(/damage saves/);
+    expect(pluginAdvice({ ...base, hasGamePlugins: false })).toMatch(/switching it off is safe/);
+  });
+
   it('Play with mods needs SKSE, and won’t start anything without it', async () => {
     const r = await (await make()).play();
     expect(r.ok).toBe(false);

@@ -3,8 +3,9 @@
  * (through SKSE), and a mod list that Alton gets into Vortex. */
 import { FolderOpen, Play, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { skyrimIssues, type SkyrimIssue, type SkyrimStatus } from '@shared/skyrim';
+import { skyrimIssues, type PluginFix, type SkyrimIssue, type SkyrimStatus } from '@shared/skyrim';
 import type { Rdr2Result } from '@shared/rdr2';
+import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
 import { Rdr2List } from './Rdr2List';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -40,6 +41,22 @@ export function SkyrimTab() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
   const [about, setAbout] = useState<Record<string, string>>({});
+  const [plan, setPlan] = useState<PluginFix[]>([]);
+  const problems = s?.pluginProblems.length ?? 0;
+  useEffect(() => {
+    if (!problems) return setPlan([]);
+    void window.arc.skyrim
+      .pluginPlan()
+      .then(setPlan)
+      .catch(() => undefined);
+  }, [problems]);
+  const fix = async (folder: string, action: 'update' | 'off'): Promise<void> => {
+    await act(window.arc.skyrim.fixPlugin(folder, action));
+    void window.arc.skyrim
+      .pluginPlan()
+      .then(setPlan)
+      .catch(() => undefined);
+  };
   useEffect(() => {
     void window.arc.skyrim
       .describe()
@@ -177,6 +194,71 @@ export function SkyrimTab() {
           <RefreshCw size={12} /> Check again
         </button>
       </div>
+
+      {plan.length > 0 && (
+        <section
+          aria-label="Plugins that won’t load"
+          className="mx-auto w-full max-w-[860px] space-y-3"
+        >
+          <Label>Plugins that won’t load, and what to do</Label>
+          <ul className="space-y-3">
+            {plan.map((f) => (
+              <li key={f.folder} className={`border-b border-line/30 pb-3 text-[14px] ${HALO}`}>
+                <div className="text-ice">
+                  {f.name}
+                  <span className="text-ice/50">
+                    {' '}
+                    · v{f.version || '?'} · {f.dlls.join(', ')}
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] text-ice/75">{f.advice}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {f.canUpdate && (
+                    <button
+                      type="button"
+                      className={pill}
+                      disabled={busy}
+                      onClick={() => void fix(f.folder, 'update')}
+                    >
+                      Update to {f.latest}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={pill}
+                    disabled={busy}
+                    onClick={() =>
+                      void askConfirm({
+                        title: `Switch off ${f.name} in Vortex?`,
+                        body: `${f.hasGamePlugins ? 'This mod has its own game plugins: switching it off in the middle of a playthrough can damage your saves. Only do this before starting a new game. ' : ''}Close Vortex first. Alton backs up Vortex’s settings, switches the mod off (nothing is deleted), and you then press Deploy in Vortex. You can switch it back on in Vortex any time.`,
+                        confirm: 'Switch it off',
+                        danger: f.hasGamePlugins,
+                      }).then((yes) => {
+                        if (yes) void fix(f.folder, 'off');
+                      })
+                    }
+                  >
+                    Switch off in Vortex
+                  </button>
+                  {f.modId && (
+                    <button
+                      type="button"
+                      className={pill}
+                      onClick={() =>
+                        void window.arc.app.openUrl(
+                          `https://www.nexusmods.com/skyrimspecialedition/mods/${f.modId}`,
+                        )
+                      }
+                    >
+                      Nexus page
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-label="What Alton found" className="mx-auto w-full max-w-[860px] space-y-3">
         <Label>What Alton found</Label>

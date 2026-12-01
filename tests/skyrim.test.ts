@@ -91,6 +91,7 @@ const base: SkyrimStatus = {
   skse: { installed: false, version: '' },
   addressLibrary: '',
   crashes: [],
+  pluginProblems: [],
 };
 
 describe('Skyrim: what’s wrong, in plain words', () => {
@@ -131,5 +132,46 @@ describe('Skyrim: what’s wrong, in plain words', () => {
     });
     expect(issues[0]).toMatchObject({ level: 'ok', text: 'Skyrim is ready for mods.' });
     expect(issues.some((i) => i.fix === 'play')).toBe(true);
+  });
+});
+
+describe('Skyrim: SKSE plugins that failed to load', () => {
+  it('reads the owner’s actual skse64.log lines', async () => {
+    const { parseSksePluginLog } = await import('@shared/skyrim');
+    const log = `checking plugin DP_Extender.dll
+plugin DP_Extender.dll (00000001 DP_Extender - Dynamic Potions Extender (by egocarib) 00000002) disabled, incompatible with current version of the game 0 (handle 0)
+checking plugin EngineFixes.dll
+plugin FormListManipulator.dll (00000001 FormListManipulator 01080010) must be recompiled for new address library 0 (handle 0)
+plugin MagExtender.dll (00000001 MagExtender - Magic Extender (by egocarib) 00000002) disabled, incompatible with current version of the game 0 (handle 0)`;
+    expect(parseSksePluginLog(log)).toEqual([
+      {
+        dll: 'DP_Extender.dll',
+        title: 'DP_Extender - Dynamic Potions Extender (by egocarib)',
+        reason: 'game',
+      },
+      { dll: 'FormListManipulator.dll', title: 'FormListManipulator', reason: 'address-library' },
+      {
+        dll: 'MagExtender.dll',
+        title: 'MagExtender - Magic Extender (by egocarib)',
+        reason: 'game',
+      },
+    ]);
+  });
+
+  it('finds which Vortex mod each DLL came from', async () => {
+    const { dllSources } = await import('@shared/skyrim');
+    const rec = JSON.stringify({
+      files: [
+        {
+          relPath: 'SKSE\\Plugins\\DP_Extender.dll',
+          source: 'Dynamic Potions Extender-12345-1-0-1600000000',
+        },
+        { relPath: 'ImTalkinHere.esp', source: 'I’m Talkin Here' },
+      ],
+    });
+    expect(dllSources(rec).get('dp_extender.dll')).toBe(
+      'Dynamic Potions Extender-12345-1-0-1600000000',
+    );
+    expect(dllSources(rec).size).toBe(1);
   });
 });

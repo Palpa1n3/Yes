@@ -65,6 +65,7 @@ export function installArcMock(): ArcAPI {
         skse: { installed: false, version: '' },
         addressLibrary: '',
         crashes: [],
+        pluginProblems: [],
       })),
       play: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       openVortex: vi.fn(async () => ({ ok: true, message: 'Done.' })),
@@ -106,6 +107,8 @@ export function installArcMock(): ArcAPI {
         mode: 'list' as const,
       })),
       pickFolder: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      pluginPlan: vi.fn(async () => []),
+      fixPlugin: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       describe: vi.fn(async () => ({})),
     },
     rdr2: {

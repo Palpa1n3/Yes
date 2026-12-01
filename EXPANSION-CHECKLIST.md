@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.2
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.3
 
 ---
 
@@ -96,6 +96,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Plain-words problems with a fix button: not deployed, SKSE missing, Address Library mismatch (1.40.0)
 - [x] Crash logs: says which mods the last crash points at (1.40.0)
 - [x] Play with mods (through SKSE) (1.40.0)
+- [x] Plugins that won’t load: which mod, update or switch off in Vortex, with save warnings (1.42.3)
 - [x] Mod list and updates, with Vortex doing the installing (1.40.0)
 
 ## 🟨 E. Phone redesign

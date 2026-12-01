@@ -69,13 +69,15 @@ export interface SkyrimStatus {
   /** Address Library's game version, from Vortex's folder name ("1.7.104.0"), or ''. */
   addressLibrary: string;
   crashes: CrashSummary[];
+  /** SKSE plugins that refused to load last time (from skse64.log), with their Vortex mod. */
+  pluginProblems: PluginProblem[];
 }
 
 export interface SkyrimIssue {
   level: 'problem' | 'warning' | 'ok';
   text: string;
   /** What Alton can do about it, if anything. */
-  fix?: 'get-skse' | 'open-vortex' | 'play';
+  fix?: 'get-skse' | 'open-vortex' | 'play' | 'fix-plugins';
 }
 
 /** Vortex's mod folder names: "Engine Fixes 7.0.21 beta for Skyrim AE 1.7.99 17230 7.0.21
@@ -200,6 +202,14 @@ export function skyrimIssues(s: SkyrimStatus): SkyrimIssue[] {
       text: `${s.missingPlugins.length} plugin${s.missingPlugins.length === 1 ? ' is' : 's are'} switched on but missing (${s.missingPlugins.slice(0, 3).join(', ')}${s.missingPlugins.length > 3 ? '…' : ''}). Deploy again in Vortex.`,
       fix: 'open-vortex',
     });
+  if (s.pluginProblems.length)
+    out.push({
+      level: 'problem',
+      text: `${s.pluginProblems.length} SKSE plugin${s.pluginProblems.length === 1 ? '' : 's'} didn’t load last time (made for another game version): ${s.pluginProblems
+        .map((p) => p.mod?.name ?? p.title)
+        .slice(0, 4)
+        .join(', ')}${s.pluginProblems.length > 4 ? '…' : ''}. What to do for each is below.`,
+    });
   const last = s.crashes[0];
   if (last)
     out.push({
@@ -217,5 +227,99 @@ export function skyrimIssues(s: SkyrimStatus): SkyrimIssue[] {
       level: 'ok',
       text: mods.length ? 'Everything looks set up.' : 'Skyrim is ready for mods.',
     });
+  return out;
+}
+
+/* ── SKSE plugins that don't work with this game version (owner: "allow Alton to edit my mods,
+ *    disabling and fixing things") ── */
+
+export interface PluginProblem {
+  dll: string;
+  /** The plugin's own name, as SKSE reports it. */
+  title: string;
+  /** "game": made for another game version; "address-library": needs rebuilding by its author. */
+  reason: 'game' | 'address-library' | 'other';
+  /** The Vortex mod it came from (folder name, name, Nexus number, version). */
+  mod?: { folder: string; name: string; modId: number | null; version: string };
+  /** A newer version on Nexus that might fix it ('' if none or unknown). */
+  newer?: string;
+}
+
+/** One mod whose SKSE plugins won't load, and what fixing it would mean. */
+export interface PluginFix {
+  folder: string;
+  name: string;
+  modId: number | null;
+  version: string;
+  /** Newest on Nexus ('' if unknown). */
+  latest: string;
+  /** A newer version exists: updating may fix it. */
+  canUpdate: boolean;
+  dlls: string[];
+  reason: PluginProblem['reason'];
+  /** The mod has its own game plugins (.esp/.esm/.esl): switching it off mid-playthrough can
+   *  damage saves. */
+  hasGamePlugins: boolean;
+  /** Plain words about what to do. */
+  advice: string;
+}
+
+/** What to tell the owner about one mod (pure, so it's tested). */
+export function pluginAdvice(f: Omit<PluginFix, 'advice'>): string {
+  if (f.canUpdate) return `Version ${f.latest} is out on Nexus and may fix it: update it.`;
+  const why =
+    f.reason === 'address-library'
+      ? 'Its author needs to rebuild it for the new Address Library, and there’s no newer version yet.'
+      : 'It was made for an older Skyrim, and there’s no newer version on Nexus yet.';
+  return f.hasGamePlugins
+    ? `${why} The rest of the mod still works without these DLLs; only the warning is a nuisance. Switching the whole mod off mid-playthrough can damage saves, so only do that on a new game.`
+    : `${why} It has no game plugins of its own, so switching it off is safe (unless another mod needs it).`;
+}
+
+/** SKSE's own log (skse64.log): every plugin it refused to load, and why. */
+export function parseSksePluginLog(text: string): PluginProblem[] {
+  const out: PluginProblem[] = [];
+  const seen = new Set<string>();
+  for (const line of text.split(/\r?\n/)) {
+    const m =
+      /^plugin\s+(\S+\.dll)\s+\((.*?)\)\s+(disabled, incompatible with current version of the game|must be recompiled for new address library|disabled[^0-9]*|couldn't load[^0-9]*)/i.exec(
+        line.trim(),
+      );
+    if (!m?.[1] || seen.has(m[1].toLowerCase())) continue;
+    seen.add(m[1].toLowerCase());
+    // "(00000001 DP_Extender - Dynamic Potions Extender (by egocarib) 00000002)" → the middle.
+    const title = (m[2] ?? '')
+      .replace(/^[0-9A-F]{8}\s+/i, '')
+      .replace(/\s+[0-9A-F]{8}$/i, '')
+      .trim();
+    const why = (m[3] ?? '').toLowerCase();
+    out.push({
+      dll: m[1],
+      title: title || m[1],
+      reason: why.includes('address library')
+        ? 'address-library'
+        : why.includes('incompatible')
+          ? 'game'
+          : 'other',
+    });
+  }
+  return out;
+}
+
+/** Which Vortex mod put each DLL into the game, from Vortex's deployment record. */
+export function dllSources(deploymentJson: string): Map<string, string> {
+  const out = new Map<string, string>();
+  try {
+    const j = JSON.parse(deploymentJson) as {
+      files?: Array<{ relPath?: string; source?: string }>;
+    };
+    for (const f of j.files ?? []) {
+      const rel = String(f.relPath ?? '').replace(/\//g, '\\');
+      const m = /^skse\\plugins\\([^\\]+\.dll)$/i.exec(rel);
+      if (m?.[1] && f.source) out.set(m[1].toLowerCase(), String(f.source));
+    }
+  } catch {
+    /* not a deployment record */
+  }
   return out;
 }
