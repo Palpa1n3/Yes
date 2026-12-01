@@ -1,4 +1,4 @@
-# Handover: where things stand (1 Dec 2026, version 1.42.3)
+# Handover: where things stand (1 Dec 2026, version 1.43.0)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full
@@ -23,7 +23,7 @@ are in `WHATS-NEW.md`.
 1. Run the checks:
 
    ```sh
-   npm run -s typecheck && npm run -s lint && npx vitest run   # 1052 tests at 1.42.3
+   npm run -s typecheck && npm run -s lint && npx vitest run   # 1058 tests at 1.43.0
    ```
 
 2. Bump the version and lockfile:
@@ -75,6 +75,16 @@ tool, or fix lines with Edit afterwards.
 
 ## What was done in this run (newest first)
 
+- **1.43.0 Sons of the Forest** (`shared/sotf.ts`, `services/sotf-mods.ts`, `tabs/SotfTab.tsx`):
+  - RedLoader layout: `_RedLoader/`, `version.dll`, and `Mods/<id>.dll` with `Mods/<id>/manifest.json`
+    (id, name, author, version, description, type, dependencies, url).
+  - The page shows every mod with its manifest description. It finds missing dependencies from
+    the manifests and the log, and switches mods on and off by moving them to
+    `Alton switched-off mods/`.
+  - **On the owner's PC:** 52 mods. Banking and Shops need SimpleNetworkEvents, which is missing.
+    FrankyModMenu's folder is a leftover (no dll).
+  - **Not built yet:** mod lists, installing and updating for SotF. Next would be the Nexus
+    gameId via `game(domainName:"sonsoftheforest"){id}`, then reusing `Rdr2List`.
 - **1.42.3 Skyrim plugins that won't load:**
   - `skse64.log` is parsed, and each refused DLL is matched to its Vortex mod through
     `Data/vortex.deployment.json`.
@@ -137,9 +147,8 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 
 ## Next up
 
-1. **Sons of the Forest mods** (the owner's request, 1 Dec). The owner said "it used redmod"; the
-   game's mod loader is **RedLoader** (Nexus domain `sonsoftheforest`). If 1.43.0 isn't in
-   `WHATS-NEW.md` yet, this wasn't finished: see the notes at the bottom.
+1. **Sons of the Forest, part 2 (optional):** mod lists and installing (unzip into the game
+   folder, Nexus only), like the RDR2 installer.
 2. **Stage E (phone), rest:**
    - Alton's work (background tasks) on the phone.
    - Splitting `phone/src/main.ts` (about 8,600 lines) by screen.

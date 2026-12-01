@@ -50,6 +50,24 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    sotf: {
+      status: vi.fn(async () => ({
+        found: false,
+        dir: '',
+        store: null,
+        running: false,
+        loader: false,
+        mods: [],
+        missing: [],
+        leftovers: [],
+        lastStart: 0,
+        canWrite: false,
+      })),
+      toggle: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      find: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      openPage: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      pickFolder: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+    },
     skyrim: {
       status: vi.fn(async () => ({
         found: false,

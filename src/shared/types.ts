@@ -349,6 +349,8 @@ export interface Settings {
   rdr2Dir: string;
   /** Skyrim Special Edition's folder, if the owner chose it by hand ('' = find it). */
   skyrimDir: string;
+  /** Sons of the Forest folder, when it isn't in Steam. */
+  sotfDir: string;
   /** The Alton project folder (with git) that the phone can update: unpack + commit + push. */
   projectDir: string;
   /** Encrypted daily backups go here too, ideally another drive ('' = off). */
@@ -470,6 +472,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sourceDir: '',
   rdr2Dir: '',
   skyrimDir: '',
+  sotfDir: '',
   projectDir: '',
   offsiteFolder: '',
   whisper: false,

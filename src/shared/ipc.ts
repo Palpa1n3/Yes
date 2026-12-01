@@ -282,6 +282,13 @@ export const IPC = {
     pluginPlan: 'skyrim:plugin-plan',
     fixPlugin: 'skyrim:fix-plugin',
   },
+  sotf: {
+    status: 'sotf:status',
+    toggle: 'sotf:toggle',
+    find: 'sotf:find',
+    openPage: 'sotf:open-page',
+    pickFolder: 'sotf:pick-folder',
+  },
   rdr2: {
     status: 'rdr2:status',
     toggle: 'rdr2:toggle',
@@ -441,6 +448,11 @@ export interface InvokeMap {
     args: [folder: string, action: 'update' | 'off'];
     result: import('./rdr2').Rdr2Result;
   };
+  [IPC.sotf.status]: { args: []; result: import('./sotf').SotfStatus };
+  [IPC.sotf.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
+  [IPC.sotf.find]: { args: [name: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.sotf.openPage]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.sotf.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1087,6 +1099,17 @@ export interface ArcAPI {
     pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
     /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
+  };
+  sotf: {
+    /** Sons of the Forest (RedLoader): the mods, what each does, what's missing. */
+    status(): Promise<import('./sotf').SotfStatus>;
+    /** Switch a mod on or off (moved, never deleted; only while the game is closed). */
+    toggle(id: string, on: boolean): Promise<import('./rdr2').Rdr2Result>;
+    /** Open a Nexus search for a mod (a missing one, or RedLoader). */
+    find(name: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Open a mod's own page (from its manifest). */
+    openPage(id: string): Promise<import('./rdr2').Rdr2Result>;
+    pickFolder(): Promise<import('./rdr2').Rdr2Result>;
   };
   rdr2: {
     /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */

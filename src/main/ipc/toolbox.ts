@@ -52,6 +52,7 @@ import { sessionGuard } from '../services/session-guard';
 import { lifeInfo } from '../services/life-info';
 import { rdr2Tool } from './rdr2';
 import { skyrimTool } from './skyrim';
+import { sotfTool } from './sotf';
 
 const DISCORD_RE =
   /^https:\/\/(?:canary\.|ptb\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
@@ -484,8 +485,15 @@ export function registerToolbox(
     life_info: async (raw) => lifeInfo(ctx, raw),
     game_mods: async (raw) => {
       const game = (raw as { game?: string } | null)?.game;
-      const tool = game === 'rdr2' ? rdr2Tool : game === 'skyrim' ? skyrimTool : null;
-      if (!tool) return { error: 'Say which game: "skyrim" or "rdr2".' };
+      const tool =
+        game === 'rdr2'
+          ? rdr2Tool
+          : game === 'skyrim'
+            ? skyrimTool
+            : game === 'sotf'
+              ? sotfTool
+              : null;
+      if (!tool) return { error: 'Say which game: "skyrim", "rdr2" or "sotf".' };
       return tool();
     },
     pc_performance: async (raw) =>

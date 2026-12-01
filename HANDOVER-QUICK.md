@@ -53,6 +53,13 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.43.0** Sons of the Forest (RedLoader):
+  - `shared/sotf.ts` parses mod manifests and `_RedLoader/Latest.log`, and finds missing
+    dependencies; `services/sotf-mods.ts`; `ipc/sotf.ts`; `tabs/SotfTab.tsx`; the `game_mods`
+    tool takes `sotf`.
+  - Switching off moves `Mods/<id>.dll` and `Mods/<id>/` to `Alton switched-off mods/` (game
+    closed, never overwriting, undone if half fails).
+
 - **1.42.2** Phone PIN:
   - The ✓ key is gone. `pinKey` auto-checks: with a known `pinLen` it checks at that length;
     otherwise it checks quietly from 4 digits and only shows "wrong" at 8.

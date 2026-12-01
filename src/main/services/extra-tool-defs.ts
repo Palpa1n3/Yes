@@ -212,10 +212,10 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'game_mods',
     description:
-      'The user’s installed game mods and what each one does (read-only): game "skyrim" (Skyrim Special Edition through Vortex: every mod with its version and Nexus summary, whether they are actually in the game, SKSE, Address Library, problems, last crash) or "rdr2" (Red Dead Redemption 2: script and Lenny’s Mod Loader mods, on/off, what each does where known, warnings). Use for "what mods have I got?", "what does X do?", "is my Skyrim set up right?". Explain in plain words; the user is new to modding. To install or change mods, point them to Games › Skyrim mods or Red Dead mods.',
+      'The user’s installed game mods and what each one does (read-only): game "skyrim" (Skyrim Special Edition through Vortex: every mod with its version and Nexus summary, whether they are actually in the game, SKSE, Address Library, problems, last crash) or "sotf" (Sons of the Forest through RedLoader: every mod, on/off, what it does from its own description, what it needs and anything missing) or "rdr2" (Red Dead Redemption 2: script and Lenny’s Mod Loader mods, on/off, what each does where known, warnings). Use for "what mods have I got?", "what does X do?", "is my Skyrim set up right?". Explain in plain words; the user is new to modding. To install or change mods, point them to Games › Skyrim mods, Sons of the Forest mods or Red Dead mods.',
     input_schema: {
       type: 'object',
-      properties: { game: { type: 'string', enum: ['skyrim', 'rdr2'] } },
+      properties: { game: { type: 'string', enum: ['skyrim', 'rdr2', 'sotf'] } },
       required: ['game'],
       additionalProperties: false,
     },

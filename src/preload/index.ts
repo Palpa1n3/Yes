@@ -261,6 +261,13 @@ const api: ArcAPI = {
     pluginPlan: () => invoke(IPC.skyrim.pluginPlan),
     fixPlugin: (f, a) => invoke(IPC.skyrim.fixPlugin, f, a),
   },
+  sotf: {
+    status: () => invoke(IPC.sotf.status),
+    toggle: (id, on) => invoke(IPC.sotf.toggle, id, on),
+    find: (n) => invoke(IPC.sotf.find, n),
+    openPage: (id) => invoke(IPC.sotf.openPage, id),
+    pickFolder: () => invoke(IPC.sotf.pickFolder),
+  },
   rdr2: {
     status: () => invoke(IPC.rdr2.status),
     toggle: (id, on) => invoke(IPC.rdr2.toggle, id, on),

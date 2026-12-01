@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.43.0: Sons of the Forest mods
+
+A new page: Games › Sons of the Forest mods. One thing to know: your mods load through
+**RedLoader**, the Sons of the Forest mod loader. (REDmod is a different thing, the Cyberpunk one.)
+
+- **Every mod and what it does:** all 52 of yours, each with its version, who made it and its own
+  description. "Mod page" opens its Nexus or GitHub page where the mod lists one.
+- **What's wrong, in plain words:** on your PC, **Banking and Shops need "SimpleNetworkEvents",
+  which isn't installed**, so those two don't work. "Find SimpleNetworkEvents on Nexus" opens the
+  search. Download it and unzip it into the game folder, or switch Banking and Shops off. The page
+  also notes a leftover FrankyModMenu folder, which is harmless.
+- **Switch any mod on or off:** it moves the mod into "Alton switched-off mods" inside the game
+  folder. Nothing is deleted, and you can switch it back on any time. This only works while the
+  game is closed. If other mods need the one you're switching off, Alton asks first and names
+  them.
+- **Ask Alton in chat:** "what Sons of the Forest mods have I got?" or "what does AmmoUi do?"
+- **Not yet:** installing from a mod list or updating mods for this game. For now, Alton finds the
+  mod's page and you unzip it.
+
+**What to test:** open Games › Sons of the Forest mods, press "Find SimpleNetworkEvents on Nexus",
+and switch a mod off and back on with the game closed.
+
 ## 1.42.3: fixing Skyrim plugins that won't load
 
 The "SKSE Plugin Loader: a DLL plugin has failed to load" warning now shows up on the Skyrim page

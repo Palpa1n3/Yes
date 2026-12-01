@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 30 Nov 2026 · version 1.42.3
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 1 Dec 2026 · version 1.43.0
 
 ---
 
@@ -98,6 +98,15 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Play with mods (through SKSE) (1.40.0)
 - [x] Plugins that won’t load: which mod, update or switch off in Vortex, with save warnings (1.42.3)
 - [x] Mod list and updates, with Vortex doing the installing (1.40.0)
+
+## ✅ Extra: Sons of the Forest mods (your request)
+
+- [x] Finds the game in Steam, checks RedLoader (the mod loader) is in place (1.43.0)
+- [x] Every mod with what it does, from its own description (1.43.0)
+- [x] Missing mods other mods need (SimpleNetworkEvents for Banking and Shops), with a Nexus search (1.43.0)
+- [x] Switch mods on and off (moved aside, never deleted; warns which mods need it) (1.43.0)
+- [x] Alton can read them in chat (1.43.0)
+- [ ] Install from a mod list and update mods (later)
 
 ## 🟨 E. Phone redesign
 
