@@ -53,6 +53,21 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.46.0** Phone code split (no visible change). `phone/src/main.ts` went from about 8,800 to
+  7,200 lines.
+  - Shared pieces: `dom.ts` (`$`, `el`, `toast`, `uid`, `android`, `cleanTitle`), `state.ts`
+    (`S`, `DEFAULTS`, `KEY`, `ls`; only `main.ts` replaces `S`, through `setState()`), and `app.ts`.
+  - `app.ts` holds hooks (`app.save`, `app.setView`, `app.send`, `app.conn`, `app.renderMsgs`…)
+    that `main.ts` fills in with `Object.assign(app, {...})` just before its wiring. Screens call
+    `app.x()` and never import `main.ts`. Calling a hook before then throws "hasn't started yet".
+  - Screens moved out: `money.ts`, `remote.ts`, `backup.ts`, `camera.ts`, `contacts.ts`,
+    `health.ts`, `opentrades.ts`, `project.ts`, `reminders.ts`, `routes.ts`, `sleep.ts`,
+    `smarthome.ts` (plus `work.ts` from 1.45.0).
+  - Still in `main.ts` (too tangled to move safely): Home/orbit start-up, phone powers, App lock
+    (`hiddenAt` is reassigned), share, driving mode, weather effects, notifications, Snapchat
+    friends, at work, spending, the Shifts tab and updates. Move one at a time; a module can't
+    reassign another module's `let`, so give it a setter.
+
 - **1.45.0** Phone, Alton's work:
   - On the PC: `workCommands(ctx, from)` in `ipc/work.ts` is shared by the PC screen and the
     phone's `/api/work`, `/api/work/add`, `/api/work/task` and `/api/work/project`. The phone

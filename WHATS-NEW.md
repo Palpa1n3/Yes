@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.46.0: phone app tidied up inside
+
+Nothing new to see: the phone app works exactly as before.
+
+- **Under the hood:** the phone app's code was one very long file. It's now split into smaller
+  pieces, one per screen (money, backup, reminders, sleep, routes, contacts, camera, smart home,
+  shift trades, health check, project updates and your PC's remote). That makes future changes
+  safer and less likely to break something else.
+- **Try it:** open the phone app and go through Home, Chat, Life, PC and More. Everything should
+  look and work the same.
+
 ## 1.45.0: Alton's work on your phone
 
 The phone's PC screen has a new "Alton's work" card, under "Waiting for you".

@@ -1,4 +1,4 @@
-# Handover: where things stand (1 Dec 2026, version 1.45.0)
+# Handover: where things stand (5 Dec 2026, version 1.46.0)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full
@@ -23,7 +23,7 @@ are in `WHATS-NEW.md`.
 1. Run the checks:
 
    ```sh
-   npm run -s typecheck && npm run -s lint && npx vitest run   # 1070 tests at 1.45.0
+   npm run -s typecheck && npm run -s lint && npx vitest run   # 1070 tests at 1.46.0
    ```
 
 2. Bump the version and lockfile:
@@ -164,9 +164,7 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 ## Next up
 
 1. **sotf-mods.com stays by hand** (the owner decided on 5 Dec; don't ask again).
-2. **Stage E (phone), rest:** split `phone/src/main.ts` (about 8,800 lines) by screen.
-   `phone/src/work.ts` is the pattern: a module with its own `make()` and a small deps object.
-3. **Stages F–L** (`ROADMAP.md` Phase 7): search everything, game library, mod sources, a
+2. **Stages F–L** (`ROADMAP.md` Phase 7): search everything, game library, mod sources, a
    compatibility checker, Clean Mods (quarantine, two confirmations with the game's name typed,
    no voice/agent/phone confirms), the phone mod companion, then final testing.
 

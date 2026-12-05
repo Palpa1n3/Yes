@@ -1,6 +1,20 @@
 /** Alton on the phone, without the PC: talks to Claude directly with the key saved on this
  *  phone. Chats, people and lists live in this browser; memories and chats sync with the PC
  *  through links (nothing goes through any other server). */
+import { backup, renderBackupNudge, restore } from './backup';
+import { wireHealth } from './health';
+import { projectState, wireProject } from './project';
+import { routeCard, routeTool } from './routes';
+import { openContactSheet } from './contacts';
+import { renderReminders, scheduleReminderPings } from './reminders';
+import { closeCamera, openCamera, shootAndAsk } from './camera';
+import { fitOpts, readTrades } from './opentrades';
+import { renderSleep, sleepText, wireSleep } from './sleep';
+import { renderSmart, smartTool, stToken, wireSmart } from './smarthome';
+import { wireRemote } from './remote';
+import { app, money } from './app';
+import { takeMoneyNext } from './money';
+import { moneyTool, renderMoney, wireMoney } from './money';
 import Anthropic from '@anthropic-ai/sdk';
 import {
   androidAlarmLink,
@@ -40,38 +54,17 @@ import {
   msgTime,
   type UiStyle,
 } from '@shared/ui-style';
-import { THEMES, themeColors, type ThemeMode } from '@shared/design-tokens';
-import {
-  applyRecords,
-  detectChanges,
-  type LifeData,
-  type LifeMeta,
-  type LifeRecord,
-} from '@shared/life-sync';
+import { THEMES, themeColors } from '@shared/design-tokens';
+import { applyRecords, detectChanges, type LifeData, type LifeRecord } from '@shared/life-sync';
 import { isSpaceArt, paintSpace } from '../../src/renderer/components/core/spaceArt';
 import { startBgMotion } from '../../src/renderer/components/core/bgMotion';
 import '@shared/space-backdrops.css';
-import { typingDiff } from '@shared/remote-input';
-import { nextSleep, shortGaps, sleepLine, type SleepOptions } from '@shared/sleep';
+
+import { shortGaps } from '@shared/sleep';
 import { gbp, paymentsFrom, spendSummary, type Payment } from '@shared/spending';
-import {
-  cleanPayslip,
-  comparePayslip,
-  extractPrice,
-  priceDrop,
-  spendingCheck,
-  takeHomeRate,
-  type Payslip,
-  type PriceWatch,
-} from '@shared/money';
-import {
-  SMART_HOME_TOOL,
-  ST_API,
-  cleanSmartInput,
-  smartHome,
-  type StFetch,
-} from '@shared/smartthings';
-import { fitReport, type FitOptions } from '@shared/shiftFit';
+import { takeHomeRate } from '@shared/money';
+import { SMART_HOME_TOOL } from '@shared/smartthings';
+import { fitReport } from '@shared/shiftFit';
 import { findFeatures } from '@shared/features';
 import { CapacitorHttp } from '@capacitor/core';
 import { fishRequest } from '../../src/main/services/fish-tts';
@@ -101,8 +94,6 @@ import {
   isPcAddress,
   pairWithPc,
   pcApi,
-  pcInput,
-  pcLive,
   pcScreen,
   pcUpload,
   type PcConn,
@@ -136,7 +127,7 @@ import {
   type Personality,
 } from '@shared/personalities';
 import { dayPhase, isFestive, isFrosty, precipFor, tintFor } from '@shared/ambient';
-import { addFix, applyFixes, learnFix, type VoiceFix } from '@shared/vocab';
+import { addFix, applyFixes, learnFix } from '@shared/vocab';
 import {
   alarmFor,
   describeShift,
@@ -174,7 +165,6 @@ import {
   ukTakeHome,
   type PayCycle,
   type Shift,
-  type ShiftAlarmRule,
 } from '@shared/shifts';
 import {
   addUsage,
@@ -187,7 +177,6 @@ import {
   sharedMonth,
   spendLevel,
   summarise,
-  type DayUsage,
   type SharedBudget,
 } from '@shared/usage';
 import {
@@ -202,415 +191,15 @@ import {
 import { noteId, planHeadsUps, rotaChangeNotes, type HourWeather } from '@shared/headsups';
 import { healthReport } from '@shared/diagnostics';
 import {
-  DEFAULT_PROMPTS,
   expandPrompt,
   matchPromptCommand,
   needsText,
   promptName,
   sanitizePrompts,
-  type SavedPrompt,
 } from '@shared/prompts';
 
 /* ── State (this browser only) ── */
-interface State {
-  model: string;
-  name: string;
-  userName: string;
-  systemPrompt: string;
-  memories: string[];
-  lists: SyncFromPc['lists'];
-  chats: PhoneChat[];
-  people: Person[];
-  pcUrl: string;
-  macs: string[];
-  country: string;
-  speak: boolean;
-  autoSend: boolean;
-  /** Learned on the phone, not yet sent to the PC. */
-  newMemories: string[];
-  newListItems: Array<{ list: string; text: string }>;
-  lastPcSync: number;
-  lastExport: number;
-  /** Ticked off / deleted on the phone, not yet sent to the PC. */
-  listOps: Array<{ list: string; text: string; op: 'done' | 'remove' }>;
-  /** Goal changes waiting to go to the PC. */
-  goalOps: GoalOp[];
-  goals: Array<{ title: string; progress: number }>;
-  notes: string[];
-  newNotes: string[];
-  /** Claude spending on this phone, per day. */
-  usage: DayUsage[];
-  /** Monthly limit in dollars for a warning (0 = none). */
-  budget: number;
-  /** The PC's shared spending figures at the last sync (one limit for both). */
-  sharedBudget: SharedBudget | null;
-  /** Saved prompts from the PC (/fix, /summarize...). */
-  prompts: SavedPrompt[];
-  /** Chats with a message waiting for signal. */
-  queue: string[];
-  /** Saver mode: Haiku, a shorter history and fewer web searches. */
-  saver: boolean;
-  /** Accent colour from the PC (#rrggbb, '' = default) and the avatar to draw. */
-  accent: string;
-  avatar: PhoneAvatar;
-  /** Alton's spoken voice on this phone ('' = best English voice) and speed. */
-  voiceName: string;
-  voiceRate: number;
-  /** Learnt from voice training on the phone (and synced from the PC). */
-  voiceFixes: VoiceFix[];
-  /** Reminders set from the phone (shown in People › Reminders). */
-  reminders: Array<{ what: string; at: number }>;
-  /** The PC's HTTPS address over Tailscale (tailscale serve), for automatic switching. */
-  pcHttps: string;
-  /** Follow the PC's look / personality when connected (off: this phone's own). */
-  matchLook: boolean;
-  matchPersonality: boolean;
-  theme: ThemeId;
-  /** Dark, light or follow the phone (from the PC's look when matching it). */
-  themeMode: ThemeMode;
-  /** Avatar size, glow and motion, steps 1–5 (like the PC). */
-  avatarSize: number;
-  avatarGlow: number;
-  avatarMotion: number;
-  timeTint: boolean;
-  snow: boolean;
-  /** This phone's own personality (used when not following the PC). */
-  personality: Personality | null;
-  /** Where Alton's voice comes from: automatic, this phone's voices, the PC (Fish Audio through
-   *  the PC), or Fish Audio with a key on this phone. And what the PC uses. */
-  voiceSource: 'auto' | 'phone' | 'pc' | 'fish';
-  pcVoice: SyncFromPc['voice'] | null;
-  /** Fish Audio voice ID typed on the phone ('' = the PC's, else the default). */
-  fishVoiceId: string;
-  /** Watch heads-ups (notifications a Fitbit etc. shows): shift the evening before (hour),
-   *  time to leave, morning summary (hour). */
-  watchEve: boolean;
-  /** New watch heads-ups: rota changes, 30 min left (and the usual break, minutes after the
-   *  start; 0 = off), the trip's weather with leave-by, payday, and the end-of-shift summary. */
-  watchRota: boolean;
-  watchShiftLeft: boolean;
-  breakAfter: number;
-  watchLeaveWx: boolean;
-  watchPayday: boolean;
-  watchSummary: boolean;
-  /** "Running late" on the leave-by heads-up: who (a saved person or a number) and the text. */
-  lateTo: string;
-  lateText: string;
-  eveHour: number;
-  watchLeave: boolean;
-  watchMorning: boolean;
-  morningHour: number;
-  /** Alarms Alton sets are also said out loud to Alexa (and shift alarms too, if wanted). */
-  alarmAlexa: boolean;
-  shiftAlexa: boolean;
-  /** How to reach Alexa: typed in the Alexa app (Android app) or said out loud to the Echo. */
-  alexaVia: 'app' | 'speak';
-  /** The Echo's name as it shows in the Alexa app ('' = Alexa decides). */
-  alexaDevice: string;
-  /** Read new messages out loud (Android app): off, with headphones/car Bluetooth, or always. */
-  announce: 'off' | 'headphones' | 'always';
-  /** Favourite people (read straight away, word for word; others are summarised). */
-  msgFavs: string[];
-  /** Send new messages to the PC (it reads them out at your desk). */
-  msgToPc: boolean;
-  /** "While you were away" card on Today after 30+ minutes. */
-  catchupPhone: boolean;
-  /** When the app was last put away (for the catch-up card). */
-  awayAt: number;
-  quietFrom: number;
-  quietTo: number;
-  /** Lock screen live wallpaper (Android app): what to draw, where, and how big. */
-  lsVariant: 'cloud' | 'sphere';
-  lsPos: 'shortcuts' | 'top-right' | 'top-left' | 'top-middle' | 'bottom';
-  lsSize: 'small' | 'medium';
-  lsClock: boolean;
-  lsLockOnly: boolean;
-  /** Show the real weather (rain, snow, storms, fog) on the background. */
-  weatherFx: boolean;
-  /** Background style, picture darkness (%), and interface options. */
-  bg:
-    | 'aurora'
-    | 'grid'
-    | 'stars'
-    | 'circuit'
-    | 'plain'
-    | 'photo'
-    | 'nebula'
-    | 'ocean'
-    | 'sunset'
-    | 'forest'
-    | 'hex'
-    | 'carbon'
-    | 'bokeh'
-    | 'rings'
-    | 'drift'
-    | import('@shared/backdrops').SpaceBackdrop;
-  bgDim: number;
-  uiText: 's' | 'm' | 'l' | 'xl';
-  uiCorners: 'round' | 'soft' | 'sharp';
-  uiPanels: 'glass' | 'solid' | 'outline';
-  uiChat: 'bubbles' | 'minimal';
-  uiCompact: boolean;
-  /** Fonts, glass panels, chat look, tab bar, spacing and motion (Settings › Look › Interface). */
-  uiStyle: UiStyle;
-  uiScan: boolean;
-  /** Driving mode reads new messages out. */
-  readOut: boolean;
-  /** Android app: the shift app to read, setting shift alarms by themselves, and which are set. */
-  shiftApp: string;
-  shiftAppName: string;
-  /** A tab to tap after opening it (where the rota is), e.g. "Schedule". */
-  shiftTab: string;
-  /** "At work": where (set on the phone), which lists to show, and the before-you-leave note. */
-  /** Read the shift app by itself while charging. */
-  autoRota: boolean;
-  autoRotaLast: number;
-  workName: string;
-  workSet: boolean;
-  /** The workplace on the map, and how close counts as there (metres). */
-  workLat: number;
-  workLon: number;
-  workRadius: number;
-  workLists: string[];
-  workEnd: boolean;
-  workEndLead: number;
-  /** Send texts/WhatsApp/Snapchat/replies straight away (no tap). */
-  autoMessages: boolean;
-  /** The rota app's "next week" button, and how many weeks to read. */
-  shiftNext: string;
-  shiftWeeks: number;
-  autoAlarms: boolean;
-  alarmsSet: string[];
-  /** Saved prompts were changed on the phone: keep them rather than the PC's. */
-  promptsMine: boolean;
-  /** Send chats to the PC's Alton (full tools) when connected. */
-  usePc: boolean;
-  /** The connected PC's name and Alton version. */
-  pcName: string;
-  pcVersion: string;
-  /** Upcoming shifts last sent to the PC (so they're only sent when they change). */
-  shiftsSent: string;
-  /** App lock: salted SHA-256 of the PIN ('' = no lock). */
-  pinHash: string;
-  /** How many digits the PIN has (0 = not known yet), so the pad unlocks by itself. */
-  pinLen: number;
-  pinSalt: string;
-  /** Shifts already put in the calendar (start/end keys), so they aren't added twice. */
-  addedShifts: string[];
-  /** Shifts read from rotas (upcoming and the last week). */
-  shifts: Shift[];
-  /** Wake-up alarm this long before a shift, unless a rule gives an exact time. */
-  shiftLead: number;
-  shiftRules: ShiftAlarmRule[];
-  /** Shifts whose "tomorrow" card was closed. */
-  shiftCardsDone: string[];
-  /** Hourly pay (0 = don't show pay) and unpaid break per long shift, in minutes. */
-  payRate: number;
-  unpaidBreak: number;
-  /** The break comes off every shift (not just ones over 6 hours). */
-  breakAll: boolean;
-  /** A known payday ("2026-12-11"), how often pay comes, and how many days before payday the paid period ends. */
-  payNext: string;
-  payCycle: PayCycle;
-  payLag: number;
-  /** The payday's own week isn't paid (the period ends the Sunday before payday). */
-  payWeekOff: boolean;
-  /** Sync v2: what each Life record looked like when last seen (shared/life-sync.ts). */
-  lifeMeta: LifeMeta;
-  /** When Life records were last sent to the PC. */
-  lifeSentAt: number;
-  paydaysAdded: string[];
-  /** Minutes to get to work, for "leave by". */
-  travel: number;
-  /** Words that mark a calendar event as a shift (From my calendar). */
-  shiftWords: string;
-  /** Last backup saved, and when the reminder was last put off (ms). */
-  lastBackup: number;
-  backupSnooze: number;
-  /** Sleep planner: bedtime nudges on, hours wanted, minutes of wind-down. */
-  sleepOn: boolean;
-  sleepHours: number;
-  windDown: number;
-  /** Spending: bank apps whose payment notifications are kept (packages and names). */
-  spendApps: string[];
-  spendNames: string[];
-  /** The shift app's tab with open shifts / swaps. */
-  tradeTab: string;
-  /** Payslips read by Alton (newest last) — for checking pay and a truer take-home. */
-  payslips: Payslip[];
-  /** Prices being watched ("Watch this"), checked about once a day. */
-  priceWatches: PriceWatch[];
-}
-const KEY = 'alton-phone-v1';
-const DEFAULTS: State = {
-  model: 'claude-haiku-5-5',
-  name: 'Alton',
-  userName: '',
-  systemPrompt: '',
-  memories: [],
-  lists: [],
-  chats: [],
-  people: [],
-  pcUrl: '',
-  macs: [],
-  country: '44',
-  speak: false,
-  autoSend: true,
-  newMemories: [],
-  newListItems: [],
-  lastPcSync: 0,
-  lastExport: 0,
-  listOps: [],
-  goalOps: [],
-  goals: [],
-  notes: [],
-  newNotes: [],
-  usage: [],
-  budget: 0,
-  sharedBudget: null,
-  prompts: DEFAULT_PROMPTS,
-  queue: [],
-  saver: false,
-  accent: '',
-  avatar: 'orb',
-  voiceName: '',
-  voiceRate: 1,
-  voiceFixes: [],
-  reminders: [],
-  pcHttps: '',
-  matchLook: true,
-  matchPersonality: true,
-  theme: 'arc-cyan',
-  themeMode: 'dark',
-  avatarSize: 3,
-  avatarGlow: 3,
-  avatarMotion: 3,
-  timeTint: true,
-  snow: true,
-  personality: null,
-  promptsMine: false,
-  voiceSource: 'auto',
-  pcVoice: null,
-  fishVoiceId: '',
-  watchEve: true,
-  watchRota: true,
-  watchShiftLeft: true,
-  breakAfter: 0,
-  watchLeaveWx: true,
-  watchPayday: true,
-  watchSummary: true,
-  lateTo: '',
-  lateText: 'Running 10 min late',
-  eveHour: 20,
-  watchLeave: true,
-  watchMorning: true,
-  morningHour: 7,
-  alarmAlexa: true,
-  shiftAlexa: false,
-  alexaVia: 'app',
-  alexaDevice: '',
-  announce: 'off',
-  msgFavs: [],
-  msgToPc: true,
-  catchupPhone: true,
-  awayAt: 0,
-  quietFrom: 23,
-  quietTo: 7,
-  weatherFx: true,
-  lsVariant: 'sphere',
-  lsPos: 'shortcuts',
-  lsSize: 'small',
-  lsClock: false,
-  lsLockOnly: true,
-  bg: 'aurora',
-  bgDim: 60,
-  uiText: 'm',
-  uiCorners: 'round',
-  uiPanels: 'glass',
-  uiChat: 'bubbles',
-  uiCompact: false,
-  uiStyle: cleanUiStyle({}),
-  uiScan: false,
-  readOut: true,
-  shiftApp: '',
-  shiftAppName: '',
-  shiftTab: '',
-  autoRota: true,
-  autoRotaLast: 0,
-  workName: '',
-  workSet: false,
-  workLat: 0,
-  workLon: 0,
-  workRadius: 150,
-  workLists: ['Shopping'],
-  workEnd: true,
-  workEndLead: 0,
-  autoMessages: true,
-  shiftNext: '',
-  shiftWeeks: 2,
-  autoAlarms: true,
-  alarmsSet: [],
-  usePc: true,
-  pcName: '',
-  pcVersion: '',
-  shiftsSent: '',
-  pinHash: '',
-  pinLen: 0,
-  pinSalt: '',
-  addedShifts: [],
-  shifts: [],
-  shiftLead: 90,
-  shiftRules: [],
-  shiftCardsDone: [],
-  payRate: 0,
-  unpaidBreak: 0,
-  breakAll: false,
-  payNext: '',
-  payCycle: 28,
-  payLag: 0,
-  payWeekOff: true,
-  lifeMeta: {},
-  lifeSentAt: 0,
-  paydaysAdded: [],
-  travel: 0,
-  shiftWords: 'shift, work',
-  lastBackup: 0,
-  backupSnooze: 0,
-  sleepOn: true,
-  sleepHours: 8,
-  windDown: 45,
-  spendApps: [],
-  spendNames: [],
-  tradeTab: 'Shift Trade',
-  payslips: [],
-  priceWatches: [],
-};
-const ls = {
-  get: (k: string): string | null => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k: string, v: string): void => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      toast('This phone’s storage is full; old chats may not be saved.');
-    }
-  },
-  del: (k: string): void => {
-    try {
-      localStorage.removeItem(k);
-    } catch {
-      /* ignore */
-    }
-  },
-};
-let S: State = { ...DEFAULTS, ...(JSON.parse(ls.get(KEY) ?? '{}') as Partial<State>) };
-// Older versions had a single "Compact spacing" switch.
-S.uiStyle = cleanUiStyle(S.uiStyle ?? (S.uiCompact ? { spacing: 'compact' } : {}));
+import { KEY, S, ls, setState, type State } from './state';
 let apiKey = ls.get('alton-key') ?? '';
 const save = (): void => {
   ls.set(KEY, JSON.stringify(S));
@@ -680,31 +269,7 @@ let view = 'home';
 let lifeView = 'today';
 const LIFE = ['today', 'work', 'people'];
 
-/* ── DOM helpers ── */
-const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-}
-function toast(t: string): void {
-  const x = $('toast');
-  x.textContent = t;
-  x.style.display = 'block';
-  clearTimeout((toast as unknown as { t?: number }).t);
-  (toast as unknown as { t?: number }).t = window.setTimeout(
-    () => (x.style.display = 'none'),
-    2600,
-  );
-}
-const uid = (): string => `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const android = /android/i.test(navigator.userAgent);
-const cleanTitle = (t: string): string => t.replace(/[*_`#]+/g, '').trim() || 'Chat';
+import { $, el, toast, uid, android, cleanTitle } from './dom';
 
 /* ── What the PC knows (from live sync, or an old #sync= link) ── */
 const step = (n: unknown, d: number): number =>
@@ -724,7 +289,7 @@ function lookFromPc(l: SyncFromPc['look']): Partial<State> {
   };
 }
 function applyFromPc(d: SyncFromPc): void {
-  S = {
+  setState({
     ...S,
     name: d.name || S.name,
     userName: d.userName || S.userName,
@@ -759,7 +324,7 @@ function applyFromPc(d: SyncFromPc): void {
     ...(S.matchLook ? lookFromPc(d.look) : {}),
     lastPcSync: Date.now(),
     pcHttps: isPcAddress(d.pcUrl.replace(/\/+$/, '')) ? d.pcUrl.replace(/\/+$/, '') : S.pcHttps,
-  };
+  });
   save();
   void scheduleWatch();
 }
@@ -1358,9 +923,8 @@ function send(text?: string, expanded = false, typed?: string): void {
   // Once a chat has done a phone-only job, its follow-ups ("do it again") stay on the phone too.
   const here =
     (isApp && (phoneOnlyNext || phoneChats.has(c.id) || needsPhone(t))) ||
-    moneyNext ||
+    takeMoneyNext() ||
     imgs.some((i) => i.data.startsWith(PDF));
-  moneyNext = false;
   phoneOnlyNext = false;
   if (here) phoneChats.add(c.id);
   if (usePcNow() && !driving && !here) void askPc(c, imgs);
@@ -1370,12 +934,6 @@ function send(text?: string, expanded = false, typed?: string): void {
       imgs.map((i) => i.data),
     );
 }
-
-const money = (n: number): string =>
-  new Intl.NumberFormat(navigator.language || 'en-GB', {
-    style: 'currency',
-    currency: S.country === '1' ? 'USD' : S.country === '353' ? 'EUR' : 'GBP',
-  }).format(n);
 
 /* ── Alexa: the phone says the command out loud for a nearby Echo ── */
 function tellAlexa(command: string): void {
@@ -1414,85 +972,6 @@ function shiftLine(): string {
     : S.shifts.length || pd
       ? `${now}No other work shift in the next two days.${rate}${payday}`
       : '';
-}
-
-/* ── Backup: everything on this phone (except the Claude key) to a file, and back ── */
-function backup(): void {
-  const data = JSON.stringify({ app: 'alton-phone', v: 1, at: Date.now(), state: S });
-  if (isApp) {
-    // The app can't download: hand the file to the share sheet (Drive, My Files…).
-    const name = `alton-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    void shareFile(name, data, 'Alton backup').then((ok) => {
-      if (!ok) return toast('Couldn’t save the backup.');
-      S.lastBackup = Date.now();
-      save();
-      renderBackupNudge();
-      toast('Pick where to keep it (Drive or My Files). Your Claude key isn’t in it.');
-    });
-    return;
-  }
-  const file = new File([data], `alton-backup-${new Date().toISOString().slice(0, 10)}.json`, {
-    type: 'application/json',
-  });
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  S.lastBackup = Date.now();
-  save();
-  renderBackupNudge();
-  toast('Backup saved to Downloads. Your Claude key isn’t in it.');
-}
-
-async function restore(f: File): Promise<void> {
-  try {
-    const raw = JSON.parse(await f.text()) as { app?: string; state?: Partial<State> };
-    if (raw.app !== 'alton-phone' || !raw.state || typeof raw.state !== 'object')
-      return toast('That isn’t an Alton backup file.');
-    const st = raw.state;
-    const n = Array.isArray(st.chats) ? st.chats.length : 0;
-    if (!confirm(`Restore this backup (${n} chats)? It replaces what's on this phone now.`)) return;
-    S = { ...DEFAULTS, ...st };
-    save();
-    chatId = S.chats[0]?.id ?? null;
-    renderSettings();
-    renderMsgs();
-    toast('Restored.');
-  } catch {
-    toast('Couldn’t read that file.');
-  }
-}
-
-/** Once a week (when there's something worth keeping), a nudge to save a backup. */
-function renderBackupNudge(): void {
-  const box = $('backupNudge');
-  const week = 7 * 86_400_000;
-  const worth = S.chats.length + S.shifts.length + S.people.length + S.memories.length >= 3;
-  const due =
-    worth && Date.now() - S.lastBackup > week && Date.now() - S.backupSnooze > 3 * 86_400_000;
-  box.hidden = !due;
-  box.textContent = '';
-  if (!due) return;
-  box.appendChild(
-    el(
-      'span',
-      undefined,
-      S.lastBackup ? 'It’s been a week since your last backup.' : 'You haven’t saved a backup yet.',
-    ),
-  );
-  const go = el('button', 'btn acc', 'Save one');
-  go.onclick = backup;
-  const later = el('button', 'btn', 'Later');
-  later.onclick = () => {
-    S.backupSnooze = Date.now();
-    save();
-    renderBackupNudge();
-  };
-  box.append(go, later);
 }
 
 /* ── Tomorrow's shift: a card with the wake-up alarm and Alexa buttons ── */
@@ -2819,7 +2298,7 @@ function renderLock(): void {
 function wireLock(): void {
   if (!isApp) return;
   const set = (ch: Partial<State>): void => {
-    S = { ...S, ...ch };
+    setState({ ...S, ...ch });
     save();
     renderLock();
     sendWallpaper();
@@ -3004,7 +2483,7 @@ function renderUiStyle(): void {
 }
 function wireUi(): void {
   const set = (ch: Partial<State>): void => {
-    S = { ...S, ...ch };
+    setState({ ...S, ...ch });
     save();
     applyUi();
     renderUiSettings();
@@ -3564,7 +3043,7 @@ function renderLook(): void {
 /** A change on the phone: it now has its own look (no longer following the PC). */
 function setLook(ch: Partial<State>): void {
   const wasMatching = S.matchLook;
-  S = { ...S, ...ch, matchLook: false };
+  setState({ ...S, ...ch, matchLook: false });
   save();
   applyLook();
   renderLook();
@@ -3723,181 +3202,6 @@ function wireLook(): void {
     renderPrompts();
     toast(`Saved /${name}`);
   };
-}
-
-/* ── Routes: a little map in the chat, and Google Maps buttons ── */
-async function geocode(
-  q: string,
-  near: { lat: number; lon: number } | null,
-): Promise<{ lat: number; lon: number; name: string } | null> {
-  const box = near
-    ? `&viewbox=${near.lon - 1},${near.lat + 1},${near.lon + 1},${near.lat - 1}`
-    : '';
-  try {
-    const r = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&limit=1${box}&q=${encodeURIComponent(q)}`,
-      { headers: { 'accept-language': 'en' } },
-    );
-    const j = (await r.json()) as Array<{ lat: string; lon: string; display_name?: string }>;
-    const h = j[0];
-    if (!h) return null;
-    return {
-      lat: Number(h.lat),
-      lon: Number(h.lon),
-      name: (h.display_name ?? q).split(',').slice(0, 2).join(','),
-    };
-  } catch {
-    return null;
-  }
-}
-const ROUTERS: Record<string, string> = {
-  driving: 'https://router.project-osrm.org/route/v1/driving',
-  walking: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving',
-  bicycling: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving',
-};
-async function routeTool(o: Record<string, unknown>): Promise<{
-  result: string;
-  actions?: PhoneAction[];
-  map?: RouteMap;
-}> {
-  const dest = String(o.destination ?? '')
-    .trim()
-    .slice(0, 200);
-  if (!dest) return { result: 'Missing destination.' };
-  const mode = ['driving', 'walking', 'transit', 'bicycling'].includes(String(o.mode))
-    ? String(o.mode)
-    : 'driving';
-  const here = await locate();
-  const originText = String(o.origin ?? '')
-    .trim()
-    .slice(0, 200);
-  const from = originText
-    ? await geocode(originText, here)
-    : here
-      ? { ...here, name: 'You' }
-      : null;
-  const to = await geocode(dest, from ?? here);
-  const enc = encodeURIComponent;
-  const mapsUrl = `https://www.google.com/maps/dir/?api=1${from ? `&origin=${from.lat},${from.lon}` : ''}&destination=${enc(to ? `${to.lat},${to.lon}` : dest)}&travelmode=${mode}`;
-  const navMode = mode === 'walking' ? 'w' : mode === 'bicycling' ? 'b' : 'd';
-  const actions: PhoneAction[] = [];
-  if (isApp && to && mode !== 'transit')
-    actions.push({
-      label: `Start navigation to ${dest}`,
-      sub: 'Google Maps, turn by turn',
-      href: `google.navigation:q=${to.lat},${to.lon}&mode=${navMode}`,
-    });
-  actions.push({ label: 'Open the route in Google Maps', sub: mode, href: mapsUrl });
-  if (!to || !from || mode === 'transit' || !ROUTERS[mode])
-    return {
-      result: `${to ? '' : `Couldn't pin down "${dest}" on the map, so `}The route is ready as buttons (Google Maps).`,
-      actions,
-    };
-  try {
-    const r = await fetch(
-      `${ROUTERS[mode]}/${from.lon},${from.lat};${to.lon},${to.lat}?overview=simplified&geometries=geojson`,
-    );
-    const j = (await r.json()) as {
-      routes?: Array<{
-        duration: number;
-        distance: number;
-        geometry?: { coordinates: Array<[number, number]> };
-      }>;
-    };
-    const best = j.routes?.[0];
-    if (!best) throw new Error('no route');
-    const minutes = Math.max(1, Math.round(best.duration / 60));
-    const km = Math.round((best.distance / 1000) * 10) / 10;
-    const map: RouteMap = {
-      from: from.name,
-      to: to.name,
-      minutes,
-      km,
-      mode,
-      path: (best.geometry?.coordinates ?? []).slice(0, 400),
-    };
-    const arrive = new Date(Date.now() + minutes * 60_000).toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    return {
-      result: `Route to ${to.name}: about ${minutes} min, ${km} km (${mode}), arriving around ${arrive} if leaving now (no live traffic). A map is shown, with buttons to start navigation or open it in Google Maps.`,
-      actions,
-      map,
-    };
-  } catch {
-    return {
-      result: 'Couldn’t work out the route here; the Google Maps buttons are ready.',
-      actions,
-    };
-  }
-}
-/** The route drawn on a dark grid (no map tiles), like the PC's journey card. */
-function routeCard(m: RouteMap): HTMLElement {
-  const NS = 'http://www.w3.org/2000/svg';
-  const W = 420;
-  const H = 210;
-  const pad = 26;
-  const fig = el('figure', 'route');
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('width', '100%');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Route to ${m.to}`);
-  const line = (x1: number, y1: number, x2: number, y2: number): void => {
-    const l = document.createElementNS(NS, 'line');
-    l.setAttribute('x1', String(x1));
-    l.setAttribute('y1', String(y1));
-    l.setAttribute('x2', String(x2));
-    l.setAttribute('y2', String(y2));
-    l.setAttribute('class', 'grid');
-    svg.appendChild(l);
-  };
-  for (let i = 0; i <= 8; i++) line((i * W) / 8, 0, (i * W) / 8, H);
-  for (let i = 0; i <= 4; i++) line(0, (i * H) / 4, W, (i * H) / 4);
-  const pts = m.path.length >= 2 ? m.path : [];
-  if (pts.length) {
-    const lat0 = pts.reduce((n, p) => n + p[1], 0) / pts.length;
-    const kx = Math.cos((lat0 * Math.PI) / 180);
-    const xs = pts.map((p) => p[0] * kx);
-    const ys = pts.map((p) => -p[1]);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-    const sc = Math.min(
-      (W - pad * 2) / Math.max(1e-6, maxX - minX),
-      (H - pad * 2) / Math.max(1e-6, maxY - minY),
-    );
-    const ox = (W - (maxX - minX) * sc) / 2;
-    const oy = (H - (maxY - minY) * sc) / 2;
-    const xy = pts.map((_, i) => [
-      ox + ((xs[i] ?? 0) - minX) * sc,
-      oy + ((ys[i] ?? 0) - minY) * sc,
-    ]);
-    const d = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x?.toFixed(1)},${y?.toFixed(1)}`).join(' ');
-    for (const cls of ['glow', 'path']) {
-      const p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', d);
-      p.setAttribute('class', cls);
-      svg.appendChild(p);
-    }
-    for (const [pt, cls] of [
-      [xy[0], 'start'],
-      [xy[xy.length - 1], 'end'],
-    ] as const) {
-      const c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', String(pt?.[0] ?? 0));
-      c.setAttribute('cy', String(pt?.[1] ?? 0));
-      c.setAttribute('r', cls === 'end' ? '6' : '4.5');
-      c.setAttribute('class', cls);
-      svg.appendChild(c);
-    }
-  }
-  fig.appendChild(svg);
-  const how = m.mode === 'walking' ? 'walk' : m.mode === 'bicycling' ? 'cycle' : 'drive';
-  fig.appendChild(el('figcaption', undefined, `${m.to} · ${m.minutes} min ${how} · ${m.km} km`));
-  return fig;
 }
 
 /* ── Alexa: typed into the Alexa app (silent, works anywhere), or said out loud ── */
@@ -4925,61 +4229,6 @@ function applyLook(): void {
   stopHeader = mountAvatar(c);
 }
 
-/* ── Live camera: point it at something and ask straight away ── */
-let camStream: MediaStream | null = null;
-const CAM_ASKS = [
-  'What is this?',
-  'Read this to me',
-  'Add these shifts to my calendar',
-  'What does this error mean?',
-  'Summarise this',
-  'How much is this worth?',
-];
-async function openCamera(): Promise<void> {
-  if (!navigator.mediaDevices?.getUserMedia) return toast('This browser can’t use the camera.');
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } },
-      audio: false,
-    });
-  } catch {
-    return toast('Allow the camera for this site in your browser settings.');
-  }
-  const v = $<HTMLVideoElement>('camVideo');
-  v.srcObject = camStream;
-  $('cam').hidden = false;
-  const chips = $('camChips');
-  chips.textContent = '';
-  for (const q of CAM_ASKS) {
-    const b = el('button', undefined, q);
-    b.onclick = () => void shootAndAsk(q);
-    chips.appendChild(b);
-  }
-}
-function closeCamera(): void {
-  for (const t of camStream?.getTracks() ?? []) t.stop();
-  camStream = null;
-  $('cam').hidden = true;
-}
-async function shootAndAsk(question: string): Promise<void> {
-  const v = $<HTMLVideoElement>('camVideo');
-  if (!v.videoWidth) return toast('The camera isn’t ready yet.');
-  const scale = (max: number): HTMLCanvasElement => {
-    const k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(v.videoWidth * k);
-    c.height = Math.round(v.videoHeight * k);
-    c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height);
-    return c;
-  };
-  const big = scale(1568).toDataURL('image/jpeg', 0.85);
-  const small = scale(160).toDataURL('image/jpeg', 0.7);
-  closeCamera();
-  pending.push({ data: big.slice(big.indexOf(',') + 1), thumb: small });
-  renderThumbs();
-  send(question.trim() || 'What is this?');
-}
-
 /* ── Voice settings and training ── */
 function renderVoiceSettings(): void {
   const sel = $<HTMLSelectElement>('voicePick');
@@ -5050,59 +4299,6 @@ function trainOnce(phrase: string, out: HTMLElement): void {
   };
   r.onerror = () => (out.textContent = 'Couldn’t listen (allow the microphone).');
   r.start();
-}
-
-/* ── Reminders: listed here, and pinged by the app if it's open at the time ── */
-const pinged = new Set<number>();
-function scheduleReminderPings(): void {
-  // In the Android app they also become real notifications that work with the app closed.
-  void scheduleWatch();
-  for (const r of S.reminders) {
-    const ms = r.at - Date.now();
-    if (ms <= 0 || ms > 6 * 3600_000 || pinged.has(r.at)) continue;
-    pinged.add(r.at);
-    setTimeout(() => {
-      toast(`⏰ ${r.what}`);
-      if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-      if ('Notification' in window && Notification.permission === 'granted')
-        void navigator.serviceWorker?.ready
-          .then((reg) =>
-            reg.showNotification(`Alton · ${r.what}`, { body: 'Reminder', tag: `r${r.at}` }),
-          )
-          .catch(() => new Notification(`Alton · ${r.what}`));
-    }, ms);
-  }
-}
-function renderReminders(): void {
-  S.reminders = S.reminders.filter((r) => r.at > Date.now() - 3600_000);
-  const box = $('reminderList');
-  box.textContent = '';
-  for (const r of S.reminders) {
-    const row = el('div', 'li');
-    const t = el(
-      'span',
-      undefined,
-      `${new Date(r.at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${r.what}`,
-    );
-    t.style.flex = '1';
-    const x = el('button', 'x', '✕');
-    x.setAttribute('aria-label', 'Remove from this list');
-    x.onclick = () => {
-      S.reminders = S.reminders.filter((y) => y !== r);
-      save();
-      renderReminders();
-    };
-    row.append(t, x);
-    box.appendChild(row);
-  }
-  if (!S.reminders.length)
-    box.appendChild(
-      el(
-        'p',
-        'muted',
-        'None yet. Say “remind me to … at …”. They go into your phone’s Calendar so they buzz.',
-      ),
-    );
 }
 
 /* ── Offline queue ── */
@@ -5694,65 +4890,6 @@ function toggleMic(): void {
   r.start();
 }
 
-/* ── Android app: search your contacts and tap one to save it ── */
-let allContacts: Array<{ name: string; phone: string }> = [];
-async function openContactSheet(forName?: string): Promise<void> {
-  try {
-    const st = await powerStatus();
-    if (!st?.contacts) {
-      const r = await Native.requestAccess({ which: 'contacts' });
-      if (!r.granted)
-        return toast(
-          'Allow Contacts for Alton (Settings › Phone access) to add from your contacts.',
-        );
-    }
-    allContacts = (await Native.findContacts({ name: '' })).contacts.filter((c) => c.phone);
-  } catch (e) {
-    return toast(`Couldn’t open your contacts: ${(e as Error).message}`);
-  }
-  if (!allContacts.length) return toast('No contacts with phone numbers found on this phone.');
-  const sheet = $('contactSheet');
-  const input = $<HTMLInputElement>('csSearch');
-  const list = $('csList');
-  const draw = (): void => {
-    const q = input.value.trim().toLowerCase();
-    list.textContent = '';
-    const seen = new Set<string>();
-    for (const c of allContacts) {
-      if (q && !c.name.toLowerCase().includes(q) && !c.phone.replace(/\s/g, '').includes(q))
-        continue;
-      const key = `${c.name}|${c.phone.replace(/\D/g, '')}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const b = el('button', 'li');
-      b.appendChild(el('b', undefined, c.name));
-      b.appendChild(el('small', 'muted', ` ${c.phone}`));
-      b.onclick = () => {
-        const name = forName ?? c.name;
-        S.people = [
-          ...S.people.filter((x) => x.name.toLowerCase() !== name.toLowerCase()),
-          { name, phone: c.phone },
-        ];
-        save();
-        sheet.hidden = true;
-        renderPeople();
-        toast(
-          forName ? `Saved ${forName} (${c.name}). Ask again and it’ll work.` : `Saved ${c.name}.`,
-        );
-      };
-      list.appendChild(b);
-      if (list.childElementCount >= 200) break;
-    }
-    if (!list.childElementCount) list.appendChild(el('p', 'muted', 'No match.'));
-  };
-  input.value = forName ?? '';
-  input.oninput = draw;
-  $('csClose').onclick = () => (sheet.hidden = true);
-  sheet.hidden = false;
-  draw();
-  setTimeout(() => input.focus(), 50);
-}
-
 /* ── People, lists, memories ── */
 async function pickContact(forName?: string): Promise<void> {
   if (isApp) return openContactSheet(forName);
@@ -6135,61 +5272,6 @@ async function shiftsFromMyCalendar(): Promise<void> {
   }
 }
 
-/* ── Sleep planner (Work › Sleep, Today, bedtime notifications) ── */
-const sleepOpts = (): SleepOptions => ({
-  hours: S.sleepHours,
-  windDown: S.windDown,
-  alarmRules: S.shiftRules,
-  alarmLead: S.shiftLead,
-  travel: S.travel,
-});
-function sleepText(): string {
-  const p = nextSleep(S.shifts, sleepOpts());
-  return p ? sleepLine(p) : '';
-}
-function renderSleep(): void {
-  const line = sleepText();
-  $('slLine').textContent =
-    line ||
-    (S.shifts.length
-      ? 'No shift in the next day and a half: sleep as you like.'
-      : 'Add your shifts and Alton plans your bedtimes around them.');
-  const gaps = $('slGaps');
-  gaps.textContent = '';
-  for (const g of shortGaps(S.shifts).slice(0, 3))
-    gaps.appendChild(
-      el(
-        'p',
-        'muted',
-        `⚠️ Only ${g.hours} h between ${describeShift(g.after)} and ${describeShift(g.before)}.`,
-      ),
-    );
-  $('slOn').classList.toggle('on', S.sleepOn);
-  $('slOn').textContent = S.sleepOn ? '✓' : '';
-  $<HTMLSelectElement>('slHours').value = String(S.sleepHours);
-  $<HTMLSelectElement>('slWind').value = String(S.windDown);
-}
-function wireSleep(): void {
-  $('slOn').onclick = () => {
-    S.sleepOn = !S.sleepOn;
-    save();
-    renderSleep();
-    void scheduleWatch();
-  };
-  $<HTMLSelectElement>('slHours').onchange = (e) => {
-    S.sleepHours = Number((e.target as HTMLSelectElement).value) || 8;
-    save();
-    renderSleep();
-    void scheduleWatch();
-  };
-  $<HTMLSelectElement>('slWind').onchange = (e) => {
-    S.windDown = Number((e.target as HTMLSelectElement).value) || 0;
-    save();
-    renderSleep();
-    void scheduleWatch();
-  };
-}
-
 /* ── Spending from bank notifications (Settings › Phone › Spending, Today, the spending tool) ── */
 /** From the last payday (or 30 days ago without one) to now. */
 function spendPeriod(days?: number): { from: number; label: string } {
@@ -6347,122 +5429,6 @@ async function spendingTool(o: Record<string, unknown>): Promise<string> {
     .filter(Boolean)
     .join('\n');
 }
-
-/* ── Smart home: SmartThings with a token kept on this phone only ── */
-let stToken = ls.get('alton-st') ?? '';
-const stFetch: StFetch = async (method, path, body) => {
-  const r = await CapacitorHttp.request({
-    url: `${ST_API}${path}`,
-    method,
-    headers: {
-      Authorization: `Bearer ${stToken}`,
-      Accept: 'application/json',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    ...(body ? { data: body } : {}),
-    connectTimeout: 15_000,
-    readTimeout: 15_000,
-  });
-  let json: unknown = r.data;
-  if (typeof json === 'string')
-    try {
-      json = JSON.parse(json);
-    } catch {
-      /* not JSON */
-    }
-  return { status: r.status, json };
-};
-async function smartTool(raw: unknown): Promise<string> {
-  const i = cleanSmartInput(raw);
-  if (!i) return 'Unknown smart-home action.';
-  if (!stToken)
-    return 'SmartThings isn’t connected on this phone: the user adds a token in Settings › Phone › Smart home.';
-  try {
-    return await smartHome(stFetch, i, async (q) => confirm(q));
-  } catch {
-    return 'Couldn’t reach SmartThings. Check the internet.';
-  }
-}
-function renderSmart(): void {
-  $('smartGrp').hidden = !isApp;
-  $('stState').textContent = stToken ? 'Connected to SmartThings.' : 'Not connected.';
-  $('stForm').hidden = !!stToken;
-  $('stList').hidden = !stToken;
-  $('stClear').hidden = !stToken;
-}
-function wireSmart(): void {
-  if (!isApp) return;
-  $('stSave').onclick = async () => {
-    const t = $<HTMLInputElement>('stToken').value.trim();
-    if (!/^[\w-]{20,100}$/.test(t)) {
-      $('stOut').textContent = 'That doesn’t look like a SmartThings token.';
-      return;
-    }
-    const old = stToken;
-    stToken = t;
-    $('stOut').textContent = 'Checking…';
-    try {
-      const r = await stFetch('GET', '/devices');
-      if (r.status !== 200) {
-        stToken = old;
-        $('stOut').textContent =
-          r.status === 401 || r.status === 403
-            ? 'SmartThings refused that token.'
-            : `SmartThings said ${r.status}.`;
-      } else {
-        ls.set('alton-st', t);
-        $<HTMLInputElement>('stToken').value = '';
-        $('stOut').textContent = 'Connected. Try “turn the lamp off”.';
-      }
-    } catch {
-      stToken = old;
-      $('stOut').textContent = 'Couldn’t reach SmartThings.';
-    }
-    renderSmart();
-  };
-  $('stList').onclick = async () => {
-    $('stOut').textContent = 'Loading…';
-    $('stOut').textContent = await smartTool({ action: 'list' });
-  };
-  $('stClear').onclick = () => {
-    stToken = '';
-    ls.del('alton-st');
-    $('stOut').textContent = '';
-    renderSmart();
-  };
-}
-
-/* ── Open shifts and trades (the shift app's Shift Trade tab) ── */
-async function readTrades(): Promise<string> {
-  if (!S.shiftApp) return 'No shift app chosen yet: the user picks it in Work › Your shift app.';
-  if (!(await powerStatus())?.screenReader)
-    return 'Reading the shift app (Accessibility) is switched off. The user turns it on in Settings › Phone access.';
-  const tab = S.tradeTab || 'Shift Trade';
-  toast(`Opening ${S.shiftAppName || 'your shift app'} to read ${tab}…`);
-  try {
-    const r = await Native.readApp({ package: S.shiftApp, tap: tab, weeks: 1 }).finally(
-      () => void showReadLog(),
-    );
-    if (r.front && r.front !== S.shiftApp)
-      return `The shift app didn't stay on screen (Alton saw ${r.front}).`;
-    if (r.note)
-      return `${r.note} Tell the user Alton couldn't find their shift app's "${tab}" tab, and that they can type its exact name in Work › Your shift app › Shift trades tab. What was on screen:\n${r.text.slice(0, 3000)}`;
-    return `Text on the shift app's "${tab}" screen (read just now):\n${r.text.slice(0, 12000)}\n\nIf this is their own rota rather than shifts on offer, say the trades tab wasn't found. Otherwise call check_shift_fit with the shifts on offer (local times).`;
-  } catch (e) {
-    return `Couldn't read it: ${(e as Error).message}`;
-  }
-}
-const fitOpts = (): FitOptions => ({
-  rate: S.payRate,
-  unpaidBreak: S.unpaidBreak,
-  breakOver: S.breakAll ? 0 : 6,
-  minRest: 11,
-  maxWeek: 48,
-  payNext: S.payNext,
-  payCycle: S.payCycle,
-  payLag: S.payLag,
-  payWeekOff: S.payWeekOff,
-});
 
 /* ── Settings search: filters the groups and suggests features elsewhere ── */
 function searchSettings(q: string): void {
@@ -7032,320 +5998,6 @@ function renderToday(): void {
 }
 let lastWeather = '';
 
-/* ── Remote control: the PC's screen live, tap to click, swipe to scroll, type ── */
-let remoteOn = false;
-let rmZoom = false;
-let rmScreen = 0;
-async function openRemote(): Promise<void> {
-  const c = conn();
-  if (!c) return toast('Connect to your PC first.');
-  remoteOn = true;
-  $('remote').hidden = false;
-  $('rmStatus').textContent = 'Connecting…';
-  void loadScreens();
-  const img = $<HTMLImageElement>('rmImg');
-  let frames = 0;
-  let since = performance.now();
-  let shown = 0;
-  let seq = 0;
-  let stop = false;
-  // Three requests in flight at once: while one frame travels, the next ones are already asked
-  // for (the PC hands each a newer frame than the last, so they don't bring repeats).
-  const worker = async (): Promise<void> => {
-    while (remoteOn && !stop) {
-      const cc = conn();
-      if (!cc) {
-        $('rmStatus').textContent = 'Lost the connection to your PC.';
-        return;
-      }
-      const mine = ++seq;
-      try {
-        const blob = await pcLive(cc, rmScreen || undefined);
-        if (mine < shown || !remoteOn) continue;
-        shown = mine;
-        const url = URL.createObjectURL(blob);
-        const old = img.src;
-        img.src = url;
-        await img.decode().catch(() => undefined);
-        if (old.startsWith('blob:')) URL.revokeObjectURL(old);
-        frames++;
-        const now = performance.now();
-        if (now - since > 2000) {
-          $('rmStatus').textContent = `Live · ${Math.round((frames * 1000) / (now - since))} fps`;
-          frames = 0;
-          since = now;
-        }
-      } catch (e) {
-        $('rmStatus').textContent = (e as Error).message;
-        if (e instanceof PcError && e.status === 403) {
-          stop = true;
-          return;
-        }
-        await new Promise((r) => setTimeout(r, 1500));
-      }
-    }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-}
-/** Screen 1 / Screen 2 buttons when the PC has more than one monitor. */
-async function loadScreens(): Promise<void> {
-  const c = conn();
-  const box = $('rmScreens');
-  box.textContent = '';
-  if (!c) return;
-  try {
-    const list = await pcApi<Array<{ id: number; label: string; current: boolean }>>(
-      c,
-      'GET',
-      '/api/screens',
-    );
-    if (list.length < 2) return;
-    for (const s of list) {
-      const b = el('button', 'btn', s.label.replace(' (main)', ' ★'));
-      b.classList.toggle('acc', rmScreen ? rmScreen === s.id : s.current);
-      b.onclick = () => {
-        rmScreen = s.id;
-        box.querySelectorAll('button').forEach((x) => x.classList.remove('acc'));
-        b.classList.add('acc');
-      };
-      box.appendChild(b);
-    }
-  } catch {
-    /* older PC: one screen */
-  }
-}
-function closeRemote(): void {
-  remoteOn = false;
-  $('remote').hidden = true;
-  ($('rmType') as HTMLInputElement).blur();
-}
-/** Inputs go one after another, in order (a backspace must land before the letters after it). */
-let rmQueue: Promise<unknown> = Promise.resolve();
-function rmSend(cmd: Record<string, unknown>): void {
-  const c = conn();
-  if (!c) return;
-  rmQueue = rmQueue.then(() => pcInput(c, cmd)).catch((e: Error) => toast(e.message));
-}
-function wireRemote(): void {
-  const img = $<HTMLImageElement>('rmImg');
-  const pos = (e: PointerEvent): { x: number; y: number } => {
-    const r = img.getBoundingClientRect();
-    return {
-      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
-      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
-    };
-  };
-  let start: { x: number; y: number; cx: number; cy: number } | null = null;
-  let moved = false;
-  let long = false;
-  let longTimer: ReturnType<typeof setTimeout> | null = null;
-  let scrollAcc = 0;
-  let lastY = 0;
-  let pendingClick: ReturnType<typeof setTimeout> | null = null;
-  const ripple = (e: PointerEvent): void => {
-    const d = el('i', 'rm-dot');
-    const v = $('rmView').getBoundingClientRect();
-    d.style.left = `${e.clientX - v.left + $('rmView').scrollLeft}px`;
-    d.style.top = `${e.clientY - v.top + $('rmView').scrollTop}px`;
-    $('rmView').appendChild(d);
-    setTimeout(() => d.remove(), 450);
-  };
-  img.addEventListener('pointerdown', (e) => {
-    const p = pos(e);
-    start = { ...p, cx: e.clientX, cy: e.clientY };
-    moved = false;
-    long = false;
-    scrollAcc = 0;
-    lastY = e.clientY;
-    longTimer = setTimeout(() => {
-      long = true;
-      if ('vibrate' in navigator) navigator.vibrate(20);
-    }, 550);
-  });
-  img.addEventListener('pointermove', (e) => {
-    if (!start) return;
-    if (!moved && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) > 12) {
-      moved = true;
-      if (!long && longTimer) clearTimeout(longTimer);
-    }
-    // One-finger swipe scrolls the PC (unless zoomed in, where it pans the picture).
-    if (moved && !long && !rmZoom) {
-      scrollAcc += e.clientY - lastY;
-      lastY = e.clientY;
-      const notches = Math.trunc(scrollAcc / 40);
-      if (notches) {
-        scrollAcc -= notches * 40;
-        rmSend({ type: 'scroll', x: start.x, y: start.y, dy: notches });
-      }
-    }
-  });
-  img.addEventListener('pointerup', (e) => {
-    if (longTimer) clearTimeout(longTimer);
-    if (!start) return;
-    const p = pos(e);
-    const s = start;
-    start = null;
-    if (long && moved) return rmSend({ type: 'drag', x: s.x, y: s.y, x2: p.x, y2: p.y });
-    if (moved) return;
-    ripple(e);
-    if (long) return rmSend({ type: 'right', x: s.x, y: s.y });
-    // A second tap soon after = double-click.
-    if (pendingClick) {
-      clearTimeout(pendingClick);
-      pendingClick = null;
-      return rmSend({ type: 'double', x: s.x, y: s.y });
-    }
-    pendingClick = setTimeout(() => {
-      pendingClick = null;
-      rmSend({ type: 'click', x: s.x, y: s.y });
-    }, 260);
-  });
-  img.addEventListener('contextmenu', (e) => e.preventDefault());
-  document.querySelectorAll<HTMLButtonElement>('#remote [data-k]').forEach((b) => {
-    b.onclick = () => rmSend({ type: 'key', keys: b.dataset.k });
-  });
-  // Phone keyboards (Samsung, Gboard) build each word up and re-send the whole word as you type
-  // ("a", "ad", "add"), and autocorrect swaps words. So the box keeps what you've typed, and only
-  // the difference from what the PC already has is sent: backspaces, then the new letters.
-  const typer = $<HTMLInputElement>('rmType');
-  let sent = '';
-  const sync = (): void => {
-    const d = typingDiff(sent, typer.value);
-    for (let i = 0; i < d.back; i++) rmSend({ type: 'key', keys: 'backspace' });
-    if (d.text) rmSend({ type: 'type', text: d.text });
-    sent = typer.value;
-  };
-  let composing = false;
-  const reset = (): void => {
-    typer.value = '';
-    sent = '';
-  };
-  $('rmKbd').onclick = () => typer.focus();
-  typer.addEventListener('compositionstart', () => (composing = true));
-  typer.addEventListener('compositionend', () => {
-    composing = false;
-    sync();
-  });
-  typer.addEventListener('input', () => {
-    sync();
-    // Keep the box short (between words) so long typing doesn't slow the comparison.
-    if (!composing && typer.value.length > 60 && /\s$/.test(typer.value)) reset();
-  });
-  typer.addEventListener('beforeinput', (e) => {
-    const ie = e as InputEvent;
-    if (ie.inputType === 'insertLineBreak') {
-      e.preventDefault();
-      rmSend({ type: 'key', keys: 'enter' });
-      reset();
-    } else if (ie.inputType === 'deleteContentBackward' && !typer.value) {
-      // Nothing left in the box: delete on the PC directly.
-      e.preventDefault();
-      rmSend({ type: 'key', keys: 'backspace' });
-    }
-  });
-  typer.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      rmSend({ type: 'key', keys: 'enter' });
-      reset();
-    } else if (e.key === 'Backspace' && !typer.value) {
-      e.preventDefault();
-      rmSend({ type: 'key', keys: 'backspace' });
-    }
-  });
-  typer.addEventListener('blur', reset);
-  $('rmZoom').onclick = () => {
-    rmZoom = !rmZoom;
-    $('rmView').classList.toggle('zoom', rmZoom);
-    $('rmZoom').textContent = rmZoom ? 'Fit' : 'Zoom';
-  };
-  $('rmClose').onclick = closeRemote;
-  $('remoteBtn').onclick = () => void openRemote();
-}
-
-/* ── Update the Alton project from the phone (the PC unpacks, commits and pushes) ── */
-async function projectState(): Promise<void> {
-  const c = conn();
-  if (!c) return;
-  try {
-    const st = await pcApi<{ ready: boolean; dir: string }>(c, 'GET', '/api/project');
-    $('projState').textContent = st.ready
-      ? `Project folder on the PC: ${st.dir}. Pick the Alton zip and tap Update and push.`
-      : 'First, on the PC: Settings › Privacy & safety › Phone companion › “Alton project folder”: paste the folder you push Alton from.';
-  } catch (e) {
-    $('projState').textContent = (e as Error).message;
-  }
-}
-function wireProject(): void {
-  $('projGo').onclick = async () => {
-    const c = conn();
-    const f = $<HTMLInputElement>('projFile').files?.[0];
-    if (!c) return toast('Connect to your PC first.');
-    if (!f || !/\.zip$/i.test(f.name)) return toast('Pick the Alton .zip first.');
-    const log = $('projLog');
-    const btn = $<HTMLButtonElement>('projGo');
-    btn.disabled = true;
-    log.textContent = `Sending ${f.name} to the PC…`;
-    try {
-      const saved = await pcUpload(c, f);
-      log.textContent = 'Unpacking, committing and pushing on the PC… (up to a minute)';
-      const r = await pcApi<{ ok: boolean; log: string }>(
-        c,
-        'POST',
-        '/api/project/update',
-        {
-          file: saved,
-          message: $<HTMLInputElement>('projMsg').value.trim() || `Alton update (${f.name})`,
-        },
-        300_000,
-      );
-      log.textContent = `${r.ok ? '✅ Done' : '⚠️ Didn’t finish'}\n${r.log}`;
-      if (r.ok) toast('Pushed! The new version builds on GitHub now.');
-    } catch (e) {
-      log.textContent = `⚠️ ${(e as Error).message}`;
-    } finally {
-      btn.disabled = false;
-    }
-  };
-}
-
-/* ── Phone health check (Android app) ── */
-async function runHealth(): Promise<void> {
-  const box = $('healthOut');
-  box.textContent = 'Checking…';
-  try {
-    const r = healthReport(await Native.diagnostics());
-    box.textContent = '';
-    if (r.issues.length) {
-      box.appendChild(el('h3', 'sub', `Worth fixing (${r.issues.length})`));
-      for (const i of r.issues) {
-        const row = el('div', 'li');
-        row.style.flexDirection = 'column';
-        row.style.alignItems = 'stretch';
-        row.appendChild(el('b', undefined, `⚠️ ${i.what}`));
-        row.appendChild(el('small', 'muted', i.fix));
-        box.appendChild(row);
-      }
-    } else box.appendChild(el('p', undefined, '✓ Nothing obviously wrong.'));
-    box.appendChild(el('h3', 'sub', 'Readings'));
-    for (const l of r.lines) box.appendChild(el('div', 'muted small', l));
-  } catch (e) {
-    box.textContent = `Couldn’t check: ${(e as Error).message}`;
-  }
-}
-function wireHealth(): void {
-  $('healthGrp').hidden = !isApp;
-  if (!isApp) return;
-  $('healthRun').onclick = () => void runHealth();
-  $('healthAsk').onclick = () => {
-    setView('chat');
-    newChat(false);
-    send(
-      'Check my phone and tell me what’s slowing it down (my keyboard sometimes takes ages to pop up).',
-    );
-  };
-}
-
 /* ── PC tab ── */
 function renderPc(): void {
   const tickBtn = (id: string, on: boolean): void => {
@@ -7755,6 +6407,34 @@ async function checkKey(k: string): Promise<string | null> {
       : 'Couldn’t reach Anthropic. Check your internet.';
   }
 }
+
+/** For the screen modules: add a photo to the next message; switch chats. */
+function addPending(p: { data: string; thumb: string }): void {
+  pending.push(p);
+  renderThumbs();
+}
+function setChatId(id: string | null): void {
+  chatId = id;
+}
+/* Core actions the screen modules call (phone/src/app.ts). */
+Object.assign(app, {
+  save,
+  setView,
+  send,
+  renderPayCard,
+  payments,
+  conn,
+  renderMsgs,
+  renderSettings,
+  setChatId,
+  addPending,
+  renderThumbs,
+  renderPeople,
+  newChat,
+  showReadLog,
+  scheduleWatch,
+  locate,
+});
 
 /* ── Wiring ── */
 function setView(v: string): void {
@@ -8493,314 +7173,3 @@ wire();
 start();
 if ('serviceWorker' in navigator && !isApp)
   void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
-
-/* ── Money: payslip check, selling, spending check, price watching (Work › Money) ── */
-let moneyNext = false;
-/** Start a money job in the chat: fill the prompt, and pick a photo/PDF when it needs one. */
-function moneyAsk(text: string, pick: boolean): void {
-  setView('chat');
-  moneyNext = true;
-  const ta = $<HTMLTextAreaElement>('msg');
-  ta.value = text;
-  if (pick) {
-    toast('Pick a photo, screenshot or PDF.');
-    $('photo').click();
-  } else send();
-}
-function wireMoney(): void {
-  $('mnSlip').onclick = () =>
-    moneyAsk(
-      'Check my payslip: read it (pay period, hours, rate, gross, tax, NI, pension, net, holiday) and use save_payslip, then tell me any differences in plain words.',
-      true,
-    );
-  $('mnSell').onclick = () =>
-    moneyAsk(
-      'Help me sell this: write a Vinted listing (or eBay if it suits better) with make_listing, and suggest a price from what similar items sold for.',
-      true,
-    );
-  $('mnSpend').onclick = () => {
-    if (isApp && S.spendApps.length)
-      return moneyAsk('Do a spending check (spending_check) and give me plain suggestions.', false);
-    moneyAsk(
-      'Do a spending check on this bank statement: subscriptions and repeat payments, price rises, the biggest categories this month, and plain suggestions.',
-      true,
-    );
-  };
-  $('mnWatch').onclick = () => {
-    setView('chat');
-    moneyNext = true;
-    const ta = $<HTMLTextAreaElement>('msg');
-    ta.value = 'Watch the price of ';
-    ta.focus();
-    toast('Paste a link or type what it is, then send.');
-  };
-  $('mnOffers').onclick = () =>
-    moneyAsk(
-      'Check my Shopping list (get_lists) against Morrisons offers this week (search the web) and tell me which items are on offer and the deal. Keep it short.',
-      false,
-    );
-  // Prices: check about once a day, when the app is opened or comes back.
-  void checkPrices();
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void checkPrices();
-  });
-}
-
-function renderMoney(): void {
-  const slips = $('mnSlips');
-  slips.textContent = '';
-  const hist = (S.payslips ?? []).slice(-4).reverse();
-  if (hist.length) {
-    slips.appendChild(el('div', 'muted', 'Payslips'));
-    for (const p of hist) {
-      const d = el('div', 'li');
-      d.appendChild(
-        el(
-          'span',
-          undefined,
-          `${p.payDate || p.periodEnd}: ${p.hours ?? '?'}h · ${p.gross != null ? money(p.gross) : '?'} gross · tax ${p.tax != null ? money(p.tax) : '?'} · NI ${p.ni != null ? money(p.ni) : '?'} · ${p.net != null ? money(p.net) : '?'} net`,
-        ),
-      );
-      slips.appendChild(d);
-    }
-    const hol = hist.find((p) => p.holidayHours != null)?.holidayHours;
-    if (hol != null) slips.appendChild(el('div', 'muted', `Holiday on your last payslip: ${hol}h`));
-  }
-  const box = $('mnWatches');
-  box.textContent = '';
-  const ws = S.priceWatches ?? [];
-  if (!ws.length) return;
-  box.appendChild(el('div', 'muted', 'Watching prices'));
-  for (const w of ws) {
-    const d = el('div', 'li');
-    const a = el('a', undefined, w.name) as HTMLAnchorElement;
-    a.href = w.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    const t = el('span');
-    t.style.flex = '1';
-    t.append(
-      a,
-      el('small', 'muted', ` ${w.price != null ? money(w.price) : 'price not found yet'}`),
-    );
-    const x = el('button', 'btn', '×');
-    x.setAttribute('aria-label', `Stop watching ${w.name}`);
-    x.onclick = () => {
-      S.priceWatches = (S.priceWatches ?? []).filter((v) => v.id !== w.id);
-      save();
-      renderMoney();
-    };
-    d.append(t, x);
-    box.appendChild(d);
-  }
-}
-
-/** The price on a product page (fetched by the app, so shops' cross-site rules don't apply). */
-async function fetchPrice(url: string): Promise<number | null> {
-  if (!/^https:\/\//i.test(url)) return null;
-  try {
-    const r = isApp
-      ? await CapacitorHttp.request({
-          url,
-          method: 'GET',
-          headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Mobile', Accept: 'text/html' },
-          connectTimeout: 15_000,
-          readTimeout: 15_000,
-        })
-      : { status: 0, data: '' };
-    if (r.status < 200 || r.status >= 400 || typeof r.data !== 'string') return null;
-    return extractPrice(r.data);
-  } catch {
-    return null;
-  }
-}
-let pricesBusy = false;
-async function checkPrices(force = false): Promise<void> {
-  const ws = S.priceWatches ?? [];
-  if (pricesBusy || !ws.length || !isApp) return;
-  pricesBusy = true;
-  try {
-    for (const w of ws) {
-      if (!force && Date.now() - w.checked < 20 * 3_600_000) continue;
-      const now = await fetchPrice(w.url);
-      w.checked = Date.now();
-      if (now === null) continue;
-      const drop = priceDrop(w, now);
-      if (drop) void notifyNow(7000 + (hashCode(w.id) % 900), drop.title, drop.body);
-      w.price = now;
-      w.lowest = w.lowest === null ? now : Math.min(w.lowest, now);
-    }
-    save();
-    renderMoney();
-  } finally {
-    pricesBusy = false;
-  }
-}
-function hashCode(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-async function moneyTool(
-  name: string,
-  input: unknown,
-): Promise<{ result: string; actions?: PhoneAction[] } | null> {
-  const o = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
-  if (name === 'save_payslip') {
-    const slip = cleanPayslip(o);
-    if (!slip)
-      return { result: 'Couldn’t read the pay figures: ask the user for a clearer photo.' };
-    const c = comparePayslip(slip, S.shifts, {
-      rate: S.payRate,
-      unpaidBreak: S.unpaidBreak,
-      breakOver: S.breakAll ? 0 : 6,
-    });
-    S.payslips = [
-      ...(S.payslips ?? []).filter(
-        (p) => !(p.periodStart === slip.periodStart && p.periodEnd === slip.periodEnd),
-      ),
-      slip,
-    ]
-      .sort((a, b) => a.periodEnd.localeCompare(b.periodEnd))
-      .slice(-12);
-    save();
-    renderMoney();
-    renderPayCard();
-    const rate = takeHomeRate(S.payslips);
-    return {
-      result: [
-        `Saved the payslip for ${slip.periodStart} to ${slip.periodEnd}.`,
-        c.rotaHours === null
-          ? 'No shifts are saved for that period, so hours could not be checked against the rota.'
-          : `Rota hours for that period: ${c.rotaHours}h.`,
-        c.issues.length
-          ? `Differences:\n- ${c.issues.join('\n- ')}`
-          : 'It matches the rota and pay rate.',
-        c.ask ? `Suggested message for the manager: "${c.ask}"` : '',
-        slip.holidayHours != null ? `Holiday listed: ${slip.holidayHours}h.` : '',
-        rate
-          ? `Payday estimates now use ${Math.round(rate * 100)}% take-home from real payslips.`
-          : '',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-      actions: c.ask
-        ? [{ label: 'Copy message for my manager', sub: c.ask.slice(0, 60), copy: c.ask }]
-        : [],
-    };
-  }
-  if (name === 'make_listing') {
-    const site = o.site === 'ebay' ? 'ebay' : 'vinted';
-    const str = (v: unknown, n: number): string =>
-      typeof v === 'string' ? v.trim().slice(0, n) : '';
-    const title = str(o.title, site === 'ebay' ? 80 : 100);
-    const desc = str(o.description, 3000);
-    const price = typeof o.price === 'number' && o.price > 0 ? Math.round(o.price * 100) / 100 : 0;
-    const extra = [
-      str(o.condition, 60) && `Condition: ${str(o.condition, 60)}`,
-      str(o.brand, 60) && `Brand: ${str(o.brand, 60)}`,
-      str(o.size, 40) && `Size: ${str(o.size, 40)}`,
-    ].filter(Boolean) as string[];
-    const actions: PhoneAction[] = [
-      { label: 'Copy title', sub: title.slice(0, 60), copy: title },
-      { label: 'Copy description', sub: desc.slice(0, 60), copy: desc },
-      ...(price
-        ? [
-            {
-              label: `Copy price £${price.toFixed(2)}`,
-              sub: str(o.priceNote, 80),
-              copy: price.toFixed(2),
-            },
-          ]
-        : []),
-      ...extra.map((x) => ({
-        label: `Copy ${x.split(':')[0]?.toLowerCase() ?? ''}`,
-        sub: x,
-        copy: x.split(': ')[1] ?? x,
-      })),
-      site === 'ebay'
-        ? { label: 'Open eBay to post it', href: 'https://www.ebay.co.uk/sl/sell' }
-        : { label: 'Open Vinted to post it', href: 'https://www.vinted.co.uk/items/new' },
-    ];
-    return {
-      result: `Listing card shown with Copy buttons and an Open ${site === 'ebay' ? 'eBay' : 'Vinted'} button. Tell them to add the photos in the app, paste each part, and check the details are right before posting.`,
-      actions,
-    };
-  }
-  if (name === 'spending_check') {
-    if (!isApp || !S.spendApps.length)
-      return {
-        result:
-          'Bank notifications aren’t set up on this phone (Settings › Phone › Spending). Ask the user for a statement screenshot or PDF instead, and check that.',
-      };
-    const list = await payments();
-    const now = new Date();
-    const c = spendingCheck(list, new Date(now.getFullYear(), now.getMonth(), 1).getTime());
-    return {
-      result: [
-        c.recurring.length
-          ? `Repeat payments: ${c.recurring.map((r) => `${r.merchant} ${gbp(r.amount)} a ${r.every}`).join(', ')}`
-          : 'No repeat payments spotted yet (it needs a couple of months of notifications).',
-        c.categories.length
-          ? `This month by category: ${c.categories
-              .slice(0, 6)
-              .map((x) => `${x.name} ${gbp(x.total)}`)
-              .join(', ')}`
-          : 'No spending seen this month.',
-        c.suggestions.length ? `Suggestions:\n- ${c.suggestions.join('\n- ')}` : '',
-        '(From bank notifications on this phone; anything without a notification is missing.)',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    };
-  }
-  if (name === 'watch_price') {
-    const act = o.action === 'list' || o.action === 'remove' ? o.action : 'add';
-    const ws = S.priceWatches ?? [];
-    if (act === 'list')
-      return {
-        result: ws.length
-          ? ws
-              .map(
-                (w) =>
-                  `${w.name}: ${w.price != null ? gbp(w.price) : 'price not found'}${w.lowest != null ? ` (lowest ${gbp(w.lowest)})` : ''}`,
-              )
-              .join('\n')
-          : 'Nothing is being watched.',
-      };
-    const nm = typeof o.name === 'string' ? o.name.trim().slice(0, 80) : '';
-    if (act === 'remove') {
-      const lc = nm.toLowerCase();
-      const left = ws.filter((w) => !w.name.toLowerCase().includes(lc));
-      S.priceWatches = left;
-      save();
-      renderMoney();
-      return { result: `Stopped watching ${ws.length - left.length} item(s).` };
-    }
-    const url = typeof o.url === 'string' ? o.url.trim() : '';
-    if (!/^https:\/\/\S+$/i.test(url))
-      return { result: 'Need the product page link (https). Find it with web_search first.' };
-    if (ws.length >= 20) return { result: 'Already watching 20 prices: remove one first.' };
-    const price = await fetchPrice(url);
-    const w: PriceWatch = {
-      id: `w${Date.now().toString(36)}`,
-      name: nm || new URL(url).hostname,
-      url,
-      price,
-      lowest: price,
-      checked: Date.now(),
-      added: Date.now(),
-    };
-    S.priceWatches = [...ws.filter((x) => x.url !== url), w];
-    save();
-    renderMoney();
-    return {
-      result:
-        price !== null
-          ? `Watching ${w.name}: ${gbp(price)} now. Alton checks it about once a day and sends a notification if it drops.`
-          : `Watching ${w.name}, but the page didn't show a price Alton can read${isApp ? '' : ' (price checks work in the Android app)'}. It will keep trying daily; a different shop's page may work better.`,
-    };
-  }
-  return null;
-}
