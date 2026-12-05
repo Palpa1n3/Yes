@@ -157,8 +157,7 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 
 ## Next up
 
-1. **Maybe ask the owner:** whether to allow sotf-mods.com as an automatic download source.
-   Right now it's by hand. Its pages and the version checks would need a look first.
+1. **sotf-mods.com stays by hand** (the owner decided on 5 Dec; don't ask again).
 2. **Stage E (phone), rest:**
    - Alton's work (background tasks) on the phone.
    - Splitting `phone/src/main.ts` (about 8,600 lines) by screen.
