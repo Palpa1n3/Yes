@@ -100,3 +100,71 @@ export function workResult(r: unknown): WorkResult {
   if (typeof o.error === 'string') return { ok: false, message: o.error };
   return { ok: true, message: typeof o.result === 'string' ? o.result : 'Done.' };
 }
+
+/* ── The phone's view (Stage E): small, plain, and only the actions a tap should do ── */
+
+export interface PhoneWorkTask {
+  id: string;
+  goal: string;
+  status: BgStatus;
+  words: string;
+  /** Pause, resume and cancel only (editing and priority stay on the PC). */
+  actions: Array<'pause' | 'resume' | 'cancel'>;
+  /** The start of the result, or why it failed. */
+  result: string;
+  at: number;
+  project: boolean;
+}
+export interface PhoneWorkProject {
+  id: string;
+  goal: string;
+  status: Project['status'];
+  runs: number;
+  nextAt: number;
+  until: number;
+  actions: ProjectAction[];
+}
+export interface PhoneWork {
+  summary: ReturnType<typeof workSummary>;
+  budgetPct: number;
+  maxRunning: number;
+  tasks: PhoneWorkTask[];
+  projects: PhoneWorkProject[];
+}
+
+/** What the phone gets: active and waiting work first, then the latest finished (up to 20). */
+export function phoneWork(s: WorkState): PhoneWork {
+  const live = s.tasks
+    .filter((t) => !FINISHED.includes(t.status))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const done = filterTasks(s.tasks, 'done').slice(0, Math.max(0, 20 - live.length));
+  return {
+    summary: workSummary(s),
+    budgetPct: s.budgetPct,
+    maxRunning: s.maxRunning,
+    tasks: [...live, ...done].map((t) => ({
+      id: t.id,
+      goal: t.goal.slice(0, 300),
+      status: t.status,
+      words: STATUS_WORDS[t.status],
+      actions: taskActions(t).filter(
+        (a): a is 'pause' | 'resume' | 'cancel' =>
+          a === 'pause' || a === 'resume' || a === 'cancel',
+      ),
+      result: (t.status === 'failed' ? (t.error ?? '') : (t.result ?? '')).slice(0, 600),
+      at: t.finishedAt ?? t.updatedAt,
+      project: !!t.projectId,
+    })),
+    projects: s.projects
+      .filter((p) => p.status === 'active' || p.status === 'paused')
+      .map((p) => ({
+        id: p.id,
+        goal: p.goal.slice(0, 300),
+        status: p.status,
+        runs: p.runs.length,
+        nextAt: p.nextAt,
+        until: p.until,
+        actions: projectActions(p),
+      })),
+  };
+}

@@ -16,6 +16,8 @@ import type { NotesStore } from '../services/notes-store';
 import type { RouteResult } from '../services/remote-server';
 import { buildSystemPrompt } from '@shared/personalities';
 import type { PhoneChat, SyncFromPc, SyncToPc } from '@shared/phone';
+import { phoneWork } from '@shared/work';
+import { workCommands } from './work';
 
 export interface PhoneJob {
   id: string;
@@ -193,6 +195,20 @@ export function makePhoneRoutes(
       const op = body.op as NotesOp | undefined;
       if (!op || typeof op !== 'object' || typeof op.op !== 'string') return bad('Missing op');
       return ok(d.notes.apply(op));
+    }
+
+    // ── Alton's work (background tasks and projects): view, ask, pause/resume/stop ──
+    if (a === 'work') {
+      const w = workCommands(ctx, 'phone');
+      if (method === 'GET' && !b) return ok(phoneWork(w.state()));
+      if (method === 'POST' && b === 'add') return ok(w.add(body.goal));
+      const action = str(body.action, 20);
+      const id = str(body.id, 80);
+      if (method === 'POST' && b === 'task' && ['pause', 'resume', 'cancel'].includes(action))
+        return ok(w.task(id, action));
+      if (method === 'POST' && b === 'project' && ['pause', 'resume', 'cancel'].includes(action))
+        return ok(w.project(id, action));
+      return bad('Unknown');
     }
 
     // ── PC controls ──

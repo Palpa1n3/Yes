@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.45.0: Alton's work on your phone
+
+The phone's PC screen has a new "Alton's work" card, under "Waiting for you".
+
+- **See what Alton is doing in the background on your PC:** what's working, what's waiting and
+  what's finished, with the start of each result. The full write-up is in Notes.
+- **Projects** (jobs that repeat for a few days) show when they next run and when they end.
+- **Buttons:** Pause, Carry on and Stop for each task and project. Stop asks first. Editing and
+  priorities stay on the PC.
+- **Ask for new work** from the phone: type it in and tap Start. The PC does it the same way as
+  when you ask in chat.
+- It warns you when this month's Claude spending is near your limit, because low-priority work
+  waits then.
+- **Works with older PCs:** if the PC hasn't been updated yet, the card just stays hidden.
+
+**What to test:** update the PC and the phone, open the PC screen on the phone, and ask for
+something small. Then pause it and carry it on.
+
 ## 1.44.0: install Sons of the Forest mods from a list
 
 Games › Sons of the Forest mods now has "Set up a list" and "Check for updates", like Red Dead.

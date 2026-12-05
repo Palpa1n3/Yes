@@ -26,6 +26,8 @@ import { checkFirstNote } from '@shared/confidence';
 import { humourNote } from '@shared/humour';
 import { decisionNote } from '@shared/disagree';
 import { metresBetween, mountWorkMap, type WorkMap } from './workmap';
+import { renderWork as renderAltonWork } from './work';
+import type { PhoneWork } from '@shared/work';
 import '@shared/ui-style.css';
 import '@shared/flat-backdrops.css';
 import '@fontsource/rajdhani/500.css';
@@ -7533,8 +7535,27 @@ async function refreshPcStatus(): Promise<void> {
     showPcContinue();
     renderPcStatus();
     void refreshRoutinesTimers(c);
+    void refreshWork();
   } catch {
     void checkPc();
+  }
+}
+/** Alton's work (background tasks and projects) from the PC; hidden on an older PC. */
+async function refreshWork(): Promise<void> {
+  const c = conn();
+  if (!c) return;
+  try {
+    const w = await pcApi<PhoneWork>(c, 'GET', '/api/work', undefined, 6000);
+    $('workCard').hidden = false;
+    renderAltonWork($('workBox'), $('workHead'), w, {
+      post: async (path, body) => {
+        await pcPost(path, body);
+        void refreshWork();
+      },
+      confirm: (t) => confirm(t),
+    });
+  } catch {
+    $('workCard').hidden = true;
   }
 }
 async function pcPost(path: string, body: unknown, done?: string): Promise<void> {
@@ -7592,6 +7613,14 @@ function wirePc(): void {
     await checkPc();
     renderPc();
     if (pcLink === 'paired') toast('Connected ✓');
+  };
+  $('workGo').onclick = async () => {
+    const inp = $<HTMLInputElement>('workAsk');
+    const goal = inp.value.trim();
+    if (goal.length < 3) return toast('Say what you’d like Alton to look into.');
+    await pcPost('/api/work/add', { goal });
+    inp.value = '';
+    void refreshWork();
   };
   $('syncNow').onclick = () => void syncWithPc(true);
   $('usePcToggle').onclick = () => {

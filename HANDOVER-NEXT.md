@@ -1,4 +1,4 @@
-# Handover: where things stand (1 Dec 2026, version 1.44.0)
+# Handover: where things stand (1 Dec 2026, version 1.45.0)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full
@@ -23,7 +23,7 @@ are in `WHATS-NEW.md`.
 1. Run the checks:
 
    ```sh
-   npm run -s typecheck && npm run -s lint && npx vitest run   # 1065 tests at 1.44.0
+   npm run -s typecheck && npm run -s lint && npx vitest run   # 1070 tests at 1.45.0
    ```
 
 2. Bump the version and lockfile:
@@ -75,6 +75,12 @@ tool, or fix lines with Edit afterwards.
 
 ## What was done in this run (newest first)
 
+- **1.45.0 Alton's work on the phone:**
+  - A card on the phone's PC screen: tasks and projects, Pause / Carry on / Stop (Stop asks
+    first), and "ask for new work".
+  - It goes through the same `workCommands` as the PC screen. The card is in
+    `phone/src/work.ts`.
+  - Tested in unit tests (routes and the card in jsdom). Not seen on the real phone yet.
 - **1.44.0 Sons of the Forest lists and installing** (`services/sotf-installer.ts`):
   - Sources:
     - Nexus (gameId 5165, only about 280 mods).
@@ -158,9 +164,8 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 ## Next up
 
 1. **sotf-mods.com stays by hand** (the owner decided on 5 Dec; don't ask again).
-2. **Stage E (phone), rest:**
-   - Alton's work (background tasks) on the phone.
-   - Splitting `phone/src/main.ts` (about 8,600 lines) by screen.
+2. **Stage E (phone), rest:** split `phone/src/main.ts` (about 8,800 lines) by screen.
+   `phone/src/work.ts` is the pattern: a module with its own `make()` and a small deps object.
 3. **Stages F–L** (`ROADMAP.md` Phase 7): search everything, game library, mod sources, a
    compatibility checker, Clean Mods (quarantine, two confirmations with the game's name typed,
    no voice/agent/phone confirms), the phone mod companion, then final testing.

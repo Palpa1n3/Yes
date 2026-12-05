@@ -53,6 +53,15 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.45.0** Phone, Alton's work:
+  - On the PC: `workCommands(ctx, from)` in `ipc/work.ts` is shared by the PC screen and the
+    phone's `/api/work`, `/api/work/add`, `/api/work/task` and `/api/work/project`. The phone
+    only gets pause / resume / cancel.
+  - `phoneWork()` in `shared/work.ts` shapes it.
+  - On the phone: the card is in `phone/src/work.ts`, the first piece split out of `main.ts`.
+    It renders as `renderAltonWork`, because `main.ts` already has a `renderWork`
+    (shifts/at work).
+
 - **1.44.0** Sons of the Forest lists: `services/sotf-installer.ts` (find, choose, checkUpdates,
   start, installAll, prepare, install) and `planSotfInstall` in `shared/sotf.ts`.
   - By hand: open the page, then pick up the next new archive in Downloads.
