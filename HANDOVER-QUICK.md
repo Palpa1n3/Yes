@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.44.0** Sons of the Forest lists: `services/sotf-installer.ts` (find, choose, checkUpdates,
+  start, installAll, prepare, install) and `planSotfInstall` in `shared/sotf.ts`.
+  - By hand: open the page, then pick up the next new archive in Downloads.
+  - Backups go to `userData/sotf-backups`; the record is `sotf-installed.json`.
+  - Fixed `parseModList`: a name line followed by a named link line no longer gets dropped.
+
 - **1.43.0** Sons of the Forest (RedLoader):
   - `shared/sotf.ts` parses mod manifests and `_RedLoader/Latest.log`, and finds missing
     dependencies; `services/sotf-mods.ts`; `ipc/sotf.ts`; `tabs/SotfTab.tsx`; the `game_mods`

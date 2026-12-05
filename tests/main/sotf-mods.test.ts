@@ -116,12 +116,10 @@ describe('Sons of the Forest (RedLoader)', () => {
     expect(existsSync(join(game, 'Mods', 'Banking.dll'))).toBe(true);
   });
 
-  it('finds a missing mod on Nexus, and opens only safe mod pages', async () => {
+  it('finds a missing mod on sotf-mods.com (where most are), and opens only safe mod pages', async () => {
     const sotf = make();
     sotf.find('SimpleNetworkEvents');
-    expect(opened[0]).toBe(
-      'https://www.nexusmods.com/games/sonsoftheforest/mods?keyword=SimpleNetworkEvents',
-    );
+    expect(opened[0]).toBe('https://sotf-mods.com/search?q=SimpleNetworkEvents');
     expect((await sotf.openPage('AllowBuildInCaves')).ok).toBe(true);
     expect(opened[1]).toMatch(/^https:\/\/github\.com\//);
   });

@@ -6,6 +6,7 @@ import { IPC } from '@shared/ipc';
 import { SOTF_EXE, SOTF_STEAM_ID, type SotfStatus } from '@shared/sotf';
 import type { MainContext } from '../context';
 import { steamGames } from '../services/installed-games';
+import { SotfInstaller } from '../services/sotf-installer';
 import { SotfMods } from '../services/sotf-mods';
 import { handle } from './handle';
 import { steamPath } from './games';
@@ -35,6 +36,20 @@ export function registerSotfIpc(ctx: MainContext): void {
     message: e instanceof Error ? e.message : 'Something went wrong.',
   });
 
+  const list = new SotfInstaller({
+    status: () => sotf.status(),
+    log: (line) => ctx.audit.add('action', line),
+    openExternal: (url) => {
+      if (/^https:\/\//.test(url)) void shell.openExternal(url);
+    },
+  });
+  handle(IPC.sotf.listFind, (text) => list.find(String(text ?? '').slice(0, 50_000)));
+  handle(IPC.sotf.listChoose, (key, pick) => list.choose(String(key ?? ''), pick));
+  handle(IPC.sotf.listStart, () => list.start());
+  handle(IPC.sotf.listCancel, () => list.cancel());
+  handle(IPC.sotf.listView, () => list.view());
+  handle(IPC.sotf.listInstall, () => list.installAll());
+  handle(IPC.sotf.checkUpdates, () => list.checkUpdates());
   sotfTool = () => sotf.tool();
   handle(IPC.sotf.status, () => sotf.status());
   handle(IPC.sotf.toggle, (id, on) =>

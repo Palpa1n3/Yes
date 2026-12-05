@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { dependentsOf, sotfIssues, type SotfIssue, type SotfStatus } from '@shared/sotf';
 import type { Rdr2Result } from '@shared/rdr2';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
+import { Rdr2List } from './Rdr2List';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const pill =
@@ -150,7 +151,7 @@ export function SotfTab() {
                   disabled={busy}
                   onClick={() => void act(window.arc.sotf.find(i.find ?? ''))}
                 >
-                  <Search size={12} /> Find {i.find} on Nexus
+                  <Search size={12} /> Find {i.find}
                 </button>
               )}
             </li>
@@ -204,6 +205,18 @@ export function SotfTab() {
           </ul>
         </section>
       )}
+
+      <Rdr2List
+        api={window.arc.sotf}
+        blocked={s.running ? 'Close Sons of the Forest to install mods.' : ''}
+        ensureWritable={async () => s.canWrite}
+        onChanged={load}
+        intro="Paste a Sons of the Forest mod list: names, or links from Nexus, GitHub or sotf-mods.com. Alton skips what you already have, gets the rest, shows exactly what goes where, and installs them all after one yes. For sotf-mods.com (where most of these mods live) Alton opens each page: you press download, and Alton picks the file up from your Downloads."
+        example={
+          'SimpleNetworkEvents https://sotf-mods.com/mods/smokyace/simplenetworkevents\nBetter Tooltips for RedLoader\n…'
+        }
+        freeHint="Free Nexus account: press “Manual download” (then “Slow download”) on each page that opens; Alton picks it up from your Downloads."
+      />
     </div>
   );
 }

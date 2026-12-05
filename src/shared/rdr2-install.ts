@@ -356,7 +356,9 @@ export function parseModList(text: string): ModQuery[] {
       continue;
     }
     // A link: its name is on this line, or the line before (or it's another choice for the
-    // mod just above, after an "or").
+    // mod just above, after an "or"). A name line before a link that has its own name is a mod
+    // of its own.
+    if (name && pending) flushPending();
     const label = name || pending || (joinGroup !== null ? (out.at(-1)?.text ?? '') : '');
     pending = null;
     urls.forEach((u, k) => {

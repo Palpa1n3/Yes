@@ -3,6 +3,33 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.44.0: install Sons of the Forest mods from a list
+
+Games › Sons of the Forest mods now has "Set up a list" and "Check for updates", like Red Dead.
+
+- **Paste a list:** names, or links from Nexus, GitHub or sotf-mods.com. Alton marks what you
+  already have (it already sees SimpleNetworkEvents, which you added on 1 Dec, so Banking and
+  Shops should work now).
+- **Where mods come from:**
+  - **Nexus:** found automatically. On a free account, its page opens: press "Manual download",
+    then "Slow download", and Alton picks the file up from your Downloads.
+  - **GitHub:** downloaded and checked automatically.
+  - **sotf-mods.com**, where most of these mods live: Alton opens the page, you press download,
+    and Alton picks the file up from your Downloads.
+- **Nothing goes in without your yes:** Alton unpacks each mod into its own folder first and
+  shows exactly which files go where. Then one "Install" puts them all in Mods.
+- **Safe updates:** the old version is copied to a backup first, and your mod settings files
+  stay. Alton refuses RedLoader itself and anything that would write outside Mods, and never runs
+  anything from a download.
+- **Check for updates:** covers mods that came from Nexus or GitHub. On your PC that's 7, and
+  Flashlight has an update (1.2.1 → 1.2.2). sotf-mods.com has no version check Alton can use.
+- **"Find" buttons** now search sotf-mods.com, where the mods actually are.
+- **Fixed for every game's lists:** a mod name on its own line, followed by another mod's name
+  and link, used to get lost.
+
+**What to test:** open Games › Sons of the Forest mods, press "Check for updates" and update
+Flashlight with the game closed.
+
 ## 1.43.0: Sons of the Forest mods
 
 A new page: Games › Sons of the Forest mods. One thing to know: your mods load through

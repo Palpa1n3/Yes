@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 1 Dec 2026 · version 1.43.0
+**Progress: 6 of 14 stages done** (A, B, C, D1, X, D2) · last updated 1 Dec 2026 · version 1.44.0
 
 ---
 
@@ -106,7 +106,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Missing mods other mods need (SimpleNetworkEvents for Banking and Shops), with a Nexus search (1.43.0)
 - [x] Switch mods on and off (moved aside, never deleted; warns which mods need it) (1.43.0)
 - [x] Alton can read them in chat (1.43.0)
-- [ ] Install from a mod list and update mods (later)
+- [x] Install from a mod list (Nexus, GitHub, sotf-mods.com by hand) and update mods, with a preview and backups (1.44.0)
 
 ## 🟨 E. Phone redesign
 

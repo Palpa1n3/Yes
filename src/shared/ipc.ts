@@ -288,6 +288,13 @@ export const IPC = {
     find: 'sotf:find',
     openPage: 'sotf:open-page',
     pickFolder: 'sotf:pick-folder',
+    listFind: 'sotf:list-find',
+    listChoose: 'sotf:list-choose',
+    listStart: 'sotf:list-start',
+    listCancel: 'sotf:list-cancel',
+    listView: 'sotf:list-view',
+    listInstall: 'sotf:list-install',
+    checkUpdates: 'sotf:check-updates',
   },
   rdr2: {
     status: 'rdr2:status',
@@ -453,6 +460,19 @@ export interface InvokeMap {
   [IPC.sotf.find]: { args: [name: string]; result: import('./rdr2').Rdr2Result };
   [IPC.sotf.openPage]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
   [IPC.sotf.pickFolder]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.sotf.listFind]: { args: [text: string]; result: import('./rdr2').BatchView };
+  [IPC.sotf.listChoose]: {
+    args: [key: string, pick: { modId?: number; repo?: string } | 'install' | 'skip'];
+    result: import('./rdr2').BatchView;
+  };
+  [IPC.sotf.listStart]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.sotf.listCancel]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.sotf.listView]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.sotf.listInstall]: {
+    args: [];
+    result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
+  };
+  [IPC.sotf.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1110,6 +1130,21 @@ export interface ArcAPI {
     /** Open a mod's own page (from its manifest). */
     openPage(id: string): Promise<import('./rdr2').Rdr2Result>;
     pickFolder(): Promise<import('./rdr2').Rdr2Result>;
+    /** A mod list: find each (Nexus, GitHub, or by hand from sotf-mods.com), skip what's
+     *  installed, get and plan them, then install them all after one yes. */
+    listFind(text: string): Promise<import('./rdr2').BatchView>;
+    listChoose(
+      key: string,
+      pick: { modId?: number; repo?: string } | 'install' | 'skip',
+    ): Promise<import('./rdr2').BatchView>;
+    listStart(): Promise<import('./rdr2').BatchView>;
+    listCancel(): Promise<import('./rdr2').BatchView>;
+    listView(): Promise<import('./rdr2').BatchView>;
+    listInstall(): Promise<{
+      result: import('./rdr2').Rdr2Result;
+      view: import('./rdr2').BatchView;
+    }>;
+    checkUpdates(): Promise<import('./rdr2').BatchView>;
   };
   rdr2: {
     /** Red Dead Redemption 2: where it is, its loaders, script and LML mods, warnings. */

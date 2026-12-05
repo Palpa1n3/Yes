@@ -162,3 +162,87 @@ export function sotfIssues(s: SotfStatus): SotfIssue[] {
     out.push({ level: 'ok', text: 'Everything your mods need is there. Nothing to fix.' });
   return out;
 }
+
+/* ── Installing (planned here, done by services/sotf-installer.ts) ── */
+
+/** Nexus's number for the game (from its GraphQL `game(domainName:"sonsoftheforest")`). */
+export const SOTF_GAME_ID = 5165;
+
+/** RedLoader itself: an archive with these is the loader, not a mod, and is set up by hand. */
+export const isLoaderFile = (path: string): boolean =>
+  /(^|\/)(_redloader\/|version\.dll$|doorstop_config\.ini$|winhttp\.dll$)/i.test(path);
+
+export interface SotfPlan {
+  /** Mod .dll names (without .dll) the archive installs. */
+  ids: string[];
+  /** Archive path → path under the game folder (always inside Mods/). */
+  placements: Array<{ from: string; to: string }>;
+  skipped: Array<{ path: string; why: string }>;
+  problem?: string;
+}
+
+/** Where an archive's files go. RedLoader mods ship as `Mods/<id>.dll` + `Mods/<id>/…`, or the
+ *  same without the `Mods/` folder, sometimes inside one wrapper folder. Everything placed goes
+ *  under Mods/; anything else is listed as skipped. Nothing outside Mods/ is ever written. */
+export function planSotfInstall(files: string[], archive: string): SotfPlan {
+  const clean = files
+    .map((f) => f.replace(/\\/g, '/').replace(/^\.\//, ''))
+    .filter((f) => f && !f.endsWith('/'));
+  const bad = clean.find(
+    (f) => f.startsWith('/') || /^[a-z]:/i.test(f) || f.split('/').includes('..'),
+  );
+  if (bad)
+    return {
+      ids: [],
+      placements: [],
+      skipped: [],
+      problem: `${archive} has an unsafe path in it (${bad}), so Alton won’t install it.`,
+    };
+  if (clean.some(isLoaderFile))
+    return {
+      ids: [],
+      placements: [],
+      skipped: [],
+      problem: `${archive} is (or contains) RedLoader itself. Set the loader up by hand from its own instructions.`,
+    };
+  // The "mods root": a Mods/ folder if there is one, else the shallowest folder holding a .dll.
+  const modsDir = clean
+    .map((f) => /^(.*?(?:^|\/)mods\/)/i.exec(f)?.[1])
+    .filter((x): x is string => !!x)
+    .sort((a, b) => a.length - b.length)[0];
+  let root = modsDir ?? '';
+  if (!modsDir) {
+    const dlls = clean.filter((f) => /\.dll$/i.test(f));
+    const depth = (f: string): number => f.split('/').length;
+    const top = dlls.sort((a, b) => depth(a) - depth(b))[0];
+    if (!top)
+      return {
+        ids: [],
+        placements: [],
+        skipped: [],
+        problem: `${archive} has no mod file (.dll) in it, so it isn’t a RedLoader mod. Check its page for how to install it.`,
+      };
+    root = top.includes('/') ? top.slice(0, top.lastIndexOf('/') + 1) : '';
+  }
+  const ids = clean
+    .filter((f) => f.startsWith(root) && /\.dll$/i.test(f) && !f.slice(root.length).includes('/'))
+    .map((f) => f.slice(root.length, -4));
+  if (!ids.length)
+    return {
+      ids: [],
+      placements: [],
+      skipped: [],
+      problem: `${archive} has no mod file (.dll) where RedLoader looks, so Alton can’t tell how to install it.`,
+    };
+  const placements: SotfPlan['placements'] = [];
+  const skipped: SotfPlan['skipped'] = [];
+  for (const f of clean) {
+    if (f.startsWith(root)) placements.push({ from: f, to: `Mods/${f.slice(root.length)}` });
+    else
+      skipped.push({
+        path: f,
+        why: /readme|\.txt$|\.md$/i.test(f) ? 'a readme' : 'outside the mod’s folder',
+      });
+  }
+  return { ids, placements, skipped };
+}

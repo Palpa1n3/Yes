@@ -210,7 +210,7 @@ export class SotfMods {
     };
   }
 
-  /** Open a Nexus search for a mod (used for missing ones and the loader). */
+  /** Open a search for a mod: sotf-mods.com (where most are), or Nexus for RedLoader. */
   find(name: string): Rdr2Result {
     const q = name
       .replace(/[^\w .-]/g, '')
@@ -218,11 +218,13 @@ export class SotfMods {
       .slice(0, 60);
     if (!q) return { ok: false, message: 'Nothing to look for.' };
     this.deps.openExternal(
-      `https://www.nexusmods.com/games/${SOTF_DOMAIN}/mods?keyword=${encodeURIComponent(q)}`,
+      q.toLowerCase() === 'redloader'
+        ? `https://www.nexusmods.com/games/${SOTF_DOMAIN}/mods?keyword=${encodeURIComponent(q)}`
+        : `https://sotf-mods.com/search?q=${encodeURIComponent(q)}`,
     );
     return {
       ok: true,
-      message: `Opened a Nexus search for “${q}”. Download it, then unzip it into the game folder (its Mods folder goes into Mods).`,
+      message: `Opened a search for “${q}”. Easiest: paste its page link into “Set up a list” below, and Alton installs it once you’ve downloaded it.`,
     };
   }
 

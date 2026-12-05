@@ -67,6 +67,46 @@ export function installArcMock(): ArcAPI {
       find: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       openPage: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       pickFolder: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      listFind: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listChoose: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listStart: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listCancel: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listView: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      checkUpdates: vi.fn(async () => ({
+        items: [],
+        running: false,
+        premium: null,
+        mode: 'list' as const,
+      })),
+      listInstall: vi.fn(async () => ({
+        result: { ok: true, message: 'Done.' },
+        view: { items: [], running: false, premium: null, mode: 'list' as const },
+      })),
     },
     skyrim: {
       status: vi.fn(async () => ({

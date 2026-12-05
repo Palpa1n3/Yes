@@ -1,4 +1,4 @@
-# Handover: where things stand (1 Dec 2026, version 1.43.0)
+# Handover: where things stand (1 Dec 2026, version 1.44.0)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full
@@ -23,7 +23,7 @@ are in `WHATS-NEW.md`.
 1. Run the checks:
 
    ```sh
-   npm run -s typecheck && npm run -s lint && npx vitest run   # 1058 tests at 1.43.0
+   npm run -s typecheck && npm run -s lint && npx vitest run   # 1065 tests at 1.44.0
    ```
 
 2. Bump the version and lockfile:
@@ -75,6 +75,16 @@ tool, or fix lines with Edit afterwards.
 
 ## What was done in this run (newest first)
 
+- **1.44.0 Sons of the Forest lists and installing** (`services/sotf-installer.ts`):
+  - Sources:
+    - Nexus (gameId 5165, only about 280 mods).
+    - GitHub releases (sha256-checked).
+    - sotf-mods.com by hand: open the page, then pick up the next new archive in Downloads.
+      Most SotF mods are there.
+  - Unpacks into `sotf-staging`, then previews, then installs only under `Mods/` after one yes.
+    Old versions are copied to `sotf-backups`. The loader and unsafe paths are refused.
+  - Updates only cover mods from Nexus or GitHub. On the owner's PC, Flashlight 1.2.1 → 1.2.2.
+  - The owner installed SimpleNetworkEvents themselves on 1 Dec.
 - **1.43.0 Sons of the Forest** (`shared/sotf.ts`, `services/sotf-mods.ts`, `tabs/SotfTab.tsx`):
   - RedLoader layout: `_RedLoader/`, `version.dll`, and `Mods/<id>.dll` with `Mods/<id>/manifest.json`
     (id, name, author, version, description, type, dependencies, url).
@@ -147,8 +157,8 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 
 ## Next up
 
-1. **Sons of the Forest, part 2 (optional):** mod lists and installing (unzip into the game
-   folder, Nexus only), like the RDR2 installer.
+1. **Maybe ask the owner:** whether to allow sotf-mods.com as an automatic download source.
+   Right now it's by hand. Its pages and the version checks would need a look first.
 2. **Stage E (phone), rest:**
    - Alton's work (background tasks) on the phone.
    - Splitting `phone/src/main.ts` (about 8,600 lines) by screen.

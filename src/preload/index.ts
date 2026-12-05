@@ -267,6 +267,13 @@ const api: ArcAPI = {
     find: (n) => invoke(IPC.sotf.find, n),
     openPage: (id) => invoke(IPC.sotf.openPage, id),
     pickFolder: () => invoke(IPC.sotf.pickFolder),
+    listFind: (t) => invoke(IPC.sotf.listFind, t),
+    listChoose: (k, p) => invoke(IPC.sotf.listChoose, k, p),
+    listStart: () => invoke(IPC.sotf.listStart),
+    listCancel: () => invoke(IPC.sotf.listCancel),
+    listView: () => invoke(IPC.sotf.listView),
+    listInstall: () => invoke(IPC.sotf.listInstall),
+    checkUpdates: () => invoke(IPC.sotf.checkUpdates),
   },
   rdr2: {
     status: () => invoke(IPC.rdr2.status),
