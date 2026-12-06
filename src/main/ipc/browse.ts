@@ -1,6 +1,7 @@
 /** Games › Browse mods (Stage H1/H2): browse Nexus Mods, Modrinth and the Steam Workshop for
  *  your installed games, and download a chosen file (hash-checked). Nothing is installed here. */
-import { app, safeStorage, shell } from 'electron';
+import { app, dialog, safeStorage, shell } from 'electron';
+import { execFile } from 'node:child_process';
 import {
   createWriteStream,
   existsSync,
@@ -15,9 +16,27 @@ import { IPC } from '@shared/ipc';
 import { isAnySourcePage, type ModSourceId } from '@shared/mod-sources';
 import type { MainContext } from '../context';
 import { ModDownloads, type DownloadFs } from '../services/mod-downloads';
+import { ModInstaller } from '../services/mod-installer';
+import { minecraftMods } from '../services/minecraft-mods';
 import { ModSources } from '../services/mod-sources';
 import { SecretStore } from '../services/secret-store';
 import { emit, handle } from './handle';
+
+/** Is any program running from inside this folder (the game, its launcher or a tool)? */
+const gameRunning = (dir: string): Promise<boolean> =>
+  new Promise((ok) =>
+    execFile(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        '$d = $env:ALTON_DIR.TrimEnd([char]92) + [char]92; @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($d, [StringComparison]::OrdinalIgnoreCase) }).Count',
+      ],
+      { windowsHide: true, timeout: 20_000, env: { ...process.env, ALTON_DIR: dir } },
+      (e, out) => ok(!e && Number(String(out).trim()) > 0),
+    ),
+  );
 
 const nodeFs: DownloadFs = {
   exists: existsSync,
@@ -121,6 +140,51 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
   handle(IPC.browse.cancel, (id) => downloads.cancel(String(id ?? '')));
   handle(IPC.browse.retry, (id) => downloads.retry(String(id ?? '')));
   handle(IPC.browse.forget, (id) => downloads.forget(String(id ?? '')));
+  // Installing: a plan first; nothing changes until Install is pressed.
+  const installer = new ModInstaller({
+    home: app.getPath('userData'),
+    download: (id) => downloads.get(id),
+    game: (key) => ctx.library?.state().games.find((g) => g.key === key),
+    tools: () => ctx.modTools ?? {},
+    mcProfiles: () => {
+      try {
+        return minecraftMods().profiles();
+      } catch {
+        return [];
+      }
+    },
+    running: gameRunning,
+    pickFolder: async (start) => {
+      const win = ctx.getWindow();
+      const opts = {
+        title: 'Choose where this mod goes (a folder in the game)',
+        defaultPath: start,
+        properties: ['openDirectory' as const],
+      };
+      const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+      return r.canceled ? null : (r.filePaths[0] ?? null);
+    },
+    unpack: (archive, dest) =>
+      new Promise((ok) =>
+        execFile(
+          join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe'),
+          ['-xf', archive, '-C', dest],
+          { windowsHide: true, timeout: 10 * 60_000 },
+          (e) => ok(!e),
+        ),
+      ),
+    log: (line) => ctx.audit.add('action', line),
+  });
+  handle(IPC.browse.plan, (id) => installer.plan(String(id ?? '')));
+  handle(IPC.browse.choose, (id, c) =>
+    installer.choose(String(id ?? ''), c === undefined ? undefined : String(c)),
+  );
+  handle(IPC.browse.install, (id) => installer.install(String(id ?? '')));
+  handle(IPC.browse.cancelPlan, (id): undefined => {
+    installer.cancel(String(id ?? ''));
+    return undefined;
+  });
+
   handle(IPC.browse.showFile, (id) => {
     const p = downloads.get(String(id ?? ''))?.path;
     if (!p || !existsSync(p)) return { ok: false, message: 'That file isn’t there any more.' };

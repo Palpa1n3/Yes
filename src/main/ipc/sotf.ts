@@ -44,6 +44,7 @@ export function registerSotfIpc(ctx: MainContext): void {
       if (/^https:\/\//.test(url)) void shell.openExternal(url);
     },
   });
+  ctx.modTools = { ...ctx.modTools, sotf: list };
   handle(IPC.sotf.listFind, (text) => list.find(String(text ?? '').slice(0, 50_000)));
   handle(IPC.sotf.listChoose, (key, pick) => list.choose(String(key ?? ''), pick));
   handle(IPC.sotf.listStart, () => list.start());

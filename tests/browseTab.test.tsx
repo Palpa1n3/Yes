@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowseGame, ModDetails } from '@shared/mod-sources';
 import type { ModDownload } from '@shared/mod-downloads';
+import type { ModInstallPlan } from '@shared/mod-install';
 import { BrowseTab, count } from '@renderer/components/tabs/BrowseTab';
 import { installArcMock } from './arcMock';
 
@@ -219,6 +220,70 @@ describe('Browse mods screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Subscribe in Steam/ }));
     expect(window.arc.browse.open).toHaveBeenCalledWith('steam://url/CommunityFilePage/555');
     expect(screen.queryByRole('button', { name: /^Download / })).toBeNull();
+  });
+
+  it('shows an install plan, and installs only when Install is pressed', async () => {
+    const done: ModDownload = {
+      id: 'b',
+      gameKey: 'steam:648800',
+      gameName: 'Raft',
+      source: 'nexus',
+      modId: '7',
+      fileId: '1',
+      modName: 'Better Raft',
+      fileName: 'Better.zip',
+      version: '2',
+      got: 1,
+      total: 1,
+      state: 'done',
+      tries: 1,
+      message: 'Downloaded and checked (MD5 matched Nexus).',
+      startedAt: 0,
+    };
+    vi.mocked(window.arc.browse.downloads).mockResolvedValue([done]);
+    const plan: ModInstallPlan = {
+      id: 'P',
+      downloadId: 'b',
+      gameName: 'Raft',
+      route: 'folder',
+      name: 'Better Raft',
+      where: 'Somewhere in Raft’s folder',
+      why: 'Alton can’t tell where this mod goes in Raft, so you choose.',
+      files: ['Better.dll'],
+      replaces: [],
+      same: [],
+      skipped: [{ path: 'setup.exe', why: 'a program or script' }],
+      missing: [],
+      hints: [],
+      source: 'Downloaded by Alton from Nexus Mods (MD5 matched Nexus).',
+      undo: 'Take it out later.',
+      needsFolder: true,
+      problem: 'Choose the folder first.',
+    };
+    vi.mocked(window.arc.browse.plan).mockResolvedValue(plan);
+    vi.mocked(window.arc.browse.choose).mockResolvedValue({
+      ...plan,
+      needsFolder: false,
+      where: 'D:/Raft/Mods',
+      why: 'You chose this folder.',
+      replaces: ['Old.dll'],
+      problem: undefined,
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Install Better.zip' }));
+    expect(await screen.findByRole('region', { name: 'Install plan' })).toBeTruthy();
+    expect(screen.getByText('setup.exe: a program or script')).toBeTruthy();
+    const install = screen.getByRole('button', { name: /^Install$/ });
+    expect(install).toHaveProperty('disabled', true);
+    expect(window.arc.browse.install).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Choose the folder/ }));
+    expect(await screen.findByText('D:/Raft/Mods')).toBeTruthy();
+    expect(screen.getByText('Old.dll')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Install$/ }));
+    await waitFor(() => expect(window.arc.browse.install).toHaveBeenCalledWith('P'));
+    expect(await screen.findByText('Installed.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Install plan' })).toBeNull();
   });
 
   it('shortens big numbers', () => {

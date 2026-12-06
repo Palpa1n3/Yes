@@ -66,6 +66,7 @@ interface Target {
   version: string;
   size: number;
   hash: { algo: 'sha512' | 'md5'; hex: string; label: string } | null;
+  meta?: { loaders: string[]; gameVersions: string[] };
 }
 
 class Stop extends Error {}
@@ -265,7 +266,12 @@ export class ModDownloads {
         // A fresh link every attempt (Nexus links run out).
         const t = await this.target(req, ac.signal);
         if (ac.signal.aborted) return;
-        this.set(id, { fileName: t.fileName, version: t.version, total: t.size });
+        this.set(id, {
+          fileName: t.fileName,
+          version: t.version,
+          total: t.size,
+          ...(t.meta ? { meta: t.meta } : {}),
+        });
         const path = await this.fetchTo(id, req, t, ac.signal);
         this.set(id, {
           state: 'done',
@@ -351,6 +357,8 @@ export class ModDownloads {
       const v = (await res.json()) as {
         project_id?: string;
         version_number?: string;
+        loaders?: unknown[];
+        game_versions?: unknown[];
         files?: Array<{
           url?: string;
           filename?: string;
@@ -373,6 +381,10 @@ export class ModDownloads {
         version: oneLine(v.version_number, 40),
         size: Number(f.size) || 0,
         hash: { algo: 'sha512', hex: sha, label: 'SHA-512 matched Modrinth' },
+        meta: {
+          loaders: (v.loaders ?? []).slice(0, 10).map((x) => oneLine(x, 30)),
+          gameVersions: (v.game_versions ?? []).slice(-40).map((x) => oneLine(x, 30)),
+        },
       };
     }
     // Nexus (Premium was checked before it was queued).

@@ -285,6 +285,10 @@ const api: ArcAPI = {
     forget: (id) => invoke(IPC.browse.forget, id),
     showFile: (id) => invoke(IPC.browse.showFile, id),
     onDownloads: (cb) => subscribe(IPC.browse.onDownloads, cb),
+    plan: (id) => invoke(IPC.browse.plan, id),
+    choose: (id, c) => invoke(IPC.browse.choose, id, c),
+    install: (id) => invoke(IPC.browse.install, id),
+    cancelPlan: (id) => invoke(IPC.browse.cancelPlan, id),
   },
   sotf: {
     status: () => invoke(IPC.sotf.status),

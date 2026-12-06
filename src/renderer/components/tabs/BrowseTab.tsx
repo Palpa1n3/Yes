@@ -6,7 +6,9 @@ import {
   ArrowLeft,
   ExternalLink,
   FolderOpen,
+  FolderSearch,
   Heart,
+  PackageCheck,
   Download,
   RotateCcw,
   Search,
@@ -24,6 +26,7 @@ import {
   type ModSourceId,
 } from '@shared/mod-sources';
 import { ACTIVE, steamItemPage, type ModDownload } from '@shared/mod-downloads';
+import type { ModInstallPlan } from '@shared/mod-install';
 import type { Rdr2Result } from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -92,7 +95,143 @@ export const cleanError = (e: unknown): string =>
 const mb = (bytes: number): string => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 
 /** Downloads: progress, what was checked, and Try again / Cancel / Show. */
-function Downloads({ list, onMsg }: { list: ModDownload[]; onMsg: (r: Rdr2Result) => void }) {
+function List({ title, items, tone }: { title: string; items: string[]; tone?: string }) {
+  if (!items.length) return null;
+  return (
+    <div>
+      <div className="text-[12px] text-ice/60">
+        {title} ({items.length})
+      </div>
+      <ul className={`ml-3 max-h-32 overflow-y-auto text-[12px] ${tone ?? 'text-ice/80'}`}>
+        {items.slice(0, 200).map((f) => (
+          <li key={f} className="truncate">
+            {f}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The install plan: read it, choose if asked, then Install (or Cancel). */
+function PlanPanel({
+  plan,
+  onPlan,
+  onDone,
+}: {
+  plan: ModInstallPlan;
+  onPlan: (p: ModInstallPlan | null) => void;
+  onDone: (r: Rdr2Result) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const fail = (e: unknown): void => onDone({ ok: false, message: cleanError(e) });
+  const choose = (c?: string): void =>
+    void window.arc.browse.choose(plan.id, c).then(onPlan).catch(fail);
+  const install = (): void => {
+    setBusy(true);
+    void window.arc.browse
+      .install(plan.id)
+      .then((r) => {
+        onDone(r);
+        if (r.ok) onPlan(null);
+      })
+      .catch(fail)
+      .finally(() => setBusy(false));
+  };
+  const cancel = (): void => {
+    void window.arc.browse.cancelPlan(plan.id);
+    onPlan(null);
+  };
+  return (
+    <section
+      aria-label="Install plan"
+      className={`flex flex-col gap-2 rounded-lg border border-accent/40 bg-void/50 p-3 text-[13px] ${HALO}`}
+    >
+      <Label>Install plan: nothing changes until you press Install</Label>
+      <div className="text-[15px] text-ice">
+        {plan.name} <span className="text-ice/55">→ {plan.gameName}</span>
+      </div>
+      <div>
+        <span className="text-ice/60">Where: </span>
+        <span className="text-ice">{plan.where}</span>
+      </div>
+      {plan.why && <div className="text-ice/70">Why there: {plan.why}</div>}
+      {plan.choices && plan.choices.length > 0 && (
+        <label className="flex items-center gap-2">
+          <span className="text-ice/60">Minecraft profile:</span>
+          <select
+            aria-label="Minecraft profile"
+            value={plan.chosen ?? ''}
+            onChange={(e) => choose(e.target.value)}
+            className={field}
+          >
+            {!plan.chosen && <option value="">Choose…</option>}
+            {plan.choices.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label} · {c.note}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {plan.route === 'folder' && (
+        <div>
+          <button type="button" className={small} onClick={() => choose()}>
+            <FolderSearch size={11} />{' '}
+            {plan.needsFolder ? 'Choose the folder' : 'Choose another folder'}
+          </button>
+        </div>
+      )}
+      <List title="Adds" items={plan.files} />
+      <List
+        title="Replaces (the old ones are moved aside and kept)"
+        items={plan.replaces}
+        tone="text-amber/90"
+      />
+      <List title="Already there, exactly the same" items={plan.same} tone="text-ice/50" />
+      <List
+        title="Skipped"
+        items={plan.skipped.map((x) => `${x.path}: ${x.why}`)}
+        tone="text-ice/50"
+      />
+      {plan.missing.map((m) => (
+        <div key={m} className="text-amber">
+          {m}
+        </div>
+      ))}
+      {plan.hints.map((h) => (
+        <div key={h} className="text-[12px] text-ice/60">
+          From its readme: {h}
+        </div>
+      ))}
+      <div className="text-[12px] text-ice/60">{plan.source}</div>
+      {plan.undo && <div className="text-[12px] text-ice/60">To undo: {plan.undo}</div>}
+      {plan.problem && (
+        <div role="alert" className="text-amber">
+          {plan.problem}
+        </div>
+      )}
+      <div className="flex gap-2">
+        <button type="button" className={pill} disabled={!!plan.problem || busy} onClick={install}>
+          <PackageCheck size={12} /> {busy ? 'Installing…' : 'Install'}
+        </button>
+        <button type="button" className={pill} onClick={cancel}>
+          <X size={12} /> Cancel
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Downloads({
+  list,
+  onMsg,
+  onPlan,
+}: {
+  list: ModDownload[];
+  onMsg: (r: Rdr2Result) => void;
+  onPlan: (p: ModInstallPlan) => void;
+}) {
   if (!list.length) return null;
   const act = (p: Promise<Rdr2Result>): void => void p.then(onMsg).catch(() => undefined);
   return (
@@ -129,6 +268,21 @@ function Downloads({ list, onMsg }: { list: ModDownload[]; onMsg: (r: Rdr2Result
                 </div>
               </div>
               <div className="flex shrink-0 gap-1.5">
+                {x.state === 'done' && (
+                  <button
+                    type="button"
+                    className={small}
+                    aria-label={`Install ${x.fileName || x.modName}`}
+                    onClick={() =>
+                      void window.arc.browse
+                        .plan(x.id)
+                        .then(onPlan)
+                        .catch((e: unknown) => onMsg({ ok: false, message: cleanError(e) }))
+                    }
+                  >
+                    <PackageCheck size={11} /> Install
+                  </button>
+                )}
                 {x.state === 'done' && (
                   <button
                     type="button"
@@ -283,7 +437,7 @@ function Details({
               : d.source === 'nexus'
                 ? 'Downloads are checked against Nexus. Nexus only lets Premium members download from other apps; otherwise Alton opens the file on Nexus for you.'
                 : 'Downloads are checked against Modrinth (SHA-512). Pick the file for your game version and loader.'}{' '}
-            Installing comes next: for now Alton only downloads.
+            When it’s downloaded, press Install on it: you’ll see a plan first.
           </p>
         </section>
       )}
@@ -345,6 +499,7 @@ export function BrowseTab() {
   const [details, setDetails] = useState<ModDetails | null>(null);
   const [dl, setDl] = useState<ModDownload[]>([]);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
+  const [plan, setPlan] = useState<ModInstallPlan | null>(null);
   const ask = useRef(0);
 
   useEffect(() => {
@@ -422,7 +577,8 @@ export function BrowseTab() {
         )}
       </div>
 
-      <Downloads list={dl} onMsg={setMsg} />
+      {plan && <PlanPanel plan={plan} onPlan={setPlan} onDone={setMsg} />}
+      <Downloads list={dl} onMsg={setMsg} onPlan={setPlan} />
 
       {!games.length ? (
         <p className={`text-center text-[13px] text-ice/60 ${HALO}`}>

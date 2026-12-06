@@ -53,6 +53,20 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.51.0** Install plans (Stage H2b): Install on a finished download → `ModInstallPlan`.
+  - `shared/mod-install.ts`: routes `rdr2`/`sotf` (their own `prepare`/`install`, given via
+    `ctx.modTools`), `minecraft` (profile `mcFit`: only a confirmed loader + version match
+    counts), `vortex` (Skyrim, Cyberpunk: no changes, add in Vortex), `folder` (any other game:
+    `planFolder` strips one wrapper folder, skips programs/scripts/odd paths/loose readmes;
+    root = game folder only if the mod's top folders already exist there, else the owner
+    picks a folder inside the game). `ModInstallRecord` per install in
+    `userData/mod-installs.json` (paths + sha256, replaced → backup) for H3.
+  - `services/mod-installer.ts` `ModInstaller`: plan → choose → install; refuses while a
+    process runs from the game folder, Xbox-locked games, and paths outside the root;
+    replaced files go to `Alton disabled mods/replaced/<time>` (Minecraft:
+    `_alton_backup/<time>`); a failure moves added files to `failed-install` and puts
+    replaced ones back.
+
 - **1.50.0** Mod downloads (Stage H2a), in Browse mods. Nothing is installed.
   - `shared/mod-downloads.ts`: `ModDownload`, `DOWNLOAD_HOSTS`/`hostAllowed` (Modrinth
     `cdn.modrinth.com`; Nexus `*.nexusmods.com`/`*.nexus-cdn.com`), `retryable`, `retryAfter`,

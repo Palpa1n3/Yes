@@ -74,6 +74,14 @@ export function installArcMock(): ArcAPI {
       forget: vi.fn(async () => ({ ok: true, message: 'Taken off the list.' })),
       showFile: vi.fn(async () => ({ ok: true, message: 'Shown.' })),
       onDownloads: vi.fn(() => () => undefined),
+      plan: vi.fn(async () => {
+        throw new Error('That download isn’t finished.');
+      }),
+      choose: vi.fn(async () => {
+        throw new Error('That plan has gone.');
+      }),
+      install: vi.fn(async () => ({ ok: true, message: 'Installed.' })),
+      cancelPlan: vi.fn(async () => undefined),
     },
     sotf: {
       status: vi.fn(async () => ({

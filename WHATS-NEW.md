@@ -3,6 +3,29 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.51.0: install mods, with a plan first
+
+A downloaded mod now has an **Install** button in **Games › Browse mods**. It shows an
+**install plan** first, and nothing in your game changes until you press Install.
+
+- **The plan says:** where the mod goes and why, which files it adds, which it would replace
+  (the old ones are moved aside and kept, never overwritten), what's skipped, what it needs,
+  where it came from, and how to undo it.
+- **Never copied or run:** programs and scripts inside a mod (like setup.exe or .bat files).
+  Loose readmes are shown in the plan instead of being copied into the game.
+- **Red Dead and Sons of the Forest:** go through their own mod tools, so the Remove buttons
+  there work as before.
+- **Minecraft:** Alton picks a profile whose Minecraft version and loader match the file (you
+  can pick another). If none match, it won't install, and it says why.
+- **Skyrim and Cyberpunk:** Vortex looks after these, so Alton doesn't touch their folders. The
+  plan tells you to add the file in Vortex.
+- **Any other game:** Alton only installs where the mod's folders match ones the game already
+  has (like BepInEx). Otherwise you choose the folder, and it must be inside that game.
+- **Safe:** it won't install while the game is running, or into Xbox-protected games. If an
+  install fails halfway, it's undone. Every file Alton adds is recorded, ready for the
+  Installed mods list (next).
+- **Try it:** download a mod for a game, press Install on it, and read the plan.
+
 ## 1.50.0: download mods
 
 In **Games › Browse mods**, open a mod and each of its files now has a **Download** button.

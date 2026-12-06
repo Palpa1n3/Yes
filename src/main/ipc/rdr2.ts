@@ -60,6 +60,7 @@ export function registerRdr2Ipc(ctx: MainContext): void {
       if (/^https:\/\/www\.nexusmods\.com\//.test(url)) void shell.openExternal(url);
     },
   });
+  ctx.modTools = { ...ctx.modTools, rdr2: installer };
   const failed = (e: unknown) => ({
     result: { ok: false, message: e instanceof Error ? e.message : 'Something went wrong.' },
   });

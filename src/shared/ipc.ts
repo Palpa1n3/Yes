@@ -306,6 +306,10 @@ export const IPC = {
     forget: 'browse:forget',
     showFile: 'browse:show-file',
     onDownloads: 'browse:on-downloads',
+    plan: 'browse:plan',
+    choose: 'browse:choose',
+    install: 'browse:install',
+    cancelPlan: 'browse:cancel-plan',
   },
   sotf: {
     status: 'sotf:status',
@@ -536,6 +540,13 @@ export interface InvokeMap {
   [IPC.browse.retry]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
   [IPC.browse.forget]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
   [IPC.browse.showFile]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.plan]: { args: [downloadId: string]; result: import('./mod-install').ModInstallPlan };
+  [IPC.browse.choose]: {
+    args: [planId: string, choice?: string];
+    result: import('./mod-install').ModInstallPlan;
+  };
+  [IPC.browse.install]: { args: [planId: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.cancelPlan]: { args: [planId: string]; result: undefined };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1232,6 +1243,13 @@ export interface ArcAPI {
     /** Show a downloaded file in its folder. */
     showFile(id: string): Promise<import('./rdr2').Rdr2Result>;
     onDownloads(cb: (list: import('./mod-downloads').ModDownload[]) => void): () => void;
+    /** The install plan for a finished download (nothing in the game changes). */
+    plan(downloadId: string): Promise<import('./mod-install').ModInstallPlan>;
+    /** Pick a Minecraft profile, or (other games) choose the folder in the game. */
+    choose(planId: string, choice?: string): Promise<import('./mod-install').ModInstallPlan>;
+    /** Carry out a plan the owner has read. */
+    install(planId: string): Promise<import('./rdr2').Rdr2Result>;
+    cancelPlan(planId: string): Promise<undefined>;
   };
   search: {
     /** Search your data: notes, lists, goals, memories, Alton's work, chats, games and mods. */

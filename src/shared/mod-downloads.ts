@@ -33,6 +33,8 @@ export interface ModDownload {
   path?: string;
   /** How it was checked: "SHA-512 matched Modrinth", "MD5 matched Nexus". */
   checked?: string;
+  /** Modrinth: the loaders and Minecraft versions the file is for. */
+  meta?: { loaders: string[]; gameVersions: string[] };
   startedAt: number;
   finishedAt?: number;
 }

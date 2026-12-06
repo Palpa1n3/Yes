@@ -52,6 +52,12 @@ export interface MainContext {
   search?: import('./services/search-index').SearchIndex;
   /** Every installed game from every store (Games › Library; set once registered). */
   library?: import('./services/game-library').GameLibrary;
+  /** Red Dead's and Sons of the Forest's own mod installers (set once registered), so
+   *  downloads from Browse mods go through them. */
+  modTools?: {
+    rdr2?: import('./services/mod-installer').PrepTool;
+    sotf?: import('./services/mod-installer').PrepTool;
+  };
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
   /** The phone's Life data kept in step (people, payslips, price watches, reminders, pay, sleep). */
