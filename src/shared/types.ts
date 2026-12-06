@@ -270,6 +270,14 @@ export interface Settings {
   wakeWords: string[];
   /** Keep listening for the wake word while gaming (in-game voice help). */
   gamingVoice: boolean;
+  /** Turn the music down in the volume mixer while a chosen game runs. */
+  musicDuck: boolean;
+  /** Percent of the music's normal volume to keep while the game runs (10-90). */
+  musicDuckLevel: number;
+  /** Games that turn the music down (process names, e.g. DeadByDaylight). */
+  musicDuckGames: string[];
+  /** Apps whose volume is turned down. */
+  musicDuckApps: string[];
   /** Back up game saves changed during a gaming session. */
   saveBackups: boolean;
   /** Per-game extras while that game runs. */
@@ -501,6 +509,10 @@ export const DEFAULT_SETTINGS: Settings = {
   clipboardHotkey: 'CommandOrControl+Alt+C',
   wakeWords: [],
   gamingVoice: false,
+  musicDuck: true,
+  musicDuckLevel: 40,
+  musicDuckGames: ['DeadByDaylight'],
+  musicDuckApps: ['Spotify'],
   saveBackups: true,
   gamingProfiles: {},
   permissions: {

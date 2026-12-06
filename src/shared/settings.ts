@@ -268,6 +268,17 @@ export function sanitizeSettings(raw: unknown): Settings {
       : d.phoneAppUrl,
     wakeWords: names(r['wakeWords']).slice(0, 5),
     gamingVoice: bool('gamingVoice'),
+    musicDuck: bool('musicDuck'),
+    musicDuckLevel:
+      typeof r['musicDuckLevel'] === 'number' && Number.isFinite(r['musicDuckLevel'])
+        ? Math.max(10, Math.min(90, Math.round(r['musicDuckLevel'])))
+        : d.musicDuckLevel,
+    musicDuckGames: Array.isArray(r['musicDuckGames'])
+      ? names(r['musicDuckGames']).slice(0, 20)
+      : d.musicDuckGames,
+    musicDuckApps: Array.isArray(r['musicDuckApps'])
+      ? names(r['musicDuckApps']).slice(0, 10)
+      : d.musicDuckApps,
     saveBackups: bool('saveBackups'),
     gamingProfiles: profiles(r['gamingProfiles']),
     permissions: perms(r['permissions'], d.permissions),

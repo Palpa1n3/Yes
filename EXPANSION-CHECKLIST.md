@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.60.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.61.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -171,3 +171,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [ ] Security and bypass attempts
 - [ ] Speed and accessibility
 - [ ] Long-running and crash-recovery tests
+
+## ✅ Extras you asked for
+
+- [x] Turn the music down while Dead by Daylight runs, so quiet game sounds can be heard (1.61.0; only Spotify's own volume in the Windows mixer, restored when the game closes; checked live on this PC's mixer, and a real game session is for you to try)

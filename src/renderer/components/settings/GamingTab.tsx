@@ -183,6 +183,55 @@ export function GamingTab() {
           />
         </Field>
         <Field
+          label="Turn the music down"
+          hint="While one of these games runs, Spotify's volume in the Windows mixer is turned down (just Spotify, not the PC), so small game sounds can be heard. It goes back when the game closes, unless you moved it yourself."
+        >
+          <Toggle
+            label="Turn the music down in game"
+            checked={s.musicDuck}
+            onChange={(v) => void update({ musicDuck: v })}
+          />
+        </Field>
+        {s.musicDuck && (
+          <>
+            <Field
+              label="Music volume in game"
+              hint={`Spotify keeps ${s.musicDuckLevel}% of its normal volume. Lower is quieter.`}
+            >
+              <input
+                type="range"
+                min={10}
+                max={90}
+                step={5}
+                value={s.musicDuckLevel}
+                aria-label="Music volume in game"
+                onChange={(e) => void update({ musicDuckLevel: Number(e.target.value) })}
+                className="w-40 accent-accent"
+              />
+            </Field>
+            <Field
+              label="Games that turn it down"
+              hint="Dead by Daylight is on by default. Add another game's process name (as shown in the Tasks tab)."
+              stacked
+            >
+              <NameList
+                label="Games that turn the music down"
+                values={s.musicDuckGames}
+                placeholder="Process name, e.g. DeadByDaylight"
+                onChange={(v) => void update({ musicDuckGames: v })}
+              />
+            </Field>
+            <Field label="Apps turned down" stacked>
+              <NameList
+                label="Apps turned down"
+                values={s.musicDuckApps}
+                placeholder="App name, e.g. Spotify"
+                onChange={(v) => void update({ musicDuckApps: v })}
+              />
+            </Field>
+          </>
+        )}
+        <Field
           label="Back up game saves"
           hint={`After each gaming session, save files that changed (Saved Games, Documents › My Games, AppData › LocalLow, Minecraft worlds) are copied to ${an()}'s save-backups folder. The last 5 per game are kept.`}
         >

@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.61.0: music turns down for Dead by Daylight
+
+While **Dead by Daylight** is running, Alton turns **Spotify** down in the Windows volume mixer,
+so you can hear small sounds (an injured survivor) and still hear the music.
+
+- **Only Spotify moves.** The PC's main volume and the game's volume are not touched.
+- **40% by default.** Settings › Gaming › "Turn the music down" has a slider (10–90%), a
+  list of games and a list of apps. Switch it off there if you don't want it.
+- **It goes back by itself** when the game closes (or when Alton quits, or after a crash). If you
+  move Spotify's volume yourself during the game, Alton leaves your choice alone.
+- It waits for Spotify to start playing, if it wasn't yet.
+
+Try it: start Dead by Daylight with music playing. Spotify should drop within about 10 seconds.
+
 ## 1.60.0: Mods on your phone (Stage K, part 1)
 
 The phone's PC screen has a new **Mods** card (it needs the 1.60 phone app and PC).

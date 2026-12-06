@@ -5,6 +5,8 @@ import { IPC } from '@shared/ipc';
 import type { MainContext } from '../context';
 import { GamingMode, parsePowerScheme } from '../services/gaming';
 import { ps } from '../services/system-actions';
+import { MusicDuck } from '../services/music-duck';
+import { getAppVolume, setAppVolume } from '../services/app-volume';
 import { GamingSessions, sessionLine } from '../services/gaming-sessions';
 import { backupGameSaves, saveRoots } from '../services/save-backups';
 import { join } from 'node:path';
@@ -132,6 +134,45 @@ export function registerGamingIpc(
     return gaming.get();
   });
   gaming.startWatching();
+
+  // Turn the music down while a chosen game (Dead by Daylight by default) runs.
+  const duck = new MusicDuck({
+    file: join(app.getPath('userData'), 'music-duck.json'),
+    settings: () => {
+      const s = ctx.settings.get();
+      return {
+        enabled: s.musicDuck && win,
+        level: s.musicDuckLevel,
+        games: s.musicDuckGames,
+        apps: s.musicDuckApps,
+      };
+    },
+    listProcesses: async () => {
+      if (!win) return null;
+      try {
+        const { out } = await ps(PROCS, 15_000);
+        const raw: unknown = JSON.parse(out || '[]');
+        return (Array.isArray(raw) ? raw : [raw])
+          .filter((x): x is { n: string } => !!x && typeof x.n === 'string')
+          .map((x) => ({ name: x.n }));
+      } catch {
+        return null;
+      }
+    },
+    getVolume: getAppVolume,
+    setVolume: setAppVolume,
+    onChange: (st) => {
+      const apps = Object.entries(st.apps);
+      if (apps.length)
+        ctx.audit.add(
+          'action',
+          `Turned the music down while ${st.game ?? 'a game'} runs: ${apps.map(([a, v]) => `${a} ${v[0]}% to ${v[1]}%`).join(', ')}`,
+        );
+      else ctx.audit.add('action', 'Put the music volume back after the game.');
+    },
+  });
+  duck.startWatching();
+  app.on('will-quit', () => void duck.dispose());
   app.on('will-quit', () => void gaming.dispose());
   return gaming;
 }
