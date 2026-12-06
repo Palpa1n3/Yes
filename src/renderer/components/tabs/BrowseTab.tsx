@@ -8,6 +8,7 @@ import {
   FolderOpen,
   FolderSearch,
   Heart,
+  Plus,
   PackageCheck,
   Download,
   RotateCcw,
@@ -29,6 +30,7 @@ import {
 import { ACTIVE, steamItemPage, type ModDownload } from '@shared/mod-downloads';
 import type { ModInstallPlan } from '@shared/mod-install';
 import { SURE_LABEL, type CompatReport } from '@shared/compat';
+import type { BasketItem, BasketPlan } from '@shared/basket';
 import type { FindResult } from '@shared/mod-finder';
 import type { Rdr2Result } from '@shared/rdr2';
 
@@ -336,16 +338,134 @@ function Downloads({
   );
 }
 
+/** Several mods at once: pick them, see what they need, download the lot. */
+function Basket({
+  gameKey,
+  items,
+  onRemove,
+  onClear,
+  onMsg,
+}: {
+  gameKey: string;
+  items: Array<BasketItem & { name: string }>;
+  onRemove(it: BasketItem): void;
+  onClear(): void;
+  onMsg(r: Rdr2Result): void;
+}) {
+  const [plan, setPlan] = useState<BasketPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setPlan(null), [items.length, gameKey]);
+  if (!items.length) return null;
+  const todo = plan?.entries.filter((e) => !e.have && e.fileId) ?? [];
+  return (
+    <section aria-label="Your basket" className={`flex flex-col gap-2 ${HALO}`}>
+      <Label>Your basket ({items.length})</Label>
+      <ul className="flex flex-wrap gap-1.5">
+        {items.map((i) => (
+          <li key={`${i.source}:${i.id}`}>
+            <button
+              type="button"
+              className={small}
+              aria-label={`Take ${i.name} out of the basket`}
+              onClick={() => onRemove(i)}
+            >
+              {i.name} <X size={10} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {plan && (
+        <div className="text-[13px]">
+          <p className={plan.ok ? 'text-ice/70' : 'text-amber'}>{plan.message}</p>
+          <ul className="mt-1 flex flex-col divide-y divide-line/30">
+            {plan.entries.map((e) => (
+              <li key={`${e.source}:${e.id}`} className="py-1.5">
+                <span className="text-ice">{e.name}</span>{' '}
+                <span className="text-[12px] text-ice/55">
+                  {e.have
+                    ? '· you already have it'
+                    : e.role === 'needed'
+                      ? `· needed by ${e.neededBy}`
+                      : '· your pick'}
+                  {!e.have &&
+                    (e.fileId ? ` · ${e.fileName}` : ' · no file to pick, get it by hand')}
+                  {!e.have && e.sizeMB ? ` (${e.sizeMB.toFixed(1)} MB)` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {plan.unresolved.length > 0 && (
+            <p className="mt-1 text-[12px] text-amber">
+              Also needed, but Alton can’t match them to a mod to download:{' '}
+              {plan.unresolved.map((u) => `${u.name} (for ${u.neededBy})`).join(', ')}.
+            </p>
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={pill}
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void window.arc.browse
+              .basket(
+                gameKey,
+                items.map(({ source, id }) => ({ source, id })),
+              )
+              .then(setPlan)
+              .catch((e: unknown) => onMsg({ ok: false, message: cleanError(e) }))
+              .finally(() => setBusy(false));
+          }}
+        >
+          Work out what’s needed
+        </button>
+        {plan && todo.length > 0 && (
+          <button
+            type="button"
+            className={pill}
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void window.arc.browse
+                .basketGet(gameKey, plan.entries)
+                .then((r) => {
+                  onMsg(r);
+                  if (r.ok) onClear();
+                })
+                .catch((e: unknown) => onMsg({ ok: false, message: cleanError(e) }))
+                .finally(() => setBusy(false));
+            }}
+          >
+            <Download size={12} /> Download all ({todo.length})
+          </button>
+        )}
+        <button type="button" className={small} onClick={onClear}>
+          Empty basket
+        </button>
+      </div>
+      <p className="text-[12px] text-ice/50">
+        Nothing is installed from here: each download gets its own install plan to review.
+      </p>
+    </section>
+  );
+}
+
 function Details({
   d,
   gameKey,
   onBack,
   onMsg,
+  inBasket,
+  onBasket,
 }: {
   d: ModDetails;
   gameKey: string;
   onBack: () => void;
   onMsg: (r: Rdr2Result) => void;
+  inBasket: boolean;
+  onBasket: () => void;
 }) {
   const [best, setBest] = useState('');
   // The file that suits your game goes first, so it's never cut off the list.
@@ -366,6 +486,11 @@ function Details({
         <button type="button" className={pill} onClick={() => open(d.url)}>
           <ExternalLink size={12} /> Open on {SOURCE_LABEL[d.source]}
         </button>
+        {d.source !== 'workshop' && (
+          <button type="button" className={pill} aria-pressed={inBasket} onClick={onBasket}>
+            <Plus size={12} /> {inBasket ? 'In your basket' : 'Add to basket'}
+          </button>
+        )}
         {d.source === 'workshop' && !d.installed && (
           <button type="button" className={pill} onClick={() => open(steamItemPage(d.id))}>
             <Download size={12} /> Subscribe in Steam
@@ -665,6 +790,7 @@ export function BrowseTab() {
   const [dl, setDl] = useState<ModDownload[]>([]);
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
   const [plan, setPlan] = useState<ModInstallPlan | null>(null);
+  const [basket, setBasket] = useState<Array<BasketItem & { name: string }>>([]);
   const ask = useRef(0);
 
   useEffect(() => {
@@ -743,6 +869,15 @@ export function BrowseTab() {
       </div>
 
       {plan && <PlanPanel plan={plan} onPlan={setPlan} onDone={setMsg} />}
+      <Basket
+        gameKey={gameKey}
+        items={basket}
+        onRemove={(i) =>
+          setBasket((b) => b.filter((x) => !(x.source === i.source && x.id === i.id)))
+        }
+        onClear={() => setBasket([])}
+        onMsg={setMsg}
+      />
       <Downloads list={dl} onMsg={setMsg} onPlan={setPlan} />
 
       {!games.length ? (
@@ -751,7 +886,20 @@ export function BrowseTab() {
           the Game library has found your games.
         </p>
       ) : details ? (
-        <Details d={details} gameKey={gameKey} onBack={() => setDetails(null)} onMsg={setMsg} />
+        <Details
+          d={details}
+          gameKey={gameKey}
+          onBack={() => setDetails(null)}
+          onMsg={setMsg}
+          inBasket={basket.some((b) => b.source === details.source && b.id === details.id)}
+          onBasket={() =>
+            setBasket((b) =>
+              b.some((x) => x.source === details.source && x.id === details.id)
+                ? b.filter((x) => !(x.source === details.source && x.id === details.id))
+                : [...b, { source: details.source, id: details.id, name: details.name }],
+            )
+          }
+        />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -761,6 +909,7 @@ export function BrowseTab() {
               onChange={(e) => {
                 const g = games.find((x) => x.key === e.target.value);
                 setGameKey(e.target.value);
+                setBasket([]);
                 setRes(null);
                 setSource(
                   g?.sources.find((s) => s.source === source)?.source ??

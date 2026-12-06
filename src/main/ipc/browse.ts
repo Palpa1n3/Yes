@@ -17,9 +17,11 @@ import { IPC } from '@shared/ipc';
 import { checkCompat, type KnownMod } from '@shared/compat';
 import { isAnySourcePage, isMinecraft, type ModSourceId } from '@shared/mod-sources';
 import type { FindResult } from '@shared/mod-finder';
+import type { BasketEntry, BasketItem } from '@shared/basket';
 import type { MainContext } from '../context';
 import { ModDownloads, type DownloadFs } from '../services/mod-downloads';
 import { findMods } from '../services/mod-finder';
+import { resolveBasket } from '../services/mod-basket';
 import { ModInstaller } from '../services/mod-installer';
 import { minecraftMods } from '../services/minecraft-mods';
 import { ModSources } from '../services/mod-sources';
@@ -215,6 +217,65 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
   ctx.findMods = runFinder;
   ctx.browseGames = () => src.games();
   handle(IPC.browse.find, (gameKey, wish) => runFinder(String(gameKey ?? ''), String(wish ?? '')));
+  // Several mods at once: what they need, which file of each, what you already have.
+  handle(IPC.browse.basket, async (gameKey, items) => {
+    const g = (await src.games()).find((x) => x.key === String(gameKey ?? ''));
+    if (!g)
+      return {
+        ok: false,
+        message: 'That game can’t be browsed here.',
+        entries: [],
+        unresolved: [],
+      };
+    const list = (Array.isArray(items) ? items : [])
+      .filter(
+        (i: BasketItem) =>
+          SOURCES.includes(i?.source) && typeof i.id === 'string' && /^[\w.-]{1,40}$/.test(i.id),
+      )
+      .filter((i: BasketItem) => g.sources.some((s) => s.source === i.source && s.searchable))
+      .map((i: BasketItem) => ({ source: i.source, id: i.id }));
+    const seen = await seenFor(g);
+    return resolveBasket(
+      {
+        details: (source, id) => {
+          const s = g.sources.find((x) => x.source === source);
+          if (!s) throw new Error('Not a source of this game.');
+          return src.details(s.source, s.ref, id);
+        },
+        installed: seen.known.filter((m) => !m.off).map((m) => m.name),
+        version: seen.version,
+        loader: seen.loader,
+      },
+      list,
+    );
+  });
+  handle(IPC.browse.basketGet, async (gameKey, entries) => {
+    const g = (await src.games()).find((x) => x.key === String(gameKey ?? ''));
+    if (!g) return { ok: false, message: 'That game can’t be browsed here.' };
+    let started = 0;
+    const problems: string[] = [];
+    for (const e of (Array.isArray(entries) ? entries : []).slice(0, 15) as BasketEntry[]) {
+      if (e.have || !e.fileId) continue;
+      const s = g.sources.find((x) => x.source === e.source);
+      if (!s) continue;
+      const r = await downloads.start({
+        gameKey: g.key,
+        gameName: g.name,
+        src: s,
+        modId: String(e.id ?? ''),
+        fileId: String(e.fileId),
+        modName: String(e.name ?? ''),
+      });
+      if (r.ok) started++;
+      else problems.push(`${e.name}: ${r.message}`);
+    }
+    return {
+      ok: started > 0,
+      message: started
+        ? `Started ${started} download${started === 1 ? '' : 's'}. Press Install on each when it's done to review its plan.${problems.length ? ` Couldn’t start: ${problems.join('; ')}` : ''}`
+        : (problems[0] ?? 'Nothing to download.'),
+    };
+  });
   handle(IPC.browse.image, (url) => src.image(String(url ?? '')));
   handle(IPC.browse.open, async (url) => {
     const u = String(url ?? '');

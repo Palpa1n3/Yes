@@ -74,6 +74,8 @@ export function installArcMock(): ArcAPI {
       details: vi.fn(async () => {
         throw new Error('No mod given.');
       }),
+      basket: vi.fn(async () => ({ ok: false, message: '', entries: [], unresolved: [] })),
+      basketGet: vi.fn(async () => ({ ok: true, message: 'Started.' })),
       find: vi.fn(async () => ({ ok: true, message: '', found: [], queries: [] })),
       compat: vi.fn(async () => ({
         verdict: 'probably' as const,

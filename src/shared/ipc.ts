@@ -308,6 +308,8 @@ export const IPC = {
     details: 'browse:details',
     compat: 'browse:compat',
     find: 'browse:find',
+    basket: 'browse:basket',
+    basketGet: 'browse:basket-get',
     image: 'browse:image',
     open: 'browse:open',
     download: 'browse:download',
@@ -546,6 +548,14 @@ export interface InvokeMap {
   [IPC.browse.find]: {
     args: [gameKey: string, wish: string];
     result: import('./mod-finder').FindResult;
+  };
+  [IPC.browse.basket]: {
+    args: [gameKey: string, items: import('./basket').BasketItem[]];
+    result: import('./basket').BasketPlan;
+  };
+  [IPC.browse.basketGet]: {
+    args: [gameKey: string, entries: import('./basket').BasketEntry[]];
+    result: import('./rdr2').Rdr2Result;
   };
   [IPC.browse.compat]: {
     args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
@@ -1266,6 +1276,16 @@ export interface ArcAPI {
       sort: import('./mod-sources').BrowseSort,
       page: number,
     ): Promise<import('./mod-sources').BrowseResult>;
+    /** Several mods at once: work out what they need and which file of each to get. */
+    basket(
+      gameKey: string,
+      items: import('./basket').BasketItem[],
+    ): Promise<import('./basket').BasketPlan>;
+    /** Download everything in a worked-out basket (each still gets its own install plan). */
+    basketGet(
+      gameKey: string,
+      entries: import('./basket').BasketEntry[],
+    ): Promise<import('./rdr2').Rdr2Result>;
     /** "Find mods that…": Claude turns a wish into searches and picks the best matches. */
     find(gameKey: string, wish: string): Promise<import('./mod-finder').FindResult>;
     details(

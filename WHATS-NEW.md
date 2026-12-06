@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.58.0: pick several mods, get them all at once (Stage I done)
+
+In **Games › Browse mods**, open a mod and press **Add to basket**. Add as many as you like
+(up to 15 at a time), then press **Work out what's needed** in the basket at the top.
+
+- **It adds what your picks need.** Each mod's requirements are followed two levels deep
+  (a mod that needs a library that needs another). Each line says "your pick" or "needed by …".
+- **It skips what you have.** Mods you already have say "you already have it" and aren't
+  downloaded again.
+- **It picks the right file.** For Minecraft it takes the file made for your profile's version
+  and loader; otherwise the main file.
+- **It tells you what it can't match.** If a mod needs something Alton can't match to a mod to
+  download (a program, or a mod named without a link), it's listed so you can get it by hand.
+- **Download all (n)** starts every download in one press.
+- **Nothing is installed from the basket.** Each finished download still gets **Install**, which
+  opens its own install plan to review, so no mod is changed without you seeing what it will
+  do.
+- **Checked live** on Modrinth with your Minecraft profile: picking Iris Shaders chose the file
+  for your version, found that it needs Sodium, and saw you already have Sodium. Nexus works the
+  same way but wasn't tried live (no Nexus key on the test copy); the downloads button was
+  checked with tests, not pressed.
+
 ## 1.57.2: suggestions work for every game
 
 **Suggest for me** (in Browse mods and on the Installed mods screen) now gives you mods to add

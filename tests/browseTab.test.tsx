@@ -374,4 +374,44 @@ describe('Browse mods screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Suggest for me' }));
     await waitFor(() => expect(window.arc.browse.find).toHaveBeenCalledWith('steam:648800', ''));
   });
+
+  it('adds a mod to the basket, works out what’s needed, and downloads them all', async () => {
+    vi.mocked(window.arc.browse.details).mockResolvedValue(details);
+    vi.mocked(window.arc.browse.basket).mockResolvedValue({
+      ok: true,
+      message: '2 to download, 1 of them needed by your picks.',
+      unresolved: [{ name: 'Some Program', neededBy: 'Better Raft' }],
+      entries: [
+        {
+          source: 'nexus',
+          id: '7',
+          name: 'Better Raft',
+          fileId: '1',
+          fileName: 'Main file',
+          role: 'chosen',
+        },
+        {
+          source: 'nexus',
+          id: '1',
+          name: 'Raft Mod Loader',
+          fileId: '9',
+          fileName: 'Loader',
+          role: 'needed',
+          neededBy: 'Better Raft',
+        },
+      ],
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByText('Better Raft'));
+    fireEvent.click(await screen.findByRole('button', { name: /Add to basket/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Work out what’s needed/ }));
+    expect(await screen.findByText(/needed by Better Raft/)).toBeTruthy();
+    expect(screen.getByText(/Some Program \(for Better Raft\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Download all \(2\)/ }));
+    await waitFor(() => expect(window.arc.browse.basketGet).toHaveBeenCalled());
+    expect(window.arc.browse.basket).toHaveBeenCalledWith('steam:648800', [
+      { source: 'nexus', id: '7' },
+    ]);
+  });
 });
