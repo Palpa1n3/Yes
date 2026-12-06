@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.57.2: suggestions work for every game
+
+**Suggest for me** (in Browse mods and on the Installed mods screen) now gives you mods to add
+for any game, not only ones you already have mods for.
+
+- **No mods yet?** Claude suggests the best ones to start with: essentials, quality of life,
+  performance and fixes, and popular content.
+- **Already modded?** As before, it suggests ones that go with what you have. It also looks at
+  the game's most popular mods and never suggests one you already have.
+- **No Claude set up?** You get the game's most popular mods, and it says they aren't picked for
+  you.
+
 ## 1.57.1: suggestions on the Installed mods screen
 
 **Games › Installed mods** now ends with **Suggestions for your mods**. Pick a game and press

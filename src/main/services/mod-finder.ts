@@ -83,10 +83,13 @@ export async function findMods(
   wish: string,
   installed: string[],
 ): Promise<FindResult> {
-  // No wish = recommendations: what goes well with the mods they already have.
+  // No wish = recommendations: what goes well with the mods they have, or the best to start
+  // with when they have none. Without Claude: the most popular mods for the game.
   const recommend = wish.trim().length === 0;
   const request = recommend
-    ? 'more mods that go well with the ones I already have'
+    ? installed.length
+      ? 'more mods that go well with the ones I already have'
+      : 'the best mods to start with'
     : wish.replace(/\s+/g, ' ').trim().slice(0, 300);
   const fail = (message: string, queries: string[] = []): FindResult => ({
     ok: false,
@@ -96,18 +99,10 @@ export async function findMods(
   });
   if (!recommend && request.length < 3)
     return fail('Say what you’d like, for example “make it more realistic”.');
-  if (recommend && !installed.length)
-    return fail(
-      'Alton can’t see any mods for this game yet, so there’s nothing to build on. Say what you’d like instead, for example “make it more realistic”.',
-    );
   const sources = game.sources.filter((s) => s.searchable);
   if (!sources.length) return fail('This game’s mod site can’t be searched from Alton.');
   const client = await d.client();
   let queries = cleanQueries([], request);
-  if (recommend && !client)
-    return fail(
-      'Suggestions need Claude (add your key in Settings). Or say what you’d like instead.',
-    );
   const have = installed.slice(0, 60).join(', ') || 'none that Alton can see';
   if (client) {
     try {
@@ -120,7 +115,7 @@ export async function findMods(
         messages: [
           {
             role: 'user',
-            content: `${recommend ? `Someone playing ${game.name} wants recommendations that suit the mods they already have (listed below). Think about what those mods are for and what is missing: complementary areas, popular companions, performance or quality-of-life gaps, and mods that build on theirs.` : `Someone playing ${game.name} wants mods for this wish: “${request}”.`} Give 3 to 5 short searches (1 to 3 words each) a mod site would match, covering different angles (for example for "more realistic": realistic graphics, survival, weather, sounds, animations). Mods they already have: ${have}. Don't search for those.`,
+            content: `${recommend ? (installed.length ? `Someone playing ${game.name} wants recommendations that suit the mods they already have (listed below). Think about what those mods are for and what is missing: complementary areas, popular companions, performance or quality-of-life gaps, and mods that build on theirs.` : `Someone playing ${game.name} has no mods yet and wants the best ones to start with: well-loved essentials, quality-of-life, performance and fixes, and popular content.`) : `Someone playing ${game.name} wants mods for this wish: “${request}”.`} Give 3 to 5 short searches (1 to 3 words each) a mod site would match, covering different angles (for example for "more realistic": realistic graphics, survival, weather, sounds, animations). Mods they already have: ${have}. Don't search for those.`,
           },
         ],
       });
@@ -132,8 +127,10 @@ export async function findMods(
   }
   const lists: ModCard[][] = [];
   const errors: string[] = [];
+  // Suggestions also look at the game's most popular mods (an empty search).
+  const searches = recommend ? [...(client ? queries : []), ''] : queries;
   await Promise.all(
-    queries.flatMap((q) =>
+    searches.flatMap((q) =>
       sources.map((s) =>
         d.search(s, q).then(
           (r) => void lists.push(r.cards.slice(0, 12)),
@@ -155,7 +152,11 @@ export async function findMods(
       queries,
     );
   let found: FoundMod[] = plainPicks(hits);
-  let note = client ? '' : ' (Claude isn’t set up, so these aren’t ranked or explained.)';
+  let note = client
+    ? ''
+    : recommend
+      ? ' (These are the game’s most popular mods. With Claude set up they’d be picked for you.)'
+      : ' (Claude isn’t set up, so these aren’t ranked or explained.)';
   if (client) {
     try {
       const model = d.model();
@@ -187,7 +188,7 @@ export async function findMods(
   }
   return {
     ok: true,
-    message: `${recommend ? `${found.length} suggestion${found.length === 1 ? '' : 's'} to go with your ${installed.length} mod${installed.length === 1 ? '' : 's'}.` : `Found ${found.length} mod${found.length === 1 ? '' : 's'} for “${request}”.`}${note} Open one to see “Will it work?” before you download.`,
+    message: `${recommend ? `${found.length} suggestion${found.length === 1 ? '' : 's'} ${installed.length ? `to go with your ${installed.length} mod${installed.length === 1 ? '' : 's'}` : `to start with`}.` : `Found ${found.length} mod${found.length === 1 ? '' : 's'} for “${request}”.`}${note} Open one to see “Will it work?” before you download.`,
     found,
     queries,
   };

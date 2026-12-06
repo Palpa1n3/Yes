@@ -129,7 +129,7 @@ describe('findMods', () => {
     const empty = await findMods(
       { client: async () => null, model: () => 'm', search: vi.fn() },
       game,
-      '  ',
+      'a',
       [],
     );
     expect(empty.ok).toBe(false);
@@ -154,32 +154,49 @@ describe('recommendations (no wish)', () => {
     expect(JSON.stringify(create.mock.calls[0])).toContain('recommendations');
   });
 
-  it('asks for a wish when there are no mods to build on', async () => {
+  it('with no mods yet, suggests good ones to start with (popular plus Claude’s searches)', async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce(tool('search_words', { queries: ['essentials'] }))
+      .mockResolvedValueOnce(tool('best_mods', { picks: [{ n: 0, reason: 'A must-have.' }] }));
+    const search = vi.fn(async (_s: unknown, q: string) => ({
+      cards: [card(q || 'popular')],
+      total: 1,
+    }));
     const r = await findMods(
-      { client: async () => null, model: () => 'm', search: vi.fn() },
+      { client: async () => ({ messages: { create } }) as never, model: () => 'm', search },
       game,
       '',
       [],
     );
-    expect(r.ok).toBe(false);
-    expect(r.message).toMatch(/nothing to build on/);
+    expect(r.ok).toBe(true);
+    expect(r.message).toMatch(/to start with/);
+    expect(search.mock.calls.map((c) => c[1])).toEqual(['essentials', '']);
+    expect(JSON.stringify(create.mock.calls[0])).toContain('no mods yet');
   });
 
-  it('needs Claude for suggestions, and leaves out mods you already have', async () => {
-    const none = await findMods(
-      { client: async () => null, model: () => 'm', search: vi.fn() },
-      game,
-      '',
-      ['SkyUI'],
-    );
-    expect(none.ok).toBe(false);
-    expect(none.message).toMatch(/need Claude/);
-    const search = vi.fn(async () => ({
+  it('without Claude, suggestions are the most popular mods, and mods you have are left out', async () => {
+    const asked: string[] = [];
+    const search = vi.fn(async (_s: unknown, q: string) => {
+      asked.push(q);
+      return {
+        cards: [card('own', { name: 'SkyUI' }), card('top', { name: 'Top Mod', downloads: 9 })],
+        total: 2,
+      };
+    });
+    const none = await findMods({ client: async () => null, model: () => 'm', search }, game, '', [
+      'SkyUI',
+    ]);
+    expect(none.ok).toBe(true);
+    expect(asked).toEqual(['']);
+    expect(none.found.map((f) => f.card.name)).toEqual(['Top Mod']);
+    expect(none.message).toMatch(/most popular/);
+    const search2 = vi.fn(async () => ({
       cards: [card('own', { name: 'SkyUI' }), card('new', { name: 'Something Else' })],
       total: 2,
     }));
     const r = await findMods(
-      { client: async () => null, model: () => 'm', search },
+      { client: async () => null, model: () => 'm', search: search2 },
       game,
       'better menus',
       ['SkyUI'],
