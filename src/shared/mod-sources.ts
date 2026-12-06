@@ -55,14 +55,19 @@ export interface ModFileInfo {
   note?: string;
   /** Game versions and loaders it's for (Modrinth). */
   for?: string;
+  /** The same, in full, for the compatibility check (Modrinth). */
+  gameVersions?: string[];
+  loaders?: string[];
 }
 
 export interface ModDetails extends ModCard {
   /** Plain text (HTML, BBCode and Markdown taken out). */
   description: string;
   files: ModFileInfo[];
-  /** Other mods it needs. */
-  requires: Array<{ name: string; url?: string }>;
+  /** Other mods it needs (id: the source's own id for that mod, when known). */
+  requires: Array<{ name: string; url?: string; id?: string }>;
+  /** Mods its source lists as not working with it (Modrinth "incompatible"). */
+  incompatible?: Array<{ name: string; url?: string; id?: string }>;
   images: string[];
   tags: string[];
 }

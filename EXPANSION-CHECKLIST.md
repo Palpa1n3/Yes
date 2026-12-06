@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.53.1 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.54.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -142,7 +142,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 
 ## ⬜ I. Compatibility and recommendations
 
-- [ ] Compatibility checker (clearly says how sure it is)
+- [x] Compatibility checker (clearly says how sure it is) (1.54.0; "Will it work?" on each mod in Browse mods; checked live with your Minecraft, Red Dead, Sons of the Forest and Cyberpunk mods)
 - [ ] "Find mods that make … more realistic" style requests
 - [ ] Recommendations that take your installed mods into account
 - [ ] Pick several, one install plan with dependencies

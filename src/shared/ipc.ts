@@ -306,6 +306,7 @@ export const IPC = {
     games: 'browse:games',
     search: 'browse:search',
     details: 'browse:details',
+    compat: 'browse:compat',
     image: 'browse:image',
     open: 'browse:open',
     download: 'browse:download',
@@ -538,6 +539,10 @@ export interface InvokeMap {
   [IPC.browse.details]: {
     args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
     result: import('./mod-sources').ModDetails;
+  };
+  [IPC.browse.compat]: {
+    args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
+    result: import('./compat').CompatReport;
   };
   [IPC.browse.image]: { args: [url: string]; result: string | null };
   [IPC.browse.open]: { args: [url: string]; result: import('./rdr2').Rdr2Result };
@@ -1254,6 +1259,12 @@ export interface ArcAPI {
       source: import('./mod-sources').ModSourceId,
       id: string,
     ): Promise<import('./mod-sources').ModDetails>;
+    /** Will it work? The mod against your game version and the mods Alton can see (Stage I). */
+    compat(
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      id: string,
+    ): Promise<import('./compat').CompatReport>;
     /** A mod picture as a data: URL (only from the sources' own image sites). */
     image(url: string): Promise<string | null>;
     /** Open a mod's page on its own site (other sites are refused). */

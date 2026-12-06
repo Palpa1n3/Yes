@@ -286,6 +286,39 @@ describe('Browse mods screen', () => {
     expect(screen.queryByRole('region', { name: 'Install plan' })).toBeNull();
   });
 
+  it('says whether it will work, how sure, and marks the file for your game', async () => {
+    vi.mocked(window.arc.browse.compat).mockResolvedValue({
+      verdict: 'needs',
+      headline: 'Needs 1 other mod first',
+      sure: 'evidence',
+      findings: [
+        {
+          kind: 'version',
+          ok: true,
+          sure: 'verified',
+          text: '“Main file” is made for Raft 1.0.',
+          source: 'Nexus’s version list',
+        },
+        {
+          kind: 'needs',
+          ok: false,
+          sure: 'evidence',
+          text: 'Needs Raft Mod Loader, which isn’t installed.',
+          source: 'Nexus’s requirements list',
+        },
+      ],
+      file: { id: '1', name: 'Main file' },
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByRole('button', { name: /Better Raft/ }));
+    expect(await screen.findByText('Needs 1 other mod first')).toBeTruthy();
+    expect(screen.getByText('How sure: Good evidence')).toBeTruthy();
+    expect(screen.getByText('Needs Raft Mod Loader, which isn’t installed.')).toBeTruthy();
+    expect(screen.getByText(/Sure · from Nexus’s version list/)).toBeTruthy();
+    expect(screen.getByText(/for your game ·/)).toBeTruthy();
+    expect(window.arc.browse.compat).toHaveBeenCalledWith('steam:648800', 'nexus', '7');
+  });
+
   it('shortens big numbers', () => {
     expect([count(5), count(1500), count(2_000_000), count(undefined)]).toEqual([
       '5',

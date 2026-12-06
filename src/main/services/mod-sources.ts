@@ -389,6 +389,9 @@ export class ModSources {
       ),
       requires: (m.modRequirements?.nexusRequirements?.nodes ?? []).slice(0, 30).map((r) => ({
         name: oneLine(r.modName, 120) || `Mod ${r.modId ?? ''}`,
+        ...(/^\d+$/.test(String(r.modId ?? '')) && String(r.gameId ?? gid) === gid
+          ? { id: String(r.modId) }
+          : {}),
         ...(typeof r.url === 'string' && /^https:\/\/(www\.)?nexusmods\.com\//.test(r.url)
           ? { url: r.url }
           : // Nexus often leaves url empty: link it ourselves when it's a mod for the same game.
@@ -411,24 +414,35 @@ export class ModSources {
       'modrinth',
       `${MODRINTH}/project/${encodeURIComponent(id)}/version`,
     )) as Array<Record<string, unknown>>;
-    const depIds = [
-      ...new Set(
-        versions
-          .slice(0, 1)
-          .flatMap((v) => (Array.isArray(v.dependencies) ? v.dependencies : []))
-          .filter(
-            (x: { dependency_type?: string; project_id?: string }) =>
-              x.dependency_type === 'required' && typeof x.project_id === 'string',
-          )
-          .map((x: { project_id: string }) => x.project_id),
-      ),
-    ].slice(0, 20);
-    const deps = depIds.length
+    const depsOf = (type: string): string[] =>
+      [
+        ...new Set(
+          versions
+            .slice(0, 1)
+            .flatMap((v) => (Array.isArray(v.dependencies) ? v.dependencies : []))
+            .filter(
+              (x: { dependency_type?: string; project_id?: string }) =>
+                x.dependency_type === type && typeof x.project_id === 'string',
+            )
+            .map((x: { project_id: string }) => x.project_id),
+        ),
+      ].slice(0, 20);
+    const depIds = depsOf('required');
+    const badIds = depsOf('incompatible');
+    const both = [...depIds, ...badIds];
+    const projects = both.length
       ? ((await this.json(
           'modrinth',
-          `${MODRINTH}/projects?ids=${encodeURIComponent(JSON.stringify(depIds))}`,
+          `${MODRINTH}/projects?ids=${encodeURIComponent(JSON.stringify(both))}`,
         )) as Array<Record<string, unknown>>)
       : [];
+    const deps = projects.filter((x) => depIds.includes(String(x.id)));
+    const bad = projects.filter((x) => badIds.includes(String(x.id)));
+    const ref = (x: Record<string, unknown>) => ({
+      name: oneLine(x.title, 120),
+      url: pageUrl.modrinth(String(x.slug ?? x.id)),
+      id: oneLine(x.id, 40),
+    });
     const gallery = Array.isArray(p.gallery) ? (p.gallery as Array<{ url?: string }>) : [];
     return {
       source: 'modrinth',
@@ -460,12 +474,16 @@ export class ModSources {
             `${(Array.isArray(v.loaders) ? v.loaders : []).join(', ')} · ${(Array.isArray(v.game_versions) ? v.game_versions.slice(-4) : []).join(', ')}`,
             120,
           ),
+          gameVersions: (Array.isArray(v.game_versions) ? v.game_versions : [])
+            .slice(-200)
+            .map((g) => oneLine(g, 30)),
+          loaders: (Array.isArray(v.loaders) ? v.loaders : [])
+            .slice(0, 10)
+            .map((l) => oneLine(l, 30)),
         };
       }),
-      requires: deps.map((x) => ({
-        name: oneLine(x.title, 120),
-        url: pageUrl.modrinth(String(x.slug ?? x.id)),
-      })),
+      requires: deps.map(ref),
+      ...(bad.length ? { incompatible: bad.map(ref) } : {}),
       images: gallery
         .map((g) => g.url)
         .filter((u): u is string => typeof u === 'string' && IMAGE_HOSTS.test(u))

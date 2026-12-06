@@ -3,6 +3,36 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.54.0: "Will it work?" for every mod (Stage I starts)
+
+When you open a mod in **Games › Browse mods**, a new **Will it work?** box checks it against
+your game before you download anything. It says how sure it is, and where each answer came
+from.
+
+- **How sure:** each line is marked **Sure**, **Good evidence**, **Likely** or **Can't tell**,
+  plus where it came from: the mod site's version list, its requirements list, its
+  "doesn't work with" list, or its description.
+- **What it checks:**
+  - **Your game version and loader** (Minecraft): it finds the file made for your version and
+    loader, and marks it "for your game" in the file list. If there isn't one, it says so
+    plainly: "No file is made for Minecraft 26.3 with Fabric".
+  - **What it needs:** each required mod is marked as installed, switched off, or missing.
+  - **Mods it doesn't work with:** from Modrinth's list, and sentences like "not compatible
+    with X" in its description. Only mods you actually have are named.
+  - **Already installed:** it tells you if you have it already, and which version.
+- **What it checks against:**
+  - Minecraft: your selected profile's mods.
+  - Cyberpunk and Skyrim: the mods in Vortex, plus SKSE.
+  - Red Dead: your scripts, LML mods, Script Hook and Lenny's Mod Loader.
+  - Sons of the Forest: your Mods folder and RedLoader.
+  - Every game: the mods Alton installed itself.
+  - When Alton can't see everything (mods added by hand), it says that too.
+- **Nexus mods:** Nexus doesn't list game versions, so that line says "Can't tell" rather
+  than guessing.
+- Nothing is downloaded or changed by the check.
+- **Try it:** Browse mods › Minecraft › open Iris Shaders. It should say it works with your
+  26.3 Fabric profile, because you have Sodium.
+
 ## 1.53.1: mod screens no longer jumbled in a smaller window
 
 - **Fixed:** in a window narrower than full screen, the panels on the Cyberpunk, Minecraft,

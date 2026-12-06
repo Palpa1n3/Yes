@@ -275,7 +275,7 @@ describe('ModSources', () => {
       for: 'fabric · 1.21.4',
     });
     expect(d.requires).toEqual([
-      { name: 'Fabric API', url: 'https://modrinth.com/mod/fabric-api' },
+      { name: 'Fabric API', url: 'https://modrinth.com/mod/fabric-api', id: 'BB' },
     ]);
     expect(d.images).toEqual(['https://cdn.modrinth.com/g.png']);
   });
@@ -334,9 +334,9 @@ describe('ModSources', () => {
     expect(d.files.map((x) => x.name)).toEqual(['Main', 'Opt', 'Old']);
     expect(d.files[0]?.sizeMB).toBe(1);
     expect(d.requires).toEqual([
-      { name: 'Lib', url: 'https://www.nexusmods.com/raft/mods/1' },
-      { name: 'Evil' },
-      { name: 'RED4ext', url: 'https://www.nexusmods.com/raft/mods/2380' },
+      { name: 'Lib', id: '1', url: 'https://www.nexusmods.com/raft/mods/1' },
+      { name: 'Evil' }, // another game's mod: no id, no link
+      { name: 'RED4ext', id: '2380', url: 'https://www.nexusmods.com/raft/mods/2380' },
     ]);
     expect(d.tags).toEqual(['Gameplay']);
     await expect(s.details('nexus', 'raft:3240', '../..')).rejects.toThrow();

@@ -53,6 +53,15 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.54.0** Compatibility (Stage I): pure `src/shared/compat.ts` `checkCompat()` (findings
+  with `sure`: verified/evidence/likely/unknown and a source; verdicts incompatible/conflict/
+  needs/installed/works/probably; headline as sure as its weakest step). IPC `browse.compat`
+  (browse.ts) gathers `KnownMod`s: Alton records, Minecraft current profile (scan), else
+  `ctx.knownMods` registered by toolbox (Cyberpunk/Vortex), skyrim (+SKSE), rdr2 (+LML,
+  named loader files), sotf (+RedLoader). Modrinth details now carry `gameVersions`,
+  `loaders`, `incompatible`; requirements carry `id`. UI: `Compat` in BrowseTab marks the
+  file "for your game" and lists it first.
+
 - **1.53.1** `Columns.tsx` (12 tabs): below the `hud` breakpoint the grid uses `auto-rows-max`
   (rows were squeezed to the container height and panels overlapped); `.hud-columns
   .hud-panel:has(.overflow-y-auto)` is capped at 75vh there (index.css) so long lists scroll inside.

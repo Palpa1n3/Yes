@@ -61,6 +61,33 @@ export function registerRdr2Ipc(ctx: MainContext): void {
     },
   });
   ctx.modTools = { ...ctx.modTools, rdr2: installer };
+  ctx.knownMods = [
+    ...(ctx.knownMods ?? []),
+    {
+      game: /red dead redemption 2/i,
+      seen: 'the scripts and mods in your Red Dead folder',
+      complete: true,
+      list: async () => {
+        const all = (await mods.status()).mods;
+        // The loader pieces go by file name: give them the names mod pages use.
+        const CORE: Record<string, string[]> = {
+          'scripthookrdr2.dll': ['Script Hook RDR2', 'ScriptHook'],
+          'dinput8.dll': ['ASI Loader', 'Dinput8'],
+          'version.dll': ['ASI Loader'],
+        };
+        const lml = all.some((m) => m.kind === 'lml');
+        return [
+          ...(lml ? [{ name: 'Lenny’s Mod Loader', aliases: ['LML', 'Lennys Mod Loader'] }] : []),
+          ...all.map((m) => ({
+            name: m.name,
+            aliases: [m.file.replace(/\.(asi|dll)$/i, ''), ...(CORE[m.file.toLowerCase()] ?? [])],
+            ...(m.version ? { version: m.version } : {}),
+            off: !m.enabled,
+          })),
+        ];
+      },
+    },
+  ];
   const failed = (e: unknown) => ({
     result: { ok: false, message: e instanceof Error ? e.message : 'Something went wrong.' },
   });

@@ -13,7 +13,8 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
-import { isAnySourcePage, type ModSourceId } from '@shared/mod-sources';
+import { checkCompat, type KnownMod } from '@shared/compat';
+import { isAnySourcePage, isMinecraft, type ModSourceId } from '@shared/mod-sources';
 import type { MainContext } from '../context';
 import { ModDownloads, type DownloadFs } from '../services/mod-downloads';
 import { ModInstaller } from '../services/mod-installer';
@@ -114,6 +115,63 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
   handle(IPC.browse.details, async (gameKey, source, id) => {
     const { s } = await sourceOf(gameKey, source);
     return src.details(s.source, s.ref, String(id ?? ''));
+  });
+  // Will it work? (Stage I): read-only, against the mods each game's own tool can see.
+  handle(IPC.browse.compat, async (gameKey, source, id) => {
+    const { g, s } = await sourceOf(gameKey, source);
+    const mod = await src.details(s.source, s.ref, String(id ?? ''));
+    const known: KnownMod[] = installer
+      .records()
+      .filter((r) => r.gameKey === g.key)
+      .map((r) => ({
+        name: r.name,
+        source: r.modSource,
+        modId: r.modId,
+        version: r.version,
+        off: !!r.off,
+      }));
+    const seen: string[] = known.length ? ['the mods Alton installed'] : [];
+    let complete = false;
+    let version: string | undefined;
+    let loader: string | undefined;
+    if (isMinecraft(g.name)) {
+      const mc = minecraftMods();
+      const ps = mc.profiles();
+      const p = ps.find((x) => x.current) ?? ps[0];
+      if (p) {
+        version = p.gameVersion || undefined;
+        loader = p.loader || undefined;
+        const r = await mc.scan(p.id);
+        known.push(
+          ...r.mods.map((m) => ({
+            name: m.name,
+            aliases: [m.id, ...m.provides],
+            version: m.version,
+            off: !m.enabled,
+          })),
+        );
+        seen.unshift(`your “${p.name}” profile’s mods`);
+        complete = true;
+      }
+    } else {
+      for (const k of ctx.knownMods ?? []) {
+        if (!k.game.test(g.name)) continue;
+        known.push(...(await k.list().catch(() => [])));
+        seen.unshift(k.seen);
+        complete = k.complete;
+      }
+    }
+    return checkCompat({
+      mod,
+      game: {
+        name: isMinecraft(g.name) ? 'Minecraft' : g.name,
+        ...(version ? { version } : {}),
+        ...(loader ? { loader } : {}),
+      },
+      installed: known,
+      complete,
+      seen: seen.join(' and ') || 'the mods Alton installed (none yet)',
+    });
   });
   handle(IPC.browse.image, (url) => src.image(String(url ?? '')));
   handle(IPC.browse.open, async (url) => {

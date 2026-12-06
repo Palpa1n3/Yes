@@ -58,6 +58,14 @@ export interface MainContext {
     rdr2?: import('./services/mod-installer').PrepTool;
     sotf?: import('./services/mod-installer').PrepTool;
   };
+  /** Each game's own mod list (Skyrim, Red Dead, Sons of the Forest, Cyberpunk), for the
+   *  compatibility check (Stage I). complete: the list covers everything in the game. */
+  knownMods?: Array<{
+    game: RegExp;
+    seen: string;
+    complete: boolean;
+    list(): Promise<import('@shared/compat').KnownMod[]>;
+  }>;
   /** Cyberpunk's Vortex mods, for Games › Installed mods (set once registered). */
   cyberpunk?: {
     list(): import('@shared/cpmods').CpMod[];

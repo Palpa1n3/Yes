@@ -263,6 +263,24 @@ export function registerToolbox(
   // Mods tab: Cyberpunk 2077 mods (Vortex) and their updates (Nexus Mods).
   const mods = cyberpunkMods();
   ctx.cyberpunk = mods;
+  ctx.knownMods = [
+    ...(ctx.knownMods ?? []),
+    {
+      game: /cyberpunk 2077/i,
+      seen: 'the mods in Vortex',
+      complete: false,
+      list: async () => {
+        const off = new Set(mods.removed().map((r) => r.folder));
+        return mods.list().map((m) => ({
+          name: m.name,
+          source: 'nexus',
+          ...(m.modId != null ? { modId: String(m.modId) } : {}),
+          version: m.version,
+          off: off.has(m.folder),
+        }));
+      },
+    },
+  ];
   handle(IPC.mods.status, () => mods.status());
   handle(IPC.mods.list, () => mods.list());
   handle(IPC.mods.setKey, (k) => mods.setKey(String(k ?? '')));

@@ -27,6 +27,7 @@ import {
 } from '@shared/mod-sources';
 import { ACTIVE, steamItemPage, type ModDownload } from '@shared/mod-downloads';
 import type { ModInstallPlan } from '@shared/mod-install';
+import { SURE_LABEL, type CompatReport } from '@shared/compat';
 import type { Rdr2Result } from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -344,7 +345,11 @@ function Details({
   onBack: () => void;
   onMsg: (r: Rdr2Result) => void;
 }) {
-  const files = d.files.filter((f) => f.kind !== 'old');
+  const [best, setBest] = useState('');
+  // The file that suits your game goes first, so it's never cut off the list.
+  const files = d.files
+    .filter((f) => f.kind !== 'old')
+    .sort((a, b) => Number(b.id === best) - Number(a.id === best));
   const get = (fileId: string): void =>
     void window.arc.browse
       .download(gameKey, d.source, d.id, fileId, d.name)
@@ -386,6 +391,7 @@ function Details({
           {d.tags.length > 0 && <p className="text-[12px] text-ice/50">{d.tags.join(' · ')}</p>}
         </div>
       </div>
+      {d.source !== 'workshop' && <Compat d={d} gameKey={gameKey} onFile={setBest} />}
       {d.requires.length > 0 && (
         <section aria-label="Needs">
           <Label>Needs these too</Label>
@@ -421,6 +427,7 @@ function Details({
                   </button>
                 )}
                 <span className="text-ice">{f.name}</span>{' '}
+                {f.id === best && <span className="text-ok">for your game · </span>}
                 <span className="text-ice/55">
                   {[
                     f.version,
@@ -453,6 +460,90 @@ function Details({
         </p>
       </section>
     </div>
+  );
+}
+
+const VERDICT_TONE: Record<CompatReport['verdict'], string> = {
+  incompatible: 'text-alert',
+  conflict: 'text-amber',
+  needs: 'text-amber',
+  installed: 'text-ok',
+  works: 'text-ok',
+  probably: 'text-ice',
+};
+
+/** Will it work? (Stage I): the verdict, how sure it is, and each finding with its source. */
+export function Compat({
+  d,
+  gameKey,
+  onFile,
+}: {
+  d: ModDetails;
+  gameKey: string;
+  onFile?: (id: string) => void;
+}) {
+  const [r, setR] = useState<CompatReport | null | 'error'>(null);
+  useEffect(() => {
+    setR(null);
+    let live = true;
+    void window.arc.browse
+      .compat(gameKey, d.source, d.id)
+      .then((x) => {
+        if (!live) return;
+        setR(x);
+        if (x.file) onFile?.(x.file.id);
+      })
+      .catch(() => live && setR('error'));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameKey, d.source, d.id]);
+  return (
+    <section aria-label="Will it work?" className="rounded-lg border border-line/40 bg-void/30 p-3">
+      <Label>Will it work?</Label>
+      {r === null ? (
+        <p className={`mt-1.5 text-[13px] text-ice/60 ${HALO}`}>Checking against your game…</p>
+      ) : r === 'error' ? (
+        <p className={`mt-1.5 text-[13px] text-ice/60 ${HALO}`}>
+          Alton couldn’t check this one just now.
+        </p>
+      ) : (
+        <>
+          <p className={`mt-1.5 text-[14px] ${VERDICT_TONE[r.verdict]} ${HALO}`}>
+            {r.headline}{' '}
+            <span className="ml-1 rounded-full border border-line/60 px-2 py-0.5 text-[11px] text-ice/70">
+              How sure: {SURE_LABEL[r.sure]}
+            </span>
+          </p>
+          <ul className="mt-2 flex flex-col gap-1 text-[13px]">
+            {r.findings.map((f) => (
+              <li key={f.text} className={`flex gap-2 ${HALO}`}>
+                <span
+                  aria-hidden
+                  className={
+                    f.ok === true ? 'text-ok' : f.ok === false ? 'text-amber' : 'text-ice/50'
+                  }
+                >
+                  {f.ok === true ? '✓' : f.ok === false ? '✗' : '?'}
+                </span>
+                <span className="min-w-0">
+                  <span className="text-ice/90">{f.text}</span>{' '}
+                  <span className="text-[11.5px] text-ice/45">
+                    {SURE_LABEL[f.sure]} · from {f.source}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {r.file && (
+            <p className={`mt-2 text-[12px] text-ok ${HALO}`}>
+              The file for your game: {r.file.name} (marked below).
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

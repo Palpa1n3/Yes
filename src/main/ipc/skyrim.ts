@@ -36,6 +36,36 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   });
 
   handle(IPC.skyrim.status, () => sky.status());
+  ctx.knownMods = [
+    ...(ctx.knownMods ?? []),
+    {
+      game: /skyrim/i,
+      seen: 'the mods in Vortex',
+      complete: false,
+      list: async () => {
+        const s = await sky.status();
+        return [
+          ...(s.skse.installed
+            ? [
+                {
+                  name: 'SKSE64',
+                  aliases: ['Skyrim Script Extender', 'SKSE'],
+                  version: s.skse.version,
+                },
+              ]
+            : []),
+          ...s.vortex.staged
+            .filter((m) => !m.collection)
+            .map((m) => ({
+              name: m.name,
+              source: 'nexus',
+              ...(m.modId != null ? { modId: String(m.modId) } : {}),
+              version: m.version,
+            })),
+        ];
+      },
+    },
+  ];
   ctx.search?.add(
     'skyrim',
     modsSource('Skyrim', 'skyrim', async () =>

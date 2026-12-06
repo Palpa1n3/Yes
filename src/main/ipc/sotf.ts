@@ -45,6 +45,21 @@ export function registerSotfIpc(ctx: MainContext): void {
     },
   });
   ctx.modTools = { ...ctx.modTools, sotf: list };
+  ctx.knownMods = [
+    ...(ctx.knownMods ?? []),
+    {
+      game: /sons of the forest/i,
+      seen: 'the mods in your Sons of the Forest Mods folder',
+      complete: true,
+      list: async () => {
+        const s = await sotf.status();
+        return [
+          ...(s.loader ? [{ name: 'RedLoader', aliases: ['Red Loader'] }] : []),
+          ...s.mods.map((m) => ({ name: m.name, aliases: [m.id], version: m.version, off: !m.on })),
+        ];
+      },
+    },
+  ];
   handle(IPC.sotf.listFind, (text) => list.find(String(text ?? '').slice(0, 50_000)));
   handle(IPC.sotf.listChoose, (key, pick) => list.choose(String(key ?? ''), pick));
   handle(IPC.sotf.listStart, () => list.start());
