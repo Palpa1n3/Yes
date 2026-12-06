@@ -66,6 +66,7 @@ import { takeHomeRate } from '@shared/money';
 import { SMART_HOME_TOOL } from '@shared/smartthings';
 import { fitReport } from '@shared/shiftFit';
 import { findFeatures } from '@shared/features';
+import { mergeHits, pcEntries, phoneEntries, renderHits, type PhoneHit } from './search';
 import { CapacitorHttp } from '@capacitor/core';
 import { fishRequest } from '../../src/main/services/fish-tts';
 import { DEFAULT_FISH_VOICE, FISH_MODELS, type FishModel } from '@shared/voice';
@@ -5476,6 +5477,35 @@ function searchSettings(q: string): void {
   }
   found.hidden = !feats.length;
   $('setNone').hidden = !words.length || shown > 0 || feats.length > 0;
+  void searchData(query, shown + feats.length);
+}
+
+/* ── Search your data (Stage F): this phone's, plus the PC's when paired ── */
+let dataAsked = 0;
+async function searchData(query: string, others: number): Promise<void> {
+  const n = ++dataAsked;
+  const box = $('setData');
+  if (query.length < 2) {
+    box.textContent = '';
+    box.hidden = true;
+    return;
+  }
+  const open = (h: PhoneHit): void => {
+    $<HTMLInputElement>('setSearch').value = '';
+    searchSettings('');
+    if (h.chatId) setChatId(h.chatId);
+    setView(h.view);
+    if (h.chatId) renderMsgs();
+  };
+  const local = phoneEntries(S);
+  // Phone results straight away; the PC's join them when they arrive.
+  renderHits(box, mergeHits(query, local, []), open);
+  const pc = await pcEntries(conn(), query);
+  if (n !== dataAsked) return; // a newer search has started
+  const hits = mergeHits(query, local, pc);
+  renderHits(box, hits, open);
+  if (hits.length) $('setNone').hidden = true;
+  else $('setNone').hidden = others > 0;
 }
 
 /* ── At work on a map ── */

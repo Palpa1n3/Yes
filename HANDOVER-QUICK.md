@@ -53,6 +53,22 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.47.0** Search everything (Stage F).
+  - `shared/search.ts`: the one scorer (`matchScore`/`search`, moved from
+    `renderer/lib/navigation.ts`, which re-exports them), `DataHit` (kind, label, hint,
+    keywords, `open: { tab, ref }`), `textHit`, `cleanQuery`, `forPhone` (drops keywords).
+  - `services/search-index.ts` `SearchIndex`: sources added by name with a TTL (0 = fresh;
+    folder-scanning ones 60 s), one look at a time per source, a failing source gives its last
+    items. On `ctx.search`, made first thing in `registerIpc`.
+  - `ipc/search.ts`: `notesSource`, `chatsSource` (titles only), `workSource`, `gamesSource`,
+    `modsSource`, `PHONE_KINDS`, `registerSearchIpc` (`search:query`). The RDR2, Skyrim and SotF
+    registers and `assistant.ts` (games) add their own; Cyberpunk is added in `index.ts`.
+    Minecraft isn't (it reads every jar).
+  - Phone: `GET /api/search?q=` (400 when empty; `forPhone` only). `phone/src/search.ts`
+    (`phoneEntries`, `pcEntries`, `mergeHits`, `renderHits`) feeds `#setData` under the More
+    search box; PC results are dropped on any error (older PCs).
+  - Ctrl+K: data results are debounced 150 ms and only the newest answer is used.
+
 - **1.46.0** Phone code split (no visible change). `phone/src/main.ts` went from about 8,800 to
   7,200 lines.
   - Shared pieces: `dom.ts` (`$`, `el`, `toast`, `uid`, `android`, `cleanTitle`), `state.ts`

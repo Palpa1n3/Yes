@@ -261,6 +261,9 @@ const api: ArcAPI = {
     pluginPlan: () => invoke(IPC.skyrim.pluginPlan),
     fixPlugin: (f, a) => invoke(IPC.skyrim.fixPlugin, f, a),
   },
+  search: {
+    query: (q) => invoke(IPC.search.query, q),
+  },
   sotf: {
     status: () => invoke(IPC.sotf.status),
     toggle: (id, on) => invoke(IPC.sotf.toggle, id, on),

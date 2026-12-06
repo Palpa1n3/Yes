@@ -77,49 +77,9 @@ export const SETTINGS_ORDER: SettingsTab[] = SETTINGS_GROUPS.flatMap((g) => g.pa
 
 /* ── Ctrl+K search ─────────────────────────────────────────────────────────────────────── */
 
-export interface SearchEntry {
-  id: string;
+import type { SearchEntry as BaseEntry } from '@shared/search';
+export { matchScore, search } from '@shared/search';
+
+export interface SearchEntry extends BaseEntry {
   kind: 'section' | 'settings' | 'action';
-  label: string;
-  /** Where it is ("PC", "Settings › Look") or what it does. */
-  hint: string;
-  keywords: string;
-}
-
-const norm = (s: string): string =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N} ]+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-/** How well an entry matches (0 = not at all). Label matches beat keyword matches; whole-word
- *  starts beat matches inside a word; every typed word must match somewhere. */
-export function matchScore(query: string, e: SearchEntry): number {
-  const words = norm(query).split(' ').filter(Boolean);
-  if (!words.length) return 0;
-  const label = norm(e.label);
-  const hay = `${label} ${norm(e.keywords)} ${norm(e.hint)}`;
-  let score = 0;
-  for (const w of words) {
-    if (label.startsWith(w)) score += 30;
-    else if (` ${label}`.includes(` ${w}`)) score += 20;
-    else if (label.includes(w)) score += 10;
-    else if (` ${hay}`.includes(` ${w}`)) score += 6;
-    else if (hay.includes(w)) score += 2;
-    else return 0;
-  }
-  if (label === norm(query)) score += 50;
-  return score;
-}
-
-/** The best matches, best first (ties keep the given order). */
-export function search(query: string, entries: SearchEntry[], limit = 12): SearchEntry[] {
-  return entries
-    .map((e, i) => ({ e, i, s: matchScore(query, e) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || a.i - b.i)
-    .slice(0, limit)
-    .map((x) => x.e);
 }

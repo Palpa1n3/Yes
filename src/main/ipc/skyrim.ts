@@ -1,4 +1,5 @@
 /** Skyrim mods screen channels (see services/skyrim-mods.ts). */
+import { modsSource } from './search';
 import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +36,12 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   });
 
   handle(IPC.skyrim.status, () => sky.status());
+  ctx.search?.add(
+    'skyrim',
+    modsSource('Skyrim', 'skyrim', async () =>
+      (await sky.status()).vortex.staged.map((m) => ({ id: m.folder, name: m.name })),
+    ),
+  );
   handle(IPC.skyrim.play, () => sky.play());
   handle(IPC.skyrim.openVortex, () => sky.openVortex());
   handle(IPC.skyrim.getSkse, () => sky.getSkse().catch(failed));

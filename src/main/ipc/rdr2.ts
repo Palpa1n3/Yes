@@ -1,4 +1,5 @@
 /** Red Dead Redemption 2 mods screen channels (see services/rdr2-mods.ts). */
+import { modsSource } from './search';
 import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -64,6 +65,17 @@ export function registerRdr2Ipc(ctx: MainContext): void {
   });
 
   handle(IPC.rdr2.status, () => mods.status());
+  ctx.search?.add(
+    'rdr2',
+    modsSource('Red Dead Redemption 2', 'rdr2', async () =>
+      (await mods.status()).mods.map((m) => ({
+        id: m.id,
+        name: m.name,
+        about: m.about,
+        on: m.enabled,
+      })),
+    ),
+  );
   handle(IPC.rdr2.fromNexus, async (input) => {
     const id = nexusModId(String(input ?? ''));
     if (!id)

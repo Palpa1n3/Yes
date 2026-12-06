@@ -1,4 +1,5 @@
 /** Sons of the Forest mods screen channels (see services/sotf-mods.ts). */
+import { modsSource } from './search';
 import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,6 +53,17 @@ export function registerSotfIpc(ctx: MainContext): void {
   handle(IPC.sotf.checkUpdates, () => list.checkUpdates());
   sotfTool = () => sotf.tool();
   handle(IPC.sotf.status, () => sotf.status());
+  ctx.search?.add(
+    'sotf',
+    modsSource('Sons of the Forest', 'sotf', async () =>
+      (await sotf.status()).mods.map((m) => ({
+        id: m.id,
+        name: m.name,
+        about: m.description,
+        on: m.on,
+      })),
+    ),
+  );
   handle(IPC.sotf.toggle, (id, on) =>
     sotf.toggle(String(id ?? '').slice(0, 120), on === true).catch(failed),
   );

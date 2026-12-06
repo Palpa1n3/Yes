@@ -48,6 +48,8 @@ export interface MainContext {
     act(command: unknown): Promise<unknown>;
     priority(on: boolean): Promise<import('@shared/lights').LightsResult>;
   };
+  /** Search everything (Stage F): each part of Alton adds what it holds. */
+  search?: import('./services/search-index').SearchIndex;
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
   /** The phone's Life data kept in step (people, payslips, price watches, reminders, pay, sleep). */

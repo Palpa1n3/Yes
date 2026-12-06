@@ -50,6 +50,7 @@ export function installArcMock(): ArcAPI {
       rewind: vi.fn(),
       onStream: vi.fn(() => () => undefined),
     },
+    search: { query: vi.fn(async () => []) },
     sotf: {
       status: vi.fn(async () => ({
         found: false,

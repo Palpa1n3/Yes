@@ -282,6 +282,9 @@ export const IPC = {
     pluginPlan: 'skyrim:plugin-plan',
     fixPlugin: 'skyrim:fix-plugin',
   },
+  search: {
+    query: 'search:query',
+  },
   sotf: {
     status: 'sotf:status',
     toggle: 'sotf:toggle',
@@ -473,6 +476,7 @@ export interface InvokeMap {
     result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
   };
   [IPC.sotf.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.search.query]: { args: [q: string]; result: import('./search').DataHit[] };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1119,6 +1123,10 @@ export interface ArcAPI {
     pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
     /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
+  };
+  search: {
+    /** Search your data: notes, lists, goals, memories, Alton's work, chats, games and mods. */
+    query(q: string): Promise<import('./search').DataHit[]>;
   };
   sotf: {
     /** Sons of the Forest (RedLoader): the mods, what each does, what's missing. */

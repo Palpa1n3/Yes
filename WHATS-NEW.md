@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.47.0: search everything
+
+Search now finds your own things, not just Alton's screens and settings.
+
+- **On the PC (Ctrl+K):** type a word and you'll also see matching notes, lists and list items,
+  goals (and their progress notes), memories, Alton's work and projects (including what a task
+  found), chat titles, your installed games, and mods for Red Dead Redemption 2, Skyrim, Sons of
+  the Forest and Cyberpunk 2077 (by name and what they do). Pick one to open where it is.
+- **On the phone (More › search box):** finds the phone's own lists, notes, memories, goals,
+  people, reminders and chats straight away. When the PC is connected, its results join in,
+  marked "On your PC".
+- **Only opens, never does:** picking a result just takes you to it. Nothing is started,
+  changed or sent.
+- **Not included:** Minecraft mods (Alton has to open every mod file to read those, which is too
+  slow for typing), and the words inside chats (search the chat list for those). Email and
+  clipboard text are never searched.
+- **Try it:** press Ctrl+K on the PC and type part of something on a list. On the phone, open
+  More and type in the search box at the top.
+
 ## 1.46.0: phone app tidied up inside
 
 Nothing new to see: the phone app works exactly as before.

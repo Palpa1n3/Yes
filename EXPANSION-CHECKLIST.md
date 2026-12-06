@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 7 of 14 stages done** (A, B, C, D1, X, D2, E) · last updated 5 Dec 2026 · version 1.46.0
+**Progress: 8 of 14 stages done** (A, B, C, D1, X, D2, E, F) · last updated 6 Dec 2026 · version 1.47.0
 
 ---
 
@@ -116,12 +116,12 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Alton's work on the phone: see tasks and projects, pause / carry on / stop, ask for new work (1.45.0)
 - [x] Phone code split up so it's safer to change (1.46.0)
 
-## ⬜ F. Search everything
+## ✅ F. Search everything
 
-- [ ] Search notes, lists, goals and memories
-- [ ] Search work and projects
-- [ ] Search games and mods
-- [ ] Search from the phone too
+- [x] Search notes, lists, goals and memories (1.47.0)
+- [x] Search work and projects, and chat titles (1.47.0)
+- [x] Search games and mods: installed games; RDR2, Skyrim, Sons of the Forest and Cyberpunk mods (not Minecraft) (1.47.0)
+- [x] Search from the phone too: its own data, plus the PC's when connected (1.47.0)
 
 ## ⬜ G. Game library
 

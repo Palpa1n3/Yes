@@ -22,7 +22,10 @@ import { registerRoutinesIpc } from './routines';
 import { registerTimersIpc } from './timers';
 import { registerLightsIpc } from './lights';
 import { registerHardwareIpc } from './hardware';
-import { registerWorkIpc } from './work';
+import { registerWorkIpc, workCommands } from './work';
+import { SearchIndex } from '../services/search-index';
+import { cyberpunkMods } from '../services/cyberpunk-mods';
+import { chatsSource, modsSource, notesSource, registerSearchIpc, workSource } from './search';
 import { registerLifeIpc } from './life';
 import { registerRdr2Ipc } from './rdr2';
 import { registerSkyrimIpc } from './skyrim';
@@ -60,6 +63,8 @@ import { registerWindowIpc } from './window';
 
 /** Central registration: every channel group is wired here, once. */
 export function registerIpc(ctx: MainContext): void {
+  const search = (ctx.search = new SearchIndex());
+  registerSearchIpc(search);
   registerApprovalIpc(ctx);
   // Email is registered later; the briefing reads it through this.
   const emailRef: { current: EmailService | null } = { current: null };
@@ -138,6 +143,26 @@ export function registerIpc(ctx: MainContext): void {
   emailRef.current = email;
   registerHealthIpc(ctx);
   const chats = registerChatsIpc(ctx);
+  search.add(
+    'notes',
+    notesSource(() => notes.state()),
+  );
+  search.add(
+    'chats',
+    chatsSource(() => chats.state().chats),
+  );
+  search.add(
+    'work',
+    workSource(() => (ctx.work ? workCommands(ctx, 'PC').state() : null)),
+  );
+  search.add(
+    'cyberpunk',
+    modsSource('Cyberpunk 2077', 'mods', async () =>
+      cyberpunkMods()
+        .list()
+        .map((m) => ({ id: m.folder, name: m.name })),
+    ),
+  );
   const awareness = registerAwareness(ctx);
   // Screensaver: after the chosen idle time, Alton goes full-screen with a clock (not while
   // something full-screen is in front, music/video is playing, or in gaming mode).

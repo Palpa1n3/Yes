@@ -1,4 +1,20 @@
-import { ArrowRight, Search, Settings2, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  Bot,
+  Brain,
+  CheckSquare,
+  FolderKanban,
+  Gamepad2,
+  List,
+  MessageSquare,
+  Puzzle,
+  Search,
+  Settings2,
+  StickyNote,
+  Target,
+  Zap,
+} from 'lucide-react';
+import { DATA_KIND_LABEL, type DataHit } from '@shared/search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PAGES } from '@renderer/components/settings/SettingsPanel';
 import { TABS } from '@renderer/components/tabs/registry';
@@ -108,7 +124,24 @@ function entries(): SearchEntry[] {
   return [...sections, ...settings, ...ACTIONS];
 }
 
-const ICON = { section: ArrowRight, settings: Settings2, action: Zap } as const;
+const ICON = {
+  section: ArrowRight,
+  settings: Settings2,
+  action: Zap,
+  note: StickyNote,
+  list: List,
+  item: CheckSquare,
+  goal: Target,
+  memory: Brain,
+  task: Bot,
+  project: FolderKanban,
+  chat: MessageSquare,
+  game: Gamepad2,
+  mod: Puzzle,
+} as const;
+
+type Row = SearchEntry | DataHit;
+const isData = (e: Row): e is DataHit => 'open' in e;
 
 /** Ctrl+K (EXPANSION-PLAN.md, Stage C): go to any section or settings page, run a quick action,
  *  or search every setting. Arrow keys to choose, Enter to go, Esc to close. */
@@ -118,6 +151,9 @@ export function CommandPalette() {
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const all = useMemo(entries, []);
+  // Your data (notes, lists, goals, memories, work, chats, games, mods), from the index in main.
+  const [data, setData] = useState<{ q: string; hits: DataHit[] }>({ q: '', hits: [] });
+  const asked = useRef(0);
 
   useEffect(() => {
     if (!open) return;
@@ -127,6 +163,20 @@ export function CommandPalette() {
   }, [open]);
 
   const trimmed = q.trim();
+  useEffect(() => {
+    if (!open || trimmed.length < 2) return;
+    const n = ++asked.current;
+    const t = setTimeout(() => {
+      void window.arc.search
+        .query(trimmed)
+        .then((hits) => {
+          // Only the newest answer counts (an older, slower one must not replace it).
+          if (n === asked.current) setData({ q: trimmed, hits: hits.slice(0, 8) });
+        })
+        .catch(() => undefined);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [open, trimmed]);
   const results: SearchEntry[] = trimmed
     ? search(trimmed, all, 10)
     : [
@@ -144,14 +194,20 @@ export function CommandPalette() {
           keywords: '',
         }
       : null;
-  const list = settingsSearch ? [...results, settingsSearch] : results;
+  const found = trimmed.length >= 2 && data.q === trimmed ? data.hits : [];
+  const list: Row[] = [...results, ...found, ...(settingsSearch ? [settingsSearch] : [])];
 
   if (!open) return null;
   const close = (): void => useUiStore.getState().setPaletteOpen(false);
-  const run = (e: SearchEntry): void => {
+  const run = (e: Row): void => {
     close();
     const ui = useUiStore.getState();
-    if (e.id === 'q:settings') ui.openSettings(undefined, trimmed);
+    // Opening a result only shows it; nothing is run or changed.
+    if (isData(e)) {
+      ui.setTab(e.open.tab as TabId);
+      if (e.kind === 'chat' && e.open.ref)
+        void useConversationStore.getState().openChat(e.open.ref);
+    } else if (e.id === 'q:settings') ui.openSettings(undefined, trimmed);
     else if (e.id.startsWith('s:')) ui.setTab(e.id.slice(2) as TabId);
     else if (e.id.startsWith('p:')) ui.openSettings(e.id.slice(2) as SettingsTab);
     else void ACTIONS.find((a) => a.id === e.id)?.run();
@@ -179,9 +235,9 @@ export function CommandPalette() {
             aria-expanded="true"
             aria-controls="palette-list"
             aria-activedescendant={active ? `pal-${active.id}` : undefined}
-            aria-label="Search sections, settings and actions"
+            aria-label="Search Alton and your data"
             value={q}
-            placeholder="Search sections, settings and actions…"
+            placeholder="Search sections, settings, notes, lists, chats, mods…"
             spellCheck={false}
             onChange={(e) => {
               setQ(e.target.value);
@@ -225,13 +281,15 @@ export function CommandPalette() {
               >
                 <Icon size={14} className={on ? 'text-accent' : 'text-text-muted'} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{e.label}</span>
-                <span className="shrink-0 text-[11px] text-text-muted">{e.hint}</span>
+                <span className="max-w-[45%] shrink-0 truncate text-[11px] text-text-muted">
+                  {isData(e) ? e.hint || DATA_KIND_LABEL[e.kind] : e.hint}
+                </span>
               </li>
             );
           })}
           {!list.length && (
             <li className="px-3 py-6 text-center text-[13px] text-text-muted">
-              Nothing matches. Try another word, like “lights”, “voice” or “theme”.
+              Nothing matches. Try another word, like “lights”, “shopping” or a mod’s name.
             </li>
           )}
         </ul>

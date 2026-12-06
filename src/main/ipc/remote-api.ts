@@ -18,6 +18,8 @@ import { buildSystemPrompt } from '@shared/personalities';
 import type { PhoneChat, SyncFromPc, SyncToPc } from '@shared/phone';
 import { phoneWork } from '@shared/work';
 import { workCommands } from './work';
+import { cleanQuery, forPhone } from '@shared/search';
+import { PHONE_KINDS } from './search';
 
 export interface PhoneJob {
   id: string;
@@ -198,6 +200,14 @@ export function makePhoneRoutes(
     }
 
     // ── Alton's work (background tasks and projects): view, ask, pause/resume/stop ──
+    // ── Search everything (Stage F): names and short text only, never file paths ──
+    if (a === 'search' && method === 'GET' && !b) {
+      const query = cleanQuery(q.get('q'));
+      if (!query) return bad('Type something to search for');
+      if (!ctx.search) return ok({ hits: [] });
+      const hits = await ctx.search.query(query, { kinds: PHONE_KINDS, limit: 20 });
+      return ok({ hits: hits.map(forPhone) });
+    }
     if (a === 'work') {
       const w = workCommands(ctx, 'phone');
       if (method === 'GET' && !b) return ok(phoneWork(w.state()));
