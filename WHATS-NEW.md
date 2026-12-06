@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.53.1: mod screens no longer jumbled in a smaller window
+
+- **Fixed:** in a window narrower than full screen, the panels on the Cyberpunk, Minecraft,
+  Sons of the Forest and other screens were drawn on top of each other. They were squeezed into
+  the window's height, so they spilled over one another.
+  - Now each panel gets its full height, one under another, and the page scrolls.
+- **Long lists stay in their own box:** your 615 Cyberpunk mods scroll inside the "Installed"
+  panel instead of making the page about 27,000 pixels long.
+- This was in a layout shared by 12 screens, so all of them are fixed.
+- **Try it:** make Alton's window smaller and open Games › Cyberpunk mods.
+
 ## 1.53.0: Cyberpunk and Minecraft mods in Installed mods
 
 **Games › Installed mods** now has your Cyberpunk and Minecraft mods too, so most of your

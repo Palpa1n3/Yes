@@ -2,7 +2,9 @@ import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { staggerVariants } from '@renderer/components/panels/Panel';
 
-/** The 3 / 6 / 3 HUD grid. Each column is a vertical flex stack of panels. */
+/** The 3 / 6 / 3 HUD grid. Each column is a vertical flex stack of panels. On narrower windows
+ *  the columns stack and each row is as tall as its panels (auto-rows-max): otherwise the rows
+ *  are squeezed to the window's height and the panels spill over each other. */
 export function Columns({
   left,
   center,
@@ -17,7 +19,7 @@ export function Columns({
       variants={staggerVariants}
       initial="hidden"
       animate="show"
-      className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto hud:grid-cols-12 hud:overflow-visible"
+      className="hud-columns grid h-full min-h-0 auto-rows-max grid-cols-1 gap-4 overflow-y-auto hud:auto-rows-auto hud:grid-cols-12 hud:overflow-visible"
     >
       <div className="-m-1 flex min-h-0 min-w-0 flex-col gap-4 p-1 hud:col-span-3 hud:overflow-y-auto">
         {left}

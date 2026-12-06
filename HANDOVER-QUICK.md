@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.53.1** `Columns.tsx` (12 tabs): below the `hud` breakpoint the grid uses `auto-rows-max`
+  (rows were squeezed to the container height and panels overlapped); `.hud-columns
+  .hud-panel:has(.overflow-y-auto)` is capped at 75vh there (index.css) so long lists scroll inside.
+
 - **1.53.0** Installed mods gains Cyberpunk and Minecraft (`InstalledGames.tsx`). Cyberpunk:
   `InstalledView.cyberpunk` built in `browse.ts` from `ctx.cyberpunk` (set in `toolbox.ts`:
   `list()`, `removed()`, `updates()`); buttons reuse `mods.update/remove/restore/check`.

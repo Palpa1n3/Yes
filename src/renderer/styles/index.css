@@ -328,3 +328,11 @@ select option {
 .orbit-today [data-panel-code] {
   display: none;
 }
+
+/* Narrow windows: the columns stack and each panel grows to its content. A panel with its own
+   scrolling list (Cyberpunk's 600+ mods) is capped so the page doesn't run to metres long. */
+@media (max-width: 1179px) {
+  .hud-columns .hud-panel:has(.overflow-y-auto) {
+    max-height: 75vh;
+  }
+}
