@@ -436,8 +436,10 @@ alongside the old navigation until you're happy with it.
 4. **Mod sources:** **all of them**. Nexus, Modrinth and Steam Workshop first. CurseForge and
    mod.io adapters are built ready, and switched on once the owner has applied for their API keys
    (Alton can't create accounts or accept terms for the owner; the app shows the steps).
-5. _(open)_ Which games get install profiles first: Cyberpunk and Minecraft are carried over;
-   others to be chosen when Stage H starts.
+5. _(default unless the owner says otherwise, 6 Dec 2026)_ Which games get install profiles
+   first: downloads go to each game's existing mod tool (Minecraft, Red Dead, Sons of the
+   Forest); Vortex games (Skyrim, Cyberpunk) are added in Vortex; every other game installs only
+   into a folder the owner picks inside that game's folder.
 6. _(default unless the owner says otherwise)_ The phone stays a separate lightweight app sharing
    logic and design tokens, not rewritten in React.
 

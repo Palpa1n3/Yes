@@ -1,4 +1,4 @@
-# Handover: where things stand (6 Dec 2026, version 1.49.1)
+# Handover: where things stand (6 Dec 2026, version 1.50.0)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full
@@ -23,7 +23,7 @@ are in `WHATS-NEW.md`.
 1. Run the checks:
 
    ```sh
-   npm run -s typecheck && npm run -s lint && npx vitest run   # 1120 tests at 1.49.1
+   npm run -s typecheck && npm run -s lint && npx vitest run   # 1135 tests at 1.50.0
    ```
 
 2. Bump the version and lockfile:
@@ -164,7 +164,7 @@ Saved in Claude's memory as `rdr2-scripthook-source`.
 ## Next up
 
 1. **sotf-mods.com stays by hand** (the owner decided on 5 Dec; don't ask again).
-2. **Stages H–L** (`ROADMAP.md` Phase 7): H2 downloads and install plans (build on `ModSources` from 1.49.0), H3 installed mods, a compatibility checker, Clean Mods (quarantine, two confirmations with the game's name typed,
+2. **Stages H–L** (`ROADMAP.md` Phase 7): H2b install plans (downloads are in `ModDownloads`, 1.50.0), H3 installed mods, a compatibility checker, Clean Mods (quarantine, two confirmations with the game's name typed,
    no voice/agent/phone confirms), the phone mod companion, then final testing.
 
 ## Known loose ends

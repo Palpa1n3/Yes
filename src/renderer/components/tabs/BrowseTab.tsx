@@ -1,8 +1,17 @@
-/* Games › Browse mods (Stage H1): search Nexus Mods, Modrinth and the Steam Workshop for an
- * installed game, and read a mod's details (description, files, what it needs). Read-only:
- * downloading comes later. Everything shown comes from the mod sites, so it's plain text only,
- * and links only open the mod's own page on its own site. */
-import { ArrowLeft, ExternalLink, Heart, Download, Search } from 'lucide-react';
+/* Games › Browse mods (Stage H1/H2): search Nexus Mods, Modrinth and the Steam Workshop for an
+ * installed game, read a mod's details (description, files, what it needs), and download a file
+ * (checked against the site's hash). Everything shown comes from the mod sites, so it's plain
+ * text only, and links only open the mod's own page on its own site. */
+import {
+  ArrowLeft,
+  ExternalLink,
+  FolderOpen,
+  Heart,
+  Download,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   PAGE_SIZE,
@@ -14,6 +23,8 @@ import {
   type ModDetails,
   type ModSourceId,
 } from '@shared/mod-sources';
+import { ACTIVE, steamItemPage, type ModDownload } from '@shared/mod-downloads';
+import type { Rdr2Result } from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const pill =
@@ -73,8 +84,113 @@ function Thumb({ url, size = 56 }: { url?: string; size?: number }) {
 
 const open = (url: string): void => void window.arc.browse.open(url);
 
-function Details({ d, onBack }: { d: ModDetails; onBack: () => void }) {
+export const cleanError = (e: unknown): string =>
+  e instanceof Error
+    ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+    : 'That didn’t work.';
+
+const mb = (bytes: number): string => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+
+/** Downloads: progress, what was checked, and Try again / Cancel / Show. */
+function Downloads({ list, onMsg }: { list: ModDownload[]; onMsg: (r: Rdr2Result) => void }) {
+  if (!list.length) return null;
+  const act = (p: Promise<Rdr2Result>): void => void p.then(onMsg).catch(() => undefined);
+  return (
+    <section aria-label="Downloads" className="flex flex-col gap-1">
+      <Label>Downloads</Label>
+      <ul className="flex flex-col divide-y divide-line/30 text-[13px]">
+        {list.slice(0, 8).map((x) => {
+          const pct = x.total ? Math.min(100, Math.round((x.got / x.total) * 100)) : 0;
+          return (
+            <li key={x.id} className={`flex items-center gap-3 py-1.5 ${HALO}`}>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-ice">
+                  {x.fileName || x.modName}{' '}
+                  <span className="text-ice/50">
+                    · {x.gameName} · {SOURCE_LABEL[x.source]}
+                  </span>
+                </div>
+                {x.state === 'downloading' && (
+                  <div
+                    role="progressbar"
+                    aria-label={`Downloading ${x.fileName || x.modName}`}
+                    aria-valuenow={pct}
+                    className="mt-1 h-1 w-full overflow-hidden rounded-full bg-line/40"
+                  >
+                    <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
+                  </div>
+                )}
+                <div
+                  className={`text-[12px] ${x.state === 'failed' ? 'text-amber' : x.state === 'done' ? 'text-ok' : 'text-ice/55'}`}
+                >
+                  {x.state === 'downloading' && x.total
+                    ? `${mb(x.got)} of ${mb(x.total)} (${pct}%)${x.tries > 1 ? ` · try ${x.tries}` : ''}`
+                    : x.message}
+                </div>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                {x.state === 'done' && (
+                  <button
+                    type="button"
+                    className={small}
+                    onClick={() => act(window.arc.browse.showFile(x.id))}
+                  >
+                    <FolderOpen size={11} /> Show
+                  </button>
+                )}
+                {(x.state === 'failed' || x.state === 'cancelled') && (
+                  <button
+                    type="button"
+                    className={small}
+                    onClick={() => act(window.arc.browse.retry(x.id))}
+                  >
+                    <RotateCcw size={11} /> Try again
+                  </button>
+                )}
+                {ACTIVE.includes(x.state) ? (
+                  <button
+                    type="button"
+                    className={small}
+                    onClick={() => act(window.arc.browse.cancel(x.id))}
+                  >
+                    <X size={11} /> Cancel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={small}
+                    aria-label={`Take ${x.fileName || x.modName} off the list`}
+                    onClick={() => act(window.arc.browse.forget(x.id))}
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Details({
+  d,
+  gameKey,
+  onBack,
+  onMsg,
+}: {
+  d: ModDetails;
+  gameKey: string;
+  onBack: () => void;
+  onMsg: (r: Rdr2Result) => void;
+}) {
   const files = d.files.filter((f) => f.kind !== 'old');
+  const get = (fileId: string): void =>
+    void window.arc.browse
+      .download(gameKey, d.source, d.id, fileId, d.name)
+      .then(onMsg)
+      .catch((e: unknown) => onMsg({ ok: false, message: cleanError(e) }));
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -84,6 +200,11 @@ function Details({ d, onBack }: { d: ModDetails; onBack: () => void }) {
         <button type="button" className={pill} onClick={() => open(d.url)}>
           <ExternalLink size={12} /> Open on {SOURCE_LABEL[d.source]}
         </button>
+        {d.source === 'workshop' && !d.installed && (
+          <button type="button" className={pill} onClick={() => open(steamItemPage(d.id))}>
+            <Download size={12} /> Subscribe in Steam
+          </button>
+        )}
       </div>
       <div className={`flex gap-4 ${HALO}`}>
         <Thumb url={d.image} size={96} />
@@ -130,6 +251,16 @@ function Details({ d, onBack }: { d: ModDetails; onBack: () => void }) {
           <ul className="mt-1.5 flex flex-col divide-y divide-line/30 text-[13px]">
             {files.slice(0, 12).map((f) => (
               <li key={f.id} className={`py-1.5 ${HALO}`}>
+                {d.source !== 'workshop' && (
+                  <button
+                    type="button"
+                    className={`${small} float-right ml-2`}
+                    aria-label={`Download ${f.name}`}
+                    onClick={() => get(f.id)}
+                  >
+                    <Download size={11} /> Download
+                  </button>
+                )}
                 <span className="text-ice">{f.name}</span>{' '}
                 <span className="text-ice/55">
                   {[
@@ -147,7 +278,12 @@ function Details({ d, onBack }: { d: ModDetails; onBack: () => void }) {
             ))}
           </ul>
           <p className="mt-1 text-[12px] text-ice/45">
-            Downloading from Alton is coming next. For now, use “Open on {SOURCE_LABEL[d.source]}”.
+            {d.source === 'workshop'
+              ? 'Steam downloads Workshop items: subscribe in Steam.'
+              : d.source === 'nexus'
+                ? 'Downloads are checked against Nexus. Nexus only lets Premium members download from other apps; otherwise Alton opens the file on Nexus for you.'
+                : 'Downloads are checked against Modrinth (SHA-512). Pick the file for your game version and loader.'}{' '}
+            Installing comes next: for now Alton only downloads.
           </p>
         </section>
       )}
@@ -207,7 +343,17 @@ export function BrowseTab() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [details, setDetails] = useState<ModDetails | null>(null);
+  const [dl, setDl] = useState<ModDownload[]>([]);
+  const [msg, setMsg] = useState<Rdr2Result | null>(null);
   const ask = useRef(0);
+
+  useEffect(() => {
+    void window.arc.browse
+      .downloads()
+      .then(setDl)
+      .catch(() => undefined);
+    return window.arc.browse.onDownloads(setDl);
+  }, []);
 
   useEffect(() => {
     void window.arc.browse
@@ -238,15 +384,7 @@ export function BrowseTab() {
           setRes((old) => (p > 0 && old ? { ...r, cards: [...old.cards, ...r.cards] } : r));
           setPage(p);
         })
-        .catch(
-          (e: unknown) =>
-            n === ask.current &&
-            setErr(
-              e instanceof Error
-                ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-                : 'That didn’t work.',
-            ),
-        )
+        .catch((e: unknown) => n === ask.current && setErr(cleanError(e)))
         .finally(() => n === ask.current && setBusy(false));
     },
     [gameKey, source, text, sort],
@@ -261,13 +399,7 @@ export function BrowseTab() {
     void window.arc.browse
       .details(gameKey, c.source, c.id)
       .then(setDetails)
-      .catch((e: unknown) =>
-        setErr(
-          e instanceof Error
-            ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-            : 'That didn’t work.',
-        ),
-      );
+      .catch((e: unknown) => setErr(cleanError(e)));
   };
 
   if (!games)
@@ -283,7 +415,14 @@ export function BrowseTab() {
         <p className="text-[13px] text-ice/60">
           Nexus Mods, Modrinth and the Steam Workshop, for the games you have installed.
         </p>
+        {msg && (
+          <p role="status" className={`mt-2 text-[13px] ${msg.ok ? 'text-ok' : 'text-amber'}`}>
+            {msg.message}
+          </p>
+        )}
       </div>
+
+      <Downloads list={dl} onMsg={setMsg} />
 
       {!games.length ? (
         <p className={`text-center text-[13px] text-ice/60 ${HALO}`}>
@@ -291,7 +430,7 @@ export function BrowseTab() {
           the Game library has found your games.
         </p>
       ) : details ? (
-        <Details d={details} onBack={() => setDetails(null)} />
+        <Details d={details} gameKey={gameKey} onBack={() => setDetails(null)} onMsg={setMsg} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-center gap-2">

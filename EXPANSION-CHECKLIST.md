@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.49.1
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.50.0
 
 ---
 
@@ -135,7 +135,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Mod sources: Nexus, Modrinth, Steam Workshop (1.49.0; the Workshop shows installed items, and searching it opens Steam)
 - [ ] CurseForge and mod.io (switched on once you have their keys)
 - [x] Browse, search and mod details (1.49.0)
-- [ ] Downloads with progress, retry and hash checks
+- [x] Downloads with progress, retry and hash checks (1.50.0; Modrinth checked with a real download; Nexus Premium downloads checked with sample answers, as this test copy has no Nexus key)
 - [ ] Install plan reviewed before anything changes
 - [ ] Installed mods: update, disable, uninstall
 - [ ] Cyberpunk and Minecraft moved into the new Games area

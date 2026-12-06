@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowseGame, ModDetails } from '@shared/mod-sources';
+import type { ModDownload } from '@shared/mod-downloads';
 import { BrowseTab, count } from '@renderer/components/tabs/BrowseTab';
 import { installArcMock } from './arcMock';
 
@@ -131,6 +132,93 @@ describe('Browse mods screen', () => {
     vi.mocked(window.arc.browse.games).mockResolvedValue([]);
     render(<BrowseTab />);
     expect(await screen.findByText(/None of your installed games/)).toBeTruthy();
+  });
+
+  it('downloads a file from the details, and shows progress with Try again / Cancel / Show', async () => {
+    const dl = (o: Partial<ModDownload>): ModDownload => ({
+      id: 'a',
+      gameKey: 'steam:648800',
+      gameName: 'Raft',
+      source: 'nexus',
+      modId: '7',
+      fileId: '1',
+      modName: 'Better Raft',
+      fileName: 'Better.zip',
+      version: '2',
+      got: 0,
+      total: 0,
+      state: 'done',
+      tries: 1,
+      message: 'Downloaded and checked (MD5 matched Nexus).',
+      startedAt: 0,
+      ...o,
+    });
+    let push: (l: ModDownload[]) => void = () => undefined;
+    vi.mocked(window.arc.browse.onDownloads).mockImplementation((cb) => {
+      push = cb;
+      return () => undefined;
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByRole('button', { name: /Better Raft/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Download Main file' }));
+    expect(window.arc.browse.download).toHaveBeenCalledWith(
+      'steam:648800',
+      'nexus',
+      '7',
+      '1',
+      'Better Raft',
+    );
+    expect(await screen.findByText('Downloading.')).toBeTruthy();
+
+    act(() =>
+      push([
+        dl({ id: 'a', state: 'downloading', got: 1024 ** 2, total: 4 * 1024 ** 2, tries: 2 }),
+        dl({ id: 'b', fileName: 'Done.zip' }),
+        dl({ id: 'c', fileName: 'Bad.zip', state: 'failed', message: 'Gave up after 3 tries.' }),
+      ]),
+    );
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('25');
+    expect(screen.getByText('1.0 MB of 4.0 MB (25%) · try 2')).toBeTruthy();
+    expect(screen.getByText('Gave up after 3 tries.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
+    expect(window.arc.browse.cancel).toHaveBeenCalledWith('a');
+    fireEvent.click(screen.getByRole('button', { name: /Show/ }));
+    expect(window.arc.browse.showFile).toHaveBeenCalledWith('b');
+    fireEvent.click(screen.getByRole('button', { name: /Try again/ }));
+    expect(window.arc.browse.retry).toHaveBeenCalledWith('c');
+    fireEvent.click(screen.getByRole('button', { name: 'Take Done.zip off the list' }));
+    expect(window.arc.browse.forget).toHaveBeenCalledWith('b');
+  });
+
+  it('sends Workshop items to Steam instead of downloading', async () => {
+    vi.mocked(window.arc.browse.games).mockResolvedValue([games[1] as BrowseGame]);
+    vi.mocked(window.arc.browse.search).mockResolvedValue({
+      total: 1,
+      cards: [
+        {
+          source: 'workshop',
+          id: '555',
+          name: 'Cat scene',
+          summary: '',
+          author: '',
+          url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=555',
+        },
+      ],
+    });
+    vi.mocked(window.arc.browse.details).mockResolvedValue({
+      ...details,
+      source: 'workshop',
+      id: '555',
+      name: 'Cat scene',
+      url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=555',
+      files: [{ id: '555', name: 'Cat scene', version: '', kind: 'main' }],
+      requires: [],
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByRole('button', { name: /Cat scene/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Subscribe in Steam/ }));
+    expect(window.arc.browse.open).toHaveBeenCalledWith('steam://url/CommunityFilePage/555');
+    expect(screen.queryByRole('button', { name: /^Download / })).toBeNull();
   });
 
   it('shortens big numbers', () => {

@@ -299,6 +299,13 @@ export const IPC = {
     details: 'browse:details',
     image: 'browse:image',
     open: 'browse:open',
+    download: 'browse:download',
+    downloads: 'browse:downloads',
+    cancel: 'browse:cancel',
+    retry: 'browse:retry',
+    forget: 'browse:forget',
+    showFile: 'browse:show-file',
+    onDownloads: 'browse:on-downloads',
   },
   sotf: {
     status: 'sotf:status',
@@ -514,6 +521,21 @@ export interface InvokeMap {
   };
   [IPC.browse.image]: { args: [url: string]; result: string | null };
   [IPC.browse.open]: { args: [url: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.download]: {
+    args: [
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      modId: string,
+      fileId: string,
+      modName: string,
+    ];
+    result: import('./rdr2').Rdr2Result;
+  };
+  [IPC.browse.downloads]: { args: []; result: import('./mod-downloads').ModDownload[] };
+  [IPC.browse.cancel]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.retry]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.forget]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.showFile]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -801,6 +823,7 @@ export interface EventMap {
   [IPC.timers.onChange]: TimerInfo[];
   [IPC.weather.onChange]: WeatherState;
   [IPC.library.onChange]: import('./game-library').LibraryState;
+  [IPC.browse.onDownloads]: import('./mod-downloads').ModDownload[];
   [IPC.timers.onRing]: TimerInfo;
   [IPC.routines.onChange]: Routine[];
   [IPC.routines.onProgress]: RoutineProgress;
@@ -1193,6 +1216,22 @@ export interface ArcAPI {
     image(url: string): Promise<string | null>;
     /** Open a mod's page on its own site (other sites are refused). */
     open(url: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Download one file of a mod (Modrinth; Nexus with Premium, else its page opens). */
+    download(
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      modId: string,
+      fileId: string,
+      modName: string,
+    ): Promise<import('./rdr2').Rdr2Result>;
+    downloads(): Promise<import('./mod-downloads').ModDownload[]>;
+    cancel(id: string): Promise<import('./rdr2').Rdr2Result>;
+    retry(id: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Take a download off the list (the file stays). */
+    forget(id: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Show a downloaded file in its folder. */
+    showFile(id: string): Promise<import('./rdr2').Rdr2Result>;
+    onDownloads(cb: (list: import('./mod-downloads').ModDownload[]) => void): () => void;
   };
   search: {
     /** Search your data: notes, lists, goals, memories, Alton's work, chats, games and mods. */

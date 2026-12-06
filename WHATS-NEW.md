@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.50.0: download mods
+
+In **Games › Browse mods**, open a mod and each of its files now has a **Download** button.
+
+- **Modrinth (Minecraft):** downloads straight from Modrinth's own servers. Pick the file for
+  your Minecraft version and loader (each file says which it's for).
+- **Nexus Mods:** with Nexus Premium and your Nexus key added, downloads happen right here.
+  Without Premium, Nexus doesn't allow other apps to download, so Alton opens that exact file
+  on Nexus for you to press "Manual download".
+- **Steam Workshop:** a **Subscribe in Steam** button opens the item in Steam, and Steam
+  downloads it.
+- **Every file is checked:** against Modrinth's SHA-512 or the MD5 Nexus lists for it. A file
+  that doesn't match is thrown away. Downloads only come from the sites' own servers, even
+  after a redirect.
+- **Progress and retries:** a **Downloads** list shows progress. If the connection drops or a
+  site is busy, Alton tries again by itself (up to 3 times, waiting as the site asks). You can
+  **Cancel**, **Try again**, **Show** the file in its folder, or take it off the list (the file
+  stays).
+- **Not yet:** installing. Files are saved in Alton's own downloads folder and nothing in your
+  games changes. Installing, with a plan you check first, is next.
+- **Try it:** Games › Browse mods › Minecraft Launcher › pick a mod › Download.
+
 ## 1.49.1: Workshop pictures
 
 - **Fixed:** some Steam Workshop pictures showed as blank squares in Browse mods. Alton now

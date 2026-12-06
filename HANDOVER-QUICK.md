@@ -53,6 +53,20 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.50.0** Mod downloads (Stage H2a), in Browse mods. Nothing is installed.
+  - `shared/mod-downloads.ts`: `ModDownload`, `DOWNLOAD_HOSTS`/`hostAllowed` (Modrinth
+    `cdn.modrinth.com`; Nexus `*.nexusmods.com`/`*.nexus-cdn.com`), `retryable`, `retryAfter`,
+    `safeFileName`, `nexusFilePage`, `steamItemPage` (`steam://url/CommunityFilePage/<id>`).
+  - `services/mod-downloads.ts` `ModDownloads`: one at a time, 3 tries for network
+    trouble/408/429/5xx (never for a bad hash, a 403 or a wrong host), a fresh Nexus
+    `download_link.json` each try, final URL checked after redirects, hashed while streaming
+    to `.part`. Modrinth: `/version/{id}` primary file, SHA-512. Nexus: Premium only (v1
+    `users/validate`), MD5 from `files.json`, else `md5_search` must name that file; free or
+    no key opens the file's Nexus page (state `manual`). Saved to
+    `userData/mod-downloads/<game>/`, list in `downloads.json` (unfinished → failed on start).
+  - IPC `browse.download/downloads/cancel/retry/forget/showFile/onDownloads`; the Nexus key
+    is read in main only (`nexus-key.bin`).
+
 - **1.49.1** Mod pictures: type taken from the first bytes (`imageType`; Steam sends
   `application/octet-stream`), own 120-entry cache, `content-length` checked first, and a
   redirect off `IMAGE_HOSTS` is refused. H2 downloads must check the final URL the same way.

@@ -278,6 +278,13 @@ const api: ArcAPI = {
     details: (g, s, id) => invoke(IPC.browse.details, g, s, id),
     image: (u) => invoke(IPC.browse.image, u),
     open: (u) => invoke(IPC.browse.open, u),
+    download: (g, s, m, f, n) => invoke(IPC.browse.download, g, s, m, f, n),
+    downloads: () => invoke(IPC.browse.downloads),
+    cancel: (id) => invoke(IPC.browse.cancel, id),
+    retry: (id) => invoke(IPC.browse.retry, id),
+    forget: (id) => invoke(IPC.browse.forget, id),
+    showFile: (id) => invoke(IPC.browse.showFile, id),
+    onDownloads: (cb) => subscribe(IPC.browse.onDownloads, cb),
   },
   sotf: {
     status: () => invoke(IPC.sotf.status),

@@ -67,6 +67,13 @@ export function installArcMock(): ArcAPI {
       }),
       image: vi.fn(async () => null),
       open: vi.fn(async () => ({ ok: true, message: 'Opened.' })),
+      download: vi.fn(async () => ({ ok: true, message: 'Downloading.' })),
+      downloads: vi.fn(async () => []),
+      cancel: vi.fn(async () => ({ ok: true, message: 'Cancelled.' })),
+      retry: vi.fn(async () => ({ ok: true, message: 'Trying again.' })),
+      forget: vi.fn(async () => ({ ok: true, message: 'Taken off the list.' })),
+      showFile: vi.fn(async () => ({ ok: true, message: 'Shown.' })),
+      onDownloads: vi.fn(() => () => undefined),
     },
     sotf: {
       status: vi.fn(async () => ({
