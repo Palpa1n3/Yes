@@ -79,6 +79,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Keep Gradle's downloads between builds (fewer requests to Maven Central, which can
+          # refuse with "429 Too Many Requests").
+          cache: gradle
 
       - name: Install
         run: npm ci
@@ -107,7 +110,12 @@ jobs:
           V=$(node -p "require('../package.json').version")
           CODE=$(node -p "const [a,b,c]=require('../package.json').version.split('.').map(Number); a*10000+b*100+c")
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PappVersion="$V" -PappCode="$CODE"
+          # A refused or dropped download fails the whole build: wait and try once more.
+          ./gradlew assembleRelease --no-daemon -PappVersion="$V" -PappCode="$CODE" || {
+            echo "::warning::The APK build failed; trying again in a minute (often a download hiccup)."
+            sleep 60
+            ./gradlew assembleRelease --no-daemon -PappVersion="$V" -PappCode="$CODE"
+          }
 
       - name: Add it to the release
         env:
