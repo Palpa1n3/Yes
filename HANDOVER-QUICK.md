@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.52.1** Phone speed: `mountAvatar` mounts through an IntersectionObserver (off-screen
+  canvases stop); `runAvatar` takes optional `maxFps`/`maxDpr` (phone 30/2, PC unchanged);
+  weather canvas 30fps at ≤1.25 DPR; no `backdrop-filter` on header/tabs/fog/segments; chat
+  `live()` redraw throttled to 100ms (cleared in `finally`). Shift alarms: `autoShiftAlarms`
+  is single-flight and won't open the Alexa app within 90s of opening/resuming (`justOpened`).
+
 - **1.52.0** Installed mods (Stage H3): tab `installed` (SEC.21, `InstalledTab.tsx`), IPC
   `installed:*` in `ipc/browse.ts`.
   - `ModInstaller.switchOff/switchOn/takeOut`: moves only files whose sha256 matches the record

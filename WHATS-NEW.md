@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.52.1: a smoother phone app, and no Alexa jump at launch
+
+- **Smoother:** the phone app does far less drawing.
+  - The avatars draw 30 times a second, at up to 2× sharpness. Before, they drew at the screen's
+    full refresh rate and up to 3× sharpness, often two at once.
+  - An avatar that's off screen (the Home one while you're in Chat, say) now stops drawing.
+  - The snow and rain layer runs at 30 frames a second at a lower resolution.
+  - The see-through blur behind the top bar, the tab bar and the fog effect is gone. Those
+    panels were already almost solid, and the blur is slow on Android.
+  - While a reply comes in, the chat redraws about 10 times a second instead of on every word,
+    so long chats stay quick.
+- **No Alexa jump at launch:** Alton sets tomorrow's shift alarm when you open it. With "Tell
+  Alexa too" on, it used to open the Alexa app straight away. Now, in the first 90 seconds after
+  you open or come back to Alton, it only sets the phone alarm. It says "Tap Tell Alexa on the
+  shift card for your Echo", and that button now uses your Alexa setting (typed into the Alexa
+  app, or said out loud). Two checks at once can no longer open Alexa twice.
+- **Home screen:** it no longer slides sideways a little (the spinning ring poked past the edge).
+- **Try it:** open Alton on your phone. Alexa shouldn't open, and scrolling should feel lighter.
+
 ## 1.52.0: installed mods (update, switch off, take out)
 
 There's a new screen, **Games › Installed mods**. It lists every mod you installed from

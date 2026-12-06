@@ -13,6 +13,10 @@ export interface AvatarIO {
   center(): { x: number; y: number };
   radius(): number;
   reduced(): boolean;
+  /** Phones: draw at most this many frames a second (default: every screen refresh). */
+  maxFps?: number;
+  /** Phones: at most this pixel density (a sharp 3x screen costs 9x the drawing). */
+  maxDpr?: number;
 }
 
 interface Frame {
@@ -251,7 +255,8 @@ function head(f: Frame, m: HeadMem): void {
 export function runAvatar(canvas: HTMLCanvasElement, name: EngineName, io: AvatarIO): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => undefined;
-  const px = window.devicePixelRatio || 1;
+  const px = Math.min(io.maxDpr ?? Infinity, window.devicePixelRatio || 1);
+  const gap = io.maxFps ? 1000 / io.maxFps - 2 : 0;
   const fit = (): void => {
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * px));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * px));
@@ -282,6 +287,10 @@ export function runAvatar(canvas: HTMLCanvasElement, name: EngineName, io: Avata
   let colorsAt = -Infinity;
   let colors = { accent: v.tone, amber: [255, 181, 71] as RGB, alert: [255, 77, 94] as RGB };
   const frame = (now: number): void => {
+    if (gap && now - last < gap) {
+      if (!document.hidden) raf = requestAnimationFrame(frame);
+      return;
+    }
     const still = io.reduced();
     const dt = Math.min(0.1, (now - last) / 1000) * avatarMotion();
     last = now;

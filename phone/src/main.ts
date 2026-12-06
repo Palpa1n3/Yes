@@ -484,7 +484,16 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
   busy = ctrl;
   setSending(true);
   let activity = 'Thinking…';
-  const live = (): void => renderMsgs(activity);
+  // Redraw the chat at most ~10 times a second while a reply streams in (each redraw rebuilds
+  // every message, which made long chats lag). The last redraw always shows the latest text.
+  let liveT = 0;
+  const live = (): void => {
+    if (liveT) return;
+    liveT = window.setTimeout(() => {
+      liveT = 0;
+      renderMsgs(activity);
+    }, 100);
+  };
   // One system prompt for the whole reply: it includes the time, and a slow tool (reading the
   // shift app) can cross a minute. A changed prompt makes the API reject the earlier thinking.
   const lastUser = [...chat.messages].reverse().find((x) => x.role === 'user')?.text ?? '';
@@ -655,6 +664,8 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
       reply.text = `${reply.text}${reply.text ? '\n\n' : ''}_${m}_`;
     }
   } finally {
+    clearTimeout(liveT);
+    liveT = 0;
     busy = null;
     setSending(false);
     if (!reply.text && !reply.actions?.length) reply.text = '_(stopped)_';
@@ -1054,7 +1065,7 @@ function renderShiftCard(): void {
   }
   const lex = el('button', 'btn', `🔊 Tell Alexa ${alarm.time}`);
   const when = n.when === 'later' ? '' : ` ${n.when}`;
-  lex.onclick = () => tellAlexa(`set an alarm for ${spokenTime(alarm.time)}${when}`);
+  lex.onclick = () => alexaDo(`set an alarm for ${spokenTime(alarm.time)}${when}`);
   row.appendChild(lex);
   box.appendChild(row);
   box.appendChild(
@@ -2902,9 +2913,15 @@ function applyAmbient(): void {
   let flash = 0;
   let nextFlash = performance.now() + 4000 + Math.random() * 8000;
   const frame = (now: number): void => {
+    // 30 frames a second, drawn at a lower resolution: falling dots look the same and the
+    // phone does a fraction of the work.
+    if (now - last < 32) {
+      if (!document.hidden) raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const px = window.devicePixelRatio || 1;
+    const px = Math.min(1.25, window.devicePixelRatio || 1);
     if (c.width !== innerWidth * px) {
       c.width = innerWidth * px;
       c.height = innerHeight * px;
@@ -3608,8 +3625,26 @@ async function shiftsIntoCalendar(
 
 /** Sets tomorrow's wake-up alarm in the Clock app by itself (or switches on the one already
  *  there at that time). Only the next day, because a Clock alarm rings at its next time. */
+/** When the app was last opened or brought back: right then, Alton never jumps into another
+ *  app (like Alexa) by itself. */
+let openedAt = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) openedAt = Date.now();
+});
+const justOpened = (): boolean => Date.now() - openedAt < 90_000;
+let autoAlarmBusy = false;
+
 async function autoShiftAlarms(): Promise<void> {
-  if (!isApp || !S.autoAlarms) return;
+  if (!isApp || !S.autoAlarms || autoAlarmBusy) return;
+  autoAlarmBusy = true;
+  try {
+    await autoShiftAlarmsNow();
+  } finally {
+    autoAlarmBusy = false;
+  }
+}
+
+async function autoShiftAlarmsNow(): Promise<void> {
   const n = nextShift(S.shifts, new Date(), 30);
   if (!n) return;
   const a = alarmFor(n.shift, S.shiftRules, S.shiftLead);
@@ -3622,10 +3657,15 @@ async function autoShiftAlarms(): Promise<void> {
   if (ms <= 60_000 || ms > 20 * 3600_000 || S.alarmsSet.includes(key)) return;
   try {
     await Native.setAlarm({ hour: a.hour, minute: a.minute, label: `Work · ${n.shift.title}` });
-    if (S.shiftAlexa) setTimeout(() => alexaDo(`set an alarm for ${spokenTime(a.time)}`), 800);
     S.alarmsSet = [...S.alarmsSet, key].slice(-60);
     save();
-    toast(`⏰ Alarm set for ${a.time} (${n.shift.title}, ${n.when})`);
+    // Not straight after opening Alton: that would throw you into the Alexa app.
+    const later = S.shiftAlexa && justOpened();
+    if (S.shiftAlexa && !later)
+      setTimeout(() => alexaDo(`set an alarm for ${spokenTime(a.time)}`), 800);
+    toast(
+      `⏰ Alarm set for ${a.time} (${n.shift.title}, ${n.when})${later ? '. Tap “Tell Alexa” on the shift card for your Echo.' : ''}`,
+    );
   } catch {
     /* no clock app took it: the shift card's buttons still work */
   }
@@ -4130,7 +4170,28 @@ async function setPin(): Promise<void> {
 const phoneState = (): string =>
   busy ? 'thinking' : recog ? 'listening' : isSpeaking() ? 'speaking' : 'idle';
 const accentNow = (): string => S.accent || THEME_ACCENT[S.theme] || '#3fd0ff';
+/** Draws an avatar only while its canvas is on screen: a hidden one (another tab, a closed
+ *  panel) stops drawing instead of using the phone's power in the background. */
 function mountAvatar(canvas: HTMLCanvasElement, style: PhoneAvatar = S.avatar): () => void {
+  if (typeof IntersectionObserver === 'undefined') return mountAvatarNow(canvas, style);
+  let stop: (() => void) | null = null;
+  const io = new IntersectionObserver((list) => {
+    const seen = list[list.length - 1]?.isIntersecting ?? false;
+    if (seen && !stop) stop = mountAvatarNow(canvas, style);
+    else if (!seen && stop) {
+      stop();
+      stop = null;
+    }
+  });
+  io.observe(canvas);
+  return () => {
+    io.disconnect();
+    stop?.();
+    stop = null;
+  };
+}
+
+function mountAvatarNow(canvas: HTMLCanvasElement, style: PhoneAvatar): () => void {
   const ch = hexToChannels(accentNow());
   canvas.style.setProperty('--accent', ch);
   canvas.style.setProperty('--amber', '255 181 71');
@@ -4150,7 +4211,15 @@ function mountAvatar(canvas: HTMLCanvasElement, style: PhoneAvatar = S.avatar): 
   const radius = (): number =>
     Math.max(4, Math.min(canvas.clientWidth, canvas.clientHeight) / 2 - 2);
   if (style === 'wave' || style === 'swarm' || style === 'orb' || style === 'head')
-    return runAvatar(canvas, style, { state: phoneState, level, center, radius, reduced });
+    return runAvatar(canvas, style, {
+      state: phoneState,
+      level,
+      center,
+      radius,
+      reduced,
+      maxFps: 30,
+      maxDpr: 2,
+    });
   // The PC's own avatars, drawn by the same code as on the PC.
   const size = { w: canvas.clientWidth || 40, h: canvas.clientHeight || 40 };
   const st = (): AssistantState => phoneState() as AssistantState;
