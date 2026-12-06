@@ -255,4 +255,63 @@ describe('Spotify calls', () => {
     expect((await sp.track('abcDEF1234567'))?.title).toBe('One');
     expect(await sp.track('../x')).toBeNull();
   });
+
+  it('says exactly what to do when Spotify lets an account sign in but not use the app', async () => {
+    const fetchFn = (async (u: unknown) =>
+      String(u).includes('/api/token')
+        ? json({ access_token: 'a', refresh_token: 'r', expires_in: 3600 })
+        : json(
+            { error: { status: 403, message: 'User not registered in the Developer Dashboard' } },
+            403,
+          )) as unknown as typeof fetch;
+    const store = memory();
+    const sp = new Spotify({
+      fetch: fetchFn,
+      store,
+      openExternal: async (u) =>
+        void (await get(`${REDIRECT_URI}?code=C&state=${new URL(u).searchParams.get('state')}`)),
+    });
+    const r = await sp.connect(CLIENT, true);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/User Management/);
+    expect((await sp.status()).connected).toBe(false); // nothing half-saved
+  });
+
+  it('shows Spotify’s own reason when it refuses the sign-in code', async () => {
+    const fetchFn = (async () =>
+      json(
+        { error: 'invalid_grant', error_description: 'Invalid redirect URI' },
+        400,
+      )) as unknown as typeof fetch;
+    const sp = new Spotify({
+      fetch: fetchFn,
+      store: memory(),
+      openExternal: async (u) =>
+        void (await get(`${REDIRECT_URI}?code=C&state=${new URL(u).searchParams.get('state')}`)),
+    });
+    const r = await sp.connect(CLIENT);
+    expect(r.message).toMatch(/400: Invalid redirect URI/);
+  });
+
+  it('tells you when the “second” sign-in was the same account again', async () => {
+    const store = signedIn();
+    store.value = JSON.stringify({
+      clientId: CLIENT,
+      active: 'me1',
+      accounts: { me1: { name: 'Me', refresh: 'r1', access: 'a1', expires: 1 } },
+    });
+    const fetchFn = (async (u: unknown) =>
+      String(u).includes('/api/token')
+        ? json({ access_token: 'a', refresh_token: 'r', expires_in: 3600 })
+        : json({ id: 'me1', display_name: 'Me' })) as unknown as typeof fetch;
+    const sp = new Spotify({
+      fetch: fetchFn,
+      store,
+      openExternal: async (u) =>
+        void (await get(`${REDIRECT_URI}?code=C&state=${new URL(u).searchParams.get('state')}`)),
+    });
+    const r = await sp.connect(undefined, true);
+    expect(r.message).toMatch(/already connected.*log out of Spotify in your browser/);
+    expect((await sp.status()).accounts).toHaveLength(1);
+  });
 });

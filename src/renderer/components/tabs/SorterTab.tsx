@@ -256,7 +256,8 @@ export function SorterTab() {
         <p className="text-[11px] text-ice/55">
           A second account (it can be a free one) must first be added in your Spotify app’s{' '}
           <b>User Management</b> on developer.spotify.com/dashboard (its name and email). Only your
-          own account needs Premium.
+          own account needs Premium. If Spotify keeps signing in as the first account, log out of
+          Spotify in your browser first.
         </p>
       </div>
     ) : null;

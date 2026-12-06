@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.64.1: clearer Spotify sign-in errors
+
+Adding a second Spotify account said "try again" without saying why. Now it tells you:
+
+- **"Won't let it use your app yet"** means the account signed in on Spotify but isn't added under
+  **User Management** in your Spotify developer app (developer.spotify.com/dashboard, your app's
+  Settings). Add its name and email there, wait a minute, and try again. This is the most likely
+  reason a second (free) account fails.
+- **Same account again:** if Spotify signs in as the first account, Alton says so, instead of
+  silently doing nothing. Log out of Spotify in your browser (or use a private window), then add
+  the account again.
+- **Spotify's own reason** (for example a redirect address that doesn't match) is shown when it
+  refuses the sign-in.
+
 ## 1.64.0: friends' songs and a second Spotify account in the Playlist sorter
 
 - **Songs from a friend's playlist.** Spotify doesn't let any app read a playlist you don't own

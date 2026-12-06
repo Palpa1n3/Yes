@@ -218,28 +218,50 @@ export class Spotify {
       redirect_uri: REDIRECT_URI,
       code_verifier: verifier,
     });
-    if (!r) return { ok: false, message: 'Spotify wouldn’t give Alton access. Try again.' };
+    if (!r)
+      return {
+        ok: false,
+        message: `Spotify wouldn’t give Alton access${this.lastTokenError ? ` (${this.lastTokenError})` : ''}. Check the Client ID and that the redirect address matches exactly, then try again.`,
+      };
     // Who signed in (so a second account is kept apart from the first).
     let me: { id?: unknown; display_name?: unknown } = {};
+    let status = 0;
     try {
       const w = await this.d.fetch(`${API}/me`, {
         headers: { authorization: `Bearer ${r.access}` },
         signal: AbortSignal.timeout(20_000),
       });
+      status = w.status;
       if (w.ok) me = (await w.json()) as typeof me;
     } catch {
       /* handled below */
     }
     const who = typeof me.id === 'string' && /^[\w.-]{1,80}$/.test(me.id) ? me.id : '';
-    if (!who) return { ok: false, message: 'Spotify wouldn’t say who signed in. Try again.' };
+    if (!who)
+      return {
+        ok: false,
+        message:
+          status === 403
+            ? 'Spotify let this account sign in but won’t let it use your app yet. Add its name and email under User Management at developer.spotify.com/dashboard (your app’s Settings), then try again. The account that owns the app needs Premium.'
+            : `Spotify wouldn’t say who signed in${status ? ` (it answered ${status})` : ''}. Try again in a minute.`,
+      };
     const name = (typeof me.display_name === 'string' && me.display_name.slice(0, 60)) || who;
+    const sameAgain = another && !!prior?.accounts?.[who];
     await this.save({
       clientId,
       active: who,
       accounts: { ...(prior?.accounts ?? {}), [who]: { name, ...r } },
     });
+    if (sameAgain)
+      return {
+        ok: true,
+        message: `That was ${name}, which is already connected, so no second account was added. Spotify signs in with whoever your browser is logged in as: log out of Spotify in your browser (or use a private window), then try again.`,
+      };
     return { ok: true, message: `Spotify is connected (${name}).` };
   }
+
+  /** Why the last token request failed (Spotify's own short reason), for the error message. */
+  private lastTokenError = '';
 
   private async tokenCall(
     form: Record<string, string>,
@@ -251,7 +273,11 @@ export class Spotify {
         body: new URLSearchParams(form).toString(),
         signal: AbortSignal.timeout(20_000),
       });
-      if (!r.ok) return null;
+      if (!r.ok) {
+        const e = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+        this.lastTokenError = `${r.status}: ${String(e['error_description'] ?? e['error'] ?? '').slice(0, 100)}`;
+        return null;
+      }
       const j = (await r.json()) as Record<string, unknown>;
       if (typeof j['access_token'] !== 'string') return null;
       return {
