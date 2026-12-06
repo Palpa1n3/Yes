@@ -1,4 +1,5 @@
 import { cleanGoalOp } from '@shared/goal-ops';
+import { COLLECTIONS } from '@shared/life-sync';
 import { phoneMessages } from '../services/phone-messages';
 import { setPhoneStatus } from '../services/phone-status';
 import { sanitizeInput, type RemoteInput } from '@shared/remote-input';
@@ -334,6 +335,7 @@ export function makePhoneRoutes(
         },
         budget: ctx.usage.shared(),
         life: ctx.life.records(),
+        lifeKinds: COLLECTIONS,
         at: Date.now(),
       };
       return ok({ payload, appUrl: st.phoneAppUrl });
@@ -392,7 +394,12 @@ export function makePhoneRoutes(
       let notes = 0;
       for (const n of (Array.isArray(data.notes) ? data.notes : []).slice(0, 50))
         if (typeof n === 'string' && n.trim() && d.notes.addNote(n)) notes++;
-      const shifts = ctx.shifts.merge(data.shifts);
+      // A phone that sends its rota as Life records (1.55+) owns it there: the old list it also
+      // sends for older PCs would only bring back shifts removed since.
+      const lifeShifts =
+        Array.isArray(data.life) &&
+        data.life.some((r) => typeof r?.id === 'string' && r.id.startsWith('shifts:'));
+      const shifts = lifeShifts ? 0 : ctx.shifts.merge(data.shifts);
       if (data.phone) setPhoneStatus(data.phone);
       if (data.usage) ctx.usage.setPhoneDays(data.usage);
       const life = ctx.life.merge(data.life);

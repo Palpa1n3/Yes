@@ -18,6 +18,9 @@ const empty = (): LifeData => ({
   pay: [],
   sleep: [],
   payday: [],
+  shifts: [],
+  workNotes: [],
+  work: [],
 });
 const pay = {
   payRate: 12.5,

@@ -9,6 +9,11 @@ export interface Shift {
   end: string;
   location?: string;
   notes?: string;
+  /** Added by hand (on the phone, or "pc" on the PC) rather than read from the rota: a rota
+   *  read keeps it unless the rota has a shift overlapping it. */
+  by?: 'hand' | 'pc';
+  /** The phone has already set a wake-up alarm for it (sent to the PC so it can warn). */
+  alarm?: boolean;
 }
 
 export const MAX_SHIFTS = 31;
@@ -52,6 +57,8 @@ export function cleanShifts(raw: unknown, defaultTitle = 'Work'): Shift[] {
     const notes = str('notes', 500);
     if (loc) s.location = loc;
     if (notes) s.notes = notes;
+    if (o.by === 'hand' || o.by === 'pc') s.by = o.by;
+    if (o.alarm === true) s.alarm = true;
     const k = shiftKey(s);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -296,14 +303,16 @@ export function rotaChanges(saved: Shift[], incoming: Shift[]): RotaChanges {
   return out;
 }
 
-/** Replace the saved shifts on the days a new rota covers with that rota. */
+/** Replace the saved shifts on the days a new rota covers with that rota. Shifts added by
+ *  hand stay, unless the rota has a shift overlapping one (the rota wins then). */
 export function replaceRota(saved: Shift[], incoming: Shift[], now = new Date()): Shift[] {
   if (!incoming.length) return saved;
   const days = incoming.map(dayOf).sort();
   const first = days[0] ?? '';
   const last = days[days.length - 1] ?? '';
+  const overlaps = (s: Shift): boolean => incoming.some((x) => x.start < s.end && s.start < x.end);
   return mergeShifts(
-    saved.filter((s) => dayOf(s) < first || dayOf(s) > last),
+    saved.filter((s) => dayOf(s) < first || dayOf(s) > last || (!!s.by && !overlaps(s))),
     incoming,
     now,
   );
@@ -577,4 +586,20 @@ export function shiftEndNotes(
       body: items.join(', '),
       at: end - leadMin * 60_000,
     }));
+}
+
+/** The PC's old-style shift list on the phone (1.55). Merged in until the phone has sent its
+ *  rota as Life records; after that a 1.55+ PC's old list would only bring back removed shifts.
+ *  The sync that first finds a 1.55 PC still merges it, so shifts added on the PC the old way
+ *  (before the phone updated) aren't lost. */
+export function shiftsFromPc(
+  mine: Shift[],
+  pcList: unknown,
+  pcTakesRecords: boolean,
+  phoneSendsRecords: boolean,
+): Shift[] {
+  const list = Array.isArray(pcList) ? pcList : [];
+  return (!pcTakesRecords || !phoneSendsRecords) && list.length
+    ? mergeShifts(mine, cleanShifts(list))
+    : mine;
 }

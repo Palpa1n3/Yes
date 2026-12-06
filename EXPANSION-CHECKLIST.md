@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.54.1 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.55.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -61,7 +61,7 @@ _First try (three plain standalone designs) dropped: too office-like, not Alton.
 
 _Split: the data and sync part now; the screens after you've picked a design._
 
-- [x] Shifts: see them, and add one on the PC (changing or removing stays on the phone, which keeps the rota) (1.35.0)
+- [x] Shifts: see them, and add one on the PC (1.35.0); change and remove them too (1.55.0)
 - [x] Payday and pay (every 4 weeks, payday week not included), editable on the PC (1.35.0)
 - [x] Payslips (1.35.0)
 - [x] Money: price watches (1.35.0). Spending from bank notifications stays on the phone; offers and selling come with the phone redesign (E)
@@ -74,6 +74,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Better sync: no duplicates or lost edits when both sides change (1.33.0)
 - [x] Pay settings, payday, payslips, people, price watches, reminders and sleep reach the PC (1.33.0)
 - [x] Alton on the PC can answer "when's my next payday and how much?" (1.33.0)
+- [x] Your work on the PC too (your request): a month rota calendar, change and remove shifts, at-work notes and work settings, synced both ways (1.55.0; needs the 1.55 phone app)
+- [x] Ask Alton in chat on the PC about your rota and pay, and add, move or remove shifts (asks first) (1.55.0)
+- [x] Read your rota from screenshots on the PC, checked by you before adding (1.55.0)
 
 ## ✅ Extra: Red Dead Redemption 2 mods (your request)
 

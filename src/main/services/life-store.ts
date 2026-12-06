@@ -7,6 +7,7 @@ import { dirname } from 'node:path';
 import {
   liveItems,
   mergeRecords,
+  pruneOldShifts,
   type Collection,
   type LifeData,
   type LifeRecord,
@@ -34,9 +35,14 @@ export class LifeStore {
     if (!Array.isArray(incoming)) return 0;
     const { store, changed } = mergeRecords(this.store, incoming.slice(0, MAX_RECORDS));
     if (!changed) return 0;
-    this.store = store;
+    this.store = pruneOldShifts(store, Date.now());
     this.save();
     return changed;
+  }
+
+  /** Has any record of this collection (deletions count) come in? */
+  has(c: Collection): boolean {
+    return Object.keys(this.store).some((id) => id.startsWith(`${c}:`));
   }
 
   /** The live items of one collection, newest change first. */

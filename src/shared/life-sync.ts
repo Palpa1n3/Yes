@@ -8,6 +8,24 @@
  *  tests/life-sync.test.ts. */
 import type { Payslip, PriceWatch } from './money';
 import type { Person } from './phone';
+import type { Shift } from './shifts';
+
+/** A note shown when the phone next arrives at work (the phone's "At work" reminders). */
+export interface WorkNote {
+  text: string;
+  at: number;
+}
+
+/** Work settings shared with the PC (the workplace's place on the map never leaves the phone). */
+export interface WorkSettings {
+  workName: string;
+  /** The phone has a workplace set (so at-work notes can be shown). */
+  workSet: boolean;
+  /** Wake-up alarm this many minutes before a shift. */
+  shiftLead: number;
+  /** Lists shown when arriving at work. */
+  workLists: string[];
+}
 
 export interface PaySettings {
   payRate: number;
@@ -54,8 +72,15 @@ export interface LifeData {
   pay: PaySettings[];
   sleep: SleepSettings[];
   payday: PaydaySnapshot[];
+  /** Work (1.55): the rota, at-work notes and work settings. Only exchanged once both sides
+   *  understand them (SyncFromPc.lifeKinds), so older phones and PCs keep the old shift sync. */
+  shifts: Shift[];
+  workNotes: WorkNote[];
+  work: WorkSettings[];
 }
 export type Collection = keyof LifeData;
+/** The work collections (see LifeData). */
+export const WORK_COLLECTIONS: Collection[] = ['shifts', 'workNotes', 'work'];
 export const COLLECTIONS: Collection[] = [
   'people',
   'payslips',
@@ -64,6 +89,7 @@ export const COLLECTIONS: Collection[] = [
   'pay',
   'sleep',
   'payday',
+  ...WORK_COLLECTIONS,
 ];
 
 export interface LifeRecord {
@@ -97,6 +123,12 @@ export function itemKey(c: Collection, item: unknown): string {
       return 'settings';
     case 'payday':
       return 'next';
+    case 'shifts':
+      return o.start && o.end ? `${String(o.start)}/${String(o.end)}` : '';
+    case 'workNotes':
+      return norm(String(o.text ?? ''));
+    case 'work':
+      return 'settings';
   }
 }
 
@@ -125,7 +157,8 @@ export function detectChanges(
   meta: LifeMeta,
   now: number,
 ): { records: LifeRecord[]; meta: LifeMeta } {
-  const next: LifeMeta = { ...meta };
+  // Shifts over 70 days old are forgotten on both sides (pruneOldShifts).
+  const next: LifeMeta = pruneOldShifts({ ...meta }, now);
   const seen = new Set<string>();
   const records: LifeRecord[] = [];
   for (const c of COLLECTIONS)
@@ -134,6 +167,7 @@ export function detectChanges(
       if (!k) continue;
       const id = `${c}:${k}`;
       if (seen.has(id)) continue; // the same thing twice: the first one counts
+      if (tooOld(id, now)) continue; // both sides forget these (pruneOldShifts)
       seen.add(id);
       const h = fingerprint(item);
       const m = next[id];
@@ -142,6 +176,7 @@ export function detectChanges(
     }
   for (const [id, m] of Object.entries(next)) {
     if (seen.has(id)) continue;
+    if (tooOld(id, now)) continue;
     if (!m.deleted) next[id] = { h: '', at: now, deleted: true };
     records.push({ id, updatedAt: next[id]?.at ?? now, deleted: true });
   }
@@ -218,8 +253,39 @@ function isRecord(r: unknown): r is LifeRecord {
   return (
     !!o &&
     typeof o.id === 'string' &&
-    /^(people|payslips|priceWatches|reminders|pay|sleep|payday):.{1,200}$/.test(o.id) &&
+    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work):.{1,200}$/.test(
+      o.id,
+    ) &&
     typeof o.updatedAt === 'number' &&
     Number.isFinite(o.updatedAt)
   );
+}
+
+/** Shifts that ended this long ago are dropped on both sides (mergeShifts keeps 70 days). */
+const SHIFT_KEEP_MS = 70 * 86_400_000;
+
+/** The end time of a "shifts:<start>/<end>" id (ms), or null for other ids. */
+function shiftEnd(id: string): number | null {
+  const m = /^shifts:[^/]+\/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(id);
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number) as [number, number, number, number, number];
+  return new Date(y, mo - 1, d, h, mi).getTime();
+}
+
+/** A shift that ended over 70 days ago (other records never are). */
+function tooOld(id: string, now: number): boolean {
+  const end = shiftEnd(id);
+  return end !== null && end <= now - SHIFT_KEEP_MS;
+}
+
+/** Forget shifts (and their deletion markers) that ended over 70 days ago, so the records
+ *  sent at each sync don't grow week after week. Works on a store or on the phone's memory. */
+export function pruneOldShifts<T>(byId: Record<string, T>, now: number): Record<string, T> {
+  const cutoff = now - SHIFT_KEEP_MS;
+  const out: Record<string, T> = {};
+  for (const [id, v] of Object.entries(byId)) {
+    const end = shiftEnd(id);
+    if (end === null || end > cutoff) out[id] = v;
+  }
+  return out;
 }

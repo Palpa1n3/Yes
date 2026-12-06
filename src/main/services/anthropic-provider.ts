@@ -65,6 +65,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   pc_lights: 'Changing the lights…',
   pc_performance: 'Checking the Engine Room…',
   life_info: 'Looking at your pay and plans…',
+  work_rota: 'Updating your rota…',
   game_mods: 'Looking at your mods…',
   improvement_ideas: 'Thinking about how to improve…',
   dev_sandbox: 'Working on my development copy…',

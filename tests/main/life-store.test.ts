@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LifeRecord } from '@shared/life-sync';
 import { LifeStore } from '../../src/main/services/life-store';
+import { ShiftStore } from '../../src/main/services/shift-store';
 import { lifeInfo } from '../../src/main/services/life-info';
 import { recoveries } from '../../src/main/services/safe-json';
 
@@ -101,7 +102,7 @@ describe('life_info (what Alton on the PC can answer)', () => {
         },
       },
     ]);
-    const all = lifeInfo({ life }, { what: 'all' }) as {
+    const all = lifeInfo({ life, shifts: new ShiftStore() }, { what: 'all' }) as {
       payday: unknown;
       payslips: Array<{ payDate: string }>;
       pay: unknown;
@@ -114,12 +115,17 @@ describe('life_info (what Alton on the PC can answer)', () => {
     });
     expect(all.payslips.map((s) => s.payDate)).toEqual(['2026-11-27', '2026-10-30']);
     expect(all.pay).toMatchObject({ paidEvery: '4 week(s)', paydayWeekPaid: false });
-    const only = lifeInfo({ life }, { what: 'people' }) as Record<string, unknown>;
+    const only = lifeInfo({ life, shifts: new ShiftStore() }, { what: 'people' }) as Record<
+      string,
+      unknown
+    >;
     expect(Object.keys(only)).toEqual(['people']);
   });
 
   it('says plainly when nothing has synced yet', () => {
-    const r = lifeInfo({ life: new LifeStore() }, { what: 'payday' }) as { payday: string };
+    const r = lifeInfo({ life: new LifeStore(), shifts: new ShiftStore() }, { what: 'payday' }) as {
+      payday: string;
+    };
     expect(r.payday).toMatch(/Not synced yet/);
   });
 });

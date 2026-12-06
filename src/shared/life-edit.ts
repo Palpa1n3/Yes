@@ -3,22 +3,49 @@
  *  well-formed items (it puts them straight into its own lists). Pure; tested in
  *  tests/life-edit.test.ts. */
 import { itemKey, type Collection, type LifeData, type LifeRecord } from './life-sync';
-import type { Shift } from './shifts';
+import { cleanShifts, type Shift } from './shifts';
 
 /** What the Life screen can add or change (payslips, price watches and the payday working-out
  *  come from the phone; the PC can only remove those). */
-export type EditableCollection = 'people' | 'reminders' | 'pay' | 'sleep';
-export const EDITABLE: EditableCollection[] = ['people', 'reminders', 'pay', 'sleep'];
-export const REMOVABLE: Collection[] = ['people', 'reminders', 'payslips', 'priceWatches'];
+export type EditableCollection =
+  'people' | 'reminders' | 'pay' | 'sleep' | 'shifts' | 'workNotes' | 'work';
+export const EDITABLE: EditableCollection[] = [
+  'people',
+  'reminders',
+  'pay',
+  'sleep',
+  'shifts',
+  'workNotes',
+  'work',
+];
+export const REMOVABLE: Collection[] = [
+  'people',
+  'reminders',
+  'payslips',
+  'priceWatches',
+  'shifts',
+];
+/** Only once the phone keeps its rota in the Life records (LifeState.shiftSync). At-work notes
+ *  can't be removed from the PC yet: the phone holds them in Android and has no way to take one
+ *  back out, so a removal would only come back at the next sync. */
+export const NEEDS_SHIFT_SYNC: Collection[] = ['shifts', 'workNotes', 'work'];
 
 export interface LifeState extends LifeData {
-  /** Upcoming shifts (the phone owns the rota; the PC can add shifts). */
+  /** Shifts: everything synced once the phone understands shift changes from the PC
+   *  (shiftSync), else only the upcoming ones the phone sent (it owns the rota then). */
   shifts: Shift[];
+  /** The phone takes shift changes and removals from the PC (Alton 1.55 or later). */
+  shiftSync: boolean;
 }
 
 export interface LifeResult {
   ok: boolean;
   message: string;
+}
+
+/** Shifts read from rota pictures, for the user to check before adding. */
+export interface RotaRead extends LifeResult {
+  shifts: Shift[];
 }
 
 const str = (v: unknown, max: number): string =>
@@ -94,6 +121,36 @@ export function cleanItem(
       const hours = num(o.sleepHours, 4, 12);
       if (hours === null) return { error: 'Sleep is between 4 and 12 hours.' };
       return { item: { sleepOn: o.sleepOn === true, sleepHours: hours } };
+    }
+    case 'shifts': {
+      // A shift changed on the PC counts as added by hand: a rota read keeps it unless the
+      // rota has a shift at the same time. The alarm marker is the phone's to set.
+      const [s] = cleanShifts([{ ...o, by: o.by === 'hand' ? 'hand' : 'pc', alarm: false }]);
+      if (!s) return { error: 'Pick a day, a start and an end (at most 24 hours).' };
+      return { item: s };
+    }
+    case 'workNotes': {
+      const text = str(o.text, 200);
+      if (!text) return { error: 'Say what to remind you about at work.' };
+      return { item: { text, at: Math.round(num(o.at, 0, 8.64e15) ?? 0) } };
+    }
+    case 'work': {
+      const lead = num(o.shiftLead, 0, 600);
+      if (lead === null) return { error: 'The wake-up alarm is 0 to 600 minutes before a shift.' };
+      const lists = Array.isArray(o.workLists)
+        ? o.workLists
+            .map((x) => str(x, 40))
+            .filter(Boolean)
+            .slice(0, 10)
+        : [];
+      return {
+        item: {
+          workName: str(o.workName, 60) || 'work',
+          workSet: o.workSet === true,
+          shiftLead: Math.round(lead),
+          workLists: lists,
+        },
+      };
     }
   }
 }

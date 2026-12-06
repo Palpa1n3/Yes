@@ -191,6 +191,11 @@ export interface State {
   pcVersion: string;
   /** Upcoming shifts last sent to the PC (so they're only sent when they change). */
   shiftsSent: string;
+  /** The PC keeps the rota, at-work notes and work settings in the Life records (1.55+): shift
+   *  changes and removals then go both ways, and the old shift merge is left out. */
+  pcWork: boolean;
+  /** The at-work notes Android is holding (mirrored at each sync, so the PC can list them). */
+  workNotes: Array<{ text: string; at: number }>;
   /** App lock: salted SHA-256 of the PIN ('' = no lock). */
   pinHash: string;
   /** How many digits the PIN has (0 = not known yet), so the pad unlocks by itself. */
@@ -355,6 +360,8 @@ export const DEFAULTS: State = {
   pcName: '',
   pcVersion: '',
   shiftsSent: '',
+  pcWork: false,
+  workNotes: [],
   pinHash: '',
   pinLen: 0,
   pinSalt: '',

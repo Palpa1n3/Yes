@@ -366,6 +366,8 @@ export const IPC = {
     save: 'life:save',
     remove: 'life:remove',
     addShift: 'life:add-shift',
+    readRota: 'life:read-rota',
+    addShifts: 'life:add-shifts',
   },
   work: {
     state: 'work:state',
@@ -613,6 +615,11 @@ export interface InvokeMap {
   };
   [IPC.life.addShift]: {
     args: [day: string, from: string, to: string, title: string, location: string];
+    result: import('./life-edit').LifeResult;
+  };
+  [IPC.life.readRota]: { args: []; result: import('./life-edit').RotaRead };
+  [IPC.life.addShifts]: {
+    args: [shifts: import('./shifts').Shift[]];
     result: import('./life-edit').LifeResult;
   };
   [IPC.work.state]: { args: []; result: WorkState };
@@ -1392,6 +1399,10 @@ export interface ArcAPI {
       title: string,
       location: string,
     ): Promise<import('./life-edit').LifeResult>;
+    /** Pick pictures of the rota; Claude reads the shifts for the user to check. */
+    readRota(): Promise<import('./life-edit').RotaRead>;
+    /** Add the shifts the user checked (shifts already on the rota stay). */
+    addShifts(shifts: import('./shifts').Shift[]): Promise<import('./life-edit').LifeResult>;
   };
   work: {
     /** Background tasks and projects (the same ones the chat tools manage). */

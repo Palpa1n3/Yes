@@ -588,6 +588,7 @@ if (!app.requestSingleInstanceLock()) {
     };
     powerMonitor.on('resume', onWake);
     powerMonitor.on('unlock-screen', onWake);
+    ctx.shifts.follow(ctx.life);
     registerIpc(ctx);
     mainWindow = createWindow();
     tray.create();

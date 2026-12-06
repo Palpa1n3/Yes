@@ -55,7 +55,13 @@ import {
   type UiStyle,
 } from '@shared/ui-style';
 import { THEMES, themeColors } from '@shared/design-tokens';
-import { applyRecords, detectChanges, type LifeData, type LifeRecord } from '@shared/life-sync';
+import {
+  applyRecords,
+  detectChanges,
+  pruneOldShifts,
+  type LifeData,
+  type LifeRecord,
+} from '@shared/life-sync';
 import { isSpaceArt, paintSpace } from '../../src/renderer/components/core/spaceArt';
 import { startBgMotion } from '../../src/renderer/components/core/bgMotion';
 import '@shared/space-backdrops.css';
@@ -138,6 +144,7 @@ import {
   timeLeft,
   leaveBy,
   replaceRota,
+  shiftsFromPc,
   rotaChanges,
   nextShift,
   parseAlarmRules,
@@ -318,7 +325,11 @@ function applyFromPc(d: SyncFromPc): void {
       : S.sharedBudget,
     // The PC's goals, with this phone's not-yet-sent changes on top.
     goals: applyGoalOps(d.goals ?? S.goals, S.goalOps ?? []),
-    shifts: d.shifts?.length ? mergeShifts(S.shifts, cleanShifts(d.shifts)) : S.shifts,
+    // A 1.55+ PC sends the rota as Life records (takeLife) once this phone sends its own.
+    shifts: shiftsFromPc(S.shifts, d.shifts, !!d.lifeKinds?.includes('shifts'), S.pcWork),
+    pcWork: !!d.lifeKinds?.includes('shifts'),
+    // Just found out the PC understands work records: send everything next time.
+    lifeSentAt: d.lifeKinds?.includes('shifts') && !S.pcWork ? 0 : S.lifeSentAt,
     notes: [...S.newNotes, ...(d.notes ?? S.notes)],
     prompts: d.prompts && !S.promptsMine ? sanitizePrompts(d.prompts) : S.prompts,
     voiceFixes: (d.voiceFixes ?? []).reduce((acc, f) => addFix(acc, f), S.voiceFixes),
@@ -1262,6 +1273,26 @@ function lifeData(): LifeData {
           },
         ]
       : [],
+    // Work (only once the PC understands it: older PCs would turn the records away).
+    shifts: S.pcWork
+      ? S.shifts.map((s) => {
+          const rest = withoutAlarm(s);
+          return S.alarmsSet.some((k) => k.startsWith(`${shiftKey(s)}@`))
+            ? { ...rest, alarm: true }
+            : rest;
+        })
+      : [],
+    workNotes: S.pcWork ? S.workNotes : [],
+    work: S.pcWork
+      ? [
+          {
+            workName: S.workName || 'work',
+            workSet: S.workSet,
+            shiftLead: S.shiftLead,
+            workLists: S.workLists,
+          },
+        ]
+      : [],
   };
 }
 /** The PC's newer Life changes into the phone's own lists and settings. */
@@ -1290,7 +1321,55 @@ function takeLife(records: LifeRecord[] | undefined): void {
     S.sleepOn = sleep.sleepOn;
     S.sleepHours = sleep.sleepHours;
   }
+  if (S.pcWork) takeWork(r.data);
   save();
+}
+
+/** Shift, at-work note and work-setting changes made on the PC. */
+function takeWork(d: LifeData): void {
+  const before = new Map(S.shifts.map((s) => [shiftKey(s), s]));
+  const after = cleanShiftList(d.shifts);
+  const now = new Set(after.map(shiftKey));
+  // An alarm already handed to the Clock app can't be taken back from here: say so.
+  const stale = [...before.values()].filter(
+    (s) =>
+      !now.has(shiftKey(s)) &&
+      S.alarmsSet.some((k) => k.startsWith(`${shiftKey(s)}@`)) &&
+      new Date(s.start).getTime() > Date.now(),
+  );
+  S.shifts = after;
+  if (stale.length)
+    toast(
+      `Your PC changed ${stale.length === 1 ? `the shift on ${describeShift(stale[0] as Shift)}` : `${stale.length} shifts`}. Turn off the old wake-up alarm in your Clock app.`,
+    );
+  // New at-work notes from the PC go to Android (which shows them when you arrive).
+  const had = new Set(S.workNotes.map((n) => n.text.trim().toLowerCase()));
+  const fresh = d.workNotes.filter((n) => !had.has(n.text.trim().toLowerCase()));
+  S.workNotes = d.workNotes;
+  if (isApp && S.workSet)
+    for (const n of fresh) void Native.addPlaceNote({ text: n.text }).catch(() => undefined);
+  const w = d.work[0];
+  if (w) {
+    S.shiftLead = w.shiftLead;
+    S.workLists = w.workLists.length ? w.workLists : S.workLists;
+    if (w.workName) S.workName = w.workName;
+  }
+  void autoShiftAlarms();
+}
+
+/** Life records → the phone's rota (each checked; oldest first; the alarm marker dropped). */
+function cleanShiftList(raw: Shift[]): Shift[] {
+  return raw
+    .flatMap((x) => cleanShifts([x]))
+    .map(withoutAlarm)
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** A shift without the phone's alarm marker (that's only for the PC to read). */
+function withoutAlarm(s: Shift): Shift {
+  const out = { ...s };
+  delete out.alarm;
+  return out;
 }
 
 /* ── Live sync: send what changed here, then take the PC's latest ── */
@@ -1323,6 +1402,15 @@ async function syncWithPc(manual = false): Promise<void> {
     const usage = S.usage.slice(-40);
     const uk = JSON.stringify(usage);
     const sendUsage = uk !== lastUsageSent;
+    if (S.pcWork && isApp) {
+      // Mirror Android's at-work notes (shown and cleared on arrival) for the PC's list.
+      const ps = await Native.placeStatus().catch(() => null);
+      if (ps) {
+        const at = new Map(S.workNotes.map((n) => [n.text, n.at]));
+        S.workNotes = ps.notes.map((text) => ({ text, at: at.get(text) ?? since }));
+      }
+    }
+    S.lifeMeta = pruneOldShifts(S.lifeMeta, since);
     const life = detectChanges(lifeData(), S.lifeMeta, since);
     const sendLife = life.records.some((r) => r.updatedAt > S.lifeSentAt) || !S.lifeSentAt;
     if (
@@ -5687,7 +5775,7 @@ function wireShiftsTab(): void {
       $<HTMLInputElement>('shTitle').value,
     );
     if (!s) return toast('Fill in the date, start and finish.');
-    addShifts([s], editing ?? undefined);
+    addShifts([{ ...s, by: 'hand' }], editing ?? undefined);
     $('shGetMsg').textContent = `${editing ? 'Updated' : 'Saved'}: ${describeShift(s)}.`;
     editing = null;
     $('shForm').hidden = true;

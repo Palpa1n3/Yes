@@ -10,6 +10,9 @@ const empty: LifeData = {
   pay: [],
   sleep: [],
   payday: [],
+  shifts: [],
+  workNotes: [],
+  work: [],
 };
 
 describe('Life edits on the PC', () => {

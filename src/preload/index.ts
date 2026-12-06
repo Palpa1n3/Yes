@@ -345,6 +345,8 @@ const api: ArcAPI = {
     save: (c, item, prev) => invoke(IPC.life.save, c, item, prev),
     remove: (c, key) => invoke(IPC.life.remove, c, key),
     addShift: (d, f, t, title, loc) => invoke(IPC.life.addShift, d, f, t, title, loc),
+    readRota: () => invoke(IPC.life.readRota),
+    addShifts: (shifts) => invoke(IPC.life.addShifts, shifts),
   },
   work: {
     state: () => invoke(IPC.work.state),

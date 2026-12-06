@@ -1,16 +1,19 @@
 /** The life_info tool (EXPANSION-PLAN.md, Stage D2a): the phone's Life data on the PC,
  *  read-only. Payday figures are the phone's own working-out (it has every shift). */
 import type { MainContext } from '../context';
+import { shiftsInfo, workInfo } from './work-tool';
 
 const money = (n: number | null | undefined): string | null =>
   typeof n === 'number' && Number.isFinite(n) ? `£${n.toFixed(2)}` : null;
 
-export function lifeInfo(ctx: Pick<MainContext, 'life'>, raw: unknown): unknown {
+export function lifeInfo(ctx: Pick<MainContext, 'life' | 'shifts'>, raw: unknown): unknown {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const what = typeof o.what === 'string' ? o.what : 'all';
   const l = ctx.life;
   const out: Record<string, unknown> = {};
   const want = (k: string): boolean => what === 'all' || what === k;
+  if (want('shifts')) out.shifts = shiftsInfo(ctx, o);
+  if (want('work')) out.work = workInfo(ctx);
 
   if (want('payday')) {
     const p = l.items('payday')[0];

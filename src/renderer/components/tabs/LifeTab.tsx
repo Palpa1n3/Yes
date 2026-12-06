@@ -1,16 +1,23 @@
 /* Life on the PC (EXPANSION-PLAN.md, Stage D2b), in the orbit look: no boxes, big glances at the
  * top (payday, next shift, sleep), then one area at a time. Everything here is shared with the
  * phone: edits reach it on its next sync, and the later change wins on either side. */
-import { Plus, Trash2 } from 'lucide-react';
+import {
+  AlarmClock,
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
 import { useClock } from '@renderer/hooks/useClock';
 import { itemKey } from '@shared/life-sync';
-import type { LifeResult, LifeState } from '@shared/life-edit';
+import { shiftFrom, type LifeResult, type LifeState } from '@shared/life-edit';
 import type { Collection } from '@shared/life-sync';
 import type { Payslip, PriceWatch } from '@shared/money';
 import type { Person } from '@shared/phone';
-import { describeShift, type Shift } from '@shared/shifts';
+import { describeShift, shiftKey, type Shift } from '@shared/shifts';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const money = (n: number | null | undefined): string =>
@@ -37,6 +44,9 @@ const EMPTY: LifeState = {
   sleep: [],
   payday: [],
   shifts: [],
+  workNotes: [],
+  work: [],
+  shiftSync: false,
 };
 
 type Area = 'work' | 'payslips' | 'people' | 'reminders' | 'money' | 'sleep';
@@ -111,21 +121,228 @@ interface AreaProps {
   done(r: LifeResult): void;
 }
 
-function WorkArea({ s, done }: AreaProps) {
-  const [day, setDay] = useState(today());
-  const [from, setFrom] = useState('07:00');
-  const [to, setTo] = useState('15:00');
-  const [title, setTitle] = useState('');
-  const [where, setWhere] = useState('');
-  const pay = s.pay[0];
-  const [edit, setEdit] = useState(false);
+const UPDATE_PHONE =
+  'Update Alton on your phone (1.55 or later) to change shifts, at-work notes and work settings from here.';
+const ALARM_NOTE =
+  'Your phone already set a wake-up alarm for this shift. Phones don’t let apps take alarms back, so turn the old one off in the Clock app.';
+const isoDay = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** A month of the rota, Monday first; days with shifts show the start time. */
+function MonthRota({
+  shifts,
+  picked,
+  onPick,
+}: {
+  shifts: Shift[];
+  picked: string | null;
+  onPick(day: string | null): void;
+}) {
+  const [month, setMonth] = useState(() => today().slice(0, 7));
+  const first = new Date(`${month}-01T12:00`);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const byDay = new Map<string, Shift[]>();
+  for (const x of shifts) {
+    const k = x.start.slice(0, 10);
+    byDay.set(k, [...(byDay.get(k) ?? []), x]);
+  }
+  const move = (n: number): void => {
+    const d = new Date(first.getFullYear(), first.getMonth() + n, 1, 12);
+    setMonth(isoDay(d).slice(0, 7));
+  };
+  const now = today();
+  const cells: Array<string | null> = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`),
+  ];
   return (
-    <div className="grid gap-10 md:grid-cols-2">
-      <div>
-        <Label>Upcoming shifts</Label>
-        <ul className="mt-2">
-          {s.shifts.slice(0, 12).map((x: Shift) => (
-            <Row key={x.start}>
+    <div className={HALO}>
+      <div className="mb-2 flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Previous month"
+          className="rounded-full p-1 text-accent hover:bg-accent/10"
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <span className="text-[14px] text-ice">
+          {first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
+        </span>
+        <button
+          type="button"
+          aria-label="Next month"
+          className="rounded-full p-1 text-accent hover:bg-accent/10"
+          onClick={() => move(1)}
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <span key={i} className="font-mono text-[10px] text-ice/50">
+            {d}
+          </span>
+        ))}
+        {cells.map((d, i) => {
+          if (!d) return <span key={`x${i}`} />;
+          const on = byDay.get(d) ?? [];
+          const sel = picked === d;
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-label={`${dayName(d)}${on.length ? `, ${on.length} shift${on.length === 1 ? '' : 's'}` : ''}`}
+              aria-pressed={sel}
+              onClick={() => onPick(sel ? null : d)}
+              className={`min-h-[40px] rounded-[6px] border px-0.5 py-1 text-[12px] transition ${
+                sel
+                  ? 'border-accent bg-accent/20'
+                  : on.length
+                    ? 'border-accent/40 bg-accent/10 hover:border-accent'
+                    : 'border-line/30 hover:border-accent/50'
+              } ${d < now ? 'opacity-50' : ''} ${d === now ? 'ring-1 ring-ice/60' : ''}`}
+            >
+              <div className="text-ice">{Number(d.slice(8))}</div>
+              {on[0] && (
+                <div className="font-mono text-[10px] text-accent">{on[0].start.slice(11, 16)}</div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Add a shift, or change one (editing). */
+function ShiftForm({
+  editing,
+  day: startDay,
+  done,
+  onClose,
+}: {
+  editing: Shift | null;
+  day: string;
+  done(r: LifeResult): void;
+  onClose?(): void;
+}) {
+  const [day, setDay] = useState(editing?.start.slice(0, 10) ?? startDay);
+  const [from, setFrom] = useState(editing?.start.slice(11, 16) ?? '07:00');
+  const [to, setTo] = useState(editing?.end.slice(11, 16) ?? '15:00');
+  const [title, setTitle] = useState(editing && editing.title !== 'Work' ? editing.title : '');
+  const [where, setWhere] = useState(editing?.location ?? '');
+  useEffect(() => {
+    if (!editing) setDay(startDay);
+  }, [startDay, editing]);
+  return (
+    <form
+      aria-label={editing ? 'Change shift' : 'Add shift'}
+      className="mt-4 flex flex-wrap items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!editing) {
+          void window.arc.life.addShift(day, from, to, title, where).then(done);
+          return;
+        }
+        const s = shiftFrom(day, from, to, title, where);
+        if ('error' in s) {
+          done({ ok: false, message: s.error });
+          return;
+        }
+        void window.arc.life
+          .save('shifts', { ...s, by: editing.by }, shiftKey(editing))
+          .then((r) => {
+            done(
+              r.ok && editing.alarm && shiftKey(s) !== shiftKey(editing)
+                ? { ...r, message: `${r.message} ${ALARM_NOTE}` }
+                : r,
+            );
+            if (r.ok) onClose?.();
+          });
+      }}
+    >
+      <input
+        aria-label="Day"
+        type="date"
+        value={day}
+        onChange={(e) => setDay(e.target.value)}
+        className={field}
+      />
+      <input
+        aria-label="Starts"
+        type="time"
+        value={from}
+        onChange={(e) => setFrom(e.target.value)}
+        className={field}
+      />
+      <input
+        aria-label="Ends"
+        type="time"
+        value={to}
+        onChange={(e) => setTo(e.target.value)}
+        className={field}
+      />
+      <input
+        aria-label="Job"
+        placeholder="Job (optional)"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className={`${field} w-32`}
+      />
+      <input
+        aria-label="Where"
+        placeholder="Where (optional)"
+        value={where}
+        onChange={(e) => setWhere(e.target.value)}
+        className={`${field} w-36`}
+      />
+      <button type="submit" className={pill}>
+        {editing ? (
+          'Save shift'
+        ) : (
+          <>
+            <Plus size={12} /> Add shift
+          </>
+        )}
+      </button>
+      {onClose && (
+        <button type="button" className={pill} onClick={onClose}>
+          Cancel
+        </button>
+      )}
+    </form>
+  );
+}
+
+async function removeShift(x: Shift, done: (r: LifeResult) => void): Promise<void> {
+  const yes = await askConfirm({
+    title: `Remove ${describeShift(x)}?`,
+    body: `It’s removed from your phone too, next time it syncs.${x.alarm ? ` ${ALARM_NOTE}` : ''}`,
+    confirm: 'Remove',
+    danger: true,
+  });
+  if (yes) done(await window.arc.life.remove('shifts', shiftKey(x)));
+}
+
+/** Read shifts from rota pictures, check them, then add them (shifts already there stay). */
+function RotaPictures({ done }: { done(r: LifeResult): void }) {
+  const [busy, setBusy] = useState(false);
+  const [read, setRead] = useState<Shift[] | null>(null);
+  if (read)
+    return (
+      <div className="mt-4" aria-label="Shifts read from your rota">
+        <h4 className={`text-[13px] text-ice/70 ${HALO}`}>
+          Check these against your app before adding
+        </h4>
+        <ul className="mt-1">
+          {read.map((x) => (
+            <Row
+              key={shiftKey(x)}
+              label={describeShift(x)}
+              onRemove={() => setRead(read.filter((y) => shiftKey(y) !== shiftKey(x)))}
+            >
               <div className="text-[14px] text-ice">{describeShift(x)}</div>
               <div className="text-[12px] text-ice/60">
                 {[x.title, x.location].filter(Boolean).join(' · ')}
@@ -133,103 +350,303 @@ function WorkArea({ s, done }: AreaProps) {
             </Row>
           ))}
         </ul>
-        {!s.shifts.length && <Empty>No upcoming shifts. Add one below, or from the phone.</Empty>}
-        <form
-          className="mt-4 flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void window.arc.life.addShift(day, from, to, title, where).then(done);
-          }}
-        >
-          <input
-            aria-label="Day"
-            type="date"
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
-            className={field}
-          />
-          <input
-            aria-label="Starts"
-            type="time"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className={field}
-          />
-          <input
-            aria-label="Ends"
-            type="time"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className={field}
-          />
-          <input
-            aria-label="Job"
-            placeholder="Job (optional)"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={`${field} w-32`}
-          />
-          <input
-            aria-label="Where"
-            placeholder="Where (optional)"
-            value={where}
-            onChange={(e) => setWhere(e.target.value)}
-            className={`${field} w-36`}
-          />
-          <button type="submit" className={pill}>
-            <Plus size={12} /> Add shift
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            className={pill}
+            disabled={!read.length}
+            onClick={() =>
+              void window.arc.life.addShifts(read).then((r) => {
+                done(r);
+                setRead(null);
+              })
+            }
+          >
+            <Plus size={12} /> Add {read.length} shift{read.length === 1 ? '' : 's'}
           </button>
-        </form>
-        <p className="mt-2 text-[12px] text-ice/50">
-          Changing or removing shifts is done on the phone, which keeps your rota.
-        </p>
+          <button type="button" className={pill} onClick={() => setRead(null)}>
+            Cancel
+          </button>
+        </div>
       </div>
+    );
+  return (
+    <button
+      type="button"
+      className={`${pill} mt-3`}
+      disabled={busy}
+      onClick={() => {
+        setBusy(true);
+        void window.arc.life
+          .readRota()
+          .then((r) => {
+            if (r.message) done(r);
+            if (r.ok) setRead(r.shifts);
+          })
+          .finally(() => setBusy(false));
+      }}
+    >
+      <ImageIcon size={12} /> {busy ? 'Reading your rota…' : 'Read rota from screenshots'}
+    </button>
+  );
+}
+
+function WorkArea({ s, done }: AreaProps) {
+  const pay = s.pay[0];
+  const [edit, setEdit] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [changing, setChanging] = useState<Shift | null>(null);
+  const now = today();
+  const list = picked
+    ? s.shifts.filter((x) => x.start.slice(0, 10) === picked)
+    : s.shifts.filter((x) => x.end.slice(0, 10) >= now).slice(0, 12);
+  return (
+    <div className="grid gap-10 md:grid-cols-2">
       <div>
-        <Label>How you're paid</Label>
-        {edit ? (
-          <PayForm
-            pay={pay}
-            onDone={(r) => {
-              done(r);
-              if (r.ok) setEdit(false);
-            }}
-            onCancel={() => setEdit(false)}
-          />
-        ) : (
-          <div className={`mt-2 space-y-1 text-[14px] text-ice/85 ${HALO}`}>
-            {pay ? (
-              <>
-                <p>
-                  {money(pay.payRate)} an hour, paid{' '}
-                  {pay.payCycle === 7
-                    ? 'weekly'
-                    : pay.payCycle === 14
-                      ? 'every 2 weeks'
-                      : pay.payCycle === 28
-                        ? 'every 4 weeks'
-                        : 'monthly'}
-                  {pay.payNext ? `, next on ${dayName(pay.payNext)}` : ''}.
-                </p>
-                <p>
-                  {pay.payWeekOff
-                    ? 'Each payday pays for the shifts before its week (the payday week isn’t included).'
-                    : `Each payday pays up to ${pay.payLag} day${pay.payLag === 1 ? '' : 's'} before it.`}
-                </p>
-                <p>
-                  {pay.unpaidBreak} min unpaid break{' '}
-                  {pay.breakAll ? 'on every shift' : 'on shifts over 6 hours'}
-                  {pay.travel ? ` · ${pay.travel} min to work` : ''}.
-                </p>
-              </>
-            ) : (
-              <p className="text-ice/60">Not set yet.</p>
-            )}
-            <button type="button" className={`${pill} mt-3`} onClick={() => setEdit(true)}>
-              {pay ? 'Change' : 'Set up pay'}
-            </button>
-          </div>
+        <Label>Rota</Label>
+        <div className="mt-3">
+          <MonthRota shifts={s.shifts} picked={picked} onPick={setPicked} />
+        </div>
+        <h4 className={`mt-5 text-[13px] text-ice/70 ${HALO}`}>
+          {picked ? `Shifts on ${dayName(picked)}` : 'Upcoming shifts'}
+        </h4>
+        <ul className="mt-1">
+          {list.map((x: Shift) => (
+            <Row
+              key={shiftKey(x)}
+              label={describeShift(x)}
+              onRemove={s.shiftSync ? () => void removeShift(x, done) : undefined}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] text-ice">{describeShift(x)}</span>
+                {x.alarm && (
+                  <span title={ALARM_NOTE} aria-label="Alarm set on your phone">
+                    <AlarmClock size={13} className="text-accent" />
+                  </span>
+                )}
+                {s.shiftSync && (
+                  <button
+                    type="button"
+                    className="ml-auto font-mono text-[11px] uppercase tracking-[0.15em] text-accent hover:underline"
+                    aria-label={`Change ${describeShift(x)}`}
+                    onClick={() => setChanging(x)}
+                  >
+                    Change
+                  </button>
+                )}
+              </div>
+              <div className="text-[12px] text-ice/60">
+                {[x.title, x.location].filter(Boolean).join(' · ')}
+              </div>
+              {changing && shiftKey(changing) === shiftKey(x) && (
+                <ShiftForm
+                  key={shiftKey(x)}
+                  editing={x}
+                  day={x.start.slice(0, 10)}
+                  done={done}
+                  onClose={() => setChanging(null)}
+                />
+              )}
+            </Row>
+          ))}
+        </ul>
+        {!list.length && (
+          <Empty>
+            {picked
+              ? 'No shifts that day.'
+              : 'No upcoming shifts. Add one below, or from the phone.'}
+          </Empty>
         )}
+        <ShiftForm editing={null} day={picked && picked >= now ? picked : now} done={done} />
+        <RotaPictures done={done} />
+        {!s.shiftSync && <p className="mt-2 text-[12px] text-ice/50">{UPDATE_PHONE}</p>}
       </div>
+      <div className="space-y-10">
+        <div>
+          <Label>How you're paid</Label>
+          {edit ? (
+            <PayForm
+              pay={pay}
+              onDone={(r) => {
+                done(r);
+                if (r.ok) setEdit(false);
+              }}
+              onCancel={() => setEdit(false)}
+            />
+          ) : (
+            <div className={`mt-2 space-y-1 text-[14px] text-ice/85 ${HALO}`}>
+              {pay ? (
+                <>
+                  <p>
+                    {money(pay.payRate)} an hour, paid{' '}
+                    {pay.payCycle === 7
+                      ? 'weekly'
+                      : pay.payCycle === 14
+                        ? 'every 2 weeks'
+                        : pay.payCycle === 28
+                          ? 'every 4 weeks'
+                          : 'monthly'}
+                    {pay.payNext ? `, next on ${dayName(pay.payNext)}` : ''}.
+                  </p>
+                  <p>
+                    {pay.payWeekOff
+                      ? 'Each payday pays for the shifts before its week (the payday week isn’t included).'
+                      : `Each payday pays up to ${pay.payLag} day${pay.payLag === 1 ? '' : 's'} before it.`}
+                  </p>
+                  <p>
+                    {pay.unpaidBreak} min unpaid break{' '}
+                    {pay.breakAll ? 'on every shift' : 'on shifts over 6 hours'}
+                    {pay.travel ? ` · ${pay.travel} min to work` : ''}.
+                  </p>
+                </>
+              ) : (
+                <p className="text-ice/60">Not set yet.</p>
+              )}
+              <button type="button" className={`${pill} mt-3`} onClick={() => setEdit(true)}>
+                {pay ? 'Change' : 'Set up pay'}
+              </button>
+            </div>
+          )}
+        </div>
+        <AtWork s={s} done={done} />
+      </div>
+    </div>
+  );
+}
+
+/** At-work notes (shown on the phone when you arrive) and the work settings. */
+function AtWork({ s, done }: AreaProps) {
+  const w = s.work[0];
+  const [note, setNote] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const [lead, setLead] = useState('60');
+  const [lists, setLists] = useState('');
+  const open = (): void => {
+    setName(w?.workName ?? 'work');
+    setLead(String(w?.shiftLead ?? 60));
+    setLists((w?.workLists ?? []).join(', '));
+    setEditing(true);
+  };
+  const notes = [...s.workNotes].sort((a, b) => b.at - a.at);
+  return (
+    <div>
+      <Label>At work</Label>
+      {!s.shiftSync ? (
+        <Empty>{UPDATE_PHONE}</Empty>
+      ) : (
+        <>
+          <ul className="mt-2">
+            {notes.map((n) => (
+              <Row key={`${n.at}${n.text}`}>
+                <div className="text-[14px] text-ice">{n.text}</div>
+              </Row>
+            ))}
+          </ul>
+          {!notes.length && <Empty>No at-work notes.</Empty>}
+          <form
+            className="mt-3 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void window.arc.life.save('workNotes', { text: note, at: Date.now() }).then((r) => {
+                done(r);
+                if (r.ok) setNote('');
+              });
+            }}
+          >
+            <input
+              aria-label="At-work note"
+              placeholder="Remind me at work to…"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className={`${field} min-w-0 flex-1`}
+            />
+            <button type="submit" className={pill} disabled={!note.trim()}>
+              <Plus size={12} /> Add
+            </button>
+          </form>
+          <p className="mt-2 text-[12px] text-ice/50">
+            {w?.workSet
+              ? 'Your phone shows these when you get to work. Clear them on the phone once done.'
+              : 'Set your workplace on the phone so these show when you get there.'}
+          </p>
+          {editing ? (
+            <form
+              aria-label="Work settings"
+              className="mt-4 grid gap-2 text-[13px] text-ice/80"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void window.arc.life
+                  .save('work', {
+                    workName: name,
+                    workSet: w?.workSet ?? false,
+                    shiftLead: Number(lead),
+                    workLists: lists
+                      .split(',')
+                      .map((x) => x.trim())
+                      .filter(Boolean),
+                  })
+                  .then((r) => {
+                    done(r);
+                    if (r.ok) setEditing(false);
+                  });
+              }}
+            >
+              <label className="flex items-center gap-2">
+                Workplace name
+                <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
+              </label>
+              <label className="flex items-center gap-2">
+                Wake-up alarm
+                <input
+                  type="number"
+                  min={0}
+                  max={600}
+                  value={lead}
+                  onChange={(e) => setLead(e.target.value)}
+                  className={`${field} w-20`}
+                />
+                minutes before a shift
+              </label>
+              <label className="flex items-center gap-2">
+                Lists to show at work
+                <input
+                  value={lists}
+                  placeholder="Shopping"
+                  onChange={(e) => setLists(e.target.value)}
+                  className={`${field} flex-1`}
+                />
+              </label>
+              <div className="flex gap-2">
+                <button type="submit" className={pill}>
+                  Save
+                </button>
+                <button type="button" className={pill} onClick={() => setEditing(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className={`mt-4 space-y-1 text-[14px] text-ice/85 ${HALO}`}>
+              {w ? (
+                <>
+                  <p>
+                    Workplace: {w.workName || 'work'}
+                    {w.workSet ? '' : ' (not set on the phone yet)'}.
+                  </p>
+                  <p>Wake-up alarm {w.shiftLead} minutes before a shift.</p>
+                  <p>Lists shown at work: {w.workLists.join(', ') || 'Shopping'}.</p>
+                </>
+              ) : (
+                <p className="text-ice/60">Your phone sends these on its next sync.</p>
+              )}
+              <button type="button" className={`${pill} mt-3`} onClick={open} disabled={!w}>
+                Change
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

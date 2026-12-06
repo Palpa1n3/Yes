@@ -3,6 +3,39 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.55.0: your work on the PC too
+
+Your shifts, at-work notes and work settings now sync both ways between the phone and the PC,
+so Alton on the PC can see and change them. **Update Alton on your phone to 1.55 as well:**
+until it's updated, the PC can only add shifts, as before.
+
+- **A full Work screen** (Life › Shifts & pay):
+  - **A month calendar of your rota.** Days with a shift show the start time. Click a day to
+    see its shifts.
+  - **Change or remove any shift.** The change reaches your phone next time it syncs. If the
+    phone already set a wake-up alarm for that shift (marked with a little clock), Alton says
+    so. Phones don't let apps take an alarm back, so turn the old one off in the Clock app.
+  - **At-work notes:** add one on the PC, and your phone shows it when you get to work.
+    Clear them on the phone once done.
+  - **Work settings:** your workplace name, how early the wake-up alarm goes off, and which
+    lists show at work. Where your workplace is on the map stays on the phone.
+- **Read your rota from screenshots on the PC.** Press **Read rota from screenshots**, pick up
+  to 6 pictures, and Claude reads the shifts. You check them (and drop any it got wrong) before
+  anything is added. Shifts already on your rota stay, and any overlaps are pointed out.
+- **Ask Alton in chat on the PC**, for example:
+  - "What am I working next week, and how much will it pay?" (paid hours and pay before tax
+    for each shift).
+  - "Add a shift on Friday 6 till 2", or attach a rota screenshot and say "add these shifts".
+  - "Move Tuesday's shift to 8am" or "remove Thursday's shift". Alton asks you first.
+  - "Remind me at work to ask about holiday" (an at-work note).
+- **Safe while you update:** shifts added on the PC before your phone updates aren't lost.
+  Shifts you add on the PC aren't wiped when the phone reads your rota again, unless the rota
+  has a shift at the same time. Shifts that ended more than 70 days ago are forgotten on both
+  sides.
+
+**Try it:** update the phone app, open it once with the PC on, then open Life › Shifts & pay on
+the PC.
+
 ## 1.54.1: fewer wrong answers from "Will it work?", and Skyrim in Browse mods
 
 - **"Already installed" is stricter.** It used to match names inside longer names, so the

@@ -11,8 +11,15 @@ import {
 } from '@shared/shifts';
 import { readJsonSafe } from './safe-json';
 
+/** Where the rota lives once the phone syncs shifts as Life records (Alton 1.55). */
+export interface ShiftSource {
+  has(c: 'shifts'): boolean;
+  items(c: 'shifts'): Shift[];
+}
+
 export class ShiftStore {
   private shifts: Shift[] = [];
+  private source: ShiftSource | null = null;
 
   constructor(private readonly file?: string) {
     try {
@@ -22,7 +29,23 @@ export class ShiftStore {
     }
   }
 
-  /** Add or update shifts; returns how many came in. */
+  /** From now on, read the rota from the Life records once the phone has sent any. */
+  follow(source: ShiftSource): void {
+    this.source = source;
+  }
+
+  /** Is the rota kept in the Life records (changes and removals both ways)? */
+  synced(): boolean {
+    return !!this.source?.has('shifts');
+  }
+
+  /** Every shift known (worked ones within 70 days included), oldest first. */
+  all(): Shift[] {
+    const list = this.synced() ? cleanAll(this.source?.items('shifts') ?? []) : this.shifts;
+    return [...list].sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  /** Add or update shifts (the old sync, from older phones); returns how many came in. */
   merge(raw: unknown, now = new Date()): number {
     const incoming = cleanShifts(raw);
     if (!incoming.length) return 0;
@@ -32,7 +55,7 @@ export class ShiftStore {
   }
 
   upcoming(now = new Date()): Shift[] {
-    return upcomingShifts(this.shifts, now);
+    return upcomingShifts(this.all(), now);
   }
 
   /** One line for Claude: the next two weeks of shifts ('' when there are none). */
@@ -54,4 +77,9 @@ export class ShiftStore {
       /* non-fatal */
     }
   }
+}
+
+/** Life records are checked one by one (cleanShifts keeps at most a month's worth at once). */
+function cleanAll(raw: Shift[]): Shift[] {
+  return raw.flatMap((x) => cleanShifts([x]));
 }

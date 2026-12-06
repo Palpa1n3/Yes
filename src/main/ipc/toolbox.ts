@@ -49,6 +49,7 @@ import {
 import { handle } from './handle';
 import { movesLanded } from '@shared/verify';
 import { sessionGuard } from '../services/session-guard';
+import { workRota } from '../services/work-tool';
 import { lifeInfo } from '../services/life-info';
 import { rdr2Tool } from './rdr2';
 import { skyrimTool } from './skyrim';
@@ -502,6 +503,7 @@ export function registerToolbox(
 
   return {
     life_info: async (raw) => lifeInfo(ctx, raw),
+    work_rota: async (raw) => workRota(ctx, raw),
     game_mods: async (raw) => {
       const game = (raw as { game?: string } | null)?.game;
       const tool =

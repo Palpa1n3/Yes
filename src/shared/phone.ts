@@ -132,6 +132,9 @@ export interface SyncFromPc {
   budget?: { month: number; budget: number; action: 'warn' | 'pause-background' | 'pause-all' };
   /** Sync v2: the PC's Life records (newest change per record wins on the phone). */
   life?: import('./life-sync').LifeRecord[];
+  /** The Life collections this PC understands. With "shifts" here, the phone keeps its rota in
+   *  the Life records (changes and removals both ways) and ignores `shifts` above (Alton 1.55). */
+  lifeKinds?: string[];
   at: number;
 }
 
