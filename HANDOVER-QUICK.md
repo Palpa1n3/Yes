@@ -53,6 +53,12 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.53.0** Installed mods gains Cyberpunk and Minecraft (`InstalledGames.tsx`). Cyberpunk:
+  `InstalledView.cyberpunk` built in `browse.ts` from `ctx.cyberpunk` (set in `toolbox.ts`:
+  `list()`, `removed()`, `updates()`); buttons reuse `mods.update/remove/restore/check`.
+  Minecraft: renderer-only via `minecraft.profiles/scan/checkUpdates/setEnabled/update`.
+  A "Find a mod" box filters all lists; long lists page at 25 (`PAGE`), updates/off first.
+
 - **1.52.1** Phone speed: `mountAvatar` mounts through an IntersectionObserver (off-screen
   canvases stop); `runAvatar` takes optional `maxFps`/`maxDpr` (phone 30/2, PC unchanged);
   weather canvas 30fps at ≤1.25 DPR; no `backdrop-filter` on header/tabs/fog/segments; chat

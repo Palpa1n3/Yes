@@ -58,6 +58,12 @@ export interface MainContext {
     rdr2?: import('./services/mod-installer').PrepTool;
     sotf?: import('./services/mod-installer').PrepTool;
   };
+  /** Cyberpunk's Vortex mods, for Games › Installed mods (set once registered). */
+  cyberpunk?: {
+    list(): import('@shared/cpmods').CpMod[];
+    removed(): Array<{ folder: string }>;
+    updates(): import('@shared/cpmods').ModUpdate[];
+  };
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
   /** The phone's Life data kept in step (people, payslips, price watches, reminders, pay, sleep). */

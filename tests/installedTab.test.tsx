@@ -74,4 +74,95 @@ describe('Installed mods screen', () => {
     fireEvent.click(screen.getByLabelText('Switch on AutoFish'));
     await waitFor(() => expect(window.arc.installed.switchOn).toHaveBeenCalledWith('r1'));
   });
+
+  it('lists Cyberpunk mods with update, switch off and switch on', async () => {
+    vi.mocked(window.arc.installed.view).mockResolvedValue({
+      alton: [],
+      rdr2: [],
+      cyberpunk: [
+        { folder: 'f1', name: 'Better HUD', version: '1.0', modId: 11, off: false, latest: '1.2' },
+        { folder: 'f2', name: 'Quiet Rain', version: '2.0', modId: 12, off: true },
+      ],
+    });
+    vi.mocked(window.arc.mods.remove).mockResolvedValue({ ok: true, message: 'moved' });
+    vi.mocked(window.arc.mods.restore).mockResolvedValue({ ok: true, message: 'back' });
+    vi.mocked(window.arc.mods.update).mockResolvedValue({ ok: true, message: 'updating' });
+    render(<InstalledTab />);
+    expect(await screen.findByText('Better HUD')).toBeTruthy();
+    expect(screen.getByText('Newer: 1.2')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Update Better HUD'));
+    await waitFor(() => expect(window.arc.mods.update).toHaveBeenCalledWith(11));
+    fireEvent.click(await screen.findByLabelText('Switch off Better HUD'));
+    await waitFor(() => expect(window.arc.mods.remove).toHaveBeenCalledWith(['f1']));
+    fireEvent.click(await screen.findByLabelText('Switch on Quiet Rain'));
+    await waitFor(() => expect(window.arc.mods.restore).toHaveBeenCalledWith(['f2']));
+    expect(screen.queryByLabelText('Update Quiet Rain')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Find a mod'), { target: { value: 'rain' } });
+    expect(screen.queryByText('Better HUD')).toBeNull();
+    expect(screen.getByText('Quiet Rain')).toBeTruthy();
+  });
+
+  it('lists a Minecraft profile and switches a mod off', async () => {
+    const mod = (file: string, name: string, enabled = true) => ({
+      file,
+      enabled,
+      id: name.toLowerCase(),
+      name,
+      version: '1.0',
+      depends: {},
+      breaks: {},
+      provides: [],
+      library: false,
+    });
+    vi.mocked(window.arc.minecraft.profiles).mockResolvedValue([
+      {
+        id: 'p1',
+        name: 'Survival',
+        launcher: 'Lunar Client',
+        gameVersion: '1.21.1',
+        loader: 'fabric',
+        modsDir: 'x',
+        mods: 2,
+        current: true,
+      },
+    ]);
+    const report = {
+      profile: null,
+      mods: [mod('sodium.jar', 'Sodium'), { ...mod('lib.jar', 'Lib'), library: true }],
+      problems: [],
+      log: [],
+      crash: null,
+      updates: [],
+      error: '',
+    };
+    vi.mocked(window.arc.minecraft.scan).mockResolvedValue(report);
+    vi.mocked(window.arc.minecraft.checkUpdates).mockResolvedValue({
+      ...report,
+      updates: [
+        {
+          file: 'sodium.jar',
+          modId: 's',
+          name: 'Sodium',
+          from: '1.0',
+          to: '1.1',
+          url: '',
+          filename: '',
+          sha1: '',
+        },
+      ],
+    });
+    render(<InstalledTab />);
+    expect(await screen.findByText('Sodium')).toBeTruthy();
+    expect(screen.queryByText('Lib')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Switch off Sodium'));
+    await waitFor(() =>
+      expect(window.arc.minecraft.setEnabled).toHaveBeenCalledWith('p1', 'sodium.jar', false),
+    );
+    fireEvent.click(screen.getAllByText('Check for updates').at(-1)!);
+    fireEvent.click(await screen.findByLabelText('Update Sodium'));
+    await waitFor(() =>
+      expect(window.arc.minecraft.update).toHaveBeenCalledWith('p1', 'sodium.jar'),
+    );
+  });
 });

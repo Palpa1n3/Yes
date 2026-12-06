@@ -201,7 +201,29 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
       files: x.files.length,
       ...(x.version ? { version: x.version } : {}),
     })),
+    cyberpunk: cyberpunkView(),
   });
+  const cyberpunkView = (): import('@shared/mod-install').InstalledView['cyberpunk'] => {
+    const cp = ctx.cyberpunk;
+    if (!cp) return [];
+    try {
+      const off = new Set(cp.removed().map((r) => r.folder));
+      const newer = new Map(cp.updates().map((u) => [u.mod.folder, u.latest.version]));
+      return cp.list().map((m) => {
+        const latest = newer.get(m.folder);
+        return {
+          folder: m.folder,
+          name: m.name,
+          version: m.version,
+          modId: m.modId,
+          off: off.has(m.folder),
+          ...(latest ? { latest } : {}),
+        };
+      });
+    } catch {
+      return [];
+    }
+  };
   handle(IPC.installed.view, () => view());
   handle(IPC.installed.checkUpdates, async () => {
     updates.clear();

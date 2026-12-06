@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.52.1
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.53.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -138,7 +138,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Downloads with progress, retry and hash checks (1.50.0; Modrinth checked with a real download; Nexus Premium downloads checked with sample answers, as this test copy has no Nexus key)
 - [x] Install plan reviewed before anything changes (1.51.0; a real install checked into a test game folder; Red Dead, Sons of the Forest and Minecraft installs checked with tests, not pressed on the real games)
 - [x] Installed mods: update, disable, uninstall (1.52.0; switch off, on, take out and an update with renamed files checked live in a test game folder; Red Dead take out and Minecraft checked with tests)
-- [ ] Cyberpunk and Minecraft moved into the new Games area
+- [x] Cyberpunk and Minecraft moved into the new Games area (1.53.0; their lists, updates and switch off/on are in Installed mods; checked live with your 615 Cyberpunk mods and 5 Minecraft profiles, buttons checked with tests, not pressed on your real games)
 
 ## ⬜ I. Compatibility and recommendations
 

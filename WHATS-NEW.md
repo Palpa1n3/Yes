@@ -3,6 +3,28 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.53.0: Cyberpunk and Minecraft mods in Installed mods
+
+**Games › Installed mods** now has your Cyberpunk and Minecraft mods too, so most of your
+mods are on one screen.
+
+- **Cyberpunk 2077:** every mod in Vortex. Mods with a newer version come first, then ones
+  you've switched off.
+  - **Update** goes through Vortex, like on the Cyberpunk mods screen.
+  - **Switch off** moves the mod's files into "_alton_removed_mods" in the game folder, and
+    **Switch on** puts them back. Nothing is deleted.
+  - **Check for updates** asks Nexus. This needs your Nexus key, and the first check takes
+    about a minute.
+- **Minecraft:** pick a profile (Lunar Client or .minecraft) to see its mods.
+  - **Switch off** renames a mod to ".jar.disabled" so Minecraft skips it.
+  - **Check for updates** asks Modrinth, and **Update** swaps in the newer file.
+- **Find a mod:** a search box filters every list at once.
+- **Long lists show 25 at a time.** You have 615 Cyberpunk mods, so there's a "Show all" button.
+- Both games refuse changes while they're running, so close the game first.
+- The Cyberpunk and Minecraft screens are still there for their deeper tools: load order,
+  launch fixes and crash checks.
+- **Try it:** open Games › Installed mods and type a mod's name into "Find a mod".
+
 ## 1.52.1: a smoother phone app, and no Alexa jump at launch
 
 - **Smoother:** the phone app does far less drawing.

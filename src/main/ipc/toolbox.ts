@@ -262,6 +262,7 @@ export function registerToolbox(
 
   // Mods tab: Cyberpunk 2077 mods (Vortex) and their updates (Nexus Mods).
   const mods = cyberpunkMods();
+  ctx.cyberpunk = mods;
   handle(IPC.mods.status, () => mods.status());
   handle(IPC.mods.list, () => mods.list());
   handle(IPC.mods.setKey, (k) => mods.setKey(String(k ?? '')));

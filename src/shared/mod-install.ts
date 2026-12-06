@@ -99,6 +99,16 @@ export interface InstalledView {
   alton: Array<ModInstallRecord & { update?: ModUpdate }>;
   /** Set up by the Red Dead mod tool (its own records). */
   rdr2: Array<{ name: string; at: number; files: number; version?: string }>;
+  /** Cyberpunk 2077 mods in Vortex (Mods tab's list). off = moved aside by Alton. latest = a
+   *  newer version Nexus listed at the last check. */
+  cyberpunk?: Array<{
+    folder: string;
+    name: string;
+    version: string;
+    modId: number | null;
+    off: boolean;
+    latest?: string;
+  }>;
 }
 
 /** Programs and scripts: never copied, never run. */

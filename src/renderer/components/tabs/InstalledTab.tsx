@@ -1,5 +1,6 @@
 /* Games › Installed mods (Stage H3): the mods Alton installed through Browse mods (its own
- * records: update, switch off and on, take out) and the ones the Red Dead tool set up. Files are
+ * records: update, switch off and on, take out), the ones the Red Dead tool set up, and the
+ * Cyberpunk (Vortex) and Minecraft lists (InstalledGames.tsx). Files are
  * only ever moved aside, never deleted, and nothing changes while the game is running. */
 import { ArrowUpCircle, PackageX, Power, PowerOff, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -7,6 +8,7 @@ import type { InstalledView } from '@shared/mod-install';
 import type { Rdr2Result } from '@shared/rdr2';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import { cleanError } from './BrowseTab';
+import { CyberpunkSection, MinecraftSection, matches } from './InstalledGames';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const pill =
@@ -25,7 +27,7 @@ function Label({ children }: { children: ReactNode }) {
 const day = (t: number): string =>
   new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** The other games' own mod screens (they keep their own lists). */
+/** The other games' own mod screens (deeper tools: load order, fixes, crash checks…). */
 const OTHERS: Array<{ tab: TabId; label: string }> = [
   { tab: 'sotf', label: 'Sons of the Forest mods' },
   { tab: 'minecraft', label: 'Minecraft mods' },
@@ -38,6 +40,7 @@ export function InstalledTab() {
   const [msg, setMsg] = useState<Rdr2Result | null>(null);
   const [busy, setBusy] = useState('');
   const [sure, setSure] = useState('');
+  const [q, setQ] = useState('');
 
   const load = useCallback(() => {
     void window.arc.installed
@@ -47,7 +50,7 @@ export function InstalledTab() {
   }, []);
   useEffect(load, [load]);
 
-  const act = (key: string, p: () => Promise<Rdr2Result>): void => {
+  const act = (key: string, p: () => Promise<{ ok: boolean; message: string }>): void => {
     setBusy(key);
     setSure('');
     void p()
@@ -93,6 +96,14 @@ export function InstalledTab() {
             {msg.message}
           </p>
         )}
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Find a mod"
+          aria-label="Find a mod"
+          className="mt-3 w-full max-w-sm rounded-full border border-line/60 bg-void/50 px-3 py-1 text-[13px] text-ice placeholder:text-ice/40 focus:border-accent focus:outline-none"
+        />
       </div>
 
       <section aria-label="Installed through Browse mods" className="flex flex-col gap-2">
@@ -110,88 +121,90 @@ export function InstalledTab() {
           </p>
         ) : (
           <ul className="flex flex-col divide-y divide-line/30 text-[13px]">
-            {v.alton.map((r) => (
-              <li key={r.id} className={`flex items-center gap-3 py-2 ${HALO}`}>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-ice">
-                    {r.name}{' '}
-                    <span className="text-ice/50">
-                      {r.version ? `${r.version} · ` : ''}
-                      {r.gameName}
-                    </span>
-                    {r.off && <span className="ml-2 text-amber">switched off</span>}
-                  </div>
-                  <div className="text-[12px] text-ice/55">
-                    {r.files.length} {r.files.length === 1 ? 'file' : 'files'} · installed{' '}
-                    {day(r.at)}
-                    {r.update && (
-                      <span className="ml-2 text-ok">
-                        Newer: {r.update.version || r.update.name}
+            {v.alton
+              .filter((r) => matches(q, `${r.name} ${r.gameName}`))
+              .map((r) => (
+                <li key={r.id} className={`flex items-center gap-3 py-2 ${HALO}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-ice">
+                      {r.name}{' '}
+                      <span className="text-ice/50">
+                        {r.version ? `${r.version} · ` : ''}
+                        {r.gameName}
                       </span>
+                      {r.off && <span className="ml-2 text-amber">switched off</span>}
+                    </div>
+                    <div className="text-[12px] text-ice/55">
+                      {r.files.length} {r.files.length === 1 ? 'file' : 'files'} · installed{' '}
+                      {day(r.at)}
+                      {r.update && (
+                        <span className="ml-2 text-ok">
+                          Newer: {r.update.version || r.update.name}
+                        </span>
+                      )}
+                    </div>
+                    {sure === r.id && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-amber">
+                        Take out {r.name}? Its files go to “Alton disabled mods/removed” and any
+                        game files it replaced go back.
+                        <button
+                          type="button"
+                          className={small}
+                          onClick={() => act(r.id, () => window.arc.installed.takeOut(r.id))}
+                        >
+                          Yes, take it out
+                        </button>
+                        <button type="button" className={small} onClick={() => setSure('')}>
+                          Keep it
+                        </button>
+                      </div>
                     )}
                   </div>
-                  {sure === r.id && (
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-amber">
-                      Take out {r.name}? Its files go to “Alton disabled mods/removed” and any game
-                      files it replaced go back.
+                  <div className="flex shrink-0 gap-1.5">
+                    {r.update && !r.off && (
                       <button
                         type="button"
                         className={small}
-                        onClick={() => act(r.id, () => window.arc.installed.takeOut(r.id))}
+                        disabled={!!busy}
+                        aria-label={`Update ${r.name}`}
+                        onClick={() => act(r.id, () => window.arc.installed.update(r.id))}
                       >
-                        Yes, take it out
+                        <ArrowUpCircle size={11} /> Update
                       </button>
-                      <button type="button" className={small} onClick={() => setSure('')}>
-                        Keep it
+                    )}
+                    {r.off ? (
+                      <button
+                        type="button"
+                        className={small}
+                        disabled={!!busy}
+                        aria-label={`Switch on ${r.name}`}
+                        onClick={() => act(r.id, () => window.arc.installed.switchOn(r.id))}
+                      >
+                        <Power size={11} /> Switch on
                       </button>
-                    </div>
-                  )}
-                </div>
-                <div className="flex shrink-0 gap-1.5">
-                  {r.update && !r.off && (
+                    ) : (
+                      <button
+                        type="button"
+                        className={small}
+                        disabled={!!busy}
+                        aria-label={`Switch off ${r.name}`}
+                        onClick={() => act(r.id, () => window.arc.installed.switchOff(r.id))}
+                      >
+                        <PowerOff size={11} /> Switch off
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={small}
                       disabled={!!busy}
-                      aria-label={`Update ${r.name}`}
-                      onClick={() => act(r.id, () => window.arc.installed.update(r.id))}
+                      aria-label={`Take out ${r.name}`}
+                      onClick={() => setSure(r.id)}
                     >
-                      <ArrowUpCircle size={11} /> Update
+                      <PackageX size={11} /> Take out
                     </button>
-                  )}
-                  {r.off ? (
-                    <button
-                      type="button"
-                      className={small}
-                      disabled={!!busy}
-                      aria-label={`Switch on ${r.name}`}
-                      onClick={() => act(r.id, () => window.arc.installed.switchOn(r.id))}
-                    >
-                      <Power size={11} /> Switch on
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className={small}
-                      disabled={!!busy}
-                      aria-label={`Switch off ${r.name}`}
-                      onClick={() => act(r.id, () => window.arc.installed.switchOff(r.id))}
-                    >
-                      <PowerOff size={11} /> Switch off
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={small}
-                    disabled={!!busy}
-                    aria-label={`Take out ${r.name}`}
-                    onClick={() => setSure(r.id)}
-                  >
-                    <PackageX size={11} /> Take out
-                  </button>
-                </div>
-              </li>
-            ))}
+                  </div>
+                </li>
+              ))}
           </ul>
         )}
       </section>
@@ -200,53 +213,66 @@ export function InstalledTab() {
         <section aria-label="Red Dead" className="flex flex-col gap-2">
           <Label>Red Dead (its own mod tool)</Label>
           <ul className="flex flex-col divide-y divide-line/30 text-[13px]">
-            {v.rdr2.map((m) => (
-              <li key={m.name} className={`flex items-center gap-3 py-2 ${HALO}`}>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-ice">
-                    {m.name} {m.version && <span className="text-ice/50">{m.version}</span>}
-                  </div>
-                  <div className="text-[12px] text-ice/55">
-                    {m.files} {m.files === 1 ? 'file' : 'files'} · installed {day(m.at)}
-                  </div>
-                  {sure === `rdr2:${m.name}` && (
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-amber">
-                      Take out {m.name}? Red Dead’s tool moves its files aside and puts back what it
-                      replaced.
-                      <button
-                        type="button"
-                        className={small}
-                        onClick={() =>
-                          act(`rdr2:${m.name}`, () => window.arc.installed.rdr2Remove(m.name))
-                        }
-                      >
-                        Yes, take it out
-                      </button>
-                      <button type="button" className={small} onClick={() => setSure('')}>
-                        Keep it
-                      </button>
+            {v.rdr2
+              .filter((m) => matches(q, m.name))
+              .map((m) => (
+                <li key={m.name} className={`flex items-center gap-3 py-2 ${HALO}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-ice">
+                      {m.name} {m.version && <span className="text-ice/50">{m.version}</span>}
                     </div>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className={small}
-                  disabled={!!busy}
-                  aria-label={`Take out ${m.name}`}
-                  onClick={() => setSure(`rdr2:${m.name}`)}
-                >
-                  <PackageX size={11} /> Take out
-                </button>
-              </li>
-            ))}
+                    <div className="text-[12px] text-ice/55">
+                      {m.files} {m.files === 1 ? 'file' : 'files'} · installed {day(m.at)}
+                    </div>
+                    {sure === `rdr2:${m.name}` && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-amber">
+                        Take out {m.name}? Red Dead’s tool moves its files aside and puts back what
+                        it replaced.
+                        <button
+                          type="button"
+                          className={small}
+                          onClick={() =>
+                            act(`rdr2:${m.name}`, () => window.arc.installed.rdr2Remove(m.name))
+                          }
+                        >
+                          Yes, take it out
+                        </button>
+                        <button type="button" className={small} onClick={() => setSure('')}>
+                          Keep it
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className={small}
+                    disabled={!!busy}
+                    aria-label={`Take out ${m.name}`}
+                    onClick={() => setSure(`rdr2:${m.name}`)}
+                  >
+                    <PackageX size={11} /> Take out
+                  </button>
+                </li>
+              ))}
           </ul>
         </section>
       )}
 
+      <CyberpunkSection
+        mods={v.cyberpunk ?? []}
+        q={q}
+        busy={busy}
+        act={act}
+        reload={load}
+        onMsg={setMsg}
+        setBusy={setBusy}
+      />
+      <MinecraftSection q={q} busy={busy} act={act} />
+
       <section aria-label="Other mod screens" className="flex flex-col gap-2">
         <Label>Other games’ own mod screens</Label>
         <p className={`text-[12px] text-ice/55 ${HALO}`}>
-          These keep their own lists, with their own switch off and take out buttons.
+          Each game’s own screen keeps its deeper tools: load order, launch fixes, crash checks.
         </p>
         <div className="flex flex-wrap gap-2">
           {OTHERS.map((o) => (
