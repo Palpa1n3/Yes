@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.63.0: install plans on your phone (Stage K done)
+
+The Mods card on the phone can now go all the way from "download" to "installed".
+
+- **Review install** appears on each finished download. It shows the plan: how many files would
+  be added, which existing files would be **moved aside (and kept)**, files skipped (programs and
+  scripts are never copied), anything the mod needs first, and notes.
+- **Install** asks "Install X into Y on the PC?" first. The PC still checks that the game isn't
+  running and that the file's hash matched. If a plan needs a choice (a Minecraft profile or a
+  folder), the phone says to do that on the PC, and there's no Install button.
+- **Only plans you opened on the phone** can be installed from it.
+- **Taking a mod out stays on the PC.** The installed list on the phone says what it would do
+  (how many files are moved aside, how many game files are put back), with no button.
+- **No folder paths** are sent to the phone. They're replaced with "…".
+
 ## 1.62.0: Playlist sorter (swipe through your songs)
 
 A new screen, **Life › Playlist sorter**. It goes through an old Spotify playlist (or your Liked

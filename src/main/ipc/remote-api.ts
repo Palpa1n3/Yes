@@ -231,6 +231,12 @@ export function makePhoneRoutes(
         if (method === 'GET' && b === 'games') return ok(await m.games());
         if (method === 'GET' && b === 'installed') return ok(m.installed(game || undefined));
         if (method === 'GET' && b === 'downloads') return ok(m.downloads());
+        if (method === 'POST' && b === 'plan') return ok(await m.plan(str(body.id, 80)));
+        if (method === 'POST' && b === 'install') return ok(await m.install(str(body.id, 80)));
+        if (method === 'POST' && b === 'cancel') {
+          m.cancelPlan(str(body.id, 80));
+          return ok({ ok: true });
+        }
         if (method === 'POST' && b === 'suggest')
           return ok(await m.suggest(game, str(body.wish, 300)));
         if (method === 'POST' && b === 'search')

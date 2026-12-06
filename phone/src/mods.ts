@@ -4,6 +4,7 @@
 import type { FoundMod } from '@shared/mod-finder';
 import type { CompatReport } from '@shared/compat';
 import type { BrowseResult, ModCard } from '@shared/mod-sources';
+import type { PhonePlan } from '@shared/phone-mods';
 
 export interface PhoneModGame {
   key: string;
@@ -16,6 +17,8 @@ export interface PhoneInstalled {
     version: string;
     game: string;
     off: boolean;
+    files?: number;
+    restores?: number;
     newer?: string;
   }>;
   others: Array<{ name: string; version: string; game: string; newer?: string }>;
@@ -198,8 +201,8 @@ export function renderMods(
 export function renderInstalled(box: HTMLElement, v: PhoneInstalled): void {
   box.replaceChildren();
   const all = [
-    ...v.alton.map((m) => ({ ...m, game: m.game })),
-    ...v.others.map((m) => ({ ...m, off: false })),
+    ...v.alton.map((m) => ({ ...m })),
+    ...v.others.map((m) => ({ ...m, off: false, files: undefined, restores: undefined })),
   ];
   if (!all.length) {
     box.appendChild(make('p', 'muted', 'No mods installed yet.'));
@@ -207,19 +210,100 @@ export function renderInstalled(box: HTMLElement, v: PhoneInstalled): void {
   }
   for (const m of all.slice(0, 40)) {
     const li = make('div', 'li');
+    li.style.flexDirection = 'column';
+    li.style.alignItems = 'stretch';
     li.append(
       make('span', undefined, `${m.name}${m.version ? ` ${m.version}` : ''}`),
       make('small', 'muted', `${m.off ? 'off · ' : ''}${m.newer ? `update: ${m.newer}` : m.game}`),
     );
+    if (m.files != null)
+      li.appendChild(make('small', 'muted', takeOutLine(m.files, m.restores ?? 0)));
     box.appendChild(li);
   }
 }
 
-export function renderDownloads(box: HTMLElement, list: PhoneDownload[]): void {
+/** What taking a mod out would do (the phone only shows this; taking out is done on the PC). */
+export function takeOutLine(files: number, restores: number): string {
+  return `Taking it out moves its ${files} file${files === 1 ? '' : 's'} aside (kept)${restores ? ` and puts back ${restores} game file${restores === 1 ? '' : 's'}` : ''}. Do it on the PC.`;
+}
+
+/** An install plan, ready to read. Install asks first; the PC checks the rest. */
+export function renderPlan(
+  host: HTMLElement,
+  p: PhonePlan,
+  deps: ModsDeps & { confirm(text: string): boolean },
+  close: () => void,
+): void {
+  host.replaceChildren();
+  host.appendChild(make('b', undefined, `${p.name} → ${p.game}`));
+  host.appendChild(make('p', 'muted', p.why));
+  host.appendChild(
+    make(
+      'p',
+      undefined,
+      `${p.files} file${p.files === 1 ? '' : 's'} would be added${p.replaces ? `; ${p.replaces} already there would be moved aside (kept)` : ''}${p.same ? `; ${p.same} are the same already` : ''}${p.older ? `; ${p.older} from an older version moved aside` : ''}.`,
+    ),
+  );
+  const list = (title: string, items: string[], more = 0) => {
+    if (!items.length) return;
+    host.appendChild(make('small', 'muted', title));
+    const ul = make('div');
+    for (const t of items) ul.appendChild(make('div', 'muted', `· ${t}`));
+    if (more > 0) ul.appendChild(make('div', 'muted', `· and ${more} more`));
+    host.appendChild(ul);
+  };
+  list('Files', p.fileNames, p.files - p.fileNames.length);
+  list('Moved aside first', p.replaceNames, p.replaces - p.replaceNames.length);
+  list(
+    'Skipped (never copied)',
+    p.skipped.map((x) => `${x.path}: ${x.why}`),
+    p.skippedCount - p.skipped.length,
+  );
+  list('Needs first', p.missing);
+  list('Notes', p.hints);
+  host.appendChild(make('p', 'muted', p.source));
+  const row = make('div', 'row');
+  const stop = make('button', 'btn', 'Close');
+  stop.onclick = () => {
+    void deps.post('/api/mods/cancel', { id: p.id }).catch(() => undefined);
+    close();
+  };
+  row.appendChild(stop);
+  if (p.ready) {
+    const go = make('button', 'btn acc', 'Install');
+    go.onclick = async () => {
+      if (!deps.confirm(`Install ${p.name} into ${p.game} on the PC?`)) return;
+      go.disabled = true;
+      try {
+        const r = await deps.post<{ ok: boolean; message: string }>('/api/mods/install', {
+          id: p.id,
+        });
+        deps.toast(r.message);
+        if (r.ok) close();
+      } catch (e) {
+        deps.toast((e as Error).message);
+      }
+      go.disabled = false;
+    };
+    row.appendChild(go);
+  } else host.appendChild(make('p', undefined, p.blocked));
+  host.appendChild(row);
+}
+
+export function renderDownloads(
+  box: HTMLElement,
+  list: PhoneDownload[],
+  onReview?: (d: PhoneDownload) => void,
+): void {
   box.replaceChildren();
   for (const d of list.slice(0, 6)) {
     const li = make('div', 'li');
     li.append(make('span', undefined, d.name || d.file), make('small', 'muted', progressText(d)));
+    if (d.state === 'done' && onReview) {
+      const b = make('button', 'btn', 'Review install');
+      b.onclick = () => onReview(d);
+      li.appendChild(b);
+    }
     box.appendChild(li);
   }
 }

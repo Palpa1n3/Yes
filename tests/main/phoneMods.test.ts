@@ -24,6 +24,9 @@ function setup(mods?: MainContext['phoneMods']) {
 const mods = (): NonNullable<MainContext['phoneMods']> => ({
   games: async () => [{ key: 'g', name: 'Game' }],
   installed: () => ({ alton: [], others: [] }),
+  plan: vi.fn(async () => ({ id: 'p1' }) as never),
+  install: vi.fn(async () => ({ ok: true, message: 'Installed.' })),
+  cancelPlan: vi.fn(),
   suggest: vi.fn(async () => ({ ok: true, message: 'm', found: [], queries: [] })),
   search: vi.fn(async () => ({ cards: [] })),
   compat: vi.fn(async () => ({ verdict: 'works' })),
@@ -53,6 +56,20 @@ describe('phone mods routes', () => {
     );
     expect(m.download).toHaveBeenCalledWith('g', 'modrinth', 'a', 'f', 'N');
   });
+  it('reviews, installs and closes a plan from the phone', async () => {
+    const m = mods();
+    const api = setup(m);
+    const q = new URLSearchParams();
+    await api.route('POST', '/api/mods/plan', { id: 'dl1' }, q);
+    expect(m.plan).toHaveBeenCalledWith('dl1');
+    await api.route('POST', '/api/mods/install', { id: 'p1' }, q);
+    expect(m.install).toHaveBeenCalledWith('p1');
+    await api.route('POST', '/api/mods/cancel', { id: 'p1' }, q);
+    expect(m.cancelPlan).toHaveBeenCalledWith('p1');
+    // Taking a mod out is not on the phone at all.
+    expect((await api.route('POST', '/api/mods/takeout', { id: 'x' }, q))?.status).toBe(400);
+    expect((await api.route('POST', '/api/mods/remove', { id: 'x' }, q))?.status).toBe(400);
+  });
   it('turns a failure into an error, and unknown paths are refused', async () => {
     const m = mods();
     m.compat = async () => {
@@ -62,6 +79,6 @@ describe('phone mods routes', () => {
     const q = new URLSearchParams();
     const r = await api.route('POST', '/api/mods/compat', { game: 'x' }, q);
     expect(r?.status).toBe(500);
-    expect((await api.route('POST', '/api/mods/install', {}, q))?.status).toBe(400);
+    expect((await api.route('POST', '/api/mods/frobnicate', {}, q))?.status).toBe(400);
   });
 });

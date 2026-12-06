@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.62.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 6 Dec 2026 · version 1.63.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -159,11 +159,11 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Moved to quarantine, not deleted (1.59.0)
 - [x] History and one-click restore (1.59.0; never overwrites; checked live on a scratch game folder, not your real games)
 
-## ⬜ K. Mods on the phone
+## ✅ K. Mods on the phone
 
 - [x] Recommendations, installed mods and compatibility on the phone (1.60.0; tested in unit tests, not yet on a real phone)
 - [x] Download progress and notifications (1.60.0; start a hash-checked download from the phone, see progress, and a message when it finishes)
-- [ ] Review install and removal plans (final removal confirm stays on the PC): not built yet; installing stays on the PC for now
+- [x] Review install and removal plans (final removal confirm stays on the PC) (1.63.0; the phone shows the install plan and an Install button that asks first. For removal it only says what taking out would do: taking out is done on the PC. Unit-tested, not yet tried on a real phone)
 
 ## ⬜ L. Final testing
 

@@ -46,10 +46,12 @@ import {
   renderDownloads,
   renderInstalled,
   renderMods,
+  renderPlan,
   type PhoneDownload,
   type PhoneInstalled,
   type PhoneModGame,
 } from './mods';
+import type { PhonePlan } from '@shared/phone-mods';
 import type { PhoneWork } from '@shared/work';
 import '@shared/ui-style.css';
 import '@shared/flat-backdrops.css';
@@ -6424,7 +6426,18 @@ async function refreshMods(): Promise<void> {
     );
     renderInstalled($('modsInst'), inst);
     const dl = await pcApi<PhoneDownload[]>(c, 'GET', '/api/mods/downloads', undefined, 8000);
-    renderDownloads($('modsDl'), dl);
+    renderDownloads($('modsDl'), dl, (d) => {
+      const deps = {
+        get: <T>(path: string) => pcApi<T>(c, 'GET', path),
+        post: <T>(path: string, b: unknown) => pcApi<T>(c, 'POST', path, b, 90_000),
+        toast,
+        confirm: (t: string) => confirm(t),
+      };
+      void deps
+        .post<PhonePlan>('/api/mods/plan', { id: d.id })
+        .then((p) => renderPlan($('modsPlan'), p, deps, () => $('modsPlan').replaceChildren()))
+        .catch((e: Error) => toast(e.message));
+    });
     for (const d of newlyDone(modsState.dl, dl))
       toast(`${d.name} is downloaded. Press Install on the PC.`);
     modsState.dl = new Map(dl.map((d) => [d.id, d.state]));

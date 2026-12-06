@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
+import { phonePlan } from '@shared/phone-mods';
 import { checkCompat, type KnownMod } from '@shared/compat';
 import { isCleanSupported } from '@shared/clean-mods';
 import { isAnySourcePage, isMinecraft, type ModSourceId } from '@shared/mod-sources';
@@ -390,6 +391,7 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
   };
   // What the phone may do with mods (Stage K): look, ask, check, start a hash-checked
   // download. Installing and taking out stay on the PC. No file paths leave the PC.
+  const phonePlans = new Set<string>();
   ctx.phoneMods = {
     games: async () => (await src.games()).map((g) => ({ key: g.key, name: g.name })),
     installed: (gameKey) => {
@@ -404,6 +406,8 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
             version: r.version,
             game: r.gameName,
             off: !!r.off,
+            files: r.files.length,
+            restores: r.replaced.length,
             ...(r.update ? { newer: r.update.name } : {}),
           })),
         others: [
@@ -420,6 +424,28 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
           })),
         ],
       };
+    },
+    // Review and press Install from the phone: only a plan the phone itself asked for, and the
+    // PC still checks the game isn't running and the file's hash. Taking a mod out is PC-only.
+    plan: async (downloadId) => {
+      const p = await installer.plan(String(downloadId ?? ''));
+      phonePlans.add(p.id);
+      return phonePlan(p);
+    },
+    install: async (planId) => {
+      const id = String(planId ?? '');
+      if (!phonePlans.has(id)) return { ok: false, message: 'Review the plan on the phone first.' };
+      const r = await installer.install(id);
+      ctx.audit.add(
+        'action',
+        `Phone pressed Install: ${r.ok ? 'done' : 'not done'} (${r.message.slice(0, 120)})`,
+      );
+      if (r.ok) phonePlans.delete(id);
+      return { ok: r.ok, message: r.message };
+    },
+    cancelPlan: (planId) => {
+      const id = String(planId ?? '');
+      if (phonePlans.delete(id)) installer.cancel(id);
     },
     suggest: runFinder,
     search: async (gameKey, source, text) => {

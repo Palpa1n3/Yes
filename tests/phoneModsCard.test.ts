@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import type { PhonePlan } from '@shared/phone-mods';
 import {
   newlyDone,
   progressText,
   renderDownloads,
   renderInstalled,
   renderMods,
+  renderPlan,
+  takeOutLine,
 } from '../phone/src/mods';
 
 const dl = (id: string, state: string) => ({
@@ -95,5 +98,84 @@ describe('phone mods card', () => {
     [...box.querySelectorAll('button')].find((b) => b.textContent === 'Will it work?')!.click();
     await vi.waitFor(() => expect(box.textContent).toContain('Download to the PC'));
     expect(box.textContent).toContain('press Install on the PC');
+  });
+
+  it('offers Review install only on finished downloads', () => {
+    const box = document.createElement('div');
+    const seen: string[] = [];
+    renderDownloads(box, [dl('a', 'downloading'), dl('b', 'done')], (d) => seen.push(d.id));
+    const btns = box.querySelectorAll('button');
+    expect(btns).toHaveLength(1);
+    (btns[0] as HTMLButtonElement).click();
+    expect(seen).toEqual(['b']);
+  });
+
+  it('says what taking a mod out would do, but has no button for it', () => {
+    expect(takeOutLine(3, 1)).toMatch(/3 files.*puts back 1 game file.*on the PC/);
+    const box = document.createElement('div');
+    renderInstalled(box, {
+      alton: [{ id: '1', name: 'Mod', version: '1', game: 'G', off: false, files: 2, restores: 0 }],
+      others: [],
+    });
+    expect(box.textContent).toContain('Taking it out moves its 2 files aside');
+    expect(box.querySelector('button')).toBeNull();
+  });
+
+  const plan = (over: Partial<PhonePlan> = {}): PhonePlan => ({
+    id: 'p1',
+    name: 'Mod',
+    game: 'Game',
+    why: 'Folder',
+    source: 'Nexus',
+    files: 2,
+    fileNames: ['a', 'b'],
+    replaces: 1,
+    replaceNames: ['b'],
+    same: 0,
+    older: 0,
+    skipped: [],
+    skippedCount: 0,
+    missing: [],
+    hints: [],
+    ready: true,
+    blocked: '',
+    ...over,
+  });
+
+  it('shows a plan, asks before Install, and installs only after yes', async () => {
+    const host = document.createElement('div');
+    const post = vi.fn(async () => ({ ok: true, message: 'Installed.' }));
+    const close = vi.fn();
+    const confirm = vi.fn(() => false);
+    renderPlan(
+      host,
+      plan(),
+      { get: vi.fn() as never, post: post as never, toast: vi.fn(), confirm },
+      close,
+    );
+    expect(host.textContent).toContain(
+      '2 files would be added; 1 already there would be moved aside (kept)',
+    );
+    const install = [...host.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Install',
+    ) as HTMLButtonElement;
+    install.click();
+    expect(post).not.toHaveBeenCalled(); // said no
+    confirm.mockReturnValue(true);
+    install.click();
+    await vi.waitFor(() => expect(post).toHaveBeenCalledWith('/api/mods/install', { id: 'p1' }));
+    await vi.waitFor(() => expect(close).toHaveBeenCalled());
+  });
+
+  it('has no Install button when the plan can’t go ahead, and says why', () => {
+    const host = document.createElement('div');
+    renderPlan(
+      host,
+      plan({ ready: false, blocked: 'Choose the profile on the PC first.' }),
+      { get: vi.fn() as never, post: vi.fn() as never, toast: vi.fn(), confirm: vi.fn() },
+      vi.fn(),
+    );
+    expect([...host.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Close']);
+    expect(host.textContent).toContain('Choose the profile on the PC first.');
   });
 });

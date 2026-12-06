@@ -52,10 +52,15 @@ export interface MainContext {
         version: string;
         game: string;
         off: boolean;
+        files: number;
+        restores: number;
         newer?: string;
       }>;
       others: Array<{ name: string; version: string; game: string; newer?: string }>;
     };
+    plan(downloadId: string): Promise<import('@shared/phone-mods').PhonePlan>;
+    install(planId: string): Promise<{ ok: boolean; message: string }>;
+    cancelPlan(planId: string): void;
     suggest(gameKey: string, wish: string): Promise<import('@shared/mod-finder').FindResult>;
     search(gameKey: string, source: string, text: string): Promise<unknown>;
     compat(gameKey: string, source: string, id: string): Promise<unknown>;
