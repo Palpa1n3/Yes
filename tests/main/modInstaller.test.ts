@@ -51,7 +51,7 @@ function make(o: {
   d?: ModDownload;
   g?: LibraryGame;
   archive?: Record<string, string>;
-  running?: boolean;
+  running?: boolean | null;
   pick?: string | null;
   profiles?: McTarget[];
   tools?: { rdr2?: PrepTool; sotf?: PrepTool };
@@ -65,7 +65,7 @@ function make(o: {
     game: () => o.g ?? game(),
     tools: () => o.tools ?? {},
     mcProfiles: () => o.profiles ?? [],
-    running: async () => o.running ?? false,
+    running: async () => (o.running === undefined ? false : o.running),
     pickFolder: async () => o.pick ?? null,
     unpack: async (_a, dest) => {
       for (const [p, t] of Object.entries(o.archive ?? {})) put(join(dest, p), t);
@@ -234,6 +234,22 @@ describe('ModInstaller: any other game (a folder in the game)', () => {
     const p = await run.inst.plan('d1');
     expect(await run.inst.install(p.id)).toEqual({ ok: false, message: 'Close Raft first.' });
     expect(existsSync(join(root, 'Raft', 'Mods', 'a.pak'))).toBe(false);
+
+    const unsure = make({ archive: { 'Mods/a.pak': 'a' }, running: null });
+    const pu = await unsure.inst.plan('d1');
+    expect((await unsure.inst.install(pu.id)).message).toMatch(
+      /couldn’t check whether Raft is running/,
+    );
+    expect(existsSync(join(root, 'Raft', 'Mods', 'a.pak'))).toBe(false);
+
+    // A Nexus file for an Xbox game never goes to a Minecraft profile.
+    const dungeons = make({
+      g: game({ store: 'xbox', name: 'Minecraft Dungeons II', modTab: 'minecraft', locked: true }),
+      archive: { 'Mods/a.pak': 'a' },
+    });
+    const pd = await dungeons.inst.plan('d1');
+    expect(pd.route).toBe('folder');
+    expect(pd.problem).toMatch(/Xbox protects/);
 
     const xbox = make({ g: game({ locked: true }), archive: { 'Mods/a.pak': 'a' } });
     expect((await xbox.inst.plan('d1')).problem).toMatch(/Xbox protects/);

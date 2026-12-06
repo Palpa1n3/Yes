@@ -23,7 +23,7 @@ import { SecretStore } from '../services/secret-store';
 import { emit, handle } from './handle';
 
 /** Is any program running from inside this folder (the game, its launcher or a tool)? */
-const gameRunning = (dir: string): Promise<boolean> =>
+const gameRunning = (dir: string): Promise<boolean | null> =>
   new Promise((ok) =>
     execFile(
       'powershell.exe',
@@ -34,7 +34,10 @@ const gameRunning = (dir: string): Promise<boolean> =>
         '$d = $env:ALTON_DIR.TrimEnd([char]92) + [char]92; @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($d, [StringComparison]::OrdinalIgnoreCase) }).Count',
       ],
       { windowsHide: true, timeout: 20_000, env: { ...process.env, ALTON_DIR: dir } },
-      (e, out) => ok(!e && Number(String(out).trim()) > 0),
+      (e, out) => {
+        const n = Number(String(out).trim());
+        ok(e || !String(out).trim() || !Number.isFinite(n) ? null : n > 0);
+      },
     ),
   );
 

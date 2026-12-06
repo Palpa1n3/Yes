@@ -68,7 +68,8 @@ export interface ModInstallerDeps {
   tools(): { rdr2?: PrepTool; sotf?: PrepTool };
   mcProfiles(): McTarget[];
   /** Is anything running from inside this folder? */
-  running(dir: string): Promise<boolean>;
+  /** null: couldn't tell (then nothing is installed). */
+  running(dir: string): Promise<boolean | null>;
   /** The owner picks a folder (starting in the game's folder), or null. */
   pickFolder(start: string): Promise<string | null>;
   unpack(archive: string, dest: string): Promise<boolean>;
@@ -164,7 +165,8 @@ export class ModInstaller {
   routeFor(d: ModDownload, g: LibraryGame): InstallRoute {
     if (g.modTab === 'rdr2') return 'rdr2';
     if (g.modTab === 'sotf') return 'sotf';
-    if (d.source === 'modrinth' || g.modTab === 'minecraft') return 'minecraft';
+    // Only Modrinth files go into Minecraft Java profiles.
+    if (d.source === 'modrinth') return 'minecraft';
     if (g.modTab && VORTEX_TABS.has(g.modTab)) return 'vortex';
     return 'folder';
   }
@@ -418,8 +420,15 @@ export class ModInstaller {
     const root = h.root;
     if (!root) return { ok: false, message: 'Choose where it goes first.' };
     const game = p.route === 'minecraft' ? root : h.game.dir;
-    if (p.route === 'folder' && (await this.d.running(h.game.dir)))
-      return { ok: false, message: `Close ${h.game.name} first.` };
+    if (p.route === 'folder') {
+      const run = await this.d.running(h.game.dir);
+      if (run === null)
+        return {
+          ok: false,
+          message: `Alton couldn’t check whether ${h.game.name} is running, so it stopped. Try again.`,
+        };
+      if (run) return { ok: false, message: `Close ${h.game.name} first.` };
+    }
     const placements =
       p.route === 'minecraft'
         ? [{ from: h.d.path ?? '', to: h.d.fileName }]
