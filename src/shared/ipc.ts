@@ -293,6 +293,13 @@ export const IPC = {
     openFolder: 'library:open-folder',
     onChange: 'library:on-change',
   },
+  browse: {
+    games: 'browse:games',
+    search: 'browse:search',
+    details: 'browse:details',
+    image: 'browse:image',
+    open: 'browse:open',
+  },
   sotf: {
     status: 'sotf:status',
     toggle: 'sotf:toggle',
@@ -490,6 +497,23 @@ export interface InvokeMap {
   [IPC.library.add]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.library.remove]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
   [IPC.library.openFolder]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.browse.games]: { args: []; result: import('./mod-sources').BrowseGame[] };
+  [IPC.browse.search]: {
+    args: [
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      text: string,
+      sort: import('./mod-sources').BrowseSort,
+      page: number,
+    ];
+    result: import('./mod-sources').BrowseResult;
+  };
+  [IPC.browse.details]: {
+    args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
+    result: import('./mod-sources').ModDetails;
+  };
+  [IPC.browse.image]: { args: [url: string]; result: string | null };
+  [IPC.browse.open]: { args: [url: string]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -1149,6 +1173,26 @@ export interface ArcAPI {
     remove(key: string): Promise<import('./rdr2').Rdr2Result>;
     openFolder(key: string): Promise<import('./rdr2').Rdr2Result>;
     onChange(cb: (s: import('./game-library').LibraryState) => void): () => void;
+  };
+  browse: {
+    /** Installed games that can be browsed, and where (Nexus, Modrinth, Workshop). */
+    games(): Promise<import('./mod-sources').BrowseGame[]>;
+    search(
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      text: string,
+      sort: import('./mod-sources').BrowseSort,
+      page: number,
+    ): Promise<import('./mod-sources').BrowseResult>;
+    details(
+      gameKey: string,
+      source: import('./mod-sources').ModSourceId,
+      id: string,
+    ): Promise<import('./mod-sources').ModDetails>;
+    /** A mod picture as a data: URL (only from the sources' own image sites). */
+    image(url: string): Promise<string | null>;
+    /** Open a mod's page on its own site (other sites are refused). */
+    open(url: string): Promise<import('./rdr2').Rdr2Result>;
   };
   search: {
     /** Search your data: notes, lists, goals, memories, Alton's work, chats, games and mods. */

@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.49.0: browse mods
+
+A new **Browse mods** screen under Games, next to the Game library. It finds mods for the
+games you have installed, without opening a browser.
+
+- **Three mod sites:** Nexus Mods, Modrinth (for Minecraft) and the Steam Workshop. Alton
+  works out which sites each of your games is on. On this PC that's 19 of your 24 games.
+- **Search and sort:** type words and press Search, or just look at what's popular, recently
+  updated or newest. "Show more" loads the next 20.
+- **Mod details:** tap a mod to see what it does, who made it, its files (with sizes and
+  dates), and other mods it needs. "Open on Nexus Mods" (or Modrinth, or Steam) opens its page
+  in your browser.
+- **Steam Workshop:** shows the Workshop items Steam has installed for that game. Searching the
+  Workshop needs Steam itself, so there's a button that opens the Workshop search in Steam.
+- **Safe by design:** everything from the mod sites is shown as plain text, pictures only come
+  from the sites' own picture servers, and links only open on those sites.
+- **Not yet:** downloading and installing from Alton. That's the next step.
+- **Try it:** open Games › Browse mods, pick a game, and look up a mod.
+
 ## 1.48.0: game library
 
 A new **Game library** under Games (tap Games on the orbit and it opens first). It lists every

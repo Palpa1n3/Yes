@@ -48,6 +48,7 @@ describe('IPC channel contract', () => {
         'remote',
         'routines',
         'library',
+        'browse',
         'search',
         'settings',
         'smarthome',

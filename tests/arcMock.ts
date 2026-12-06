@@ -59,6 +59,15 @@ export function installArcMock(): ArcAPI {
       openFolder: vi.fn(async () => ({ ok: true, message: 'Opened the folder.' })),
       onChange: vi.fn(() => () => undefined),
     },
+    browse: {
+      games: vi.fn(async () => []),
+      search: vi.fn(async () => ({ cards: [], total: 0 })),
+      details: vi.fn(async () => {
+        throw new Error('No mod given.');
+      }),
+      image: vi.fn(async () => null),
+      open: vi.fn(async () => ({ ok: true, message: 'Opened.' })),
+    },
     sotf: {
       status: vi.fn(async () => ({
         found: false,

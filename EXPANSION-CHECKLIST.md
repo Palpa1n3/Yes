@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.48.0
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.49.0
 
 ---
 
@@ -132,9 +132,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 
 ## ⬜ H. Mods: browse, download, install
 
-- [ ] Mod sources: Nexus, Modrinth, Steam Workshop
+- [x] Mod sources: Nexus, Modrinth, Steam Workshop (1.49.0; the Workshop shows installed items, and searching it opens Steam)
 - [ ] CurseForge and mod.io (switched on once you have their keys)
-- [ ] Browse, search and mod details
+- [x] Browse, search and mod details (1.49.0)
 - [ ] Downloads with progress, retry and hash checks
 - [ ] Install plan reviewed before anything changes
 - [ ] Installed mods: update, disable, uninstall

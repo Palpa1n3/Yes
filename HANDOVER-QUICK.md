@@ -53,6 +53,20 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.49.0** Browse mods (Stage H1), Games › Browse mods (tab `browse`, SEC.20). Read-only.
+  - `shared/mod-sources.ts`: `ModCard`/`ModDetails`/`BrowseResult`, `plainText` (HTML, BBCode
+    and Markdown to plain text; untrusted), `isAnySourcePage` (only Nexus, Modrinth and
+    Steam Community pages open), `IMAGE_HOSTS`, `pageUrl`, `workshopInstalled` (acf).
+  - `services/mod-sources.ts` `ModSources`: Nexus public GraphQL v2 (no key; game by name
+    `EQUALS`, word search is `nameStemmed`/`MATCHES` because `name`/`WILDCARD` only matches
+    whole names; don't declare unused variables or Nexus refuses the query; requirement
+    `url` is often empty, so it's built from `modId`), Modrinth v2, Steam
+    `GetPublishedFileDetails` (no key; Workshop search needs a key, so it opens Steam).
+    Cached 5 min, 250 ms between requests per site. `image()` returns small data: URLs from
+    `IMAGE_HOSTS` only (the renderer CSP stays `img-src 'self' data: blob:`).
+  - `ipc/browse.ts`: searches only a source Alton found for that game; `open` refuses other
+    sites.
+
 - **1.48.0** Game library (Stage G), Games › Game library (tab `library`, SEC.19; the orbit's
   Games moon opens it).
   - `shared/game-library.ts`: `FoundGame`/`LibraryGame`/`StoreScan`, `mergeLibrary` (moves →

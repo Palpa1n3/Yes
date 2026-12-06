@@ -272,6 +272,13 @@ const api: ArcAPI = {
     openFolder: (k) => invoke(IPC.library.openFolder, k),
     onChange: (cb) => subscribe(IPC.library.onChange, cb),
   },
+  browse: {
+    games: () => invoke(IPC.browse.games),
+    search: (g, s, t, o, p) => invoke(IPC.browse.search, g, s, t, o, p),
+    details: (g, s, id) => invoke(IPC.browse.details, g, s, id),
+    image: (u) => invoke(IPC.browse.image, u),
+    open: (u) => invoke(IPC.browse.open, u),
+  },
   sotf: {
     status: () => invoke(IPC.sotf.status),
     toggle: (id, on) => invoke(IPC.sotf.toggle, id, on),

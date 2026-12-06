@@ -18,6 +18,7 @@ import {
   Mountain,
   Trees,
   Library,
+  Compass,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -49,4 +50,5 @@ export const TABS: TabDef[] = [
   { id: 'skyrim', label: 'Skyrim', code: 'SEC.17', icon: Mountain },
   { id: 'sotf', label: 'Sons of the Forest', code: 'SEC.18', icon: Trees },
   { id: 'library', label: 'Game library', code: 'SEC.19', icon: Library },
+  { id: 'browse', label: 'Browse mods', code: 'SEC.20', icon: Compass },
 ];
