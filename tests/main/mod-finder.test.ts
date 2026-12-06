@@ -135,3 +135,55 @@ describe('findMods', () => {
     expect(empty.ok).toBe(false);
   });
 });
+
+describe('recommendations (no wish)', () => {
+  it('builds on the mods you have, and says so', async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce(tool('search_words', { queries: ['inventory', 'perks'] }))
+      .mockResolvedValueOnce(tool('best_mods', { picks: [{ n: 0, reason: 'Pairs with SkyUI.' }] }));
+    const search = vi.fn(async () => ({ cards: [card('a')], total: 1 }));
+    const r = await findMods(
+      { client: async () => ({ messages: { create } }) as never, model: () => 'm', search },
+      game,
+      '',
+      ['SkyUI', 'SKSE'],
+    );
+    expect(r.ok).toBe(true);
+    expect(r.message).toMatch(/1 suggestion to go with your 2 mods/);
+    expect(JSON.stringify(create.mock.calls[0])).toContain('recommendations');
+  });
+
+  it('asks for a wish when there are no mods to build on', async () => {
+    const r = await findMods(
+      { client: async () => null, model: () => 'm', search: vi.fn() },
+      game,
+      '',
+      [],
+    );
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/nothing to build on/);
+  });
+
+  it('needs Claude for suggestions, and leaves out mods you already have', async () => {
+    const none = await findMods(
+      { client: async () => null, model: () => 'm', search: vi.fn() },
+      game,
+      '',
+      ['SkyUI'],
+    );
+    expect(none.ok).toBe(false);
+    expect(none.message).toMatch(/need Claude/);
+    const search = vi.fn(async () => ({
+      cards: [card('own', { name: 'SkyUI' }), card('new', { name: 'Something Else' })],
+      total: 2,
+    }));
+    const r = await findMods(
+      { client: async () => null, model: () => 'm', search },
+      game,
+      'better menus',
+      ['SkyUI'],
+    );
+    expect(r.found.map((f) => f.card.name)).toEqual(['Something Else']);
+  });
+});

@@ -555,21 +555,24 @@ function Finder({ gameKey, onOpen }: { gameKey: string; onOpen(c: ModCard): void
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<FindResult | null>(null);
   useEffect(() => setRes(null), [gameKey]);
+  const run = (text: string): void => {
+    setBusy(true);
+    setRes(null);
+    void window.arc.browse
+      .find(gameKey, text)
+      .then(setRes)
+      .catch((err: unknown) =>
+        setRes({ ok: false, message: cleanError(err), found: [], queries: [] }),
+      )
+      .finally(() => setBusy(false));
+  };
   return (
     <section aria-label="Find mods by idea" className="flex flex-col gap-2">
       <form
         className="flex flex-wrap items-center justify-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          setBusy(true);
-          setRes(null);
-          void window.arc.browse
-            .find(gameKey, wish)
-            .then(setRes)
-            .catch((err: unknown) =>
-              setRes({ ok: false, message: cleanError(err), found: [], queries: [] }),
-            )
-            .finally(() => setBusy(false));
+          run(wish);
         }}
       >
         <input
@@ -582,6 +585,9 @@ function Finder({ gameKey, onOpen }: { gameKey: string; onOpen(c: ModCard): void
         />
         <button type="submit" className={pill} disabled={busy || wish.trim().length < 3}>
           <Sparkles size={12} /> {busy ? 'Finding…' : 'Find mods'}
+        </button>
+        <button type="button" className={pill} disabled={busy} onClick={() => run('')}>
+          Suggest for me
         </button>
       </form>
       {res && (

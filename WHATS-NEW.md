@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.57.0: mod suggestions that fit what you have
+
+Under the "Find mods that…" box in **Games › Browse mods** there's now a **Suggest for me**
+button. It looks at the mods you already have and suggests ones that go with them.
+
+- **Built on your list.** Claude is told which mods you have (your Minecraft profile, your
+  Skyrim, Red Dead, Sons of the Forest and Cyberpunk mods, and what Alton installed) and what
+  they're for, then looks for what's missing: companions, performance, quality of life. It
+  suggests things that complement your mods, not more of the same.
+- **Never what you already have.** Mods with the same name as one of yours are left out.
+- **Each suggestion says why**, with a ⚠ if it may clash. Open one to see "Will it work?"
+- **Needs Claude.** Without your key, Suggest for me says so instead of guessing. "Find mods
+  that…" with your own words still works without it.
+- **Ask in chat:** "what mods should I get for Skyrim?"
+- **Checked live** on your Minecraft profile (328 mods): it saw your mods and searched. The
+  ranking by Claude is checked with tests only, because this test copy can't use your key.
+
 ## 1.56.0: "Find mods that…" (Stage I continues)
 
 In **Games › Browse mods** there's a new box under the search: say what you want in your own

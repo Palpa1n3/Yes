@@ -362,4 +362,16 @@ describe('Browse mods screen', () => {
     expect(screen.getByText(/May repeat Raft Weather/)).toBeTruthy();
     expect(screen.getByText(/Searched for: realistic, weather/)).toBeTruthy();
   });
+
+  it('“Suggest for me” asks for recommendations with no wish', async () => {
+    vi.mocked(window.arc.browse.find).mockResolvedValue({
+      ok: true,
+      message: '1 suggestion to go with your 2 mods.',
+      queries: ['x'],
+      found: [],
+    });
+    render(<BrowseTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Suggest for me' }));
+    await waitFor(() => expect(window.arc.browse.find).toHaveBeenCalledWith('steam:648800', ''));
+  });
 });

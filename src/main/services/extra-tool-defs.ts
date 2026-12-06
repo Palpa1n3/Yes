@@ -288,14 +288,17 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'find_mods',
     description:
-      'Find mods for an installed game from a wish, like "make Skyrim more realistic" or "mods that add new quests". Searches Nexus Mods and Modrinth with several searches, ranks the results knowing which mods the user already has, and says why each fits. Nothing is downloaded or installed: tell the user to open one in Games › Browse mods to see "Will it work?" and download it. Use the game name as the user says it.',
+      'Find mods for an installed game from a wish, like "make Skyrim more realistic" or "mods that add new quests". Searches Nexus Mods and Modrinth with several searches, ranks the results knowing which mods the user already has, and says why each fits. Leave wish empty for recommendations that go with the mods they already have ("what mods should I get for Skyrim?"). Nothing is downloaded or installed: tell the user to open one in Games › Browse mods to see "Will it work?" and download it. Use the game name as the user says it.',
     input_schema: {
       type: 'object',
       properties: {
         game: { type: 'string', description: 'The game, as the user says it.' },
-        wish: { type: 'string', description: 'What they want, in their own words.' },
+        wish: {
+          type: 'string',
+          description: 'What they want, in their own words. Empty for recommendations.',
+        },
       },
-      required: ['game', 'wish'],
+      required: ['game'],
       additionalProperties: false,
     },
   },
