@@ -401,3 +401,203 @@ describe('ModInstaller: games with their own route', () => {
     expect(inst.records()[0]).toMatchObject({ route: 'minecraft', root: fab });
   });
 });
+
+describe('ModInstaller: installed mods (switch off, on, take out)', () => {
+  const G = (...p: string[]): string => join(root, 'Raft', ...p);
+  const read = (p: string): string => readFileSync(p, 'utf8');
+  async function installed(o: Parameters<typeof make>[0] = {}) {
+    put(G('BepInEx', 'plugins', 'Core.dll'), 'game original');
+    const m = make({
+      archive: {
+        'BepInEx/plugins/AutoFish.dll': 'mod',
+        'BepInEx/plugins/Core.dll': 'mod core',
+        'BepInEx/config/af.cfg': 'cfg',
+      },
+      ...o,
+    });
+    const p = await m.inst.plan('d1');
+    expect(await m.inst.install(p.id)).toMatchObject({ ok: true });
+    const id = m.inst.records()[0]?.id ?? '';
+    return { ...m, id };
+  }
+
+  it('switches off and on by moving files (the game’s own file goes back meanwhile)', async () => {
+    const { inst, id } = await installed();
+    const off = await inst.switchOff(id);
+    expect(off).toMatchObject({ ok: true });
+    expect(off.message).toMatch(/3 files switched off/);
+    expect(existsSync(G('BepInEx', 'plugins', 'AutoFish.dll'))).toBe(false);
+    expect(read(G('BepInEx', 'plugins', 'Core.dll'))).toBe('game original');
+    const offDir = inst.records()[0]?.off?.dir ?? '';
+    expect(offDir).toContain(join('Alton disabled mods', 'off'));
+    expect(read(join(offDir, 'BepInEx', 'plugins', 'AutoFish.dll'))).toBe('mod');
+
+    const on = await inst.switchOn(id);
+    expect(on).toMatchObject({ ok: true });
+    expect(read(G('BepInEx', 'plugins', 'AutoFish.dll'))).toBe('mod');
+    expect(read(G('BepInEx', 'plugins', 'Core.dll'))).toBe('mod core');
+    // The game's own file was moved aside again, not overwritten.
+    const back = inst.records()[0]?.replaced.find((x) => x.to === 'BepInEx/plugins/Core.dll');
+    expect(read(back?.backup ?? '')).toBe('game original');
+    expect(inst.records()[0]?.off).toBeUndefined();
+  });
+
+  it('takes a mod out: files moved to “removed”, the original restored, the record dropped', async () => {
+    const { inst, id } = await installed();
+    const r = await inst.takeOut(id);
+    expect(r).toMatchObject({ ok: true });
+    expect(read(G('BepInEx', 'plugins', 'Core.dll'))).toBe('game original');
+    expect(
+      read(
+        G('Alton disabled mods', 'removed', 'AutoFish-1000', 'BepInEx', 'plugins', 'AutoFish.dll'),
+      ),
+    ).toBe('mod');
+    expect(inst.records()).toEqual([]);
+  });
+
+  it('leaves files that changed since install alone, and keeps tracking them', async () => {
+    const { inst, id } = await installed();
+    writeFileSync(G('BepInEx', 'config', 'af.cfg'), 'edited by the owner');
+    const r = await inst.takeOut(id);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/1 changed since Alton installed it, so left alone/);
+    expect(read(G('BepInEx', 'config', 'af.cfg'))).toBe('edited by the owner');
+    expect(inst.records()[0]?.files.map((f) => f.path)).toEqual(['BepInEx/config/af.cfg']);
+  });
+
+  it('won’t change anything while the game runs, or when it can’t tell', async () => {
+    const { id } = await installed();
+    for (const running of [true, null]) {
+      const { inst } = make({ running });
+      expect((await inst.switchOff(id)).ok).toBe(false);
+      expect((await inst.takeOut(id)).message).toMatch(running ? /Close Raft/ : /couldn’t check/);
+      expect(read(G('BepInEx', 'plugins', 'AutoFish.dll'))).toBe('mod');
+    }
+  });
+
+  it('a newer version folds the old record in; taking it out never brings the old one back', async () => {
+    await installed();
+    const v2 = dl({ id: 'd2', fileId: '300', version: '2.0.0', path: join(root, 'dl', 'v2.zip') });
+    const { inst } = make({ d: v2, archive: { 'BepInEx/plugins/AutoFish.dll': 'mod v2' } });
+    const p = await inst.plan('d2');
+    expect(p.replaces).toEqual(['BepInEx/plugins/AutoFish.dll']);
+    expect(await inst.install(p.id)).toMatchObject({ ok: true });
+    const recs = inst.records();
+    expect(recs).toHaveLength(1);
+    expect(recs[0]).toMatchObject({ version: '2.0.0', fileId: '300' });
+    // v2 doesn't bring Core.dll or af.cfg: v1's copies move aside, and the game's own
+    // Core.dll goes straight back.
+    expect(recs[0]?.files.map((f) => f.path)).toEqual(['BepInEx/plugins/AutoFish.dll']);
+    expect(recs[0]?.replaced).toEqual([]);
+    expect(read(G('BepInEx', 'plugins', 'Core.dll'))).toBe('game original');
+    expect(existsSync(G('BepInEx', 'config', 'af.cfg'))).toBe(false);
+
+    expect(await inst.takeOut(recs[0]?.id ?? '')).toMatchObject({ ok: true });
+    expect(existsSync(G('BepInEx', 'plugins', 'AutoFish.dll'))).toBe(false);
+    expect(read(G('BepInEx', 'plugins', 'Core.dll'))).toBe('game original');
+  });
+
+  it('Minecraft: switching off renames the jar to .disabled', async () => {
+    const fab = join(root, 'mc', 'mods');
+    const d = dl({
+      source: 'modrinth',
+      gameKey: 'xbox:mc',
+      fileName: 'sodium.jar',
+      path: join(root, 'dl', 'sodium.jar'),
+      meta: { loaders: ['fabric'], gameVersions: ['1.21.1'] },
+    });
+    put(d.path ?? '', 'jar');
+    const { inst } = make({
+      d,
+      g: game({ store: 'xbox', name: 'Minecraft Launcher', modTab: 'minecraft' }),
+      profiles: [
+        {
+          id: 'fab',
+          name: 'Fab',
+          launcher: 'Lunar Client',
+          loader: 'Fabric',
+          gameVersion: '1.21.1',
+          modsDir: fab,
+          current: true,
+        },
+      ],
+    });
+    const p = await inst.plan('d1');
+    await inst.install(p.id);
+    const id = inst.records()[0]?.id ?? '';
+    expect(await inst.switchOff(id)).toMatchObject({ ok: true });
+    expect(existsSync(join(fab, 'sodium.jar'))).toBe(false);
+    expect(read(join(fab, 'sodium.jar.disabled'))).toBe('jar');
+    expect(await inst.switchOn(id)).toMatchObject({ ok: true });
+    expect(read(join(fab, 'sodium.jar'))).toBe('jar');
+  });
+});
+
+describe('ModInstaller: updates with a new file name', () => {
+  it('folder: the older version is moved aside, and taking out restores neither', async () => {
+    const G = (...p: string[]): string => join(root, 'Raft', ...p);
+    put(G('BepInEx', 'plugins', 'Core.dll'), 'game original');
+    const a = make({
+      archive: { 'BepInEx/plugins/AutoFish-1.0.dll': 'v1', 'BepInEx/plugins/Core.dll': 'mod core' },
+    });
+    await a.inst.install((await a.inst.plan('d1')).id);
+    const v2 = dl({ id: 'd2', fileId: '300', version: '1.1', path: join(root, 'dl', 'v2.zip') });
+    const b = make({
+      d: v2,
+      archive: { 'BepInEx/plugins/AutoFish-1.1.dll': 'v2', 'BepInEx/plugins/Core.dll': 'mod core' },
+    });
+    const p = await b.inst.plan('d2');
+    expect(p.older).toEqual(['BepInEx/plugins/AutoFish-1.0.dll']);
+    expect(await b.inst.install(p.id)).toMatchObject({ ok: true });
+    expect(existsSync(G('BepInEx', 'plugins', 'AutoFish-1.0.dll'))).toBe(false);
+    expect(readFileSync(G('BepInEx', 'plugins', 'AutoFish-1.1.dll'), 'utf8')).toBe('v2');
+    const rec = b.inst.records();
+    expect(rec).toHaveLength(1);
+    expect(rec[0]?.files.map((f) => f.path).sort()).toEqual([
+      'BepInEx/plugins/AutoFish-1.1.dll',
+      'BepInEx/plugins/Core.dll',
+    ]);
+    expect(await b.inst.takeOut(rec[0]?.id ?? '')).toMatchObject({ ok: true });
+    expect(existsSync(G('BepInEx', 'plugins', 'AutoFish-1.0.dll'))).toBe(false);
+    expect(existsSync(G('BepInEx', 'plugins', 'AutoFish-1.1.dll'))).toBe(false);
+    expect(readFileSync(G('BepInEx', 'plugins', 'Core.dll'), 'utf8')).toBe('game original');
+  });
+
+  it('Minecraft: only the new jar is left in the mods folder', async () => {
+    const fab = join(root, 'mc', 'mods');
+    const profiles: McTarget[] = [
+      {
+        id: 'fab',
+        name: 'Fab',
+        launcher: 'Lunar Client',
+        loader: 'Fabric',
+        gameVersion: '1.21.1',
+        modsDir: fab,
+        current: true,
+      },
+    ];
+    const g = game({ store: 'xbox', name: 'Minecraft Launcher', modTab: 'minecraft' });
+    const mc = (id: string, file: string): ModDownload => {
+      const d = dl({
+        id,
+        fileId: id,
+        source: 'modrinth',
+        gameKey: 'xbox:mc',
+        fileName: file,
+        path: join(root, 'dl', file),
+        meta: { loaders: ['fabric'], gameVersions: ['1.21.1'] },
+      });
+      put(d.path ?? '', file);
+      return d;
+    };
+    const a = make({ d: mc('v1', 'sodium-0.6.0.jar'), g, profiles });
+    await a.inst.install((await a.inst.plan('v1')).id);
+    const b = make({ d: mc('v2', 'sodium-0.6.1.jar'), g, profiles });
+    const p = await b.inst.plan('v2');
+    expect(p.older).toEqual(['sodium-0.6.0.jar']);
+    expect(await b.inst.install(p.id)).toMatchObject({ ok: true });
+    expect(existsSync(join(fab, 'sodium-0.6.0.jar'))).toBe(false);
+    expect(existsSync(join(fab, 'sodium-0.6.1.jar'))).toBe(true);
+    expect(b.inst.records()[0]?.files.map((f) => f.path)).toEqual(['sodium-0.6.1.jar']);
+  });
+});

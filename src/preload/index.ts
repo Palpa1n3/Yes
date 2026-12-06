@@ -272,6 +272,15 @@ const api: ArcAPI = {
     openFolder: (k) => invoke(IPC.library.openFolder, k),
     onChange: (cb) => subscribe(IPC.library.onChange, cb),
   },
+  installed: {
+    view: () => invoke(IPC.installed.view),
+    checkUpdates: () => invoke(IPC.installed.checkUpdates),
+    switchOff: (id) => invoke(IPC.installed.switchOff, id),
+    switchOn: (id) => invoke(IPC.installed.switchOn, id),
+    takeOut: (id) => invoke(IPC.installed.takeOut, id),
+    update: (id) => invoke(IPC.installed.update, id),
+    rdr2Remove: (n) => invoke(IPC.installed.rdr2Remove, n),
+  },
   browse: {
     games: () => invoke(IPC.browse.games),
     search: (g, s, t, o, p) => invoke(IPC.browse.search, g, s, t, o, p),

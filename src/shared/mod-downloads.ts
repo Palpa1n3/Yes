@@ -19,6 +19,8 @@ export interface ModDownload {
   source: ModSourceId;
   modId: string;
   fileId: string;
+  /** The site's own game id (as in GameSource.ref). */
+  ref?: string;
   modName: string;
   fileName: string;
   version: string;

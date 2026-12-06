@@ -53,6 +53,20 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.52.0** Installed mods (Stage H3): tab `installed` (SEC.21, `InstalledTab.tsx`), IPC
+  `installed:*` in `ipc/browse.ts`.
+  - `ModInstaller.switchOff/switchOn/takeOut`: moves only files whose sha256 matches the record
+    (changed ones are left and listed); folder route refuses unless the running check says
+    "not running" (null = refuse). Off: `Alton disabled mods/off/<name>-<id8>` (Minecraft:
+    `.jar.disabled`). Take out: `…/removed/<name>-<time>` (Minecraft: `_alton_backup/removed-<time>`).
+  - Updates: `ModSources.latestFor` (Nexus newest main file, only for main/old installs;
+    Modrinth newest version for the same loaders and versions), then `ModDownloads.start`.
+    The install plan's `older` lists the old version's files the new one doesn't bring; install
+    moves them to `replaced/<time>/older version` (not into `replaced`, so take out never
+    restores the old version) and puts back game files only the old version needed.
+    `addRecord` folds the old record in.
+  - Red Dead: `ctx.modTools.rdr2.installed()/remove()`.
+
 - **1.51.0** Install plans (Stage H2b): Install on a finished download → `ModInstallPlan`.
   - `shared/mod-install.ts`: routes `rdr2`/`sotf` (their own `prepare`/`install`, given via
     `ctx.modTools`), `minecraft` (profile `mcFit`: only a confirmed loader + version match

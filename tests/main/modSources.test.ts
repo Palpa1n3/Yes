@@ -455,3 +455,43 @@ describe('ModSources', () => {
     expect(imageType(b(0x3c, 0x73, 0x76, 0x67))).toBeNull(); // <svg: not shown
   });
 });
+
+describe('update checks', () => {
+  it('Modrinth: the newest version for the same loaders and Minecraft versions', async () => {
+    const fetch = vi.fn(async (url: string) => {
+      void url;
+      return res([
+        {
+          id: 'v2',
+          version_number: '0.6.1',
+          files: [{ filename: 'sodium-0.6.1.jar', primary: true }],
+        },
+        { id: 'v1', version_number: '0.6.0', files: [] },
+      ]);
+    });
+    const s = new ModSources({
+      fetch: fetch as unknown as typeof globalThis.fetch,
+      version: '1.0.0',
+      games: () => [],
+      readText: () => null,
+      now: () => 1e12,
+    });
+    const r = {
+      modSource: 'modrinth',
+      modId: 'AANobbMI',
+      fileId: 'v1',
+      meta: { loaders: ['fabric'], gameVersions: ['1.21.1'] },
+    };
+    expect(await s.latestFor(r)).toEqual({
+      fileId: 'v2',
+      version: '0.6.1',
+      name: 'sodium-0.6.1.jar',
+    });
+    expect(decodeURIComponent(String(fetch.mock.calls[0]?.[0]))).toContain(
+      '/project/AANobbMI/version?loaders=["fabric"]&game_versions=["1.21.1"]',
+    );
+    expect(await s.latestFor({ ...r, fileId: 'v2' })).toBeNull();
+    // Unknown loaders: no guessing.
+    expect(await s.latestFor({ ...r, meta: undefined })).toBeNull();
+  });
+});

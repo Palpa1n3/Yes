@@ -41,6 +41,8 @@ export interface ModInstallPlan {
   replaces: string[];
   /** Files already there with exactly the same contents. */
   same: string[];
+  /** An update: the older version's files the new one doesn't have (moved aside, kept). */
+  older?: string[];
   skipped: Array<{ path: string; why: string }>;
   /** Other mods it needs that aren't installed. */
   missing: string[];
@@ -76,6 +78,27 @@ export interface ModInstallRecord {
   root: string;
   files: Array<{ path: string; sha256: string }>;
   replaced: Array<{ to: string; backup: string }>;
+  /** The site's own game id ("raft:3240", "minecraft"), for update checks. */
+  ref?: string;
+  /** Modrinth: the loaders and Minecraft versions the file is for. */
+  meta?: { loaders: string[]; gameVersions: string[] };
+  /** Switched off: where its files are kept meanwhile (Minecraft: renamed to .disabled). */
+  off?: { at: number; dir: string };
+}
+
+/** A newer file for an installed mod. */
+export interface ModUpdate {
+  fileId: string;
+  version: string;
+  name: string;
+}
+
+/** Games › Installed mods. */
+export interface InstalledView {
+  /** Installed through Browse mods (Alton's own records). */
+  alton: Array<ModInstallRecord & { update?: ModUpdate }>;
+  /** Set up by the Red Dead mod tool (its own records). */
+  rdr2: Array<{ name: string; at: number; files: number; version?: string }>;
 }
 
 /** Programs and scripts: never copied, never run. */

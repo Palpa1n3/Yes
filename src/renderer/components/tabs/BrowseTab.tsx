@@ -188,6 +188,11 @@ function PlanPanel({
         items={plan.replaces}
         tone="text-amber/90"
       />
+      <List
+        title="Older version's files (moved aside and kept)"
+        items={plan.older ?? []}
+        tone="text-amber/90"
+      />
       <List title="Already there, exactly the same" items={plan.same} tone="text-ice/50" />
       <List
         title="Skipped"

@@ -21,6 +21,7 @@ import {
   type ModSourceId,
 } from '@shared/mod-sources';
 import type { LibraryGame } from '@shared/game-library';
+import type { ModUpdate } from '@shared/mod-install';
 
 const NEXUS = 'https://api.nexusmods.com/v2/graphql';
 const MODRINTH = 'https://api.modrinth.com/v2';
@@ -506,6 +507,48 @@ export class ModSources {
         .filter(Boolean)
         .slice(0, 8),
     };
+  }
+
+  /** A newer file for an installed mod (Stage H3), or null. Nexus: the newest main file, if
+   *  it's newer than the one installed. Modrinth: the newest file for the same loader and
+   *  Minecraft version. */
+  async latestFor(r: {
+    modSource: string;
+    ref?: string;
+    modId: string;
+    fileId: string;
+    meta?: { loaders: string[]; gameVersions: string[] };
+  }): Promise<ModUpdate | null> {
+    if (r.modSource === 'nexus' && r.ref) {
+      const d = await this.details('nexus', r.ref, r.modId);
+      const mine = d.files.find((f) => f.id === r.fileId);
+      // Only a main file (or an older main, which Nexus moves to "old") has a main-file update.
+      if (mine && mine.kind !== 'main' && mine.kind !== 'old') return null;
+      const newest = d.files
+        .filter((f) => f.kind === 'main')
+        .sort((a, b) => (b.uploadedAt ?? 0) - (a.uploadedAt ?? 0))[0];
+      if (!newest || newest.id === r.fileId) return null;
+      if (mine && (newest.uploadedAt ?? 0) <= (mine.uploadedAt ?? 0)) return null;
+      return { fileId: newest.id, version: newest.version, name: newest.name };
+    }
+    if (r.modSource === 'modrinth') {
+      if (!r.meta?.loaders.length || !r.meta.gameVersions.length) return null;
+      const q = `loaders=${encodeURIComponent(JSON.stringify(r.meta.loaders))}&game_versions=${encodeURIComponent(JSON.stringify(r.meta.gameVersions))}`;
+      const list = (await this.cached(`u:${r.modId}:${q}`, () =>
+        this.json('modrinth', `${MODRINTH}/project/${encodeURIComponent(r.modId)}/version?${q}`),
+      )) as Array<Record<string, unknown>>;
+      const top = Array.isArray(list) ? list[0] : undefined;
+      if (!top || String(top.id) === r.fileId) return null;
+      const file = (
+        Array.isArray(top.files) ? (top.files as Array<Record<string, unknown>>) : []
+      ).find((f) => f.primary);
+      return {
+        fileId: String(top.id),
+        version: oneLine(top.version_number, 40),
+        name: oneLine(file?.filename ?? top.name, 120),
+      };
+    }
+    return null;
   }
 
   /** A mod picture as a data: URL (only from the sources' own image hosts, small images only). */

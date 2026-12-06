@@ -188,6 +188,59 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     return undefined;
   });
 
+  // Installed mods (Stage H3).
+  const updates = new Map<string, import('@shared/mod-install').ModUpdate>();
+  const view = (): import('@shared/mod-install').InstalledView => ({
+    alton: installer.records().map((r) => {
+      const u = updates.get(r.id);
+      return u ? { ...r, update: u } : r;
+    }),
+    rdr2: (ctx.modTools?.rdr2?.installed?.() ?? []).map((x) => ({
+      name: x.name,
+      at: x.at,
+      files: x.files.length,
+      ...(x.version ? { version: x.version } : {}),
+    })),
+  });
+  handle(IPC.installed.view, () => view());
+  handle(IPC.installed.checkUpdates, async () => {
+    updates.clear();
+    for (const r of installer.records()) {
+      const u = await src.latestFor(r).catch(() => null);
+      if (u) updates.set(r.id, u);
+    }
+    return view();
+  });
+  handle(IPC.installed.switchOff, (id) => installer.switchOff(String(id ?? '')));
+  handle(IPC.installed.switchOn, (id) => installer.switchOn(String(id ?? '')));
+  handle(IPC.installed.takeOut, (id) => installer.takeOut(String(id ?? '')));
+  handle(IPC.installed.update, async (id) => {
+    const r = installer.records().find((x) => x.id === String(id ?? ''));
+    if (!r?.ref) return { ok: false, message: 'Alton can’t look that one up.' };
+    const u = updates.get(r.id) ?? (await src.latestFor(r).catch(() => null));
+    if (!u) return { ok: true, message: `${r.name} is up to date.` };
+    const res = await downloads.start({
+      gameKey: r.gameKey,
+      gameName: r.gameName,
+      src: { source: r.modSource as ModSourceId, ref: r.ref, searchable: true },
+      modId: r.modId,
+      fileId: u.fileId,
+      modName: r.name,
+    });
+    return res.ok && res.id && downloads.get(res.id)?.state !== 'manual'
+      ? {
+          ok: true,
+          message: `Downloading ${u.name}. When it’s done, press Install on it in Browse mods to see the plan.`,
+        }
+      : { ok: res.ok, message: res.message };
+  });
+  handle(IPC.installed.rdr2Remove, async (name) => {
+    const t = ctx.modTools?.rdr2;
+    if (!t?.remove)
+      return { ok: false, message: 'Open Games › Red Dead mods once, then try again.' };
+    return t.remove(String(name ?? ''));
+  });
+
   handle(IPC.browse.showFile, (id) => {
     const p = downloads.get(String(id ?? ''))?.path;
     if (!p || !existsSync(p)) return { ok: false, message: 'That file isn’t there any more.' };

@@ -293,6 +293,15 @@ export const IPC = {
     openFolder: 'library:open-folder',
     onChange: 'library:on-change',
   },
+  installed: {
+    view: 'installed:view',
+    checkUpdates: 'installed:check-updates',
+    switchOff: 'installed:switch-off',
+    switchOn: 'installed:switch-on',
+    takeOut: 'installed:take-out',
+    update: 'installed:update',
+    rdr2Remove: 'installed:rdr2-remove',
+  },
   browse: {
     games: 'browse:games',
     search: 'browse:search',
@@ -508,6 +517,13 @@ export interface InvokeMap {
   [IPC.library.add]: { args: []; result: import('./rdr2').Rdr2Result };
   [IPC.library.remove]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
   [IPC.library.openFolder]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.installed.view]: { args: []; result: import('./mod-install').InstalledView };
+  [IPC.installed.checkUpdates]: { args: []; result: import('./mod-install').InstalledView };
+  [IPC.installed.switchOff]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.installed.switchOn]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.installed.takeOut]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.installed.update]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.installed.rdr2Remove]: { args: [name: string]; result: import('./rdr2').Rdr2Result };
   [IPC.browse.games]: { args: []; result: import('./mod-sources').BrowseGame[] };
   [IPC.browse.search]: {
     args: [
@@ -1207,6 +1223,21 @@ export interface ArcAPI {
     remove(key: string): Promise<import('./rdr2').Rdr2Result>;
     openFolder(key: string): Promise<import('./rdr2').Rdr2Result>;
     onChange(cb: (s: import('./game-library').LibraryState) => void): () => void;
+  };
+  installed: {
+    /** Mods installed through Browse mods, and Red Dead's (each with its own records). */
+    view(): Promise<import('./mod-install').InstalledView>;
+    /** Look for newer files on Nexus and Modrinth. */
+    checkUpdates(): Promise<import('./mod-install').InstalledView>;
+    /** Files move aside (checked first; changed files are left alone), never deleted. */
+    switchOff(id: string): Promise<import('./rdr2').Rdr2Result>;
+    switchOn(id: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Files move into "Alton disabled mods/removed"; replaced game files go back. */
+    takeOut(id: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Download the newer file (then Install it from Browse mods, with a plan). */
+    update(id: string): Promise<import('./rdr2').Rdr2Result>;
+    /** Take out a mod the Red Dead tool set up (its own Remove). */
+    rdr2Remove(name: string): Promise<import('./rdr2').Rdr2Result>;
   };
   browse: {
     /** Installed games that can be browsed, and where (Nexus, Modrinth, Workshop). */

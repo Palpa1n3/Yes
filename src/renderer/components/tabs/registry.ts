@@ -19,6 +19,7 @@ import {
   Trees,
   Library,
   Compass,
+  PackageSearch,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -51,4 +52,5 @@ export const TABS: TabDef[] = [
   { id: 'sotf', label: 'Sons of the Forest', code: 'SEC.18', icon: Trees },
   { id: 'library', label: 'Game library', code: 'SEC.19', icon: Library },
   { id: 'browse', label: 'Browse mods', code: 'SEC.20', icon: Compass },
+  { id: 'installed', label: 'Installed mods', code: 'SEC.21', icon: PackageSearch },
 ];

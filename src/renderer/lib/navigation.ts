@@ -23,7 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'games',
     label: 'Games',
-    items: ['library', 'browse', 'mods', 'rdr2', 'skyrim', 'sotf', 'minecraft'],
+    items: ['library', 'browse', 'installed', 'mods', 'rdr2', 'skyrim', 'sotf', 'minecraft'],
   },
 ];
 
@@ -61,6 +61,7 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   sotf: 'sons of the forest sotf mods redloader redmod mod menu',
   library:
     'game library games installed steam epic gog xbox game pass ea ubisoft battle net rockstar',
+  installed: 'installed mods my mods update mods switch off disable uninstall take out remove mod',
   browse: 'browse mods find search nexus mods modrinth steam workshop download new mods',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',

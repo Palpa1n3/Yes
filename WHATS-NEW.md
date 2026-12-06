@@ -3,6 +3,29 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.52.0: installed mods (update, switch off, take out)
+
+There's a new screen, **Games › Installed mods**. It lists every mod you installed from
+Browse mods, plus the ones the Red Dead mod tool set up.
+
+- **Check for updates:** looks on Nexus Mods and Modrinth for a newer file. **Update** downloads
+  it, then you press Install on it in Browse mods to see the plan as usual.
+- **Updates clean up after themselves:** if the new version's files have different names (like
+  `sodium-0.6.0.jar` → `sodium-0.6.1.jar`), the plan lists the older version's files, and they're
+  moved aside so only one version is in the game. If the old version had replaced one of the
+  game's own files and the new one doesn't need it, the game's file goes back.
+- **Switch off / Switch on:** the mod's files move into "Alton disabled mods/off" (Minecraft:
+  the jar is renamed to `.disabled`) and back again. Game files it replaced go back meanwhile.
+- **Take out:** asks once more, then moves the files into "Alton disabled mods/removed" and
+  puts back any game files it replaced. Taking out an updated mod never brings the old version
+  back.
+- **Safe:** nothing is deleted. Alton only moves files that are exactly what it installed
+  (checked by SHA-256). A file you've edited since, like a config, is left alone and listed.
+  It won't change a game's files while the game is running, or if it can't check.
+- **Other games' own screens** (Sons of the Forest, Minecraft, Cyberpunk, Skyrim) are linked
+  from the bottom. They keep their own lists.
+- **Try it:** open Games › Installed mods, press Check for updates, and try Switch off on a mod.
+
 ## 1.51.0: install mods, with a plan first
 
 A downloaded mod now has an **Install** button in **Games › Browse mods**. It shows an

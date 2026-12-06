@@ -59,6 +59,15 @@ export function installArcMock(): ArcAPI {
       openFolder: vi.fn(async () => ({ ok: true, message: 'Opened the folder.' })),
       onChange: vi.fn(() => () => undefined),
     },
+    installed: {
+      view: vi.fn(async () => ({ alton: [], rdr2: [] })),
+      checkUpdates: vi.fn(async () => ({ alton: [], rdr2: [] })),
+      switchOff: vi.fn(async () => ({ ok: true, message: 'Switched off.' })),
+      switchOn: vi.fn(async () => ({ ok: true, message: 'Switched on.' })),
+      takeOut: vi.fn(async () => ({ ok: true, message: 'Taken out.' })),
+      update: vi.fn(async () => ({ ok: true, message: 'Downloading the new version.' })),
+      rdr2Remove: vi.fn(async () => ({ ok: true, message: 'Taken out.' })),
+    },
     browse: {
       games: vi.fn(async () => []),
       search: vi.fn(async () => ({ cards: [], total: 0 })),

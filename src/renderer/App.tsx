@@ -16,6 +16,7 @@ import { SkyrimTab } from '@renderer/components/tabs/SkyrimTab';
 import { SotfTab } from '@renderer/components/tabs/SotfTab';
 import { LibraryTab } from '@renderer/components/tabs/LibraryTab';
 import { BrowseTab } from '@renderer/components/tabs/BrowseTab';
+import { InstalledTab } from '@renderer/components/tabs/InstalledTab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
 import { RoutinesTab } from '@renderer/components/tabs/RoutinesTab';
@@ -99,6 +100,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   sotf: SotfTab,
   library: LibraryTab,
   browse: BrowseTab,
+  installed: InstalledTab,
 };
 
 export function App() {
