@@ -53,6 +53,10 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.49.1** Mod pictures: type taken from the first bytes (`imageType`; Steam sends
+  `application/octet-stream`), own 120-entry cache, `content-length` checked first, and a
+  redirect off `IMAGE_HOSTS` is refused. H2 downloads must check the final URL the same way.
+
 - **1.49.0** Browse mods (Stage H1), Games › Browse mods (tab `browse`, SEC.20). Read-only.
   - `shared/mod-sources.ts`: `ModCard`/`ModDetails`/`BrowseResult`, `plainText` (HTML, BBCode
     and Markdown to plain text; untrusted), `isAnySourcePage` (only Nexus, Modrinth and

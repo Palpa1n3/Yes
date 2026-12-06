@@ -3,6 +3,11 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.49.1: Workshop pictures
+
+- **Fixed:** some Steam Workshop pictures showed as blank squares in Browse mods. Alton now
+  recognises a picture by its contents, not just by what the site calls it.
+
 ## 1.49.0: browse mods
 
 A new **Browse mods** screen under Games, next to the Game library. It finds mods for the

@@ -42,6 +42,8 @@ const GAP_MS = 250;
 
 export class ModSources {
   private readonly cache = new Map<string, { at: number; value: unknown }>();
+  /** Pictures, kept apart so big ones don't push out search results. */
+  private readonly images = new Map<string, string | null>();
   private readonly last = new Map<string, number>();
   private readonly nexusGames = new Map<string, { domain: string; id: number } | null>();
   private readonly now: () => number;
@@ -509,20 +511,38 @@ export class ModSources {
   /** A mod picture as a data: URL (only from the sources' own image hosts, small images only). */
   async image(url: string): Promise<string | null> {
     if (!IMAGE_HOSTS.test(url)) return null;
-    return this.cached(`i:${url}`, async () => {
-      try {
-        const r = await this.d.fetch(url, { signal: AbortSignal.timeout(15_000) });
-        const type = r.headers.get('content-type') ?? '';
-        if (!r.ok || !/^image\/(png|jpe?g|webp|gif)$/i.test(type.split(';')[0]?.trim() ?? ''))
-          return null;
+    const hit = this.images.get(url);
+    if (hit !== undefined) return hit;
+    let out: string | null = null;
+    try {
+      const r = await this.d.fetch(url, { signal: AbortSignal.timeout(15_000) });
+      const length = Number(r.headers.get('content-length') ?? 0);
+      // Redirects must stay on the picture servers too.
+      if (r.ok && length <= MAX_IMAGE && (!r.url || IMAGE_HOSTS.test(r.url))) {
         const buf = Buffer.from(await r.arrayBuffer());
-        if (buf.length > 600_000) return null;
-        return `data:${type.split(';')[0]};base64,${buf.toString('base64')}`;
-      } catch {
-        return null;
+        // The type comes from the picture's own first bytes (Steam often says "octet-stream").
+        const type = imageType(buf);
+        if (type && buf.length <= MAX_IMAGE) out = `data:${type};base64,${buf.toString('base64')}`;
       }
-    });
+    } catch {
+      out = null;
+    }
+    this.images.set(url, out);
+    if (this.images.size > 120) this.images.delete(this.images.keys().next().value as string);
+    return out;
   }
+}
+
+const MAX_IMAGE = 600_000;
+
+/** PNG, JPEG, GIF or WebP, by their first bytes; anything else isn't shown. */
+export function imageType(b: Uint8Array): string | null {
+  const at = (i: number, ...v: number[]) => v.every((x, j) => b[i + j] === x);
+  if (at(0, 0x89, 0x50, 0x4e, 0x47)) return 'image/png';
+  if (at(0, 0xff, 0xd8, 0xff)) return 'image/jpeg';
+  if (at(0, 0x47, 0x49, 0x46, 0x38)) return 'image/gif';
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'image/webp';
+  return null;
 }
 
 const KIND_ORDER = ['main', 'update', 'optional', 'other', 'old'];

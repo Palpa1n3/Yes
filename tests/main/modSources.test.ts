@@ -9,7 +9,7 @@ import {
   workshopInstalled,
 } from '@shared/mod-sources';
 import type { LibraryGame } from '@shared/game-library';
-import { ModSources } from '../../src/main/services/mod-sources';
+import { imageType, ModSources } from '../../src/main/services/mod-sources';
 
 const game = (o: Partial<LibraryGame>): LibraryGame =>
   ({
@@ -410,21 +410,48 @@ describe('ModSources', () => {
     ).rejects.toThrow(/Nexus Mods/);
   });
 
-  it('fetches pictures only from the mod sites, and only small images', async () => {
+  it('fetches pictures only from the mod sites, and only small real images', async () => {
+    const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const pic = (bytes: Uint8Array, o: { type?: string; length?: number; url?: string } = {}) =>
+      ({
+        ok: true,
+        status: 200,
+        url: o.url ?? '',
+        headers: new Headers({
+          'content-type': o.type ?? 'application/octet-stream',
+          ...(o.length ? { 'content-length': String(o.length) } : {}),
+        }),
+        arrayBuffer: async () => bytes.buffer,
+      }) as unknown as Response;
     const f = vi.fn(async (u: string) =>
       u.includes('big')
-        ? res('x'.repeat(700_000), 200, 'image/png')
+        ? pic(JPEG, { length: 700_000 })
         : u.includes('html')
-          ? res('<html>', 200, 'text/html')
-          : res('png', 200, 'image/png'),
+          ? pic(new TextEncoder().encode('<html>'), { type: 'image/png' })
+          : u.includes('moved')
+            ? pic(JPEG, { url: 'https://evil.example/x.jpg' })
+            : pic(JPEG),
     );
     const s = make(f);
     expect(await s.image('https://evil.example/a.png')).toBeNull();
     expect(f).not.toHaveBeenCalled();
-    expect(await s.image('https://cdn.modrinth.com/a.png')).toBe(
-      `data:image/png;base64,${Buffer.from('png').toString('base64')}`,
-    );
-    expect(await s.image('https://cdn.modrinth.com/html')).toBeNull();
+    // Steam labels some pictures "octet-stream": the bytes say it's a JPEG.
+    const ok = `data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`;
+    expect(await s.image('https://images.steamusercontent.com/ugc/1/A')).toBe(ok);
+    expect(await s.image('https://images.steamusercontent.com/ugc/1/A')).toBe(ok);
+    expect(f).toHaveBeenCalledTimes(1); // cached
+    expect(await s.image('https://cdn.modrinth.com/html')).toBeNull(); // says PNG, isn't
     expect(await s.image('https://cdn.modrinth.com/big.png')).toBeNull();
+    expect(await s.image('https://cdn.modrinth.com/moved.png')).toBeNull(); // redirected away
+  });
+
+  it('recognises pictures by their first bytes', () => {
+    const b = (...v: number[]) => new Uint8Array([...v, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(imageType(b(0x89, 0x50, 0x4e, 0x47))).toBe('image/png');
+    expect(imageType(b(0x47, 0x49, 0x46, 0x38))).toBe('image/gif');
+    expect(imageType(b(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50))).toBe(
+      'image/webp',
+    );
+    expect(imageType(b(0x3c, 0x73, 0x76, 0x67))).toBeNull(); // <svg: not shown
   });
 });
