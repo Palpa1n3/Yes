@@ -3,6 +3,36 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.59.0: Clean Mods (Stage J)
+
+A new screen, **Games › Clean Mods**, helps you strip a game back to clean by moving mod
+leftovers into quarantine. **Nothing is ever deleted**, and you can put it all back.
+
+- **Pick a game and press Scan.** Alton sorts every file in the game's folder into:
+  - **Mod:** files Alton installed, and files in places only mods use (for example Cyberpunk's
+    `archive/pc/mod`, RED4ext, Skyrim's SKSE folder, Red Dead's `.asi` plugins, Sons of the
+    Forest's `Mods` folder).
+  - **Likely a mod:** files that usually belong to mods, such as Skyrim plugins that aren't part
+    of the base game, or scripts folders. Each shows why.
+  - **Unknown, Game file and Your data** (saves, screenshots): shown, but locked. They **can't
+    be ticked**, and Alton checks this again before anything moves, so a mistake on screen
+    can't move them.
+- **It knows four games:** Cyberpunk 2077, Skyrim, Red Dead Redemption 2 and Sons of the
+  Forest. For any other game it says so rather than guessing at its folders.
+- **Nothing is ticked for you.** There's a button to tick the sure mod files, or tick them one by
+  one.
+- **Two confirmations.** First **Review** shows what would move. Then you must **type the
+  game's name** before **Move to quarantine** switches on. Only this screen can do it: voice,
+  agents, chat and the phone can't. It also stops if the game is running or Alton can't tell.
+- **Quarantine, not the bin.** Files go to a folder inside Alton's own data, keeping their
+  folder layout. If quarantine is on another drive, each file is copied and checked before the
+  original is removed.
+- **History and Put back.** Every move is listed. **Put back** returns the files and never
+  overwrites: if something new is already there, that file stays in quarantine and you're told.
+- **Checked live** on a scratch copy of a Cyberpunk folder (never your real games): the sorting,
+  protected files refusing to be ticked, the typed name, moving two mod files and putting them
+  back, with saves, the game's files and an unknown file untouched.
+
 ## 1.58.0: pick several mods, get them all at once (Stage I done)
 
 In **Games › Browse mods**, open a mod and press **Add to basket**. Add as many as you like

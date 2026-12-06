@@ -293,6 +293,14 @@ export const IPC = {
     openFolder: 'library:open-folder',
     onChange: 'library:on-change',
   },
+  clean: {
+    games: 'clean:games',
+    scan: 'clean:scan',
+    prepare: 'clean:prepare',
+    quarantine: 'clean:quarantine',
+    history: 'clean:history',
+    restore: 'clean:restore',
+  },
   installed: {
     view: 'installed:view',
     checkUpdates: 'installed:check-updates',
@@ -615,6 +623,18 @@ export interface InvokeMap {
     result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
   };
   [IPC.rdr2.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.clean.games]: { args: []; result: import('./clean-mods').CleanGame[] };
+  [IPC.clean.scan]: { args: [gameKey: string]; result: import('./clean-mods').CleanScan };
+  [IPC.clean.prepare]: {
+    args: [gameKey: string, paths: string[]];
+    result: import('./clean-mods').CleanPrepared;
+  };
+  [IPC.clean.quarantine]: {
+    args: [token: string, typedName: string];
+    result: import('./clean-mods').CleanResult;
+  };
+  [IPC.clean.history]: { args: []; result: import('./clean-mods').QuarantineBatch[] };
+  [IPC.clean.restore]: { args: [id: string]; result: import('./clean-mods').CleanResult };
   [IPC.life.state]: { args: []; result: import('./life-edit').LifeState };
   [IPC.life.save]: {
     args: [
@@ -1238,6 +1258,20 @@ export interface ArcAPI {
     pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
     /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
+  };
+  clean: {
+    /** Installed games, and whether Clean Mods knows each one's folder layout. */
+    games(): Promise<import('./clean-mods').CleanGame[]>;
+    /** Sort the game folder's files. Changes nothing. */
+    scan(gameKey: string): Promise<import('./clean-mods').CleanScan>;
+    /** First check of the ticked files. Changes nothing. */
+    prepare(gameKey: string, paths: string[]): Promise<import('./clean-mods').CleanPrepared>;
+    /** Second check: the token from the first, and the game's name typed out. Moves the files to
+     *  quarantine (never deletes). Only this screen can call it: not voice, agents or the phone. */
+    quarantine(token: string, typedName: string): Promise<import('./clean-mods').CleanResult>;
+    history(): Promise<import('./clean-mods').QuarantineBatch[]>;
+    /** Put a batch back (never overwrites). */
+    restore(id: string): Promise<import('./clean-mods').CleanResult>;
   };
   library: {
     /** Every installed game from every store, and what each store's scan found. */

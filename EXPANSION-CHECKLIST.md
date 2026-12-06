@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.58.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.59.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -150,14 +150,14 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Recommendations that take your installed mods into account (1.57.0; "Suggest for me" in Browse mods, on the Installed mods screen (1.57.1), for any game even with no mods yet (1.57.2), and in chat; sees your mod lists live, Claude's ranking checked with tests)
 - [x] Pick several, one install plan with dependencies (1.58.0; a basket that adds what your picks need, skips what you have, picks the right file and downloads all at once; each download still gets its own install plan to review; checked live on Modrinth, Nexus and the downloads button with tests)
 
-## ⬜ J. Clean Mods
+## ✅ J. Clean Mods (1.59.0)
 
-- [ ] Scan a game and sort files (mod / likely mod / unknown / game file / your data)
-- [ ] Review screen (unknown and protected files never ticked)
-- [ ] First confirmation
-- [ ] Second confirmation (type the game's name; voice and agents can't confirm)
-- [ ] Moved to quarantine, not deleted
-- [ ] History and one-click restore
+- [x] Scan a game and sort files (mod / likely mod / unknown / game file / your data) (1.59.0; Cyberpunk, Skyrim, Red Dead and Sons of the Forest; other games say so instead of guessing)
+- [x] Review screen (unknown and protected files never ticked) (1.59.0; they can't be ticked, and the check is repeated before anything moves)
+- [x] First confirmation (1.59.0)
+- [x] Second confirmation (type the game's name; voice and agents can't confirm) (1.59.0)
+- [x] Moved to quarantine, not deleted (1.59.0)
+- [x] History and one-click restore (1.59.0; never overwrites; checked live on a scratch game folder, not your real games)
 
 ## ⬜ K. Mods on the phone
 

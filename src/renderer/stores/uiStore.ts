@@ -22,6 +22,7 @@ export const TAB_IDS = [
   'library',
   'browse',
   'installed',
+  'clean',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 

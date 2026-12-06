@@ -15,11 +15,13 @@ import {
 import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
 import { checkCompat, type KnownMod } from '@shared/compat';
+import { isCleanSupported } from '@shared/clean-mods';
 import { isAnySourcePage, isMinecraft, type ModSourceId } from '@shared/mod-sources';
 import type { FindResult } from '@shared/mod-finder';
 import type { BasketEntry, BasketItem } from '@shared/basket';
 import type { MainContext } from '../context';
 import { ModDownloads, type DownloadFs } from '../services/mod-downloads';
+import { CleanMods } from '../services/clean-mods';
 import { findMods } from '../services/mod-finder';
 import { resolveBasket } from '../services/mod-basket';
 import { ModInstaller } from '../services/mod-installer';
@@ -430,5 +432,42 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     shell.showItemInFolder(p);
     return { ok: true, message: 'Shown in its folder.' };
   });
+  // Clean Mods (Stage J): the screen's own channels. Nothing is deleted; two confirmations.
+  const clean = new CleanMods({
+    home: app.getPath('userData'),
+    game: (k) => {
+      const g = ctx.library?.state().games.find((x) => x.key === k && x.status === 'installed');
+      return g ? { key: g.key, name: g.name, dir: g.dir } : undefined;
+    },
+    recorded: (k) =>
+      installer
+        .records()
+        .filter((r) => r.gameKey === k)
+        .flatMap((r) => r.files.map((f) => join(r.root, f.path))),
+    running: gameRunning,
+  });
+  handle(IPC.clean.games, () =>
+    (ctx.library?.state().games ?? [])
+      .filter((g) => g.status === 'installed' && g.dir)
+      .map((g) => ({ key: g.key, name: g.name, dir: g.dir, supported: isCleanSupported(g.name) })),
+  );
+  handle(IPC.clean.scan, (k) => clean.scan(String(k ?? '')));
+  handle(IPC.clean.prepare, (k, paths) => clean.prepare(String(k ?? ''), paths));
+  handle(IPC.clean.quarantine, async (token, name) => {
+    const r = await clean.quarantine(token, name);
+    if (r.ok)
+      ctx.audit.add(
+        'action',
+        `Clean Mods moved ${r.batch?.files.length ?? 0} file(s) of ${r.batch?.gameName ?? ''} to quarantine`,
+      );
+    return { ok: r.ok, message: r.message };
+  });
+  handle(IPC.clean.history, () => clean.history());
+  handle(IPC.clean.restore, async (id) => {
+    const r = await clean.restore(id);
+    if (r.ok) ctx.audit.add('action', 'Clean Mods put a quarantine batch back');
+    return r;
+  });
+
   return src;
 }

@@ -23,7 +23,17 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'games',
     label: 'Games',
-    items: ['library', 'browse', 'installed', 'mods', 'rdr2', 'skyrim', 'sotf', 'minecraft'],
+    items: [
+      'library',
+      'browse',
+      'installed',
+      'clean',
+      'mods',
+      'rdr2',
+      'skyrim',
+      'sotf',
+      'minecraft',
+    ],
   },
 ];
 
@@ -62,6 +72,8 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   library:
     'game library games installed steam epic gog xbox game pass ea ubisoft battle net rockstar',
   installed: 'installed mods my mods update mods switch off disable uninstall take out remove mod',
+  clean:
+    'clean mods quarantine leftovers remove old mods start fresh vanilla tidy game folder restore',
   browse: 'browse mods find search nexus mods modrinth steam workshop download new mods',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',

@@ -272,6 +272,14 @@ const api: ArcAPI = {
     openFolder: (k) => invoke(IPC.library.openFolder, k),
     onChange: (cb) => subscribe(IPC.library.onChange, cb),
   },
+  clean: {
+    games: () => invoke(IPC.clean.games),
+    scan: (k) => invoke(IPC.clean.scan, k),
+    prepare: (k, p) => invoke(IPC.clean.prepare, k, p),
+    quarantine: (t, n) => invoke(IPC.clean.quarantine, t, n),
+    history: () => invoke(IPC.clean.history),
+    restore: (id) => invoke(IPC.clean.restore, id),
+  },
   installed: {
     view: () => invoke(IPC.installed.view),
     checkUpdates: () => invoke(IPC.installed.checkUpdates),

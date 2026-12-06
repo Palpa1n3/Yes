@@ -26,6 +26,7 @@ describe('IPC channel contract', () => {
         'assistant',
         'calendar',
         'chats',
+        'clean',
         'cleanup',
         'clipboard',
         'commands',
