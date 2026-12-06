@@ -29,6 +29,7 @@ describe('Playlist sorter', () => {
       connected: true,
       hasClientId: true,
       redirectUri: '',
+      accounts: [{ id: 'me', name: 'Me', active: true }],
     });
     vi.mocked(arc.sorter.playlists).mockResolvedValue({
       ok: true,
@@ -44,11 +45,20 @@ describe('Playlist sorter', () => {
       session: newSession({ id: 'pl1', name: 'Old faves' }, [tr(1), tr(2), tr(3)], ''),
     });
     render(<SorterTab />);
-    const mine = await screen.findByText('Old faves');
-    expect((screen.getByText('Not mine').closest('button') as HTMLButtonElement).disabled).toBe(
-      true,
+    await screen.findByText('Old faves');
+    expect((screen.getByLabelText('Not mine') as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText('Old faves'));
+    fireEvent.change(screen.getByLabelText('Pasted songs'), {
+      target: { value: 'https://open.spotify.com/track/abcDEF1234567' },
+    });
+    fireEvent.click(screen.getByText('Start sorting'));
+    await waitFor(() =>
+      expect(arc.sorter.start).toHaveBeenCalledWith(
+        [{ id: 'pl1', name: 'Old faves' }],
+        'Old faves (sorted)',
+        'https://open.spotify.com/track/abcDEF1234567',
+      ),
     );
-    fireEvent.click(mine);
     expect(await screen.findByText('Song 1')).toBeTruthy();
   });
 
@@ -58,6 +68,7 @@ describe('Playlist sorter', () => {
       connected: true,
       hasClientId: true,
       redirectUri: '',
+      accounts: [{ id: 'me', name: 'Me', active: true }],
     });
     vi.mocked(arc.sorter.resume).mockResolvedValue(
       newSession({ id: 'pl1', name: 'Old faves' }, [1, 2, 3, 4].map(tr), 'Fresh'),
@@ -80,5 +91,52 @@ describe('Playlist sorter', () => {
     fireEvent.click(screen.getByText('Make the playlist'));
     await waitFor(() => expect(arc.sorter.create).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('Made it.')).toBeTruthy();
+  });
+
+  it('adds a friend’s songs into the deck while sorting', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+      accounts: [{ id: 'me', name: 'Me', active: true }],
+    });
+    vi.mocked(arc.sorter.resume).mockResolvedValue(
+      newSession({ id: 'pl1', name: 'Old' }, [1, 2].map(tr), ''),
+    );
+    vi.mocked(arc.sorter.importPasted).mockResolvedValue({
+      ok: true,
+      message: 'Found 1 of 1 songs.',
+      tracks: [{ ...tr(9), title: 'Friend song' }],
+    });
+    render(<SorterTab />);
+    fireEvent.click(await screen.findByText('Carry on'));
+    fireEvent.click(await screen.findByText('Add songs from a friend’s playlist'));
+    fireEvent.change(screen.getByLabelText('Songs to add'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByText('Add to the deck'));
+    expect(await screen.findByText(/0 kept · 0 skipped · 3 left/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Keep this song'));
+    expect(await screen.findByText('Friend song')).toBeTruthy();
+    expect(screen.getByText('From a pasted list')).toBeTruthy();
+  });
+
+  it('shows the connected accounts and can add a second one', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+      accounts: [
+        { id: 'a', name: 'Main', active: true },
+        { id: 'b', name: 'Free one', active: false },
+      ],
+    });
+    render(<SorterTab />);
+    expect(await screen.findByText('Main (in use)')).toBeTruthy();
+    fireEvent.click(screen.getByText('Use'));
+    await waitFor(() => expect(arc.sorter.switchAccount).toHaveBeenCalledWith('b'));
+    fireEvent.click(screen.getByText('Add another Spotify account'));
+    await waitFor(() => expect(arc.sorter.connect).toHaveBeenCalledWith(undefined, true));
+    expect(screen.getByText(/User Management/)).toBeTruthy();
   });
 });

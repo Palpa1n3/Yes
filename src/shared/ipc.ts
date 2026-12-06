@@ -295,6 +295,8 @@ export const IPC = {
   },
   sorter: {
     status: 'sorter:status',
+    switchAccount: 'sorter:switch-account',
+    importPasted: 'sorter:import-pasted',
     connect: 'sorter:connect',
     disconnect: 'sorter:disconnect',
     playlists: 'sorter:playlists',
@@ -638,21 +640,29 @@ export interface InvokeMap {
     result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
   };
   [IPC.rdr2.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
-  [IPC.sorter.status]: {
-    args: [];
-    result: { connected: boolean; hasClientId: boolean; redirectUri: string };
+  [IPC.sorter.status]: { args: []; result: import('./playlist-sorter').SorterStatus };
+  [IPC.sorter.connect]: {
+    args: [clientId?: string, another?: boolean];
+    result: { ok: boolean; message: string };
   };
-  [IPC.sorter.connect]: { args: [clientId?: string]; result: { ok: boolean; message: string } };
   [IPC.sorter.disconnect]: {
-    args: [];
-    result: { connected: boolean; hasClientId: boolean; redirectUri: string };
+    args: [accountId?: string];
+    result: import('./playlist-sorter').SorterStatus;
+  };
+  [IPC.sorter.switchAccount]: {
+    args: [accountId: string];
+    result: import('./playlist-sorter').SorterStatus;
+  };
+  [IPC.sorter.importPasted]: {
+    args: [text: string];
+    result: { ok: boolean; message: string; tracks: import('./playlist-sorter').SpTrack[] };
   };
   [IPC.sorter.playlists]: {
     args: [];
     result: { ok: boolean; message: string; playlists: import('./playlist-sorter').SpPlaylist[] };
   };
   [IPC.sorter.start]: {
-    args: [source: string, name: string, newName: string];
+    args: [sources: Array<{ id: string; name: string }>, newName: string, pasted?: string];
     result: {
       ok: boolean;
       message: string;
@@ -1313,19 +1323,26 @@ export interface ArcAPI {
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
   };
   sorter: {
-    status(): Promise<{ connected: boolean; hasClientId: boolean; redirectUri: string }>;
-    /** Opens Spotify's own sign-in page in the browser (no password goes through Alton). */
-    connect(clientId?: string): Promise<{ ok: boolean; message: string }>;
-    disconnect(): Promise<{ connected: boolean; hasClientId: boolean; redirectUri: string }>;
+    status(): Promise<import('./playlist-sorter').SorterStatus>;
+    /** Opens Spotify's own sign-in page in the browser (no password goes through Alton).
+     *  another = add a second account (Spotify asks which one to use). */
+    connect(clientId?: string, another?: boolean): Promise<{ ok: boolean; message: string }>;
+    /** Forget one account's sign-in (default: the one in use). */
+    disconnect(accountId?: string): Promise<import('./playlist-sorter').SorterStatus>;
+    switchAccount(accountId: string): Promise<import('./playlist-sorter').SorterStatus>;
+    /** Songs from pasted song links or "Title - Artist" lines (a friend's playlist). */
+    importPasted(
+      text: string,
+    ): Promise<{ ok: boolean; message: string; tracks: import('./playlist-sorter').SpTrack[] }>;
     playlists(): Promise<{
       ok: boolean;
       message: string;
       playlists: import('./playlist-sorter').SpPlaylist[];
     }>;
     start(
-      source: string,
-      name: string,
+      sources: Array<{ id: string; name: string }>,
       newName: string,
+      pasted?: string,
     ): Promise<{
       ok: boolean;
       message: string;

@@ -5,7 +5,10 @@ import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
 import {
   LIKED,
+  dedupeTracks,
   newSession,
+  parsePasted,
+  pickMatch,
   readSession,
   type SorterSession,
   type SpTrack,
@@ -43,16 +46,57 @@ export function registerSorterIpc(ctx: MainContext): void {
   const msg = (e: unknown): string => (e instanceof Error ? e.message : 'That didn’t work.');
 
   handle(IPC.sorter.status, () => spotify.status());
-  handle(IPC.sorter.connect, async (clientId) => {
-    const r = await spotify.connect(typeof clientId === 'string' ? clientId : undefined);
-    if (r.ok) ctx.audit.add('action', 'Connected Spotify for the playlist sorter');
+  handle(IPC.sorter.connect, async (clientId, another) => {
+    const r = await spotify.connect(
+      typeof clientId === 'string' && clientId ? clientId : undefined,
+      another === true,
+    );
+    if (r.ok) ctx.audit.add('action', 'Connected a Spotify account for the playlist sorter');
     return r;
   });
-  handle(IPC.sorter.disconnect, async () => {
-    await spotify.disconnect();
-    ctx.audit.add('action', 'Disconnected Spotify');
+  handle(IPC.sorter.disconnect, async (id) => {
+    await spotify.disconnect(typeof id === 'string' ? id : undefined);
+    ctx.audit.add('action', 'Disconnected a Spotify account');
     return spotify.status();
   });
+  handle(IPC.sorter.switchAccount, async (id) => {
+    await spotify.switchTo(String(id ?? ''));
+    return spotify.status();
+  });
+  // Songs from a friend's playlist: pasted song links, or "Title - Artist" lines. Spotify only
+  // lets other apps read playlists you made or share, so this is how those songs get in.
+  const importPasted = async (
+    text: string,
+  ): Promise<{ ok: boolean; message: string; tracks: SpTrack[] }> => {
+    const list = parsePasted(text);
+    const out: SpTrack[] = [];
+    for (let i = 0; i < list.ids.length; i += 4) {
+      const got = await Promise.all(list.ids.slice(i, i + 4).map((id) => spotify.track(id)));
+      for (const t of got) if (t) out.push(t);
+    }
+    for (let i = 0; i < list.lines.length; i += 4) {
+      const got = await Promise.all(
+        list.lines.slice(i, i + 4).map(async (w) => {
+          const hits = await spotify.search(`track:${w.title} artist:${w.artist}`).catch(() => []);
+          return pickMatch(hits, w);
+        }),
+      );
+      for (const t of got) if (t) out.push(t);
+    }
+    const tracks = dedupeTracks(out);
+    const wanted = list.ids.length + list.lines.length;
+    const bits = [
+      wanted ? `Found ${tracks.length} of ${wanted} songs.` : 'No songs found in that.',
+      list.playlistLinks
+        ? `${list.playlistLinks} playlist link${list.playlistLinks === 1 ? '' : 's'} can’t be read (Spotify only lets Alton read your own playlists). Open it in Spotify, select the songs, copy and paste them here instead.`
+        : '',
+      list.ignored
+        ? `${list.ignored} line${list.ignored === 1 ? '' : 's'} weren’t song links or “Title - Artist”.`
+        : '',
+    ].filter(Boolean);
+    return { ok: tracks.length > 0, message: bits.join(' '), tracks };
+  };
+  handle(IPC.sorter.importPasted, (text) => importPasted(String(text ?? '').slice(0, 30_000)));
   handle(IPC.sorter.playlists, async () => {
     try {
       return { ok: true, message: '', playlists: await spotify.playlists() };
@@ -60,19 +104,33 @@ export function registerSorterIpc(ctx: MainContext): void {
       return { ok: false, message: msg(e), playlists: [] };
     }
   });
-  handle(IPC.sorter.start, async (source, name, newName) => {
-    const id = String(source ?? '');
+  handle(IPC.sorter.start, async (sources, newName, pasted) => {
+    const picked = (Array.isArray(sources) ? sources : [])
+      .filter((x) => x && typeof x.id === 'string')
+      .slice(0, 8);
     try {
-      const tracks = await spotify.tracks(id === LIKED ? LIKED : id);
+      let tracks: SpTrack[] = [];
+      for (const src of picked)
+        tracks.push(...(await spotify.tracks(src.id === LIKED ? LIKED : src.id)));
+      let note = '';
+      if (typeof pasted === 'string' && pasted.trim()) {
+        const r = await importPasted(pasted);
+        tracks.push(...r.tracks.map((t) => ({ ...t, pasted: true })));
+        note = ` ${r.message}`;
+      }
+      tracks = dedupeTracks(tracks);
       if (!tracks.length)
-        return { ok: false, message: 'That playlist has no songs Alton can read.', session: null };
+        return { ok: false, message: `Nothing to sort yet.${note}`, session: null };
+      const names = picked.map((x) => String(x.name ?? '').slice(0, 60) || 'Playlist');
+      if (pasted?.trim()) names.push('pasted songs');
+      const only = picked.length === 1 && !pasted?.trim() ? picked[0] : undefined;
       const s = newSession(
-        { id, name: String(name ?? '').slice(0, 100) || 'Playlist' },
+        { id: only ? only.id : 'mix', name: names.join(' + ').slice(0, 100) || 'Songs' },
         tracks,
         String(newName ?? ''),
       );
       write(s);
-      return { ok: true, message: `${s.queue.length} songs to go through.`, session: s };
+      return { ok: true, message: `${s.queue.length} songs to go through.${note}`, session: s };
     } catch (e) {
       return { ok: false, message: msg(e), session: null };
     }

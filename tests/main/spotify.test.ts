@@ -39,8 +39,13 @@ describe('Spotify sign-in', () => {
       expect(body.get('code_verifier')?.length).toBeGreaterThan(40);
       return json({ access_token: 'acc', refresh_token: 'ref', expires_in: 3600 });
     }) as unknown as typeof fetch;
+    const tokenFetch = fetchFn;
+    const fetchWithMe = (async (u: unknown, init?: RequestInit) =>
+      String(u).endsWith('/me')
+        ? json({ id: 'me1', display_name: 'Me' })
+        : tokenFetch(u as never, init)) as unknown as typeof fetch;
     const sp = new Spotify({
-      fetch: fetchFn,
+      fetch: fetchWithMe,
       store,
       openExternal: async (u) => {
         opened = u;
@@ -189,5 +194,65 @@ describe('Spotify calls', () => {
     expect(await sp.image('https://evil.example/image/abc')).toBeNull();
     expect(await sp.image('http://i.scdn.co/image/abc')).toBeNull();
     expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('keeps a second account apart, switches between them, and signs one out', async () => {
+    const store = memory();
+    const who: string[] = ['main', 'free'];
+    let n = 0;
+    const fetchFn = vi.fn(async (u: unknown) => {
+      if (String(u).includes('/api/token'))
+        return json({ access_token: `acc${n}`, refresh_token: `ref${n++}`, expires_in: 3600 });
+      if (String(u).endsWith('/me'))
+        return json({ id: who.shift(), display_name: who[0] === 'free' ? 'Main' : 'Free' });
+      return json({});
+    }) as unknown as typeof fetch;
+    let opened = '';
+    const sp = new Spotify({
+      fetch: fetchFn,
+      store,
+      openExternal: async (u) => {
+        opened = u;
+        const q = new URL(u).searchParams;
+        await get(`${REDIRECT_URI}?code=C&state=${q.get('state')}`);
+      },
+    });
+    await sp.connect(CLIENT);
+    expect(new URL(opened).searchParams.get('show_dialog')).toBeNull();
+    await sp.connect(undefined, true);
+    expect(new URL(opened).searchParams.get('show_dialog')).toBe('true'); // asks which account
+    let st = await sp.status();
+    expect(st.accounts.map((a) => [a.id, a.active])).toEqual([
+      ['main', false],
+      ['free', true],
+    ]);
+    await sp.switchTo('main');
+    st = await sp.status();
+    expect(st.accounts.find((a) => a.active)?.id).toBe('main');
+    await sp.disconnect('main');
+    st = await sp.status();
+    expect(st.accounts.map((a) => a.id)).toEqual(['free']);
+    expect(st.connected).toBe(true);
+    await sp.disconnect();
+    expect((await sp.status()).connected).toBe(false);
+  });
+
+  it('moves the first version’s single sign-in into the account list', async () => {
+    const sp = new Spotify({ fetch: vi.fn() as never, store: signedIn(), openExternal: vi.fn() });
+    const st = await sp.status();
+    expect(st.connected).toBe(true);
+    expect(st.accounts).toHaveLength(1);
+  });
+
+  it('reads one song by id, and nothing for a bad id', async () => {
+    const fetchFn = (async () =>
+      json({
+        id: 'abcDEF1234567',
+        name: 'One',
+        artists: [{ name: 'A' }],
+      })) as unknown as typeof fetch;
+    const sp = new Spotify({ fetch: fetchFn, store: signedIn(), openExternal: vi.fn() });
+    expect((await sp.track('abcDEF1234567'))?.title).toBe('One');
+    expect(await sp.track('../x')).toBeNull();
   });
 });

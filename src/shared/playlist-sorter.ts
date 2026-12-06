@@ -13,6 +13,8 @@ export interface SpTrack {
   ms: number;
   /** Set on songs Alton suggests (not from the old playlist). */
   suggested?: { kind: 'same' | 'new'; why: string };
+  /** Added from a pasted list (a friend's playlist), not from the playlist being sorted. */
+  pasted?: boolean;
 }
 
 export interface SpPlaylist {
@@ -25,6 +27,14 @@ export interface SpPlaylist {
 }
 
 export const LIKED = 'liked';
+
+export interface SorterStatus {
+  connected: boolean;
+  hasClientId: boolean;
+  redirectUri: string;
+  /** Connected Spotify accounts (a second one can be added). */
+  accounts: Array<{ id: string; name: string; active: boolean }>;
+}
 
 export interface SorterSession {
   /** Where the songs came from: a playlist id, or 'liked'. */
@@ -180,6 +190,7 @@ export function readSession(raw: unknown): SorterSession | null {
             album: str(t?.album, 150),
             ...(/^https:\/\/i\.scdn\.co\//.test(image) ? { image } : {}),
             ms: Math.max(0, Math.round(Number(t?.ms) || 0)),
+            ...(t?.pasted === true ? { pasted: true } : {}),
             ...(k && (k.kind === 'same' || k.kind === 'new')
               ? { suggested: { kind: k.kind, why: str(k.why, 200) } }
               : {}),
@@ -322,4 +333,64 @@ export function weaveSuggestions(
 export function msText(ms: number): string {
   const s = Math.round(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export const MAX_PASTE = 150;
+
+export interface PastedList {
+  /** Spotify song ids found in links ("open.spotify.com/track/…" or "spotify:track:…"). */
+  ids: string[];
+  /** Lines like "Title - Artist". */
+  lines: Array<{ title: string; artist: string }>;
+  /** Links to whole playlists: Alton can't read those unless they're yours. */
+  playlistLinks: number;
+  /** Lines that were neither (so the screen can say so). */
+  ignored: number;
+}
+
+/** What someone pasted: song links and/or "Title - Artist" lines. In Spotify, selecting songs in
+ *  a playlist and copying gives one song link per line. */
+export function parsePasted(text: string): PastedList {
+  const ids: string[] = [];
+  const lines: PastedList['lines'] = [];
+  let playlistLinks = 0;
+  let ignored = 0;
+  for (const raw of String(text).split(/[\r\n]+/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const found = [
+      ...line.matchAll(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{10,30})/g),
+      ...line.matchAll(/spotify:track:([A-Za-z0-9]{10,30})/g),
+    ].map((m) => m[1] as string);
+    if (found.length) {
+      ids.push(...found);
+      continue;
+    }
+    if (/open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/|spotify:playlist:/.test(line)) {
+      playlistLinks++;
+      continue;
+    }
+    const m = line.match(/^(.{1,120}?)\s+[-–—]\s+(.{1,100})$/);
+    if (m && !/^https?:/i.test(line))
+      lines.push({ title: (m[1] as string).trim(), artist: (m[2] as string).trim() });
+    else ignored++;
+  }
+  return {
+    ids: [...new Set(ids)].slice(0, MAX_PASTE),
+    lines: lines.slice(0, MAX_PASTE),
+    playlistLinks,
+    ignored,
+  };
+}
+
+/** Put songs into the deck right after the one on screen (skipping any already decided on or in
+ *  the deck). */
+export function addToDeck(s: SorterSession, songs: SpTrack[], now = Date.now()): SorterSession {
+  const known = new Set([...s.queue, ...s.kept, ...s.skipped].map((t) => t.id));
+  const fresh = dedupeTracks(songs)
+    .filter((t) => !known.has(t.id))
+    .map((t) => ({ ...t, pasted: true }));
+  if (!fresh.length) return s;
+  const [top, ...rest] = s.queue;
+  return { ...s, queue: top ? [top, ...fresh, ...rest] : fresh, updatedAt: now };
 }

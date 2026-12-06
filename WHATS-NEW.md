@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.64.0: friends' songs and a second Spotify account in the Playlist sorter
+
+- **Songs from a friend's playlist.** Spotify doesn't let any app read a playlist you don't own
+  or share, so Alton can't open a friend's playlist directly. Instead: open it in Spotify,
+  press **Ctrl+A** to select the songs, **Ctrl+C**, and paste into the new box on the Playlist
+  sorter ("Songs from a friend's playlist"). You can also type lines like `Song - Artist`.
+  Alton looks each song up and adds it to the deck, marked "From a pasted list". You can add more
+  mid-sort with **Add songs from a friend's playlist**. If your friend makes their playlist
+  **collaborative**, it shows up in your list and can be ticked directly.
+- **Sort several playlists together.** Playlists now have tick boxes (Liked Songs too), so you can
+  mix more than one into a single deck.
+- **A second Spotify account.** **Add another Spotify account** signs in a second account
+  (Spotify asks which one to use). Switch with **Use**, or **Disconnect** one. The second account
+  can be a free one: only the account that owns your Spotify developer app needs Premium. But first
+  add the free account's name and email under **User Management** in your app on
+  developer.spotify.com/dashboard (Spotify allows up to 5 people). Then each account sorts its own
+  playlists, and the new playlist is made in whichever account is in use.
+
 ## 1.63.0: install plans on your phone (Stage K done)
 
 The Mods card on the phone can now go all the way from "download" to "installed".

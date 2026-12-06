@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addToDeck,
+  parsePasted,
   counts,
   decide,
   fromApiTrack,
@@ -134,5 +136,33 @@ describe('playlist sorter logic', () => {
     expect(s.queue[6]?.suggested).toBeTruthy();
     // Suggesting the same ones again adds nothing.
     expect(weaveSuggestions(s, sug)).toBe(s);
+  });
+
+  it('reads pasted song links and Title - Artist lines, and says what it can’t use', () => {
+    const p = parsePasted(
+      [
+        'https://open.spotify.com/track/abcDEF1234567?si=xyz',
+        'https://open.spotify.com/intl-de/track/zzzDEF1234568',
+        'spotify:track:abcDEF1234567',
+        'Karma Police - Radiohead',
+        'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
+        'just some words',
+        '',
+      ].join('\n'),
+    );
+    expect(p.ids).toEqual(['abcDEF1234567', 'zzzDEF1234568']);
+    expect(p.lines).toEqual([{ title: 'Karma Police', artist: 'Radiohead' }]);
+    expect(p.playlistLinks).toBe(1);
+    expect(p.ignored).toBe(1);
+  });
+
+  it('puts added songs right after the one on screen, without repeats', () => {
+    let s = newSession({ id: 'p', name: 'P' }, [tr(1), tr(2), tr(3)], '');
+    s = decide(s, true); // Song 1 kept
+    const next = addToDeck(s, [tr(1), tr(2), tr(9), tr(9)]);
+    expect(next.queue.map((t) => t.title)).toEqual(['Song 2', 'Song 9', 'Song 3']);
+    expect(next.queue[1]?.pasted).toBe(true);
+    expect(addToDeck(next, [tr(9)])).toBe(next);
+    expect(readSession(JSON.parse(JSON.stringify(next)))?.queue[1]?.pasted).toBe(true);
   });
 });

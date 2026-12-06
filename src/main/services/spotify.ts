@@ -42,17 +42,33 @@ export interface SpotifyDeps {
   wait?: (ms: number) => Promise<void>;
 }
 
+interface Acct {
+  name: string;
+  access?: string;
+  refresh?: string;
+  expires?: number;
+}
 interface Saved {
   clientId: string;
+  /** Which account is in use. */
+  active?: string;
+  accounts?: Record<string, Acct>;
+  /** The first version kept one account's tokens here. */
   access?: string;
   refresh?: string;
   expires?: number;
 }
 
+export interface SpotifyAccount {
+  id: string;
+  name: string;
+  active: boolean;
+}
 export interface SpotifyStatus {
   connected: boolean;
   hasClientId: boolean;
   redirectUri: string;
+  accounts: SpotifyAccount[];
 }
 
 const b64url = (b: Buffer): string => b.toString('base64url');
@@ -70,9 +86,23 @@ export class Spotify {
     try {
       const raw = await this.d.store.get();
       const j: unknown = raw ? JSON.parse(raw) : null;
-      return j && typeof j === 'object' && typeof (j as Saved).clientId === 'string'
-        ? (j as Saved)
-        : null;
+      if (!j || typeof j !== 'object' || typeof (j as Saved).clientId !== 'string') return null;
+      const s = j as Saved;
+      // The first version kept one account's tokens at the top: move them into the list.
+      if (!s.accounts && s.refresh)
+        return {
+          clientId: s.clientId,
+          active: 'first',
+          accounts: {
+            first: {
+              name: 'Spotify account',
+              access: s.access,
+              refresh: s.refresh,
+              expires: s.expires,
+            },
+          },
+        };
+      return { clientId: s.clientId, active: s.active, accounts: s.accounts ?? {} };
     } catch {
       return null;
     }
@@ -83,13 +113,36 @@ export class Spotify {
 
   async status(): Promise<SpotifyStatus> {
     const s = await this.load();
-    return { connected: !!s?.refresh, hasClientId: !!s?.clientId, redirectUri: REDIRECT_URI };
+    const accounts = Object.entries(s?.accounts ?? {})
+      .filter(([, a]) => a.refresh)
+      .map(([id, a]) => ({ id, name: a.name, active: id === s?.active }));
+    if (accounts.length && !accounts.some((a) => a.active))
+      (accounts[0] as SpotifyAccount).active = true;
+    return {
+      connected: accounts.length > 0,
+      hasClientId: !!s?.clientId,
+      redirectUri: REDIRECT_URI,
+      accounts,
+    };
   }
 
-  /** Forget the tokens (the Client ID stays so signing in again is one click). */
-  async disconnect(): Promise<void> {
+  /** Use another connected account. */
+  async switchTo(id: string): Promise<void> {
     const s = await this.load();
-    if (s) await this.save({ clientId: s.clientId });
+    if (s?.accounts?.[id]?.refresh) await this.save({ ...s, active: id });
+  }
+
+  /** Forget one account's tokens (default: the one in use). The Client ID stays so signing in
+   *  again is one click. */
+  async disconnect(id?: string): Promise<void> {
+    const s = await this.load();
+    if (s) {
+      const gone = id ?? s.active ?? Object.keys(s.accounts ?? {})[0];
+      const accounts = Object.fromEntries(
+        Object.entries(s.accounts ?? {}).filter(([k]) => k !== gone),
+      );
+      await this.save({ clientId: s.clientId, accounts, active: Object.keys(accounts)[0] });
+    }
     this.stopServer();
   }
 
@@ -99,7 +152,7 @@ export class Spotify {
   }
 
   /** Open Spotify's own sign-in page and wait for it to send the browser back here. */
-  async connect(clientIdIn?: string): Promise<{ ok: boolean; message: string }> {
+  async connect(clientIdIn?: string, another = false): Promise<{ ok: boolean; message: string }> {
     const prior = await this.load();
     const clientId = (clientIdIn ?? prior?.clientId ?? '').trim();
     if (!/^[a-f0-9]{32}$/i.test(clientId))
@@ -143,6 +196,7 @@ export class Spotify {
           code_challenge_method: 'S256',
           code_challenge: challenge,
           state,
+          ...(another || Object.keys(prior?.accounts ?? {}).length ? { show_dialog: 'true' } : {}),
         }).toString();
         void Promise.resolve(this.d.openExternal(url.toString())).catch(() =>
           resolve({ error: 'Alton couldn’t open your browser.' }),
@@ -165,8 +219,26 @@ export class Spotify {
       code_verifier: verifier,
     });
     if (!r) return { ok: false, message: 'Spotify wouldn’t give Alton access. Try again.' };
-    await this.save({ clientId, ...r });
-    return { ok: true, message: 'Spotify is connected.' };
+    // Who signed in (so a second account is kept apart from the first).
+    let me: { id?: unknown; display_name?: unknown } = {};
+    try {
+      const w = await this.d.fetch(`${API}/me`, {
+        headers: { authorization: `Bearer ${r.access}` },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (w.ok) me = (await w.json()) as typeof me;
+    } catch {
+      /* handled below */
+    }
+    const who = typeof me.id === 'string' && /^[\w.-]{1,80}$/.test(me.id) ? me.id : '';
+    if (!who) return { ok: false, message: 'Spotify wouldn’t say who signed in. Try again.' };
+    const name = (typeof me.display_name === 'string' && me.display_name.slice(0, 60)) || who;
+    await this.save({
+      clientId,
+      active: who,
+      accounts: { ...(prior?.accounts ?? {}), [who]: { name, ...r } },
+    });
+    return { ok: true, message: `Spotify is connected (${name}).` };
   }
 
   private async tokenCall(
@@ -194,18 +266,26 @@ export class Spotify {
 
   private async token(force = false): Promise<string> {
     const s = await this.load();
-    if (!s?.refresh) throw new Error('Connect Spotify first.');
-    if (!force && s.access && (s.expires ?? 0) > this.now()) return s.access;
+    const id =
+      s?.active && s.accounts?.[s.active]?.refresh ? s.active : Object.keys(s?.accounts ?? {})[0];
+    const a = id ? s?.accounts?.[id] : undefined;
+    if (!s || !id || !a?.refresh) throw new Error('Connect Spotify first.');
+    if (!force && a.access && (a.expires ?? 0) > this.now()) return a.access;
     const r = await this.tokenCall({
       client_id: s.clientId,
       grant_type: 'refresh_token',
-      refresh_token: s.refresh,
+      refresh_token: a.refresh,
     });
+    const others = Object.fromEntries(Object.entries(s.accounts ?? {}).filter(([k]) => k !== id));
     if (!r) {
-      await this.save({ clientId: s.clientId });
-      throw new Error('Spotify signed Alton out. Connect again.');
+      await this.save({ clientId: s.clientId, accounts: others, active: Object.keys(others)[0] });
+      throw new Error(`Spotify signed ${a.name} out. Connect it again.`);
     }
-    await this.save({ clientId: s.clientId, refresh: r.refresh ?? s.refresh, ...r });
+    await this.save({
+      clientId: s.clientId,
+      active: id,
+      accounts: { ...s.accounts, [id]: { name: a.name, ...r, refresh: r.refresh ?? a.refresh } },
+    });
     return r.access;
   }
 
@@ -292,6 +372,16 @@ export class Spotify {
       if (!j.next) break;
     }
     return dedupeTracks(out);
+  }
+
+  /** One song by its id (Spotify no longer lets apps ask for several at once). */
+  async track(id: string): Promise<SpTrack | null> {
+    if (!/^[A-Za-z0-9]{10,30}$/.test(id)) return null;
+    try {
+      return fromApiTrack(await this.api('GET', `/tracks/${id}`));
+    } catch {
+      return null;
+    }
   }
 
   /** Songs matching a search (Spotify now gives at most 10 per call). */

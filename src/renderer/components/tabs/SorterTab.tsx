@@ -9,6 +9,7 @@ import {
   decide,
   msText,
   undo,
+  addToDeck,
   weaveSuggestions,
   type SorterSession,
   type SpPlaylist,
@@ -63,6 +64,10 @@ export function SorterTab() {
   const [session, setSession] = useState<SorterSession | null>(null);
   const [saved, setSaved] = useState<SorterSession | null>(null);
   const [newName, setNewName] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [paste, setPaste] = useState('');
+  const [addText, setAddText] = useState('');
+  const [showAdd, setShowAdd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [finishing, setFinishing] = useState(false);
@@ -140,23 +145,121 @@ export function SorterTab() {
     setBusy(false);
   };
 
-  const start = async (id: string, name: string): Promise<void> => {
+  const start = async (): Promise<void> => {
+    const chosen = [
+      ...(picked.has(LIKED) ? [{ id: LIKED, name: 'Liked Songs' }] : []),
+      ...(playlists ?? []).filter((p) => picked.has(p.id)).map((p) => ({ id: p.id, name: p.name })),
+    ];
+    if (!chosen.length && !paste.trim()) return setMsg('Tick a playlist, or paste some songs.');
     setBusy(true);
     setMsg('Reading the songs…');
     try {
-      const r = await window.arc.sorter.start(id, name, newName.trim() || `${name} (sorted)`);
+      const label = chosen[0]?.name ?? 'Pasted songs';
+      const r = await window.arc.sorter.start(
+        chosen,
+        newName.trim() || `${label}${chosen.length > 1 ? ' + more' : ''} (sorted)`,
+        paste.trim() || undefined,
+      );
       setMsg(r.message);
       if (r.session) {
         setSession(r.session);
         setSaved(null);
         setFinishing(false);
         setMade(null);
+        setPaste('');
       }
     } catch (e) {
       fail(e);
     }
     setBusy(false);
   };
+
+  const addSongs = async (): Promise<void> => {
+    if (!addText.trim() || !live.current) return;
+    setBusy(true);
+    setMsg('Looking the songs up…');
+    try {
+      const r = await window.arc.sorter.importPasted(addText);
+      setMsg(r.message);
+      if (r.tracks.length && live.current) {
+        change(addToDeck(live.current, r.tracks));
+        setAddText('');
+        setShowAdd(false);
+      }
+    } catch (e) {
+      fail(e);
+    }
+    setBusy(false);
+  };
+
+  const accountsBlock = (): ReactNode =>
+    status ? (
+      <div className="space-y-1 text-[13px] text-ice/85">
+        <Label>Spotify accounts</Label>
+        {status.accounts.map((a) => (
+          <div key={a.id} className="flex items-center gap-2">
+            <span className={a.active ? 'text-accent' : ''}>
+              {a.name}
+              {a.active ? ' (in use)' : ''}
+            </span>
+            {!a.active && (
+              <button
+                type="button"
+                className={pill}
+                onClick={() =>
+                  void window.arc.sorter.switchAccount(a.id).then((st) => {
+                    setStatus(st);
+                    setPlaylists(null);
+                    setPicked(new Set());
+                  })
+                }
+              >
+                Use
+              </button>
+            )}
+            <button
+              type="button"
+              className={pill}
+              aria-label={`Disconnect ${a.name}`}
+              onClick={() =>
+                void window.arc.sorter.disconnect(a.id).then((st) => {
+                  setStatus(st);
+                  setPlaylists(null);
+                })
+              }
+            >
+              Disconnect
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className={pill}
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            setMsg('Spotify opened in your browser. Sign in with the other account there.');
+            void window.arc.sorter
+              .connect(undefined, true)
+              .then(async (r) => {
+                setMsg(r.message);
+                setStatus(await window.arc.sorter.status());
+                setPlaylists(null);
+                setPicked(new Set());
+              })
+              .catch(fail)
+              .finally(() => setBusy(false));
+          }}
+        >
+          Add another Spotify account
+        </button>
+        <p className="text-[11px] text-ice/55">
+          A second account (it can be a free one) must first be added in your Spotify app’s{' '}
+          <b>User Management</b> on developer.spotify.com/dashboard (its name and email). Only your
+          own account needs Premium.
+        </p>
+      </div>
+    ) : null;
 
   const suggest = async (): Promise<void> => {
     if (!session) return;
@@ -281,6 +384,7 @@ export function SorterTab() {
               </div>
             </div>
           )}
+          {accountsBlock()}
           <label className="block text-[12px] text-ice/70">
             Name of the new playlist (leave empty to use “… (sorted)”)
             <input
@@ -291,55 +395,68 @@ export function SorterTab() {
               aria-label="New playlist name"
             />
           </label>
-          <Label>Sort which one?</Label>
+          <Label>Sort which ones? (tick one or more)</Label>
           <ul className="space-y-1">
-            <li>
-              <button
-                type="button"
-                className={`${field} w-full text-left hover:border-accent`}
-                disabled={busy}
-                onClick={() => void start(LIKED, 'Liked Songs')}
-              >
-                Liked Songs
-              </button>
-            </li>
-            {(playlists ?? []).map((p) => (
+            {[
+              { id: LIKED, name: 'Liked Songs', tracks: 0, mine: true, owner: '' } as SpPlaylist,
+              ...(playlists ?? []),
+            ].map((p) => (
               <li key={p.id}>
-                <button
-                  type="button"
-                  className={`${field} flex w-full items-center justify-between text-left hover:border-accent disabled:opacity-50`}
-                  disabled={busy || !p.mine}
+                <label
+                  className={`${field} flex w-full items-center gap-2 ${p.mine ? 'cursor-pointer hover:border-accent' : 'opacity-50'}`}
                   title={
                     p.mine
                       ? undefined
-                      : 'Spotify only lets other apps read playlists you made or share.'
+                      : 'Spotify only lets other apps read playlists you made or share. Paste its songs below instead.'
                   }
-                  onClick={() => void start(p.id, p.name)}
                 >
-                  <span>{p.name}</span>
+                  <input
+                    type="checkbox"
+                    disabled={busy || !p.mine}
+                    checked={picked.has(p.id)}
+                    aria-label={p.name}
+                    onChange={(e) =>
+                      setPicked((cur) => {
+                        const next = new Set(cur);
+                        if (e.target.checked) next.add(p.id);
+                        else next.delete(p.id);
+                        return next;
+                      })
+                    }
+                  />
+                  <span className="flex-1">{p.name}</span>
                   <span className="text-[11px] text-ice/60">
-                    {p.mine
-                      ? `${p.tracks} songs`
-                      : `by ${p.owner || 'someone else'}: can’t be read`}
+                    {p.id === LIKED
+                      ? ''
+                      : p.mine
+                        ? `${p.tracks} songs`
+                        : `by ${p.owner || 'someone else'}: can’t be read`}
                   </span>
-                </button>
+                </label>
               </li>
             ))}
           </ul>
           {playlists && !playlists.length && (
             <p className="text-[13px] text-ice/60">No playlists found.</p>
           )}
-          <button
-            type="button"
-            className={pill}
-            onClick={() =>
-              void window.arc.sorter
-                .disconnect()
-                .then(setStatus)
-                .then(() => setPlaylists(null))
-            }
-          >
-            Disconnect Spotify
+          <label className="block text-[12px] text-ice/70">
+            Songs from a friend’s playlist (optional)
+            <textarea
+              className={`${field} mt-1 h-20 w-full`}
+              value={paste}
+              maxLength={30000}
+              placeholder="Paste song links, or lines like: Song title - Artist"
+              aria-label="Pasted songs"
+              onChange={(e) => setPaste(e.target.value)}
+            />
+          </label>
+          <p className="text-[11px] text-ice/55">
+            Spotify only lets Alton read playlists you made or share. For a friend’s: open it in
+            Spotify, press Ctrl+A to select the songs, Ctrl+C to copy, and paste here. Or ask them
+            to make it collaborative and it shows up in your list.
+          </p>
+          <button type="button" className={pill} disabled={busy} onClick={() => void start()}>
+            Start sorting
           </button>
         </div>
       )}
@@ -384,6 +501,11 @@ export function SorterTab() {
               <div className="flex justify-center">
                 <Cover url={top.image} size={220} />
               </div>
+              {top.pasted && (
+                <p className="mt-2 inline-flex items-center gap-1 rounded-full border border-line/60 px-2 py-0.5 text-[11px] text-ice/80">
+                  From a pasted list
+                </p>
+              )}
               {top.suggested && (
                 <p className="mt-2 inline-flex items-center gap-1 rounded-full border border-accent/50 px-2 py-0.5 text-[11px] text-accent">
                   <Sparkles size={11} />{' '}
@@ -474,6 +596,31 @@ export function SorterTab() {
             >
               Finish
             </button>
+          </div>
+          <div className="w-full">
+            <button type="button" className={pill} onClick={() => setShowAdd((v) => !v)}>
+              Add songs from a friend’s playlist
+            </button>
+            {showAdd && (
+              <div className="mt-2 space-y-2">
+                <textarea
+                  className={`${field} h-20 w-full`}
+                  value={addText}
+                  maxLength={30000}
+                  placeholder="Paste song links, or lines like: Song title - Artist"
+                  aria-label="Songs to add"
+                  onChange={(e) => setAddText(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className={pill}
+                  disabled={busy || !addText.trim()}
+                  onClick={() => void addSongs()}
+                >
+                  Add to the deck
+                </button>
+              </div>
+            )}
           </div>
           {c.kept < 3 && (
             <p className="text-[11px] text-ice/50">Keep 3 songs to unlock suggestions.</p>
