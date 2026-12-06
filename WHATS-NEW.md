@@ -3,6 +3,14 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.57.1: suggestions on the Installed mods screen
+
+**Games › Installed mods** now ends with **Suggestions for your mods**. Pick a game and press
+**Suggest for me**: Alton looks at the mods you have for it and suggests ones that go with
+them, each with a reason (and a ⚠ if it may clash). Opening one takes you to its page on its
+own site; downloading, and "Will it work?", are in Browse mods. It's the same suggestions as in
+Browse mods, so it needs Claude too.
+
 ## 1.57.0: mod suggestions that fit what you have
 
 Under the "Find mods that…" box in **Games › Browse mods** there's now a **Suggest for me**

@@ -165,4 +165,37 @@ describe('Installed mods screen', () => {
       expect(window.arc.minecraft.update).toHaveBeenCalledWith('p1', 'sodium.jar'),
     );
   });
+
+  it('suggests mods for a game from the Installed mods screen', async () => {
+    vi.mocked(window.arc.browse.games).mockResolvedValue([
+      {
+        key: 'steam:1',
+        name: 'Raft',
+        sources: [{ source: 'nexus', ref: 'raft:1', searchable: true }],
+      },
+    ]);
+    vi.mocked(window.arc.browse.find).mockResolvedValue({
+      ok: true,
+      message: '1 suggestion to go with your 2 mods.',
+      queries: ['x'],
+      found: [
+        {
+          card: {
+            source: 'nexus',
+            id: '7',
+            name: 'Better Raft',
+            summary: '',
+            author: '',
+            url: 'https://www.nexusmods.com/raft/mods/7',
+          },
+          reason: 'Pairs with your mods.',
+        },
+      ],
+    });
+    render(<InstalledTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Suggest for me' }));
+    await waitFor(() => expect(window.arc.browse.find).toHaveBeenCalledWith('steam:1', ''));
+    fireEvent.click(await screen.findByText('Better Raft'));
+    expect(window.arc.browse.open).toHaveBeenCalledWith('https://www.nexusmods.com/raft/mods/7');
+  });
 });

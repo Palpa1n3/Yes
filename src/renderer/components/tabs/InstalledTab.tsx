@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { InstalledView } from '@shared/mod-install';
 import type { Rdr2Result } from '@shared/rdr2';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
-import { cleanError } from './BrowseTab';
+import type { BrowseGame } from '@shared/mod-sources';
+import { cleanError, Finder } from './BrowseTab';
 import { CyberpunkSection, MinecraftSection, matches } from './InstalledGames';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -34,6 +35,44 @@ const OTHERS: Array<{ tab: TabId; label: string }> = [
   { tab: 'mods', label: 'Cyberpunk mods' },
   { tab: 'skyrim', label: 'Skyrim mods' },
 ];
+
+/** Suggestions for the mods you have: pick a game, and Alton suggests what goes with them. */
+function Suggestions() {
+  const [games, setGames] = useState<BrowseGame[]>([]);
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    void window.arc.browse
+      .games()
+      .then((g) => {
+        setGames(g);
+        setKey((k) => k || (g[0]?.key ?? ''));
+      })
+      .catch(() => undefined);
+  }, []);
+  if (!games.length) return null;
+  return (
+    <section aria-label="Suggestions for your mods" className="flex flex-col gap-2">
+      <Label>Suggestions for your mods</Label>
+      <p className={`text-[12px] text-ice/55 ${HALO}`}>
+        Alton looks at the mods you have for a game and suggests ones that go with them. Open one to
+        read about it on its own site; downloads and “Will it work?” are in Browse mods.
+      </p>
+      <select
+        aria-label="Game for suggestions"
+        value={key}
+        onChange={(e) => setKey(e.target.value)}
+        className="w-fit rounded-[8px] border border-line/70 bg-void/50 px-2.5 py-1.5 text-[13px] text-ice outline-none focus:border-accent"
+      >
+        {games.map((g) => (
+          <option key={g.key} value={g.key}>
+            {g.name}
+          </option>
+        ))}
+      </select>
+      <Finder gameKey={key} onOpen={(c) => void window.arc.browse.open(c.url)} />
+    </section>
+  );
+}
 
 export function InstalledTab() {
   const [v, setV] = useState<InstalledView | null>(null);
@@ -268,6 +307,8 @@ export function InstalledTab() {
         setBusy={setBusy}
       />
       <MinecraftSection q={q} busy={busy} act={act} />
+
+      <Suggestions />
 
       <section aria-label="Other mod screens" className="flex flex-col gap-2">
         <Label>Other games’ own mod screens</Label>

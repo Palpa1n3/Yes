@@ -550,7 +550,7 @@ export function Compat({
 }
 
 /** "Find mods that…": describe what you want; Alton searches and picks. */
-function Finder({ gameKey, onOpen }: { gameKey: string; onOpen(c: ModCard): void }) {
+export function Finder({ gameKey, onOpen }: { gameKey: string; onOpen(c: ModCard): void }) {
   const [wish, setWish] = useState('');
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<FindResult | null>(null);
