@@ -59,6 +59,29 @@ export function installArcMock(): ArcAPI {
       openFolder: vi.fn(async () => ({ ok: true, message: 'Opened the folder.' })),
       onChange: vi.fn(() => () => undefined),
     },
+    sorter: {
+      status: vi.fn(async () => ({
+        connected: false,
+        hasClientId: false,
+        redirectUri: 'http://127.0.0.1:47890/callback',
+      })),
+      connect: vi.fn(async () => ({ ok: true, message: 'Spotify is connected.' })),
+      disconnect: vi.fn(async () => ({
+        connected: false,
+        hasClientId: true,
+        redirectUri: 'http://127.0.0.1:47890/callback',
+      })),
+      playlists: vi.fn(async () => ({ ok: true, message: '', playlists: [] })),
+      start: vi.fn(async () => ({ ok: false, message: '', session: null })),
+      resume: vi.fn(async () => null),
+      save: vi.fn(async () => true),
+      discard: vi.fn(async () => undefined),
+      suggest: vi.fn(async () => ({ ok: true, message: '', found: [] })),
+      create: vi.fn(async () => ({ ok: true, message: 'Made it.', url: '' })),
+      play: vi.fn(async () => true),
+      openPlaylist: vi.fn(async () => true),
+      image: vi.fn(async () => null),
+    },
     clean: {
       games: vi.fn(async () => []),
       scan: vi.fn(async () => ({

@@ -293,6 +293,21 @@ export const IPC = {
     openFolder: 'library:open-folder',
     onChange: 'library:on-change',
   },
+  sorter: {
+    status: 'sorter:status',
+    connect: 'sorter:connect',
+    disconnect: 'sorter:disconnect',
+    playlists: 'sorter:playlists',
+    start: 'sorter:start',
+    resume: 'sorter:resume',
+    save: 'sorter:save',
+    discard: 'sorter:discard',
+    suggest: 'sorter:suggest',
+    create: 'sorter:create',
+    play: 'sorter:play',
+    openPlaylist: 'sorter:open-playlist',
+    image: 'sorter:image',
+  },
   clean: {
     games: 'clean:games',
     scan: 'clean:scan',
@@ -623,6 +638,44 @@ export interface InvokeMap {
     result: { result: import('./rdr2').Rdr2Result; view: import('./rdr2').BatchView };
   };
   [IPC.rdr2.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
+  [IPC.sorter.status]: {
+    args: [];
+    result: { connected: boolean; hasClientId: boolean; redirectUri: string };
+  };
+  [IPC.sorter.connect]: { args: [clientId?: string]; result: { ok: boolean; message: string } };
+  [IPC.sorter.disconnect]: {
+    args: [];
+    result: { connected: boolean; hasClientId: boolean; redirectUri: string };
+  };
+  [IPC.sorter.playlists]: {
+    args: [];
+    result: { ok: boolean; message: string; playlists: import('./playlist-sorter').SpPlaylist[] };
+  };
+  [IPC.sorter.start]: {
+    args: [source: string, name: string, newName: string];
+    result: {
+      ok: boolean;
+      message: string;
+      session: import('./playlist-sorter').SorterSession | null;
+    };
+  };
+  [IPC.sorter.resume]: { args: []; result: import('./playlist-sorter').SorterSession | null };
+  [IPC.sorter.save]: {
+    args: [session: import('./playlist-sorter').SorterSession];
+    result: boolean;
+  };
+  [IPC.sorter.discard]: { args: []; result: undefined };
+  [IPC.sorter.suggest]: {
+    args: [session: import('./playlist-sorter').SorterSession, mode: 'both' | 'same' | 'new'];
+    result: { ok: boolean; message: string; found: import('./playlist-sorter').SpTrack[] };
+  };
+  [IPC.sorter.create]: {
+    args: [session: import('./playlist-sorter').SorterSession];
+    result: { ok: boolean; message: string; url: string };
+  };
+  [IPC.sorter.play]: { args: [uri: string]; result: boolean };
+  [IPC.sorter.openPlaylist]: { args: [url: string]; result: boolean };
+  [IPC.sorter.image]: { args: [url: string]; result: string | null };
   [IPC.clean.games]: { args: []; result: import('./clean-mods').CleanGame[] };
   [IPC.clean.scan]: { args: [gameKey: string]; result: import('./clean-mods').CleanScan };
   [IPC.clean.prepare]: {
@@ -1258,6 +1311,40 @@ export interface ArcAPI {
     pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
     /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
+  };
+  sorter: {
+    status(): Promise<{ connected: boolean; hasClientId: boolean; redirectUri: string }>;
+    /** Opens Spotify's own sign-in page in the browser (no password goes through Alton). */
+    connect(clientId?: string): Promise<{ ok: boolean; message: string }>;
+    disconnect(): Promise<{ connected: boolean; hasClientId: boolean; redirectUri: string }>;
+    playlists(): Promise<{
+      ok: boolean;
+      message: string;
+      playlists: import('./playlist-sorter').SpPlaylist[];
+    }>;
+    start(
+      source: string,
+      name: string,
+      newName: string,
+    ): Promise<{
+      ok: boolean;
+      message: string;
+      session: import('./playlist-sorter').SorterSession | null;
+    }>;
+    resume(): Promise<import('./playlist-sorter').SorterSession | null>;
+    save(session: import('./playlist-sorter').SorterSession): Promise<boolean>;
+    discard(): Promise<void>;
+    suggest(
+      session: import('./playlist-sorter').SorterSession,
+      mode: 'both' | 'same' | 'new',
+    ): Promise<{ ok: boolean; message: string; found: import('./playlist-sorter').SpTrack[] }>;
+    /** Makes a NEW private playlist from the kept songs. The only thing that changes Spotify. */
+    create(
+      session: import('./playlist-sorter').SorterSession,
+    ): Promise<{ ok: boolean; message: string; url: string }>;
+    play(uri: string): Promise<boolean>;
+    openPlaylist(url: string): Promise<boolean>;
+    image(url: string): Promise<string | null>;
   };
   clean: {
     /** Installed games, and whether Clean Mods knows each one's folder layout. */

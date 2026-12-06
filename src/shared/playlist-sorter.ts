@@ -1,0 +1,325 @@
+/** Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then
+ *  make a new playlist from what you kept, with suggested songs mixed in. Pure parts only; the
+ *  Spotify sign-in and the web calls are in main. */
+
+export interface SpTrack {
+  id: string;
+  /** spotify:track:… (what the playlist and the Spotify app use). */
+  uri: string;
+  title: string;
+  artists: string[];
+  album: string;
+  image?: string;
+  ms: number;
+  /** Set on songs Alton suggests (not from the old playlist). */
+  suggested?: { kind: 'same' | 'new'; why: string };
+}
+
+export interface SpPlaylist {
+  id: string;
+  name: string;
+  tracks: number;
+  /** One you made or share (the only kind Spotify lets other apps read now). */
+  mine: boolean;
+  owner: string;
+}
+
+export const LIKED = 'liked';
+
+export interface SorterSession {
+  /** Where the songs came from: a playlist id, or 'liked'. */
+  source: { id: string; name: string };
+  /** Name of the playlist to make. */
+  newName: string;
+  /** Songs still to decide, first is the one on screen. */
+  queue: SpTrack[];
+  kept: SpTrack[];
+  skipped: SpTrack[];
+  /** The order choices were made in (so Undo takes back the last one). */
+  history: Array<'keep' | 'skip'>;
+  /** Ids already suggested (never suggested twice). */
+  suggestedIds: string[];
+  updatedAt: number;
+}
+
+export const MAX_TRACKS = 1500;
+export const SUGGEST_EVERY = 5;
+
+const str = (v: unknown, max = 200): string => (typeof v === 'string' ? v.slice(0, max) : '');
+
+/** A track from Spotify's JSON, or null for local files, podcasts and anything incomplete. */
+export function fromApiTrack(raw: unknown): SpTrack | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const t = raw as Record<string, unknown>;
+  const id = str(t['id'], 40);
+  if (!/^[A-Za-z0-9]{10,30}$/.test(id) || t['is_local'] === true) return null;
+  if (t['type'] !== undefined && t['type'] !== 'track') return null;
+  const title = str(t['name']);
+  if (!title) return null;
+  const artists = (Array.isArray(t['artists']) ? t['artists'] : [])
+    .map((a) => str((a as Record<string, unknown>)?.['name'], 100))
+    .filter(Boolean)
+    .slice(0, 5);
+  const album =
+    t['album'] && typeof t['album'] === 'object' ? (t['album'] as Record<string, unknown>) : {};
+  const images = Array.isArray(album['images'])
+    ? (album['images'] as Array<Record<string, unknown>>)
+    : [];
+  // The middle-sized picture (about 300 px) is plenty for a card.
+  const img =
+    images.find((i) => Number(i?.['width']) <= 400 && Number(i?.['width']) >= 200) ?? images[0];
+  const image = str(img?.['url'], 300);
+  return {
+    id,
+    uri: `spotify:track:${id}`,
+    title,
+    artists: artists.length ? artists : ['Unknown artist'],
+    album: str(album['name'], 150),
+    ...(/^https:\/\/i\.scdn\.co\//.test(image) ? { image } : {}),
+    ms: Math.max(0, Math.round(Number(t['duration_ms']) || 0)),
+  };
+}
+
+/** The same song only once (a playlist can hold it twice). */
+export function dedupeTracks(list: SpTrack[]): SpTrack[] {
+  const seen = new Set<string>();
+  const out: SpTrack[] = [];
+  for (const t of list) {
+    if (seen.has(t.id)) continue;
+    seen.add(t.id);
+    out.push(t);
+  }
+  return out.slice(0, MAX_TRACKS);
+}
+
+export function newSession(
+  source: { id: string; name: string },
+  tracks: SpTrack[],
+  newName: string,
+  now = Date.now(),
+): SorterSession {
+  return {
+    source,
+    newName: cleanName(newName) || `${source.name} (sorted)`,
+    queue: dedupeTracks(tracks),
+    kept: [],
+    skipped: [],
+    history: [],
+    suggestedIds: [],
+    updatedAt: now,
+  };
+}
+
+/** A playlist name Spotify will take: no line breaks, up to 100 characters. */
+export function cleanName(s: string): string {
+  return s
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+}
+
+/** Keep or skip the song on screen. */
+export function decide(s: SorterSession, keep: boolean, now = Date.now()): SorterSession {
+  const [top, ...rest] = s.queue;
+  if (!top) return s;
+  return {
+    ...s,
+    queue: rest,
+    kept: keep ? [...s.kept, top] : s.kept,
+    skipped: keep ? s.skipped : [...s.skipped, top],
+    history: [...s.history, keep ? 'keep' : 'skip'].slice(
+      -MAX_TRACKS * 2,
+    ) as SorterSession['history'],
+    updatedAt: now,
+  };
+}
+
+/** Take back the last choice: the song comes back on screen. */
+export function undo(s: SorterSession, now = Date.now()): SorterSession {
+  const last = s.history[s.history.length - 1];
+  if (!last) return s;
+  const keep = last === 'keep';
+  const song = keep ? s.kept[s.kept.length - 1] : s.skipped[s.skipped.length - 1];
+  if (!song) return s;
+  return {
+    ...s,
+    kept: keep ? s.kept.slice(0, -1) : s.kept,
+    skipped: keep ? s.skipped : s.skipped.slice(0, -1),
+    queue: [song, ...s.queue],
+    history: s.history.slice(0, -1),
+    updatedAt: now,
+  };
+}
+
+/** A saved session read back from disk: anything odd is dropped, never trusted. */
+export function readSession(raw: unknown): SorterSession | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const src = r['source'] as Record<string, unknown> | undefined;
+  const id = str(src?.['id'], 60);
+  if (!id || !/^[\w-]+$/.test(id)) return null;
+  const tracks = (v: unknown): SpTrack[] =>
+    (Array.isArray(v) ? v : [])
+      .flatMap((x): SpTrack[] => {
+        const t = x as Partial<SpTrack> | null;
+        const id = str(t?.id, 40);
+        const title = str(t?.title);
+        if (!/^[A-Za-z0-9]{10,30}$/.test(id) || !title) return [];
+        const image = str(t?.image, 300);
+        const k = t?.suggested;
+        return [
+          {
+            id,
+            uri: `spotify:track:${id}`,
+            title,
+            artists: (Array.isArray(t?.artists) ? t.artists : [])
+              .map((a) => str(a, 100))
+              .filter(Boolean)
+              .slice(0, 5),
+            album: str(t?.album, 150),
+            ...(/^https:\/\/i\.scdn\.co\//.test(image) ? { image } : {}),
+            ms: Math.max(0, Math.round(Number(t?.ms) || 0)),
+            ...(k && (k.kind === 'same' || k.kind === 'new')
+              ? { suggested: { kind: k.kind, why: str(k.why, 200) } }
+              : {}),
+          },
+        ];
+      })
+      .slice(0, MAX_TRACKS);
+  const queue = tracks(r['queue']);
+  const kept = tracks(r['kept']);
+  const skipped = tracks(r['skipped']);
+  return {
+    source: { id, name: str(src?.['name'], 100) || 'Playlist' },
+    newName: cleanName(str(r['newName'])) || 'New playlist',
+    queue,
+    kept,
+    skipped,
+    history: (Array.isArray(r['history']) ? r['history'] : [])
+      .filter((h): h is 'keep' | 'skip' => h === 'keep' || h === 'skip')
+      .slice(-(kept.length + skipped.length)),
+    suggestedIds: (Array.isArray(r['suggestedIds']) ? r['suggestedIds'] : [])
+      .map((x) => str(x, 40))
+      .filter(Boolean)
+      .slice(0, 600),
+    updatedAt: Number(r['updatedAt']) || 0,
+  };
+}
+
+export function counts(s: SorterSession): { kept: number; skipped: number; left: number } {
+  return { kept: s.kept.length, skipped: s.skipped.length, left: s.queue.length };
+}
+
+const norm = (x: string): string =>
+  x
+    .toLowerCase()
+    .replace(/\(.*?\)|\[.*?\]/g, ' ')
+    .replace(/\s+-\s+(remaster(ed)?|live|mono|stereo|single version|radio edit|\d{4}.*)$/i, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+
+/** What the kept songs say about taste, in a few lines for Claude: artists you keep most, and
+ *  some titles. Skipped songs are included so it can steer away from them. */
+export function tasteLine(kept: SpTrack[], skipped: SpTrack[]): string {
+  const top = (list: SpTrack[], n: number): string => {
+    const c = new Map<string, number>();
+    for (const t of list) for (const a of t.artists.slice(0, 1)) c.set(a, (c.get(a) ?? 0) + 1);
+    return [...c.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, n)
+      .map(([a, k]) => (k > 1 ? `${a} (${k})` : a))
+      .join(', ');
+  };
+  const recent = kept
+    .slice(-25)
+    .map((t) => `${t.title} – ${t.artists[0]}`)
+    .join('; ');
+  return [
+    `Kept artists: ${top(kept, 15) || 'none yet'}.`,
+    `Kept songs (latest): ${recent || 'none yet'}.`,
+    skipped.length ? `Skipped artists: ${top(skipped, 8)}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export interface WantedSong {
+  title: string;
+  artist: string;
+  kind: 'same' | 'new';
+  why: string;
+}
+
+/** What Claude said it wants to suggest, cleaned. */
+export function parseWanted(raw: unknown, max = 20): WantedSong[] {
+  const out: WantedSong[] = [];
+  const seen = new Set<string>();
+  for (const x of Array.isArray(raw) ? raw : []) {
+    if (!x || typeof x !== 'object') continue;
+    const o = x as Record<string, unknown>;
+    const title = str(o['title'], 120).trim();
+    const artist = str(o['artist'], 100).trim();
+    if (!title || !artist) continue;
+    const key = norm(title) + '|' + norm(artist);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      title,
+      artist,
+      kind: o['kind'] === 'same' || o['kind'] === 'same_artist' ? 'same' : 'new',
+      why: str(o['why'], 160).trim(),
+    });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** The search result that is this song: the same title (ignoring "(Remastered)" and the like)
+ *  by the same artist. Never "close enough": a wrong song in the playlist is worse than a gap. */
+export function pickMatch(
+  cands: SpTrack[],
+  want: { title: string; artist: string },
+): SpTrack | null {
+  const t = norm(want.title);
+  const a = norm(want.artist);
+  if (!t || !a) return null;
+  return (
+    cands.find(
+      (c) =>
+        norm(c.title) === t &&
+        c.artists.some((x) => norm(x) === a || norm(x).includes(a) || a.includes(norm(x))),
+    ) ?? null
+  );
+}
+
+/** Put suggestions into what's left of the old playlist: one after every few songs, so the deck
+ *  feels mixed. Songs you already decided on, or already have in the deck, are left out. */
+export function weaveSuggestions(
+  s: SorterSession,
+  found: SpTrack[],
+  every = SUGGEST_EVERY,
+): SorterSession {
+  const known = new Set([...s.queue, ...s.kept, ...s.skipped].map((t) => t.id));
+  const fresh = found.filter(
+    (t) => t.suggested && !known.has(t.id) && !s.suggestedIds.includes(t.id),
+  );
+  if (!fresh.length) return s;
+  const queue: SpTrack[] = [];
+  const old = [...s.queue];
+  // Start after the song on screen so it doesn't change under the user's finger.
+  if (old.length) queue.push(old.shift() as SpTrack);
+  let i = 0;
+  let n = 0;
+  while (old.length || i < fresh.length) {
+    if (n > 0 && n % every === 0 && i < fresh.length) queue.push(fresh[i++] as SpTrack);
+    else if (old.length) queue.push(old.shift() as SpTrack);
+    else queue.push(fresh[i++] as SpTrack);
+    n++;
+  }
+  return { ...s, queue, suggestedIds: [...s.suggestedIds, ...fresh.map((t) => t.id)].slice(-600) };
+}
+
+export function msText(ms: number): string {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}

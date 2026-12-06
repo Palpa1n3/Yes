@@ -14,7 +14,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { id: 'home', label: 'Home', items: ['overview'] },
   { id: 'assistant', label: 'Assistant', items: ['chat'] },
   { id: 'work', label: 'Alton’s work', items: ['agents', 'routines'] },
-  { id: 'life', label: 'Life', items: ['life', 'notes'] },
+  { id: 'life', label: 'Life', items: ['life', 'notes', 'sorter'] },
   {
     id: 'pc',
     label: 'PC',
@@ -74,6 +74,8 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   installed: 'installed mods my mods update mods switch off disable uninstall take out remove mod',
   clean:
     'clean mods quarantine leftovers remove old mods start fresh vanilla tidy game folder restore',
+  sorter:
+    'playlist sorter spotify music songs tinder swipe keep skip new playlist suggestions liked songs',
   browse: 'browse mods find search nexus mods modrinth steam workshop download new mods',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',

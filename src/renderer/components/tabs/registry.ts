@@ -21,6 +21,7 @@ import {
   Compass,
   PackageSearch,
   Eraser,
+  ListMusic,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -55,4 +56,5 @@ export const TABS: TabDef[] = [
   { id: 'browse', label: 'Browse mods', code: 'SEC.20', icon: Compass },
   { id: 'installed', label: 'Installed mods', code: 'SEC.21', icon: PackageSearch },
   { id: 'clean', label: 'Clean Mods', code: 'SEC.22', icon: Eraser },
+  { id: 'sorter', label: 'Playlist sorter', code: 'SEC.23', icon: ListMusic },
 ];

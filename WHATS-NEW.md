@@ -3,6 +3,31 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.62.0: Playlist sorter (swipe through your songs)
+
+A new screen, **Life › Playlist sorter**. It goes through an old Spotify playlist (or your Liked
+Songs) one song at a time. **Keep** or **Skip** each one, then Alton makes a **new private
+playlist** from what you kept. Your old playlists are never changed.
+
+- **Swipe the card** (drag it), use the **← and → keys**, or press the buttons. **Backspace**
+  or the undo button takes back your last choice. The play button opens the song in Spotify.
+- **Suggestions.** Once you've kept 3 songs, **Suggest songs** has Alton pick songs that fit what
+  you kept: more by the same artists, new artists in the same style, or both (you choose). They
+  are mixed into the deck, labelled "More by an artist you kept" or "New artist for you", with a
+  few words on why. Each suggestion is found on Spotify first, so only real songs show up.
+- **Finish** asks before anything is made: it shows the name and the number of songs. Nothing
+  is created until you press **Make the playlist**.
+- **Your progress is saved**, so you can stop and carry on later.
+- **Setting up Spotify (once).** Spotify now needs an app of your own for this, and Premium on
+  your account. The screen walks you through it: make an app at developer.spotify.com/dashboard,
+  add the redirect address it shows, and paste the Client ID. You sign in on Spotify's own page.
+  Alton never sees your password. The sign-in token is encrypted on this PC only.
+- **Limits from Spotify:** other apps can only read playlists you made or share, and 30-second
+  previews are gone, so the play button opens the full song in Spotify instead. Suggestions with
+  new artists need your Claude key; without it you get more songs by artists you kept.
+
+Not done yet: the phone version.
+
 ## 1.61.0: music turns down for Dead by Daylight
 
 While **Dead by Daylight** is running, Alton turns **Spotify** down in the Windows volume mixer,

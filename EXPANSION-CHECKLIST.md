@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.61.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.62.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -175,3 +175,6 @@ _Split: the data and sync part now; the screens after you've picked a design._
 ## ✅ Extras you asked for
 
 - [x] Turn the music down while Dead by Daylight runs, so quiet game sounds can be heard (1.61.0; only Spotify's own volume in the Windows mixer, restored when the game closes; checked live on this PC's mixer, and a real game session is for you to try)
+- [x] Playlist sorter: swipe through an old Spotify playlist or Liked Songs, keep or skip, and make a new private playlist (1.62.0; unit-tested only: it needs your own Spotify developer app and Premium, so I couldn't sign in to test it live)
+- [x] Song suggestions from what you kept: more by the same artists, and new artists in the same style (1.62.0; Claude names the songs and each is found on Spotify, since Spotify's own recommendations are closed to new apps)
+- [ ] Playlist sorter on the phone (not built yet)

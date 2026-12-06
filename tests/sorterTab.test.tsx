@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { installArcMock } from './arcMock';
+import { SorterTab } from '../src/renderer/components/tabs/SorterTab';
+import { newSession, type SpTrack } from '@shared/playlist-sorter';
+
+const tr = (n: number): SpTrack => ({
+  id: `track${String(n).padStart(10, '0')}`,
+  uri: `spotify:track:track${String(n).padStart(10, '0')}`,
+  title: `Song ${n}`,
+  artists: ['Band'],
+  album: 'Album',
+  ms: 200_000,
+});
+
+describe('Playlist sorter', () => {
+  it('shows the one-time setup with the exact redirect address when not connected', async () => {
+    installArcMock();
+    render(<SorterTab />);
+    expect(await screen.findByText(/Connect Spotify \(once\)/)).toBeTruthy();
+    expect(screen.getByText('http://127.0.0.1:47890/callback')).toBeTruthy();
+    expect(screen.getByText(/never sees your password/)).toBeTruthy();
+  });
+
+  it('lists playlists, and starts sorting one', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+    });
+    vi.mocked(arc.sorter.playlists).mockResolvedValue({
+      ok: true,
+      message: '',
+      playlists: [
+        { id: 'pl1', name: 'Old faves', tracks: 3, mine: true, owner: 'me' },
+        { id: 'pl2', name: 'Not mine', tracks: 3, mine: false, owner: 'Sam' },
+      ],
+    });
+    vi.mocked(arc.sorter.start).mockResolvedValue({
+      ok: true,
+      message: '3 songs',
+      session: newSession({ id: 'pl1', name: 'Old faves' }, [tr(1), tr(2), tr(3)], ''),
+    });
+    render(<SorterTab />);
+    const mine = await screen.findByText('Old faves');
+    expect((screen.getByText('Not mine').closest('button') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    fireEvent.click(mine);
+    expect(await screen.findByText('Song 1')).toBeTruthy();
+  });
+
+  it('keeps and skips with the buttons and arrow keys, then asks before making the playlist', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+    });
+    vi.mocked(arc.sorter.resume).mockResolvedValue(
+      newSession({ id: 'pl1', name: 'Old faves' }, [1, 2, 3, 4].map(tr), 'Fresh'),
+    );
+    render(<SorterTab />);
+    fireEvent.click(await screen.findByText('Carry on'));
+    expect(await screen.findByText(/0 kept · 0 skipped · 4 left/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Keep this song'));
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(await screen.findByText(/2 kept · 1 skipped · 1 left/)).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Backspace' });
+    expect(await screen.findByText(/1 kept · 1 skipped · 2 left/)).toBeTruthy();
+    expect(
+      (screen.getByText('Suggest songs').closest('button') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByText('Finish'));
+    expect(screen.getByText(/Your old playlists aren’t changed/)).toBeTruthy();
+    expect(arc.sorter.create).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Make the playlist'));
+    await waitFor(() => expect(arc.sorter.create).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('Made it.')).toBeTruthy();
+  });
+});

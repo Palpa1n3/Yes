@@ -53,6 +53,7 @@ describe('IPC channel contract', () => {
         'installed',
         'search',
         'settings',
+        'sorter',
         'smarthome',
         'skyrim',
         'sotf',
