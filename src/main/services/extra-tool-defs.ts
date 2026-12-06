@@ -286,6 +286,20 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'find_mods',
+    description:
+      'Find mods for an installed game from a wish, like "make Skyrim more realistic" or "mods that add new quests". Searches Nexus Mods and Modrinth with several searches, ranks the results knowing which mods the user already has, and says why each fits. Nothing is downloaded or installed: tell the user to open one in Games › Browse mods to see "Will it work?" and download it. Use the game name as the user says it.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        game: { type: 'string', description: 'The game, as the user says it.' },
+        wish: { type: 'string', description: 'What they want, in their own words.' },
+      },
+      required: ['game', 'wish'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'pc_performance',
     description:
       'Engine Room: the PC’s performance mode and graphics card. action "status" (mode, power plan, GPU temperature, fan %, power, clocks, use, and what this PC can’t do), "mode" with mode silent | balanced | turbo (silent = power saver plan + graphics card held to a lower power limit, so cooler and quieter; turbo = highest-performance plan, GPU at its normal limit; e.g. "turbo mode", "make the fans quiet" → silent), "gpu_power" with watts (only between the card’s minimum and its default, never above; or "default"), "reset" (balanced). Changing the GPU limit shows a Windows prompt the user confirms. Case/CPU fan speeds, fan curves, CPU temperature and overclocking are NOT available on this PC: say so plainly if asked.',

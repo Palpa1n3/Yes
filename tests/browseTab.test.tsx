@@ -327,4 +327,39 @@ describe('Browse mods screen', () => {
       '',
     ]);
   });
+
+  it('finds mods from a wish, shows why each fits, and opens one for “Will it work?”', async () => {
+    vi.mocked(window.arc.browse.find).mockResolvedValue({
+      ok: true,
+      message: 'Found 1 mod for “more realistic”.',
+      queries: ['realistic', 'weather'],
+      found: [
+        {
+          card: {
+            source: 'nexus',
+            id: '7',
+            name: 'Better Raft',
+            summary: 'Nice',
+            author: 'Ann',
+            url: 'https://www.nexusmods.com/raft/mods/7',
+          },
+          reason: 'Adds weather.',
+          caution: 'May repeat Raft Weather',
+        },
+      ],
+    });
+    vi.mocked(window.arc.browse.details).mockResolvedValue(details);
+    render(<BrowseTab />);
+    await screen.findByLabelText('Describe the mods you want');
+    fireEvent.change(screen.getByLabelText('Describe the mods you want'), {
+      target: { value: 'more realistic' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Find mods/ }));
+    await waitFor(() =>
+      expect(window.arc.browse.find).toHaveBeenCalledWith('steam:648800', 'more realistic'),
+    );
+    expect(await screen.findByText('Adds weather.')).toBeTruthy();
+    expect(screen.getByText(/May repeat Raft Weather/)).toBeTruthy();
+    expect(screen.getByText(/Searched for: realistic, weather/)).toBeTruthy();
+  });
 });

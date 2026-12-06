@@ -1,5 +1,6 @@
 /** Games › Browse mods (Stage H1/H2): browse Nexus Mods, Modrinth and the Steam Workshop for
  *  your installed games, and download a chosen file (hash-checked). Nothing is installed here. */
+import Anthropic from '@anthropic-ai/sdk';
 import { app, dialog, safeStorage, shell } from 'electron';
 import { execFile } from 'node:child_process';
 import {
@@ -15,8 +16,10 @@ import { join } from 'node:path';
 import { IPC } from '@shared/ipc';
 import { checkCompat, type KnownMod } from '@shared/compat';
 import { isAnySourcePage, isMinecraft, type ModSourceId } from '@shared/mod-sources';
+import type { FindResult } from '@shared/mod-finder';
 import type { MainContext } from '../context';
 import { ModDownloads, type DownloadFs } from '../services/mod-downloads';
+import { findMods } from '../services/mod-finder';
 import { ModInstaller } from '../services/mod-installer';
 import { minecraftMods } from '../services/minecraft-mods';
 import { ModSources } from '../services/mod-sources';
@@ -95,6 +98,10 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
   };
 
   const key = new SecretStore(join(app.getPath('userData'), 'nexus-key.bin'), safeStorage);
+  const anthropic = new SecretStore(
+    join(app.getPath('userData'), 'anthropic-key.bin'),
+    safeStorage,
+  );
   const downloads = new ModDownloads({
     fetch: (...a) => fetch(...a),
     fs: nodeFs,
@@ -106,20 +113,9 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     onChange: (list) => emit(ctx.getWindow(), IPC.browse.onDownloads, list),
   });
 
-  handle(IPC.browse.games, () => src.games());
-  handle(IPC.browse.search, async (gameKey, source, text, sort, page) => {
-    const { g, s } = await sourceOf(gameKey, source);
-    const o = sort === 'updated' || sort === 'new' ? sort : 'popular';
-    return src.search(s, String(text ?? ''), o, Number(page) || 0, g.key);
-  });
-  handle(IPC.browse.details, async (gameKey, source, id) => {
-    const { s } = await sourceOf(gameKey, source);
-    return src.details(s.source, s.ref, String(id ?? ''));
-  });
-  // Will it work? (Stage I): read-only, against the mods each game's own tool can see.
-  handle(IPC.browse.compat, async (gameKey, source, id) => {
-    const { g, s } = await sourceOf(gameKey, source);
-    const mod = await src.details(s.source, s.ref, String(id ?? ''));
+  /** The mods of a game that Alton can see (its own installs, the Minecraft profile, each
+   *  game's own tool), and how complete that picture is. */
+  const seenFor = async (g: { key: string; name: string }) => {
     const known: KnownMod[] = installer
       .records()
       .filter((r) => r.gameKey === g.key)
@@ -164,6 +160,24 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
         complete = k.complete;
       }
     }
+    return { known, complete, seen, version, loader, profileName };
+  };
+
+  handle(IPC.browse.games, () => src.games());
+  handle(IPC.browse.search, async (gameKey, source, text, sort, page) => {
+    const { g, s } = await sourceOf(gameKey, source);
+    const o = sort === 'updated' || sort === 'new' ? sort : 'popular';
+    return src.search(s, String(text ?? ''), o, Number(page) || 0, g.key);
+  });
+  handle(IPC.browse.details, async (gameKey, source, id) => {
+    const { s } = await sourceOf(gameKey, source);
+    return src.details(s.source, s.ref, String(id ?? ''));
+  });
+  // Will it work? (Stage I): read-only, against the mods each game's own tool can see.
+  handle(IPC.browse.compat, async (gameKey, source, id) => {
+    const { g, s } = await sourceOf(gameKey, source);
+    const mod = await src.details(s.source, s.ref, String(id ?? ''));
+    const { known, complete, seen, version, loader, profileName } = await seenFor(g);
     return checkCompat({
       mod,
       game: {
@@ -177,6 +191,30 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
       seen: seen.join(' and ') || 'the mods Alton installed (none yet)',
     });
   });
+  // "Find mods that…": Claude reads the wish, the sites are searched, the best are picked.
+  const runFinder = async (gameKey: string, wish: string): Promise<FindResult> => {
+    const g = (await src.games()).find((x) => x.key === gameKey);
+    if (!g)
+      return { ok: false, message: 'That game can’t be browsed here.', found: [], queries: [] };
+    const k = await anthropic.get();
+    const settings = ctx.settings.get();
+    const seen = await seenFor(g);
+    return findMods(
+      {
+        client: async () => (k ? new Anthropic({ apiKey: k, maxRetries: 1 }) : null),
+        model: () => (settings.saver ? 'claude-haiku-5-5' : 'claude-sonnet-5-5'),
+        search: (s, q) => src.search(s, q, 'popular', 0, g.key),
+        onUsage: (model, usage) =>
+          void ctx.usage.record(model, usage as Anthropic.Usage, 'mod-finder'),
+      },
+      g,
+      wish,
+      seen.known.filter((m) => !m.off).map((m) => m.name),
+    );
+  };
+  ctx.findMods = runFinder;
+  ctx.browseGames = () => src.games();
+  handle(IPC.browse.find, (gameKey, wish) => runFinder(String(gameKey ?? ''), String(wish ?? '')));
   handle(IPC.browse.image, (url) => src.image(String(url ?? '')));
   handle(IPC.browse.open, async (url) => {
     const u = String(url ?? '');

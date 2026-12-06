@@ -504,6 +504,41 @@ export function registerToolbox(
   return {
     life_info: async (raw) => lifeInfo(ctx, raw),
     work_rota: async (raw) => workRota(ctx, raw),
+    find_mods: async (raw) => {
+      const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      const want = String(o.game ?? '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      const games = (await ctx.browseGames?.()) ?? [];
+      const g = games.find((x) => {
+        const n = x.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+        return want.length > 1 && (n.includes(want) || want.includes(n));
+      });
+      if (!g)
+        return {
+          ok: false,
+          error: `No installed game matches that. Games that can be browsed: ${games.map((x) => x.name).join(', ') || 'none'}.`,
+        };
+      const r = await ctx.findMods?.(g.key, String(o.wish ?? ''));
+      if (!r) return { ok: false, error: 'Mod search isn’t ready yet.' };
+      return {
+        ok: r.ok,
+        message: r.message,
+        searched: r.queries,
+        mods: r.found.map((f) => ({
+          name: f.card.name,
+          site: f.card.source,
+          why: f.reason,
+          ...(f.caution ? { caution: f.caution } : {}),
+          downloads: f.card.downloads,
+          page: f.card.url,
+        })),
+      };
+    },
     game_mods: async (raw) => {
       const game = (raw as { game?: string } | null)?.game;
       const tool =

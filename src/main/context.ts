@@ -66,6 +66,9 @@ export interface MainContext {
     complete: boolean;
     list(): Promise<import('@shared/compat').KnownMod[]>;
   }>;
+  /** "Find mods that…" (Games › Browse mods), for Alton's chat. */
+  browseGames?(): Promise<Array<{ key: string; name: string }>>;
+  findMods?(gameKey: string, wish: string): Promise<import('@shared/mod-finder').FindResult>;
   /** Cyberpunk's Vortex mods, for Games › Installed mods (set once registered). */
   cyberpunk?: {
     list(): import('@shared/cpmods').CpMod[];

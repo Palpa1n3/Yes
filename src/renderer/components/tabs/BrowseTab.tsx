@@ -12,9 +12,10 @@ import {
   Download,
   RotateCcw,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   PAGE_SIZE,
   SOURCE_LABEL,
@@ -28,6 +29,7 @@ import {
 import { ACTIVE, steamItemPage, type ModDownload } from '@shared/mod-downloads';
 import type { ModInstallPlan } from '@shared/mod-install';
 import { SURE_LABEL, type CompatReport } from '@shared/compat';
+import type { FindResult } from '@shared/mod-finder';
 import type { Rdr2Result } from '@shared/rdr2';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
@@ -547,6 +549,67 @@ export function Compat({
   );
 }
 
+/** "Find mods that…": describe what you want; Alton searches and picks. */
+function Finder({ gameKey, onOpen }: { gameKey: string; onOpen(c: ModCard): void }) {
+  const [wish, setWish] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<FindResult | null>(null);
+  useEffect(() => setRes(null), [gameKey]);
+  return (
+    <section aria-label="Find mods by idea" className="flex flex-col gap-2">
+      <form
+        className="flex flex-wrap items-center justify-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBusy(true);
+          setRes(null);
+          void window.arc.browse
+            .find(gameKey, wish)
+            .then(setRes)
+            .catch((err: unknown) =>
+              setRes({ ok: false, message: cleanError(err), found: [], queries: [] }),
+            )
+            .finally(() => setBusy(false));
+        }}
+      >
+        <input
+          value={wish}
+          onChange={(e) => setWish(e.target.value)}
+          placeholder="Or say what you want: “make it more realistic”…"
+          aria-label="Describe the mods you want"
+          maxLength={300}
+          className={`${field} w-96 max-w-full`}
+        />
+        <button type="submit" className={pill} disabled={busy || wish.trim().length < 3}>
+          <Sparkles size={12} /> {busy ? 'Finding…' : 'Find mods'}
+        </button>
+      </form>
+      {res && (
+        <div className={HALO}>
+          <p
+            role="status"
+            className={`text-center text-[12px] ${res.ok ? 'text-ice/60' : 'text-amber'}`}
+          >
+            {res.message}
+            {res.queries.length ? ` Searched for: ${res.queries.join(', ')}.` : ''}
+          </p>
+          <ul className="mt-1 flex flex-col divide-y divide-line/30">
+            {res.found.map((f) => (
+              <Fragment key={`${f.card.source}:${f.card.id}`}>
+                <Card c={f.card} onOpen={() => onOpen(f.card)} />
+                <li className="pb-2 pl-[68px] text-[12px] text-accent">
+                  {f.reason}
+                  {f.caution && <span className="ml-2 text-amber">⚠ {f.caution}</span>}
+                </li>
+              </Fragment>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Card({ c, onOpen }: { c: ModCard; onOpen: () => void }) {
   return (
     <li>
@@ -755,6 +818,8 @@ export function BrowseTab() {
               </select>
             )}
           </form>
+
+          <Finder gameKey={gameKey} onOpen={showMod} />
 
           {err && (
             <p role="alert" className={`text-center text-[13px] text-amber ${HALO}`}>

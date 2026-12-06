@@ -286,6 +286,7 @@ const api: ArcAPI = {
     search: (g, s, t, o, p) => invoke(IPC.browse.search, g, s, t, o, p),
     details: (g, s, id) => invoke(IPC.browse.details, g, s, id),
     compat: (g, s, id) => invoke(IPC.browse.compat, g, s, id),
+    find: (g, w) => invoke(IPC.browse.find, g, w),
     image: (u) => invoke(IPC.browse.image, u),
     open: (u) => invoke(IPC.browse.open, u),
     download: (g, s, m, f, n) => invoke(IPC.browse.download, g, s, m, f, n),

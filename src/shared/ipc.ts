@@ -307,6 +307,7 @@ export const IPC = {
     search: 'browse:search',
     details: 'browse:details',
     compat: 'browse:compat',
+    find: 'browse:find',
     image: 'browse:image',
     open: 'browse:open',
     download: 'browse:download',
@@ -541,6 +542,10 @@ export interface InvokeMap {
   [IPC.browse.details]: {
     args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
     result: import('./mod-sources').ModDetails;
+  };
+  [IPC.browse.find]: {
+    args: [gameKey: string, wish: string];
+    result: import('./mod-finder').FindResult;
   };
   [IPC.browse.compat]: {
     args: [gameKey: string, source: import('./mod-sources').ModSourceId, id: string];
@@ -1261,6 +1266,8 @@ export interface ArcAPI {
       sort: import('./mod-sources').BrowseSort,
       page: number,
     ): Promise<import('./mod-sources').BrowseResult>;
+    /** "Find mods that…": Claude turns a wish into searches and picks the best matches. */
+    find(gameKey: string, wish: string): Promise<import('./mod-finder').FindResult>;
     details(
       gameKey: string,
       source: import('./mod-sources').ModSourceId,

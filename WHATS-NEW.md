@@ -3,6 +3,26 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.56.0: "Find mods that…" (Stage I continues)
+
+In **Games › Browse mods** there's a new box under the search: say what you want in your own
+words, such as "make it more realistic" or "add new quests", and Alton finds mods for it.
+
+- **How it works:** Claude turns your wish into a few different searches, Alton runs them on
+  Nexus Mods and Modrinth, and Claude picks the best (up to 8), best first. Each one has a
+  sentence on why it fits. The searches are shown, so you can see how your wish was read.
+- **It knows what you already have.** Mods you've installed are left out, and Claude is told
+  your mod list so it doesn't suggest copies. If a pick may repeat or clash with one of yours,
+  it says so with a ⚠.
+- **Nothing is downloaded.** Open any result to see **Will it work?** and the files, like
+  normal.
+- **Without Claude** (no key, or it's busy) it still works: it searches your own words and
+  says the results aren't ranked.
+- **Ask in chat too:** "find me mods that make Skyrim more realistic".
+- **Checked live** on Minecraft (Modrinth): a wish about shaders and sounds found Iris Shaders
+  and others. The Claude ranking itself is checked with tests, not live, since this test copy
+  can't use your key.
+
 ## 1.55.0: your work on the PC too
 
 Your shifts, at-work notes and work settings now sync both ways between the phone and the PC,
