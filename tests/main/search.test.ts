@@ -4,13 +4,7 @@ import { cleanQuery, firstLine, forPhone, MAX_HITS, search, textHit } from '@sha
 import type { NotesState } from '@shared/notes';
 import type { ChatMeta } from '@shared/chats';
 import { SearchIndex } from '../../src/main/services/search-index';
-import {
-  chatsSource,
-  gamesSource,
-  modsSource,
-  notesSource,
-  workSource,
-} from '../../src/main/ipc/search';
+import { chatsSource, modsSource, notesSource, workSource } from '../../src/main/ipc/search';
 import { makePhoneRoutes } from '../../src/main/ipc/remote-api';
 import type { MainContext } from '../../src/main/context';
 
@@ -135,13 +129,9 @@ describe('the search index', () => {
       'broken',
       modsSource('Broken', 'mods', async () => Promise.reject(new Error('no'))),
     );
-    ix.add(
-      'games',
-      gamesSource(async () => [{ id: '1174180', name: 'Red Dead Redemption 2', store: 'steam' }]),
-    );
     const hits = await ix.query('red dead');
-    expect(hits.map((h) => h.kind).sort()).toEqual(['game', 'mod']);
-    expect(hits.find((h) => h.kind === 'game')?.open.tab).toBe('rdr2');
+    expect(hits.map((h) => h.kind)).toEqual(['mod']);
+    expect(hits[0]?.open.tab).toBe('rdr2');
     await ix.query('horses');
     await ix.query('better');
     expect(scan).toHaveBeenCalledTimes(1);

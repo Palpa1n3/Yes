@@ -20,7 +20,11 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'PC',
     items: ['system', 'tasks', 'apps', 'network', 'storage', 'hardware', 'lights'],
   },
-  { id: 'games', label: 'Games', items: ['mods', 'rdr2', 'skyrim', 'sotf', 'minecraft'] },
+  {
+    id: 'games',
+    label: 'Games',
+    items: ['library', 'mods', 'rdr2', 'skyrim', 'sotf', 'minecraft'],
+  },
 ];
 
 /** Clearer names in the sidebar than the old tab labels. */
@@ -55,6 +59,8 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   skyrim:
     'skyrim special edition anniversary mods skse vortex load order plugins crash address library',
   sotf: 'sons of the forest sotf mods redloader redmod mod menu',
+  library:
+    'game library games installed steam epic gog xbox game pass ea ubisoft battle net rockstar',
   lights: 'lights rgb leds openrgb colour color',
   hardware: 'engine room performance mode turbo silent fans gpu power plan',
   agents: 'alton work background tasks projects research agent mode approvals queue results',

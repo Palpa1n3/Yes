@@ -401,7 +401,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'list_installed_games',
     description:
-      'Games installed through Steam or the Epic Games Launcher on this PC (names, store, size).',
+      'Games installed on this PC from every store (Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect, Battle.net, Rockstar) and ones added by hand: name, store, version, size, and whether launch_game can start it (Steam and Epic only).',
     input_schema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {

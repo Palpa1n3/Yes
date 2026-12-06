@@ -72,7 +72,7 @@ describe('sidebar and Ctrl+K search', () => {
     expect(screen.getByRole('group', { name: 'PC' })).toBeTruthy();
     // Arrow keys move through the sections in order.
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Sections' }), { key: 'ArrowDown' });
-    expect(useUiStore.getState().tab).toBe('mods');
+    expect(useUiStore.getState().tab).toBe('library');
   });
 
   it('search goes to a section with Enter', () => {

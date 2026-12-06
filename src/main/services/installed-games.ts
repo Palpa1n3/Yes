@@ -10,6 +10,8 @@ export interface InstalledGame {
   id: string;
   dir: string;
   sizeGB?: number;
+  /** Steam's build id, or Epic's version. */
+  version?: string;
 }
 
 /** Values for a key in Valve's KeyValues text ("path"		"D:\\SteamLibrary"). */
@@ -19,11 +21,18 @@ export function vdfValues(text: string, key: string): string[] {
 }
 
 export function steamGames(steamPath: string): InstalledGame[] {
-  const libs = new Set<string>([steamPath]);
+  // The same folder can be listed twice in different case (from the registry in lower case, and
+  // in libraryfolders.vdf as typed): keep each once.
+  const libs = new Map<string, string>();
+  const addLib = (p: string): void => {
+    const k = p.toLowerCase().replace(/\//g, '\\').replace(/\\+$/, '');
+    if (!libs.has(k)) libs.set(k, p);
+  };
+  addLib(steamPath);
   const lf = join(steamPath, 'steamapps', 'libraryfolders.vdf');
-  if (existsSync(lf)) for (const p of vdfValues(readFileSync(lf, 'utf8'), 'path')) libs.add(p);
+  if (existsSync(lf)) for (const p of vdfValues(readFileSync(lf, 'utf8'), 'path')) addLib(p);
   const games: InstalledGame[] = [];
-  for (const lib of libs) {
+  for (const lib of libs.values()) {
     const apps = join(lib, 'steamapps');
     if (!existsSync(apps)) continue;
     for (const f of readdirSync(apps)) {
@@ -34,6 +43,7 @@ export function steamGames(steamPath: string): InstalledGame[] {
         const name = vdfValues(t, 'name')[0];
         const dir = vdfValues(t, 'installdir')[0];
         const size = Number(vdfValues(t, 'SizeOnDisk')[0]);
+        const build = vdfValues(t, 'buildid')[0];
         // Skip Steam's own runtimes/redistributables.
         if (
           !id ||
@@ -46,6 +56,7 @@ export function steamGames(steamPath: string): InstalledGame[] {
           store: 'steam',
           id,
           dir: join(apps, 'common', dir ?? name),
+          ...(build && build !== '0' ? { version: `build ${build}` } : {}),
           ...(size > 0 ? { sizeGB: Math.round((size / 1024 ** 3) * 10) / 10 } : {}),
         });
       } catch {
@@ -73,6 +84,7 @@ export function epicGames(manifestDir: string): InstalledGame[] {
         store: 'epic',
         id,
         dir: String(j.InstallLocation ?? ''),
+        ...(j.AppVersionString ? { version: String(j.AppVersionString) } : {}),
         ...(size > 0 ? { sizeGB: Math.round((size / 1024 ** 3) * 10) / 10 } : {}),
       });
     } catch {

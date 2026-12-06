@@ -14,6 +14,7 @@ import { LifeTab } from '@renderer/components/tabs/LifeTab';
 import { Rdr2Tab } from '@renderer/components/tabs/Rdr2Tab';
 import { SkyrimTab } from '@renderer/components/tabs/SkyrimTab';
 import { SotfTab } from '@renderer/components/tabs/SotfTab';
+import { LibraryTab } from '@renderer/components/tabs/LibraryTab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
 import { RoutinesTab } from '@renderer/components/tabs/RoutinesTab';
@@ -95,6 +96,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   rdr2: Rdr2Tab,
   skyrim: SkyrimTab,
   sotf: SotfTab,
+  library: LibraryTab,
 };
 
 export function App() {

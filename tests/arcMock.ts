@@ -51,6 +51,14 @@ export function installArcMock(): ArcAPI {
       onStream: vi.fn(() => () => undefined),
     },
     search: { query: vi.fn(async () => []) },
+    library: {
+      state: vi.fn(async () => ({ games: [], stores: [], scannedAt: 0, scanning: false })),
+      refresh: vi.fn(async () => ({ games: [], stores: [], scannedAt: 0, scanning: false })),
+      add: vi.fn(async () => ({ ok: false, message: 'No folder chosen.' })),
+      remove: vi.fn(async () => ({ ok: true, message: 'Removed.' })),
+      openFolder: vi.fn(async () => ({ ok: true, message: 'Opened the folder.' })),
+      onChange: vi.fn(() => () => undefined),
+    },
     sotf: {
       status: vi.fn(async () => ({
         found: false,

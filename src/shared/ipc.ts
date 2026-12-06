@@ -285,6 +285,14 @@ export const IPC = {
   search: {
     query: 'search:query',
   },
+  library: {
+    state: 'library:state',
+    refresh: 'library:refresh',
+    add: 'library:add',
+    remove: 'library:remove',
+    openFolder: 'library:open-folder',
+    onChange: 'library:on-change',
+  },
   sotf: {
     status: 'sotf:status',
     toggle: 'sotf:toggle',
@@ -477,6 +485,11 @@ export interface InvokeMap {
   };
   [IPC.sotf.checkUpdates]: { args: []; result: import('./rdr2').BatchView };
   [IPC.search.query]: { args: [q: string]; result: import('./search').DataHit[] };
+  [IPC.library.state]: { args: []; result: import('./game-library').LibraryState };
+  [IPC.library.refresh]: { args: []; result: import('./game-library').LibraryState };
+  [IPC.library.add]: { args: []; result: import('./rdr2').Rdr2Result };
+  [IPC.library.remove]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
+  [IPC.library.openFolder]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
   [IPC.rdr2.describe]: { args: []; result: Record<string, string> };
   [IPC.rdr2.status]: { args: []; result: import('./rdr2').Rdr2Status };
   [IPC.rdr2.toggle]: { args: [id: string, on: boolean]; result: import('./rdr2').Rdr2Result };
@@ -763,6 +776,7 @@ export interface EventMap {
   [IPC.app.onCommand]: AppCommand;
   [IPC.timers.onChange]: TimerInfo[];
   [IPC.weather.onChange]: WeatherState;
+  [IPC.library.onChange]: import('./game-library').LibraryState;
   [IPC.timers.onRing]: TimerInfo;
   [IPC.routines.onChange]: Routine[];
   [IPC.routines.onProgress]: RoutineProgress;
@@ -1123,6 +1137,18 @@ export interface ArcAPI {
     pluginPlan(): Promise<import('./skyrim').PluginFix[]>;
     /** Update that mod from Nexus, or switch it off in Vortex (Vortex closed; backed up). */
     fixPlugin(folder: string, action: 'update' | 'off'): Promise<import('./rdr2').Rdr2Result>;
+  };
+  library: {
+    /** Every installed game from every store, and what each store's scan found. */
+    state(): Promise<import('./game-library').LibraryState>;
+    /** Look at every store again. */
+    refresh(): Promise<import('./game-library').LibraryState>;
+    /** Add a game by choosing its folder. */
+    add(): Promise<import('./rdr2').Rdr2Result>;
+    /** Take a game you added (or an uninstalled one) off the list; files are untouched. */
+    remove(key: string): Promise<import('./rdr2').Rdr2Result>;
+    openFolder(key: string): Promise<import('./rdr2').Rdr2Result>;
+    onChange(cb: (s: import('./game-library').LibraryState) => void): () => void;
   };
   search: {
     /** Search your data: notes, lists, goals, memories, Alton's work, chats, games and mods. */

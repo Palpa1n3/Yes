@@ -17,6 +17,7 @@ import {
   Crosshair,
   Mountain,
   Trees,
+  Library,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -47,4 +48,5 @@ export const TABS: TabDef[] = [
   { id: 'rdr2', label: 'Red Dead', code: 'SEC.16', icon: Crosshair },
   { id: 'skyrim', label: 'Skyrim', code: 'SEC.17', icon: Mountain },
   { id: 'sotf', label: 'Sons of the Forest', code: 'SEC.18', icon: Trees },
+  { id: 'library', label: 'Game library', code: 'SEC.19', icon: Library },
 ];

@@ -100,35 +100,6 @@ export function workSource(state: () => WorkState | null): SearchSource {
   };
 }
 
-/** Installed games (Steam and Epic): opens the games section, never starts a game. */
-export function gamesSource(
-  list: () => Promise<Array<{ id: string; name: string; store: string }>>,
-): SearchSource {
-  return {
-    kinds: ['game'],
-    ttlMs: SLOW_TTL,
-    items: async () =>
-      (await list()).map((g) => ({
-        id: `game:${g.store}:${g.id}`,
-        kind: 'game' as const,
-        label: g.name,
-        hint: `Game · ${g.store === 'epic' ? 'Epic' : g.store === 'steam' ? 'Steam' : g.store}`,
-        keywords: 'game installed play',
-        open: { tab: GAME_TAB[g.name.toLowerCase()] ?? 'mods' },
-      })),
-  };
-}
-
-/** Games with their own section in Alton. */
-const GAME_TAB: Record<string, string> = {
-  'red dead redemption 2': 'rdr2',
-  'the elder scrolls v: skyrim special edition': 'skyrim',
-  'skyrim special edition': 'skyrim',
-  'sons of the forest': 'sotf',
-  'cyberpunk 2077': 'mods',
-  minecraft: 'minecraft',
-};
-
 /** A game's mods (names and what they do; no file paths). */
 export function modsSource(
   game: string,

@@ -3,6 +3,31 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.48.0: game library
+
+A new **Game library** under Games (tap Games on the orbit and it opens first). It lists every
+game installed on your PC, whichever store it came from.
+
+- **Every store:** Steam, Epic, GOG, Xbox / Game Pass, EA app, Ubisoft Connect, Battle.net and
+  the Rockstar Games Launcher (that's where your Red Dead Redemption 2 is).
+- **What each store found:** shown at the top, including "Not installed" or "Installed, but no
+  games are". If a store can't be read, it says so and keeps that store's games as they were.
+- **Each game:** its store, version, size and folder, with a **Folder** button. Games Alton
+  looks after mods for (Red Dead, Skyrim, Sons of the Forest, Cyberpunk, Minecraft) have a
+  **Mods** button that goes straight there.
+- **Changes noticed:** when a game updates (with the old version), moves to another folder, or
+  is uninstalled (kept on the list for 30 days, crossed out).
+- **Xbox games:** marked as protected, because Xbox locks their files, so most mods can't be
+  added.
+- **Add a game by hand:** for anything no store reports. Pick its folder. You can take it off
+  the list again; no files are ever touched.
+- **Look again:** checks every store on demand. Alton also looks by itself shortly after it
+  starts.
+- **In chat:** "what games have I got?" now covers every store. Starting a game from chat still
+  works for Steam and Epic games only.
+- **Also fixed:** Steam games could be counted twice when Steam listed its own folder twice.
+- **Try it:** open Games › Game library and check your games are all there.
+
 ## 1.47.0: search everything
 
 Search now finds your own things, not just Alton's screens and settings.

@@ -50,6 +50,8 @@ export interface MainContext {
   };
   /** Search everything (Stage F): each part of Alton adds what it holds. */
   search?: import('./services/search-index').SearchIndex;
+  /** Every installed game from every store (Games › Library; set once registered). */
+  library?: import('./services/game-library').GameLibrary;
   /** Work shifts synced from the phone app. */
   shifts: import('./services/shift-store').ShiftStore;
   /** The phone's Life data kept in step (people, payslips, price watches, reminders, pay, sleep). */

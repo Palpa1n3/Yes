@@ -264,6 +264,14 @@ const api: ArcAPI = {
   search: {
     query: (q) => invoke(IPC.search.query, q),
   },
+  library: {
+    state: () => invoke(IPC.library.state),
+    refresh: () => invoke(IPC.library.refresh),
+    add: () => invoke(IPC.library.add),
+    remove: (k) => invoke(IPC.library.remove, k),
+    openFolder: (k) => invoke(IPC.library.openFolder, k),
+    onChange: (cb) => subscribe(IPC.library.onChange, cb),
+  },
   sotf: {
     status: () => invoke(IPC.sotf.status),
     toggle: (id, on) => invoke(IPC.sotf.toggle, id, on),

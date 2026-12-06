@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 8 of 14 stages done** (A, B, C, D1, X, D2, E, F) · last updated 6 Dec 2026 · version 1.47.0
+**Progress: 9 of 14 stages done** (A, B, C, D1, X, D2, E, F, G) · last updated 6 Dec 2026 · version 1.48.0
 
 ---
 
@@ -123,12 +123,12 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Search games and mods: installed games; RDR2, Skyrim, Sons of the Forest and Cyberpunk mods (not Minecraft) (1.47.0)
 - [x] Search from the phone too: its own data, plus the PC's when connected (1.47.0)
 
-## ⬜ G. Game library
+## ✅ G. Game library
 
-- [ ] Steam and Epic (with versions, moves, uninstalls)
-- [ ] GOG, Xbox, EA, Ubisoft, Battle.net
-- [ ] Add a game by hand
-- [ ] Refresh button, and clear messages for what can't be detected
+- [x] Steam and Epic (with versions, moves, uninstalls) (1.48.0)
+- [x] GOG, Xbox, EA, Ubisoft, Battle.net, plus Rockstar (1.48.0; Ubisoft and Battle.net games checked with sample data, as none are installed here)
+- [x] Add a game by hand (1.48.0)
+- [x] Refresh button, and clear messages for what can't be detected (1.48.0)
 
 ## ⬜ H. Mods: browse, download, install
 

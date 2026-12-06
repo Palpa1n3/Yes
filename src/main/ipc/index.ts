@@ -24,6 +24,7 @@ import { registerLightsIpc } from './lights';
 import { registerHardwareIpc } from './hardware';
 import { registerWorkIpc, workCommands } from './work';
 import { SearchIndex } from '../services/search-index';
+import { registerLibraryIpc } from './library';
 import { cyberpunkMods } from '../services/cyberpunk-mods';
 import { chatsSource, modsSource, notesSource, registerSearchIpc, workSource } from './search';
 import { registerLifeIpc } from './life';
@@ -65,6 +66,7 @@ import { registerWindowIpc } from './window';
 export function registerIpc(ctx: MainContext): void {
   const search = (ctx.search = new SearchIndex());
   registerSearchIpc(search);
+  registerLibraryIpc(ctx);
   registerApprovalIpc(ctx);
   // Email is registered later; the briefing reads it through this.
   const emailRef: { current: EmailService | null } = { current: null };

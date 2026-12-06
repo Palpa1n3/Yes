@@ -75,7 +75,7 @@ const MOONS: Moon[] = [
   { id: 'life', to: 'life', label: 'Life', Icon: NotebookPen },
   { id: 'pc', to: 'system', label: 'PC', Icon: Gauge },
   { id: 'lights', to: 'lights', label: 'Lights', Icon: Lightbulb },
-  { id: 'games', to: 'mods', label: 'Games', Icon: Gamepad2 },
+  { id: 'games', to: 'library', label: 'Games', Icon: Gamepad2 },
   { id: 'tasks', to: 'tasks', label: 'Tasks', Icon: ListChecks },
   { id: 'settings', to: 'settings', label: 'Settings', Icon: Settings2 },
 ];

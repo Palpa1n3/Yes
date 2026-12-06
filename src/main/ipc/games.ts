@@ -1,3 +1,4 @@
+import { STORE_LABEL } from '@shared/game-library';
 import { shell } from 'electron';
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
@@ -53,6 +54,16 @@ export function registerGames(ctx: MainContext): {
     list,
     tools: {
       list_installed_games: async () => {
+        // The game library knows every store (GOG, Xbox, EA, Ubisoft, Battle.net, Rockstar…).
+        const all = ctx.library?.installed() ?? [];
+        if (all.length)
+          return all.map((x) => ({
+            name: x.name,
+            store: STORE_LABEL[x.store],
+            ...(x.version ? { version: x.version } : {}),
+            ...(x.sizeGB ? { sizeGB: x.sizeGB } : {}),
+            canLaunch: x.store === 'steam' || x.store === 'epic',
+          }));
         const g = await list();
         return g.length
           ? g.map((x) => ({

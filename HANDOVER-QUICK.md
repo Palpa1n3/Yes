@@ -53,6 +53,24 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.48.0** Game library (Stage G), Games › Game library (tab `library`, SEC.19; the orbit's
+  Games moon opens it).
+  - `shared/game-library.ts`: `FoundGame`/`LibraryGame`/`StoreScan`, `mergeLibrary` (moves →
+    `movedFrom`, updates → `previousVersion`/`updatedAt`, gone from a store that was read →
+    `uninstalled` for 30 days, unread store → left alone, manual → `missing` when the folder
+    goes), parsers `gogGames` (DLC skipped by `dependsOn`), `launcherGames`/`launcherOf` (EA,
+    Ubisoft, Battle.net, Rockstar from Windows uninstall entries), `parseGamingRoot` (Xbox
+    `.GamingRoot`: "RGBX" + 4 bytes + UTF-16 folder), `parseMsGameConfig`, `modTabFor`,
+    `storeNote`.
+  - `services/game-library.ts` `GameLibrary`: injected fs/registry, one scan at a time, saved
+    to `userData/game-library.json`; `addManual`, `remove` (manual or uninstalled only),
+    `folderOf`.
+  - `ipc/library.ts`: registry is read by PowerShell (`regScript`, `-EncodedCommand`) as UTF-8
+    JSON (`parseRegJson`); reg.exe mangled "™". Scans 20 s after start-up. Adds the `games`
+    search source (opens the game's mods tab, else the library). `ctx.library` is used by
+    `list_installed_games`.
+  - Steam: `buildid` is the version; library folders are de-duplicated ignoring case.
+
 - **1.47.0** Search everything (Stage F).
   - `shared/search.ts`: the one scorer (`matchScore`/`search`, moved from
     `renderer/lib/navigation.ts`, which re-exports them), `DataHit` (kind, label, hint,

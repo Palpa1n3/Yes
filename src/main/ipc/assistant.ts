@@ -1,4 +1,3 @@
-import { gamesSource } from './search';
 import { registerPower } from './power';
 import { messageBrief } from '@shared/brain';
 import { factsAbout, findMentions, whosWho } from '@shared/knowledge';
@@ -88,7 +87,6 @@ export function registerAssistantIpc(
   const secrets = new SecretStore(join(userData, 'anthropic-key.bin'), safeStorage);
   const registry = new AppRegistry(join(userData, 'apps.json'));
   const games = registerGames(ctx);
-  ctx.search?.add('games', gamesSource(games.list));
   const power = registerPower(ctx);
   ctx.power = power;
   const toolbox = registerToolbox(ctx, { notes: extra.notes, anthropicKey: () => secrets.get() });
