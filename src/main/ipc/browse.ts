@@ -134,6 +134,7 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     let complete = false;
     let version: string | undefined;
     let loader: string | undefined;
+    let profileName: string | undefined;
     if (isMinecraft(g.name)) {
       const mc = minecraftMods();
       const ps = mc.profiles();
@@ -141,11 +142,13 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
       if (p) {
         version = p.gameVersion || undefined;
         loader = p.loader || undefined;
+        profileName = p.name;
         const r = await mc.scan(p.id);
         known.push(
           ...r.mods.map((m) => ({
             name: m.name,
-            aliases: [m.id, ...m.provides],
+            aliases: [m.id],
+            provides: m.provides,
             version: m.version,
             off: !m.enabled,
           })),
@@ -167,6 +170,7 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
         name: isMinecraft(g.name) ? 'Minecraft' : g.name,
         ...(version ? { version } : {}),
         ...(loader ? { loader } : {}),
+        ...(profileName ? { profile: profileName } : {}),
       },
       installed: known,
       complete,

@@ -169,6 +169,81 @@ describe('compatibility check', () => {
     expect(r.verdict).toBe('conflict');
   });
 
+  it('ignores “doesn’t conflict with”, “no longer incompatible” and other versions', () => {
+    const r = checkCompat(
+      mc({
+        mod: mod({
+          description:
+            'It doesn’t conflict with Sodium. No longer incompatible with Iris. Incompatible with older versions of Lithium. Not compatible with OptiFine, works great with Continuity but not Indium.',
+        }),
+        installed: [
+          { name: 'Sodium' },
+          { name: 'Iris' },
+          { name: 'Lithium' },
+          { name: 'Continuity' },
+          { name: 'OptiFine' },
+        ],
+      }),
+    );
+    const clash = r.findings.filter((f) => f.kind === 'clash');
+    expect(clash.map((f) => f.text)).toEqual([
+      'Its description says it may not work with “OptiFine”, which you have.',
+    ]);
+  });
+
+  it('never calls a pack or a bundled copy “already installed”', () => {
+    const r = checkCompat(
+      mc({
+        mod: mod({ id: 'X', name: 'Nola’s ArchiveXL clothes pack', requires: [] }),
+        installed: [
+          { name: 'ArchiveXL' },
+          { name: 'Mod Menu', aliases: ['modmenu'], provides: ['placeholder-api'] },
+        ],
+      }),
+    );
+    expect(r.verdict).not.toBe('installed');
+    const r2 = checkCompat(
+      mc({
+        mod: mod({
+          id: 'Y',
+          name: 'Text Placeholder API',
+          url: 'https://modrinth.com/mod/placeholder-api',
+        }),
+        installed: [{ name: 'Mod Menu', provides: ['placeholder-api'] }],
+      }),
+    );
+    expect(r2.verdict).not.toBe('installed');
+    // …but a bundled copy does count for what another mod needs.
+    const r3 = checkCompat(
+      mc({
+        mod: mod({
+          requires: [{ name: 'Placeholder API', url: 'https://modrinth.com/mod/placeholder-api' }],
+        }),
+        installed: [{ name: 'Mod Menu', provides: ['placeholder-api'] }],
+      }),
+    );
+    expect(r3.findings.find((f) => f.kind === 'needs')?.ok).toBe(true);
+  });
+
+  it('doesn’t call a Windows program a missing mod', () => {
+    const r = checkCompat(
+      mc({
+        mod: mod({
+          requires: [{ name: 'Microsoft Visual C++ Redistributable for Visual Studio 2022' }],
+        }),
+      }),
+    );
+    expect(r.verdict).not.toBe('needs');
+    expect(r.findings.find((f) => f.kind === 'needs')?.ok).toBeNull();
+  });
+
+  it('names the Minecraft profile it checked', () => {
+    const r = checkCompat(
+      mc({ game: { name: 'Minecraft', version: '1.21.10', loader: 'fabric', profile: 'TVE' } }),
+    );
+    expect(r.findings[0]?.text).toMatch(/your “TVE” profile/);
+  });
+
   it('notices it is already installed', () => {
     const r = checkCompat(
       mc({ installed: [{ name: 'Lithium', source: 'modrinth', modId: 'P1', version: '0.9' }] }),

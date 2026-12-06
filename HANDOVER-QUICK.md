@@ -53,6 +53,13 @@ with each item's status. Update it with every release that moves an item.
 
 ## Recent work (newest first)
 
+- **1.54.1** compat: `find(…, loose)`; the self-check is strict (no containment, no
+  `KnownMod.provides`), requirements are loose. `CLASH` skips negations ("doesn't conflict",
+  "no longer incompatible"), stops at commas and "but", and `ABOUT_VERSIONS` drops "older
+  versions of X". `WINDOWS_PART` requirements are "unknown". Profile named in the version
+  finding. `nexusGame()` retries with the text after ": " (Skyrim SE). To do: name the owner of
+  plan `replaces` files.
+
 - **1.54.0** Compatibility (Stage I): pure `src/shared/compat.ts` `checkCompat()` (findings
   with `sure`: verified/evidence/likely/unknown and a source; verdicts incompatible/conflict/
   needs/installed/works/probably; headline as sure as its weakest step). IPC `browse.compat`

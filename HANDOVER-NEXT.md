@@ -1,4 +1,4 @@
-# Handover: where things stand (6 Dec 2026, version 1.54.0)
+# Handover: where things stand (6 Dec 2026, version 1.54.1)
 
 This is for whoever (a new Claude session or a developer) picks up Alton next. Read it first, then
 `HANDOVER-QUICK.md` (how the code is laid out and how to release) and `HANDOVER.md` (the full

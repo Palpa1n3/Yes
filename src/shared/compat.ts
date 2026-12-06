@@ -44,6 +44,9 @@ export interface KnownMod {
   name: string;
   /** Other names or ids it goes by (Minecraft mod ids, Modrinth slugs). */
   aliases?: string[];
+  /** Mods bundled inside it (Minecraft "provides"): they count for what another mod needs,
+   *  never as "you already have it". */
+  provides?: string[];
   source?: string;
   modId?: string;
   version?: string;
@@ -52,7 +55,7 @@ export interface KnownMod {
 
 export interface CompatInput {
   mod: ModDetails;
-  game: { name: string; version?: string; loader?: string };
+  game: { name: string; version?: string; loader?: string; profile?: string };
   installed: KnownMod[];
   /** Does the installed list cover everything (false: mods added by hand can't be seen)? */
   complete: boolean;
@@ -101,14 +104,19 @@ const slugOf = (url?: string): string => {
   return m?.[1] ?? '';
 };
 
-const keys = (m: KnownMod): string[] =>
-  [m.name, ...(m.aliases ?? [])].map(normName).filter((k) => k.length >= 3);
+const keys = (m: KnownMod, bundled = false): string[] =>
+  [m.name, ...(m.aliases ?? []), ...(bundled ? (m.provides ?? []) : [])]
+    .map(normName)
+    .filter((k) => k.length >= 3);
 
-/** The installed mod a reference points at: by id (sure), else by name (likely). */
+/** The installed mod a reference points at: by id (sure), else by name (likely). loose: for
+ *  what a mod needs, bundled copies count and a longer name may contain yours ("Alexander
+ *  Blade's ScriptHookRDR2"); never for "you already have it" ("ArchiveXL clothes pack"). */
 function find(
   installed: KnownMod[],
   ref: { name: string; id?: string; url?: string },
   source: string,
+  loose = true,
 ): { mod: KnownMod; byId: boolean } | null {
   if (ref.id) {
     const hit = installed.find((m) => m.modId === ref.id && (!m.source || m.source === source));
@@ -117,8 +125,12 @@ function find(
   const want = [ref.name, slugOf(ref.url)].map(normName).filter((k) => k.length >= 3);
   const hit =
     installed.find((m) => keys(m).some((k) => want.includes(k))) ??
-    // "Alexander Blade's ScriptHookRDR2" → a mod called "ScriptHookRDR2" (long names only).
-    installed.find((m) => keys(m).some((k) => k.length >= 8 && want.some((w) => w.includes(k))));
+    (loose
+      ? (installed.find((m) => keys(m, true).some((k) => want.includes(k))) ??
+        installed.find((m) =>
+          keys(m).some((k) => k.length >= 8 && want.some((w) => w.includes(k))),
+        ))
+      : undefined);
   return hit ? { mod: hit, byId: false } : null;
 }
 
@@ -142,9 +154,17 @@ export function filesFor(files: ModFileInfo[], version: string, loader?: string)
   );
 }
 
-/** Sentences like "not compatible with X" / "incompatible with X" / "doesn't work with X". */
+/** Sentences like "not compatible with X" / "incompatible with X" / "doesn't work with X",
+ *  but not "doesn't conflict with X" or "no longer incompatible with X". The name stops at
+ *  the first comma, "but" or "except": "not compatible with OptiFine, works with Sodium". */
 const CLASH =
-  /\b(?:not\s+compatible|incompatible|doesn[’']?t\s+work|does\s+not\s+work|won[’']?t\s+work|conflicts?)\s+with\s+([^.\n]{2,160})/gi;
+  /(?<!(?:n[’']t|\bnot|\bno|\bno\s+longer|\bnever)\s+)\b(?:not\s+compatible|incompatible|doesn[’']?t\s+work|does\s+not\s+work|won[’']?t\s+work|conflicts?)\s+with\s+([^.\n,;:!?()]{2,120}?)(?=\s+(?:but|except|unless|though)\b|[.\n,;:!?()]|$)/gi;
+/** "incompatible with older versions of X" is about X's version, not X. */
+const ABOUT_VERSIONS =
+  /^(?:any\s+|some\s+)?(?:older|old|earlier|previous|outdated|newer)\b|\bversions?\s+of\b/i;
+
+/** Requirements that are Windows programs, not mods (Visual C++, .NET, DirectX). */
+const WINDOWS_PART = /visual\s*c\+\+|redistributable|\.net\s*(framework|runtime|desktop)|directx/i;
 
 export function checkCompat(input: CompatInput): CompatReport {
   const { mod, game, installed } = input;
@@ -154,7 +174,7 @@ export function checkCompat(input: CompatInput): CompatReport {
   const site = mod.source === 'nexus' ? 'Nexus' : mod.source === 'modrinth' ? 'Modrinth' : 'Steam';
 
   // 1. Already installed?
-  const self = find(installed, { name: mod.name, id: mod.id }, mod.source);
+  const self = find(installed, { name: mod.name, id: mod.id }, mod.source, false);
   if (self) {
     out.push({
       kind: 'same',
@@ -189,7 +209,7 @@ export function checkCompat(input: CompatInput): CompatReport {
     });
   } else {
     const fits = filesFor(mod.files, game.version, game.loader);
-    const what = `${game.name} ${game.version}${game.loader ? ` with ${cap(game.loader)}` : ''}`;
+    const what = `${game.name} ${game.version}${game.loader ? ` with ${cap(game.loader)}` : ''}${game.profile ? ` (your “${game.profile}” profile)` : ''}`;
     const best = fits[0];
     if (best) {
       file = { id: best.id, name: best.name };
@@ -216,6 +236,16 @@ export function checkCompat(input: CompatInput): CompatReport {
 
   // 3. What it needs.
   for (const r of mod.requires) {
+    if (WINDOWS_PART.test(r.name)) {
+      out.push({
+        kind: 'needs',
+        ok: null,
+        sure: 'unknown',
+        text: `Needs ${r.name}: a Windows program, not a mod. Alton doesn’t check those; most PCs already have it.`,
+        source: `${site}'s requirements list`,
+      });
+      continue;
+    }
     const hit = find(on, r, mod.source);
     const off = hit ? null : find(installed, r, mod.source);
     out.push(
@@ -264,7 +294,10 @@ export function checkCompat(input: CompatInput): CompatReport {
     });
 
   // 5. The description says it clashes with a mod you have.
-  const said = [...(mod.description ?? '').matchAll(CLASH)].map((m) => normName(m[1] ?? ''));
+  const said = [...(mod.description ?? '').matchAll(CLASH)]
+    .map((m) => m[1] ?? '')
+    .filter((x) => !ABOUT_VERSIONS.test(x.trim()))
+    .map(normName);
   const blamed = new Set<string>();
   for (const m of on) {
     if (self?.mod === m || flagged.has(m)) continue;

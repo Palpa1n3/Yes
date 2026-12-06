@@ -100,7 +100,14 @@ describe('ModSources', () => {
       const v = JSON.parse(String(init?.body)).variables as { n: string };
       return res({
         data: {
-          games: { nodes: v.n === 'Raft' ? [{ id: 3240, domainName: 'raft', name: 'Raft' }] : [] },
+          games: {
+            nodes:
+              v.n === 'Raft'
+                ? [{ id: 3240, domainName: 'raft', name: 'Raft' }]
+                : v.n === 'Skyrim Special Edition'
+                  ? [{ id: 1704, domainName: 'skyrimspecialedition', name: v.n }]
+                  : [],
+          },
         },
       });
     });
@@ -121,6 +128,13 @@ describe('ModSources', () => {
         }),
         game({ key: 'xbox:mc', store: 'xbox', name: 'Minecraft Launcher', dir: 'C:/XboxGames/MC' }),
         game({ key: 'steam:9', id: '9', name: 'Gone', status: 'uninstalled' }),
+        // Nexus knows it by the part after the colon.
+        game({
+          key: 'steam:489830',
+          id: '489830',
+          name: 'The Elder Scrolls V: Skyrim Special Edition',
+          dir: 'D:/S/steamapps/common/Skyrim',
+        }),
       ],
       { 'D:/S/steamapps/workshop/appworkshop_431960.acf': '"AppWorkshop" {}' },
     );
@@ -128,6 +142,7 @@ describe('ModSources', () => {
     expect(g.map((x) => [x.name, x.sources.map((y) => `${y.source}=${y.ref}`)])).toEqual([
       ['Minecraft Launcher', ['modrinth=minecraft']],
       ['Raft', ['nexus=raft:3240']],
+      ['The Elder Scrolls V: Skyrim Special Edition', ['nexus=skyrimspecialedition:1704']],
       ['Wallpaper Engine', ['workshop=431960']],
     ]);
     // Asked once per game; a second look is cached (including "not on Nexus").

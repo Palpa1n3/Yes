@@ -125,6 +125,13 @@ export class ModSources {
       const g = d.games?.nodes?.find(
         (x) => typeof x.id === 'number' && typeof x.domainName === 'string',
       );
+      // "The Elder Scrolls V: Skyrim Special Edition" is "Skyrim Special Edition" on Nexus.
+      const after = name.includes(': ') ? name.slice(name.lastIndexOf(': ') + 2) : '';
+      if (!g && after.trim().length >= 4) {
+        const found = await this.nexusGame(after);
+        this.nexusGames.set(k, found);
+        return found;
+      }
       const found = g ? { domain: String(g.domainName), id: Number(g.id) } : null;
       this.nexusGames.set(k, found);
       return found;

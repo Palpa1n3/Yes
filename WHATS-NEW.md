@@ -3,6 +3,27 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.54.1: fewer wrong answers from "Will it work?", and Skyrim in Browse mods
+
+- **"Already installed" is stricter.** It used to match names inside longer names, so the
+  "ArchiveXL clothes pack" counted as your ArchiveXL. It also counted libraries bundled inside
+  another mod, so "Fabric API" counted as your Distant Horizons. In a check of 80 popular
+  Cyberpunk and Minecraft mods, every "already installed" now names the right mod. Bundled
+  copies still count when another mod needs them.
+- **Reading descriptions is more careful.**
+  - "Doesn't conflict with X" and "no longer incompatible with X" aren't treated as clashes.
+  - Neither is "incompatible with older versions of X".
+  - "Not compatible with OptiFine, works great with Sodium" only names OptiFine.
+- **Windows programs aren't "missing mods".** Some mods ask for the Visual C++ Redistributable,
+  .NET or DirectX. Those now say "a Windows program, not a mod" instead of counting as a
+  missing mod.
+- **Minecraft says which profile it checked,** for example: made for Minecraft 26.3 with
+  Fabric (your "Minecraft 26 (26.3)" profile).
+- **Skyrim shows up in Browse mods.** Nexus calls it "Skyrim Special Edition", while your
+  library calls it "The Elder Scrolls V: Skyrim Special Edition". Alton now tries the part after
+  the colon. Checked live: SkyUI says "Already installed", and Engine Fixes finds your SKSE and
+  Address Library.
+
 ## 1.54.0: "Will it work?" for every mod (Stage I starts)
 
 When you open a mod in **Games › Browse mods**, a new **Will it work?** box checks it against
