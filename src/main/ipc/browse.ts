@@ -178,7 +178,7 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     return src.details(s.source, s.ref, String(id ?? ''));
   });
   // Will it work? (Stage I): read-only, against the mods each game's own tool can see.
-  handle(IPC.browse.compat, async (gameKey, source, id) => {
+  const compatFor = async (gameKey: unknown, source: unknown, id: unknown) => {
     const { g, s } = await sourceOf(gameKey, source);
     const mod = await src.details(s.source, s.ref, String(id ?? ''));
     const { known, complete, seen, version, loader, profileName } = await seenFor(g);
@@ -194,7 +194,8 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
       complete,
       seen: seen.join(' and ') || 'the mods Alton installed (none yet)',
     });
-  });
+  };
+  handle(IPC.browse.compat, (gameKey, source, id) => compatFor(gameKey, source, id));
   // "Find mods that…": Claude reads the wish, the sites are searched, the best are picked.
   const runFinder = async (gameKey: string, wish: string): Promise<FindResult> => {
     const g = (await src.games()).find((x) => x.key === gameKey);
@@ -386,6 +387,75 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
     } catch {
       return [];
     }
+  };
+  // What the phone may do with mods (Stage K): look, ask, check, start a hash-checked
+  // download. Installing and taking out stay on the PC. No file paths leave the PC.
+  ctx.phoneMods = {
+    games: async () => (await src.games()).map((g) => ({ key: g.key, name: g.name })),
+    installed: (gameKey) => {
+      const v = view();
+      const want = String(gameKey ?? '');
+      return {
+        alton: v.alton
+          .filter((r) => !want || r.gameKey === want)
+          .map((r) => ({
+            id: r.id,
+            name: r.name,
+            version: r.version,
+            game: r.gameName,
+            off: !!r.off,
+            ...(r.update ? { newer: r.update.name } : {}),
+          })),
+        others: [
+          ...v.rdr2.map((x) => ({
+            name: x.name,
+            version: x.version ?? '',
+            game: 'Red Dead Redemption 2',
+          })),
+          ...(v.cyberpunk ?? []).map((x) => ({
+            name: x.name,
+            version: x.version,
+            game: 'Cyberpunk 2077',
+            ...(x.latest ? { newer: x.latest } : {}),
+          })),
+        ],
+      };
+    },
+    suggest: runFinder,
+    search: async (gameKey, source, text) => {
+      const game = (await src.games()).find((x) => x.key === String(gameKey ?? ''));
+      const first = game?.sources.find((x) => x.searchable);
+      const { g, s } = await sourceOf(gameKey, source || first?.source);
+      return src.search(s, String(text ?? '').slice(0, 100), 'popular', 0, g.key);
+    },
+    compat: compatFor,
+    download: async (gameKey, source, modId, fileId, modName) => {
+      const { g, s } = await sourceOf(gameKey, source);
+      const r = await downloads.start({
+        gameKey: g.key,
+        gameName: g.name,
+        src: s,
+        modId: String(modId ?? ''),
+        fileId: String(fileId ?? ''),
+        modName: String(modName ?? ''),
+      });
+      ctx.audit.add(
+        'action',
+        `Phone started a mod download: ${String(modName ?? '').slice(0, 80)}`,
+      );
+      return { ok: r.ok, message: r.message };
+    },
+    downloads: () =>
+      downloads.all().map((d) => ({
+        id: d.id,
+        name: d.modName,
+        file: d.fileName,
+        game: d.gameName,
+        state: d.state,
+        got: d.got,
+        total: d.total,
+        message: d.message,
+      })),
   };
   handle(IPC.installed.view, () => view());
   handle(IPC.installed.checkUpdates, async () => {

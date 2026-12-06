@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.60.0: Mods on your phone (Stage K, part 1)
+
+The phone's PC screen has a new **Mods** card (it needs the 1.60 phone app and PC).
+
+- **Pick a game** and see the mods installed for it, with a note when a newer version is out.
+- **Suggest for me** (or type what you'd like) asks Alton on the PC for ideas, with a reason for each.
+- **Search** the mod site for the game.
+- **Will it work?** checks a mod against what you have, the same check as on the PC.
+- **Download to the PC** starts a download on the PC. The PC checks the file's hash. Nothing is
+  installed. A list shows progress, and the phone tells you when a download finishes.
+- **Installing and taking mods out stay on the PC.** You press Install there to see the plan.
+  Clean Mods isn't on the phone at all.
+- Nothing about folders or files on your PC is sent to the phone.
+
+Not done yet: reviewing install plans from the phone.
+
 ## 1.59.0: Clean Mods (Stage J)
 
 A new screen, **Games › Clean Mods**, helps you strip a game back to clean by moving mod

@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.59.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 10 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J) · last updated 6 Dec 2026 · version 1.60.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -161,9 +161,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 
 ## ⬜ K. Mods on the phone
 
-- [ ] Recommendations, installed mods and compatibility on the phone
-- [ ] Download progress and notifications
-- [ ] Review install and removal plans (final removal confirm stays on the PC)
+- [x] Recommendations, installed mods and compatibility on the phone (1.60.0; tested in unit tests, not yet on a real phone)
+- [x] Download progress and notifications (1.60.0; start a hash-checked download from the phone, see progress, and a message when it finishes)
+- [ ] Review install and removal plans (final removal confirm stays on the PC): not built yet; installing stays on the PC for now
 
 ## ⬜ L. Final testing
 

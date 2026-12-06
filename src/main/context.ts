@@ -41,6 +41,42 @@ export interface MainContext {
     tasks: import('./services/bg-tasks').BackgroundTasks;
     projects: import('./services/projects').Projects;
   };
+  /** Mods on the phone (set by Browse mods): looking, asking, checking and starting downloads.
+   *  No file paths; installing stays on the PC. */
+  phoneMods?: {
+    games(): Promise<Array<{ key: string; name: string }>>;
+    installed(gameKey?: string): {
+      alton: Array<{
+        id: string;
+        name: string;
+        version: string;
+        game: string;
+        off: boolean;
+        newer?: string;
+      }>;
+      others: Array<{ name: string; version: string; game: string; newer?: string }>;
+    };
+    suggest(gameKey: string, wish: string): Promise<import('@shared/mod-finder').FindResult>;
+    search(gameKey: string, source: string, text: string): Promise<unknown>;
+    compat(gameKey: string, source: string, id: string): Promise<unknown>;
+    download(
+      gameKey: string,
+      source: string,
+      modId: string,
+      fileId: string,
+      modName: string,
+    ): Promise<{ ok: boolean; message: string }>;
+    downloads(): Array<{
+      id: string;
+      name: string;
+      file: string;
+      game: string;
+      state: string;
+      got: number;
+      total: number;
+      message: string;
+    }>;
+  };
   /** Engine Room (performance modes, power plans, GPU power limit; set once registered). */
   hardware?: { tool(raw: unknown): Promise<unknown> };
   /** PC lighting (the Lights tab and the pc_lights tool; set once registered). */

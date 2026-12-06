@@ -222,6 +222,37 @@ export function makePhoneRoutes(
       return bad('Unknown');
     }
 
+    if (a === 'mods') {
+      const m = ctx.phoneMods;
+      if (!m) return bad('Mods aren’t ready on the PC yet', 503);
+      try {
+        const game = str(body.game ?? q.get('game'), 120);
+        const source = str(body.source ?? q.get('source'), 20);
+        if (method === 'GET' && b === 'games') return ok(await m.games());
+        if (method === 'GET' && b === 'installed') return ok(m.installed(game || undefined));
+        if (method === 'GET' && b === 'downloads') return ok(m.downloads());
+        if (method === 'POST' && b === 'suggest')
+          return ok(await m.suggest(game, str(body.wish, 300)));
+        if (method === 'POST' && b === 'search')
+          return ok(await m.search(game, source, str(body.text, 100)));
+        if (method === 'POST' && b === 'compat')
+          return ok(await m.compat(game, source, str(body.id, 60)));
+        if (method === 'POST' && b === 'download')
+          return ok(
+            await m.download(
+              game,
+              source,
+              str(body.id, 60),
+              str(body.file, 60),
+              str(body.name, 120),
+            ),
+          );
+      } catch (e) {
+        return bad(e instanceof Error ? e.message : 'That didn’t work', 500);
+      }
+      return bad('Unknown');
+    }
+
     // ── PC controls ──
     if (a === 'action' && method === 'POST') {
       const action = str(body.action, 40);

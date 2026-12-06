@@ -41,6 +41,15 @@ import { humourNote } from '@shared/humour';
 import { decisionNote } from '@shared/disagree';
 import { metresBetween, mountWorkMap, type WorkMap } from './workmap';
 import { renderWork as renderAltonWork } from './work';
+import {
+  newlyDone,
+  renderDownloads,
+  renderInstalled,
+  renderMods,
+  type PhoneDownload,
+  type PhoneInstalled,
+  type PhoneModGame,
+} from './mods';
 import type { PhoneWork } from '@shared/work';
 import '@shared/ui-style.css';
 import '@shared/flat-backdrops.css';
@@ -6375,8 +6384,52 @@ async function refreshPcStatus(): Promise<void> {
     renderPcStatus();
     void refreshRoutinesTimers(c);
     void refreshWork();
+    void refreshMods();
   } catch {
     void checkPc();
+  }
+}
+/** Mods (Stage K) from the PC; hidden on an older PC. */
+const modsState = { game: '', dl: new Map<string, string>(), shown: false };
+async function refreshMods(): Promise<void> {
+  const c = conn();
+  if (!c) return;
+  try {
+    const games = await pcApi<PhoneModGame[]>(c, 'GET', '/api/mods/games', undefined, 8000);
+    $('modsCard').hidden = false;
+    if (!games.some((g) => g.key === modsState.game)) modsState.game = games[0]?.key ?? '';
+    if (!modsState.shown) {
+      modsState.shown = true;
+      renderMods(
+        $('modsBox'),
+        games,
+        modsState,
+        {
+          get: (p) => pcApi(c, 'GET', p),
+          post: (p, b) => pcApi(c, 'POST', p, b, 90_000),
+          toast,
+        },
+        (k) => {
+          modsState.game = k;
+          void refreshMods();
+        },
+      );
+    }
+    const inst = await pcApi<PhoneInstalled>(
+      c,
+      'GET',
+      `/api/mods/installed?game=${encodeURIComponent(modsState.game)}`,
+      undefined,
+      8000,
+    );
+    renderInstalled($('modsInst'), inst);
+    const dl = await pcApi<PhoneDownload[]>(c, 'GET', '/api/mods/downloads', undefined, 8000);
+    renderDownloads($('modsDl'), dl);
+    for (const d of newlyDone(modsState.dl, dl))
+      toast(`${d.name} is downloaded. Press Install on the PC.`);
+    modsState.dl = new Map(dl.map((d) => [d.id, d.state]));
+  } catch {
+    $('modsCard').hidden = true;
   }
 }
 /** Alton's work (background tasks and projects) from the PC; hidden on an older PC. */
