@@ -24,6 +24,7 @@ import type { ChatStore } from '../services/chat-store';
 import type { NotesStore } from '../services/notes-store';
 import type { Routine } from '@shared/routines';
 import type { CanonicalCommand, CommandResult } from '@shared/commands';
+import { phoneStatus } from '../services/phone-status';
 
 /** MAC addresses of the adapters with a home-network address (for Wake-on-LAN apps). */
 export const macs = (): string[] => [
@@ -419,6 +420,8 @@ const { ipcRenderer } = require('electron');
     macs: macs(),
     secureUrl,
     plainLan: ctx.settings.get().phonePlainLan,
+    version: app.getVersion(),
+    phoneApp: phoneStatus()?.app ?? null,
   });
 
   const apply = async (on: boolean): Promise<void> => {

@@ -1759,6 +1759,9 @@ export interface RemoteInfo {
   secureUrl?: string | null;
   /** Unencrypted home-Wi-Fi connections allowed too. */
   plainLan?: boolean;
+  /** This PC's Alton version, and the phone app's (when it has synced lately). */
+  version?: string;
+  phoneApp?: string | null;
 }
 
 /** An encrypted backup in the chosen folder. */

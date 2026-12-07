@@ -16,6 +16,7 @@ export function setPhoneStatus(raw: unknown): void {
       num(o.battery) === null ? null : Math.max(0, Math.min(100, Math.round(num(o.battery) ?? 0))),
     charging: o.charging === true,
     autoSend: o.autoSend === true,
+    ...(typeof o.app === 'string' && /^\d+\.\d+\.\d+$/.test(o.app) ? { app: o.app } : {}),
     unread: Math.max(0, Math.min(999, Math.round(num(o.unread) ?? 0))),
     payday:
       pd && typeof pd.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pd.date)

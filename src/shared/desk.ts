@@ -300,6 +300,8 @@ export interface PhoneStatus {
   unread: number;
   /** "Send messages by themselves" is on (else the PC asks before sending a reply). */
   autoSend?: boolean;
+  /** The phone app's version, so the PC can say when the two differ. */
+  app?: string;
   payday: { date: string; net: number } | null;
   at: number;
 }

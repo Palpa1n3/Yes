@@ -97,6 +97,8 @@ export async function pcUpload(c: PcConn, file: File): Promise<string> {
 /** What the PC says about itself (GET /api/status). */
 export interface PcStatus {
   name: string;
+  /** The PC's Alton version (older PCs don't say). */
+  version?: string;
   pc: {
     cpu: number | null;
     memPct: number | null;

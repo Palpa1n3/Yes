@@ -3,6 +3,15 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.66.1: the phone and PC now show each other's version
+
+- **Why:** while the phone was connected to the PC, neither side learned the other's version, so
+  the About line could show an old or blank PC version and you couldn't tell which one was behind.
+- **Now:** the phone's About line always shows the PC's Alton version, and on the PC, Settings ›
+  Privacy › phone connection says whether the PC and phone app match (or which is older).
+- **If they differ:** update the older one (PC: Alton updates itself; phone: the banner at the top,
+  or Settings › This app › check for updates), then press Sync now.
+
 ## 1.66.0: add songs by a specific artist, and artists you have few songs by
 
 - **Pick an artist.** On the Playlist sorter's first screen there's a new box, "Songs by an artist

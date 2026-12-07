@@ -287,7 +287,8 @@ export class RemoteServer {
       if (!url.pathname.startsWith('/api/')) return send(404, { error: 'Not found' });
       if (!this.authed(req)) return send(401, { error: 'Not paired' });
 
-      if (req.method === 'GET' && url.pathname === '/api/status') return send(200, this.d.status());
+      if (req.method === 'GET' && url.pathname === '/api/status')
+        return send(200, { ...this.d.status(), version: this.d.version?.() });
       if (req.method === 'POST' && url.pathname === '/api/message') {
         const body = (await readJson(req, 8 * 1024)) as { text?: unknown };
         const text = String(body.text ?? '')

@@ -509,6 +509,13 @@ export function PhoneSection() {
                   Unpair phones ({info.paired})
                 </button>
               </span>
+              {info.version && info.phoneApp && (
+                <p className="text-[11px] text-text-muted">
+                  {info.phoneApp === info.version
+                    ? `This PC and the phone app are both on ${info.version}.`
+                    : `This PC is on ${info.version}, the phone app on ${info.phoneApp}. Update whichever is older.`}
+                </p>
+              )}
             </>
           )}
         </div>

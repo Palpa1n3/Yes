@@ -1150,6 +1150,11 @@ async function checkPc(): Promise<void> {
       pcStatus = await pcApi<PcStatus>({ base, token: tok }, 'GET', '/api/status', undefined, 6000);
       showPcContinue();
       pcWhy = '';
+      if (pcStatus.version && pcStatus.version !== S.pcVersion) {
+        S.pcVersion = pcStatus.version;
+        save();
+        renderAbout();
+      }
       if (pcStatus.name && pcStatus.name !== S.pcName) {
         S.pcName = pcStatus.name;
         save();
@@ -2121,6 +2126,7 @@ async function phoneStatusNow(): Promise<NonNullable<SyncToPc['phone']>> {
     charging,
     unread,
     autoSend: S.autoMessages,
+    app: __APP_VERSION__,
     payday: pd ? { date: pd.day, net: Math.round(pd.net) } : null,
     at: Date.now(),
   };
