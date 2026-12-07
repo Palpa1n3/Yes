@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fewSongArtists,
+  songsByArtist,
   addToDeck,
   parsePasted,
   counts,
@@ -164,5 +166,51 @@ describe('playlist sorter logic', () => {
     expect(next.queue[1]?.pasted).toBe(true);
     expect(addToDeck(next, [tr(9)])).toBe(next);
     expect(readSession(JSON.parse(JSON.stringify(next)))?.queue[1]?.pasted).toBe(true);
+  });
+
+  it('keeps only songs that really list the artist, and each song once', () => {
+    const found = [
+      tr(1, 'Muse', { title: 'Uprising' }),
+      tr(2, 'Muse Tribute Band', { title: 'Uprising' }),
+      tr(3, 'Muse', { title: 'Uprising (Remastered)' }),
+      tr(4, 'Someone', { title: 'Muse' }),
+      tr(5, 'Muse', { title: 'Hysteria' }),
+    ];
+    expect(songsByArtist(found, 'muse').map((t) => t.title)).toEqual(['Uprising', 'Hysteria']);
+    expect(songsByArtist(found, 'muse', 1)).toHaveLength(1);
+    expect(songsByArtist(found, 'x')).toEqual([]);
+  });
+
+  it('finds artists you have only a few songs by, the ones you kept first', () => {
+    let s = newSession(
+      { id: 'p', name: 'P' },
+      [
+        tr(1, 'Muse'),
+        tr(2, 'Muse'),
+        tr(3, 'Muse'),
+        tr(4, 'Rare One'),
+        tr(5, 'Rare Two'),
+        tr(6, 'Rare Two'),
+      ],
+      '',
+    );
+    s = decide(s, false);
+    s = decide(s, false);
+    s = decide(s, false);
+    s = decide(s, false); // Rare One skipped
+    s = decide(s, true); // Rare Two kept
+    const few = fewSongArtists(s);
+    expect(few.map((a) => a.name)).toEqual(['Rare Two', 'Rare One']); // Muse has 3: not "few"
+    expect(few[0]).toEqual({ name: 'Rare Two', have: 2 });
+  });
+
+  it('labels songs you asked for by an artist', () => {
+    const s = newSession({ id: 'p', name: 'P' }, [tr(1), tr(2)], '');
+    const next = addToDeck(s, [tr(9, 'Muse')], 'By Muse (you asked for them)');
+    expect(next.queue[1]?.from).toBe('By Muse (you asked for them)');
+    expect(next.queue[1]?.pasted).toBeUndefined();
+    expect(readSession(JSON.parse(JSON.stringify(next)))?.queue[1]?.from).toBe(
+      'By Muse (you asked for them)',
+    );
   });
 });

@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 6 Dec 2026 · version 1.65.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 6 Dec 2026 · version 1.66.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -180,4 +180,5 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Songs from a friend's playlist in the sorter: paste song links or "Title - Artist" lines, sort several playlists together (1.64.0; Spotify won't let any app read a playlist you don't own or share, so pasting is how a friend's songs get in)
 - [x] A second Spotify account (can be a free one) alongside the first, switch between them (1.64.0; the free account has to be added under User Management in your Spotify developer app; not tried with a real account yet)
 - [x] Sort songs from both Spotify accounts at once, and choose which account gets the new playlist (1.65.0; unit-tested, not tried with your real accounts yet)
+- [x] Add songs by a specific artist, and pick from artists you have few songs by (1.66.0; unit-tested, not tried against live Spotify yet)
 - [ ] Playlist sorter on the phone (not built yet)

@@ -297,6 +297,7 @@ export const IPC = {
     status: 'sorter:status',
     switchAccount: 'sorter:switch-account',
     importPasted: 'sorter:import-pasted',
+    artistSongs: 'sorter:artist-songs',
     connect: 'sorter:connect',
     disconnect: 'sorter:disconnect',
     playlists: 'sorter:playlists',
@@ -652,6 +653,10 @@ export interface InvokeMap {
   [IPC.sorter.switchAccount]: {
     args: [accountId: string];
     result: import('./playlist-sorter').SorterStatus;
+  };
+  [IPC.sorter.artistSongs]: {
+    args: [artist: string, count?: number];
+    result: { ok: boolean; message: string; tracks: import('./playlist-sorter').SpTrack[] };
   };
   [IPC.sorter.importPasted]: {
     args: [text: string];
@@ -1333,6 +1338,11 @@ export interface ArcAPI {
     connect(clientId?: string, another?: boolean): Promise<{ ok: boolean; message: string }>;
     /** Forget one account's sign-in (default: the one in use). */
     disconnect(accountId?: string): Promise<import('./playlist-sorter').SorterStatus>;
+    /** Songs by one artist (search, since Spotify closed the artist's own song list to apps). */
+    artistSongs(
+      artist: string,
+      count?: number,
+    ): Promise<{ ok: boolean; message: string; tracks: import('./playlist-sorter').SpTrack[] }>;
     switchAccount(accountId: string): Promise<import('./playlist-sorter').SorterStatus>;
     /** Songs from pasted song links or "Title - Artist" lines (a friend's playlist). */
     importPasted(

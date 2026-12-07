@@ -111,7 +111,7 @@ describe('Playlist sorter', () => {
     });
     render(<SorterTab />);
     fireEvent.click(await screen.findByText('Carry on'));
-    fireEvent.click(await screen.findByText('Add songs from a friend’s playlist'));
+    fireEvent.click(await screen.findByText('Add songs from a friend’s playlist or an artist'));
     fireEvent.change(screen.getByLabelText('Songs to add'), { target: { value: 'x' } });
     fireEvent.click(screen.getByText('Add to the deck'));
     expect(await screen.findByText(/0 kept · 0 skipped · 3 left/)).toBeTruthy();
@@ -209,5 +209,69 @@ describe('Playlist sorter', () => {
     fireEvent.change(screen.getByLabelText('Make the playlist in'), { target: { value: 'b' } });
     fireEvent.click(screen.getByText('Make the playlist'));
     await waitFor(() => expect(arc.sorter.create).toHaveBeenCalledWith(expect.anything(), 'b'));
+  });
+
+  it('adds songs by an artist, and suggests artists you have few songs by', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+      accounts: [{ id: 'me', name: 'Me', active: true }],
+    });
+    const songs = [1, 2, 3].map(tr);
+    songs[2] = { ...tr(3), artists: ['Rare Band'] };
+    vi.mocked(arc.sorter.resume).mockResolvedValue(
+      newSession({ id: 'pl1', name: 'Old' }, songs, ''),
+    );
+    vi.mocked(arc.sorter.artistSongs).mockResolvedValue({
+      ok: true,
+      message: 'Found 2 songs by Rare Band.',
+      tracks: [
+        { ...tr(20), title: 'Rare hit', artists: ['Rare Band'] },
+        { ...tr(21), title: 'Rare deep cut', artists: ['Rare Band'] },
+      ],
+    });
+    render(<SorterTab />);
+    fireEvent.click(await screen.findByText('Carry on'));
+    fireEvent.click(await screen.findByText('Add songs from a friend’s playlist or an artist'));
+    // The artist with just one song is offered as a button.
+    fireEvent.click(await screen.findByText('Rare Band (1)'));
+    await waitFor(() => expect(arc.sorter.artistSongs).toHaveBeenCalledWith('Rare Band', 25));
+    expect(await screen.findByText(/0 kept · 0 skipped · 5 left/)).toBeTruthy();
+    // Typing a name works too.
+    fireEvent.change(screen.getByLabelText('Artist name'), { target: { value: 'Muse' } });
+    fireEvent.change(screen.getByLabelText('How many songs'), { target: { value: '10' } });
+    fireEvent.click(screen.getByText('Add this artist’s songs'));
+    await waitFor(() => expect(arc.sorter.artistSongs).toHaveBeenCalledWith('Muse', 10));
+    fireEvent.click(screen.getByLabelText('Keep this song'));
+    fireEvent.click(screen.getByLabelText('Keep this song'));
+    expect(await screen.findByText('By Rare Band (you asked for them)')).toBeTruthy();
+  });
+
+  it('can start a deck from just an artist', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+      accounts: [{ id: 'me', name: 'Me', active: true }],
+    });
+    vi.mocked(arc.sorter.artistSongs).mockResolvedValue({
+      ok: true,
+      message: 'Found 2 songs by Muse.',
+      tracks: [
+        { ...tr(30), title: 'Muse one', artists: ['Muse'] },
+        { ...tr(31), title: 'Muse two', artists: ['Muse'] },
+      ],
+    });
+    render(<SorterTab />);
+    fireEvent.change(await screen.findByLabelText('Artist name'), { target: { value: 'Muse' } });
+    fireEvent.click(screen.getByText('Add artist'));
+    expect(await screen.findByText('Muse (2)')).toBeTruthy();
+    fireEvent.click(screen.getByText('Start sorting'));
+    expect(await screen.findByText('Muse one')).toBeTruthy();
+    expect(arc.sorter.start).not.toHaveBeenCalled(); // built here: nothing else to read
+    expect(arc.sorter.save).toHaveBeenCalled();
   });
 });

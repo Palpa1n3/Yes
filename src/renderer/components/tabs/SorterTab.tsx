@@ -10,6 +10,8 @@ import {
   msText,
   undo,
   addToDeck,
+  fewSongArtists,
+  newSession,
   weaveSuggestions,
   type SorterSession,
   type SpPlaylist,
@@ -68,6 +70,9 @@ export function SorterTab() {
   const [paste, setPaste] = useState('');
   const [addText, setAddText] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [artistName, setArtistName] = useState('');
+  const [artistCount, setArtistCount] = useState(25);
+  const [extras, setExtras] = useState<Array<{ artist: string; tracks: SpTrack[] }>>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [finishing, setFinishing] = useState(false);
@@ -174,18 +179,40 @@ export function SorterTab() {
         name: many ? `${p.name} (${p.accountName ?? 'account'})` : p.name,
         ...(p.account ? { account: p.account } : {}),
       }));
-    if (!chosen.length && !paste.trim()) return setMsg('Tick a playlist, or paste some songs.');
+    if (!chosen.length && !paste.trim() && !extras.length)
+      return setMsg('Tick a playlist, paste some songs, or add an artist.');
     setBusy(true);
     setMsg('Reading the songs…');
     try {
-      const label = chosen[0]?.name ?? 'Pasted songs';
-      const r = await window.arc.sorter.start(
-        chosen,
-        newName.trim() || `${label}${chosen.length > 1 ? ' + more' : ''} (sorted)`,
-        paste.trim() || undefined,
+      const label = chosen[0]?.name ?? extras[0]?.artist ?? 'Pasted songs';
+      const name =
+        newName.trim() || `${label}${chosen.length > 1 || extras.length ? ' + more' : ''} (sorted)`;
+      const fromArtists = extras.flatMap((e) =>
+        e.tracks.map((t) => ({ ...t, from: `By ${e.artist} (you asked for them)` })),
       );
+      let r: Awaited<ReturnType<typeof window.arc.sorter.start>>;
+      if (!chosen.length && !paste.trim()) {
+        // Only artists: build the deck here (their songs are already looked up).
+        const only = newSession(
+          { id: 'mix', name: extras.map((e) => e.artist).join(' + ') },
+          fromArtists,
+          name,
+        );
+        await window.arc.sorter.save(only);
+        r = { ok: true, message: `${only.queue.length} songs to go through.`, session: only };
+      } else {
+        r = await window.arc.sorter.start(chosen, name, paste.trim() || undefined);
+        if (r.session && fromArtists.length) {
+          let withArtists = r.session;
+          for (const e of extras)
+            withArtists = addToDeck(withArtists, e.tracks, `By ${e.artist} (you asked for them)`);
+          await window.arc.sorter.save(withArtists);
+          r = { ...r, session: withArtists };
+        }
+      }
       setMsg(r.message);
       if (r.session) {
+        setExtras([]);
         setSession(r.session);
         setSaved(null);
         setFinishing(false);
@@ -215,6 +242,72 @@ export function SorterTab() {
     }
     setBusy(false);
   };
+
+  /** Songs by an artist, looked up on Spotify. */
+  const lookUpArtist = async (name: string): Promise<SpTrack[]> => {
+    setBusy(true);
+    setMsg(`Looking for songs by ${name}…`);
+    try {
+      const r = await window.arc.sorter.artistSongs(name, artistCount);
+      setMsg(r.message);
+      return r.tracks;
+    } catch (e) {
+      fail(e);
+      return [];
+    } finally {
+      setBusy(false);
+    }
+  };
+  const addArtistToStart = async (): Promise<void> => {
+    const name = artistName.trim();
+    if (name.length < 2) return;
+    const tracks = await lookUpArtist(name);
+    if (!tracks.length) return;
+    setExtras((cur) => [
+      ...cur.filter((e) => e.artist.toLowerCase() !== name.toLowerCase()),
+      { artist: name, tracks },
+    ]);
+    setArtistName('');
+  };
+  const addArtistToDeck = async (name: string): Promise<void> => {
+    if (!live.current || name.trim().length < 2) return;
+    const tracks = await lookUpArtist(name.trim());
+    if (tracks.length && live.current) {
+      change(addToDeck(live.current, tracks, `By ${name.trim()} (you asked for them)`));
+      setArtistName('');
+    }
+  };
+  const artistRow = (go: () => void, label: string): ReactNode => (
+    <div className="flex flex-wrap items-center gap-2">
+      <input
+        className={`${field} min-w-[12rem] flex-1`}
+        value={artistName}
+        maxLength={100}
+        placeholder="Artist name, e.g. Radiohead"
+        aria-label="Artist name"
+        onChange={(e) => setArtistName(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && go()}
+      />
+      <select
+        className={field}
+        aria-label="How many songs"
+        value={artistCount}
+        onChange={(e) => setArtistCount(Number(e.target.value))}
+      >
+        <option value={10}>about 10 songs</option>
+        <option value={25}>about 25 songs</option>
+        <option value={50}>up to 50 songs</option>
+      </select>
+      <button
+        type="button"
+        className={pill}
+        disabled={busy || artistName.trim().length < 2}
+        onClick={go}
+      >
+        {label}
+      </button>
+    </div>
+  );
 
   const accountsBlock = (): ReactNode =>
     status ? (
@@ -482,6 +575,29 @@ export function SorterTab() {
             Spotify, press Ctrl+A to select the songs, Ctrl+C to copy, and paste here. Or ask them
             to make it collaborative and it shows up in your list.
           </p>
+          <div className="space-y-2">
+            <p className="text-[12px] text-ice/70">Songs by an artist you pick (optional)</p>
+            {artistRow(() => void addArtistToStart(), 'Add artist')}
+            {extras.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5" aria-label="Artists added">
+                {extras.map((e) => (
+                  <li
+                    key={e.artist}
+                    className="flex items-center gap-1 rounded-full border border-accent/50 px-2 py-0.5 text-[12px] text-ice"
+                  >
+                    {e.artist} ({e.tracks.length})
+                    <button
+                      type="button"
+                      aria-label={`Remove ${e.artist}`}
+                      onClick={() => setExtras((cur) => cur.filter((x) => x.artist !== e.artist))}
+                    >
+                      <X size={11} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <button type="button" className={pill} disabled={busy} onClick={() => void start()}>
             Start sorting
           </button>
@@ -528,7 +644,12 @@ export function SorterTab() {
               <div className="flex justify-center">
                 <Cover url={top.image} size={220} />
               </div>
-              {top.pasted && (
+              {top.from && (
+                <p className="mt-2 inline-flex items-center gap-1 rounded-full border border-line/60 px-2 py-0.5 text-[11px] text-ice/80">
+                  {top.from}
+                </p>
+              )}
+              {top.pasted && !top.from && (
                 <p className="mt-2 inline-flex items-center gap-1 rounded-full border border-line/60 px-2 py-0.5 text-[11px] text-ice/80">
                   From a pasted list
                 </p>
@@ -626,10 +747,31 @@ export function SorterTab() {
           </div>
           <div className="w-full">
             <button type="button" className={pill} onClick={() => setShowAdd((v) => !v)}>
-              Add songs from a friend’s playlist
+              Add songs from a friend’s playlist or an artist
             </button>
             {showAdd && (
               <div className="mt-2 space-y-2">
+                <p className="text-[12px] text-ice/70">Or songs by an artist</p>
+                {artistRow(() => void addArtistToDeck(artistName), 'Add this artist’s songs')}
+                {fewSongArtists(session).length > 0 && (
+                  <div>
+                    <p className="text-[11px] text-ice/60">Artists you have only a few songs by:</p>
+                    <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Artists with few songs">
+                      {fewSongArtists(session).map((a) => (
+                        <li key={a.name}>
+                          <button
+                            type="button"
+                            className={pill}
+                            disabled={busy}
+                            onClick={() => void addArtistToDeck(a.name)}
+                          >
+                            {a.name} ({a.have})
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <textarea
                   className={`${field} h-20 w-full`}
                   value={addText}

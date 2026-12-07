@@ -15,6 +15,8 @@ export interface SpTrack {
   suggested?: { kind: 'same' | 'new'; why: string };
   /** Added from a pasted list (a friend's playlist), not from the playlist being sorted. */
   pasted?: boolean;
+  /** Why it is in the deck, when you asked for it ("By Radiohead"). Shown on the card. */
+  from?: string;
 }
 
 export interface SpPlaylist {
@@ -194,6 +196,7 @@ export function readSession(raw: unknown): SorterSession | null {
             ...(/^https:\/\/i\.scdn\.co\//.test(image) ? { image } : {}),
             ms: Math.max(0, Math.round(Number(t?.ms) || 0)),
             ...(t?.pasted === true ? { pasted: true } : {}),
+            ...(str(t?.from, 80) ? { from: str(t?.from, 80) } : {}),
             ...(k && (k.kind === 'same' || k.kind === 'new')
               ? { suggested: { kind: k.kind, why: str(k.why, 200) } }
               : {}),
@@ -388,12 +391,58 @@ export function parsePasted(text: string): PastedList {
 
 /** Put songs into the deck right after the one on screen (skipping any already decided on or in
  *  the deck). */
-export function addToDeck(s: SorterSession, songs: SpTrack[], now = Date.now()): SorterSession {
+export function addToDeck(
+  s: SorterSession,
+  songs: SpTrack[],
+  from?: string,
+  now = Date.now(),
+): SorterSession {
   const known = new Set([...s.queue, ...s.kept, ...s.skipped].map((t) => t.id));
   const fresh = dedupeTracks(songs)
     .filter((t) => !known.has(t.id))
-    .map((t) => ({ ...t, pasted: true }));
+    .map((t) => (from ? { ...t, from: from.slice(0, 80) } : { ...t, pasted: true }));
   if (!fresh.length) return s;
   const [top, ...rest] = s.queue;
   return { ...s, queue: top ? [top, ...fresh, ...rest] : fresh, updatedAt: now };
+}
+
+/** Songs by this artist from search results: the artist must really be one of the song's artists
+ *  (a search for "Muse" also finds songs that merely mention it), and the same song from several
+ *  albums is kept once. */
+export function songsByArtist(found: SpTrack[], artist: string, max = 50): SpTrack[] {
+  const a = norm(artist);
+  if (a.length < 2) return [];
+  const seen = new Set<string>();
+  const out: SpTrack[] = [];
+  for (const t of found) {
+    if (!t.artists.some((x) => norm(x) === a)) continue;
+    const key = norm(t.title);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Artists you have only a few songs by (up to 2 in everything loaded), the ones you kept
+ *  something of first: good candidates for "give me more of them". */
+export function fewSongArtists(s: SorterSession, max = 12): Array<{ name: string; have: number }> {
+  const have = new Map<string, { name: string; all: number; kept: number }>();
+  const add = (t: SpTrack, kept: boolean): void => {
+    const name = t.artists[0];
+    if (!name || t.suggested) return;
+    const k = norm(name);
+    const e = have.get(k) ?? { name, all: 0, kept: 0 };
+    e.all++;
+    if (kept) e.kept++;
+    have.set(k, e);
+  };
+  for (const t of s.kept) add(t, true);
+  for (const t of [...s.queue, ...s.skipped]) add(t, false);
+  return [...have.values()]
+    .filter((e) => e.all <= 2)
+    .sort((a, b) => b.kept - a.kept || a.all - b.all || a.name.localeCompare(b.name))
+    .slice(0, max)
+    .map((e) => ({ name: e.name, have: e.all }));
 }

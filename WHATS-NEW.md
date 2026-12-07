@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.66.0: add songs by a specific artist, and artists you have few songs by
+
+- **Pick an artist.** On the Playlist sorter's first screen there's a new box, "Songs by an artist
+  you pick". Type a name, choose about 10, 25 or up to 50 songs, and press **Add artist**. The
+  artist's songs go into the deck, marked "By … (you asked for them)". You can start a deck from
+  artists alone, or mix them with playlists.
+- **While sorting,** press **Add songs from a friend's playlist or an artist** to add more at any
+  time.
+- **Artists you have few songs by.** In that same panel, Alton lists artists that appear only once
+  or twice in the songs you're going through, with the ones you kept first. Tap one to add more of
+  their songs.
+- **How it finds them.** Spotify has closed an artist's own "top songs" list to apps, so Alton
+  searches by the artist's name, ten songs at a time, and keeps only songs that really list that
+  artist (once each, not every remaster). Very small artists may have fewer songs than you asked
+  for, and a misspelt name finds nothing (it says so).
+
 ## 1.65.0: sort songs from both Spotify accounts at once
 
 The Playlist sorter now lists **every connected account's** Liked Songs and playlists together,

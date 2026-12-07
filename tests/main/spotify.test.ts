@@ -347,4 +347,32 @@ describe('Spotify calls', () => {
     expect(st.accounts.find((a) => a.active)?.id).toBe('a'); // still the same account in use
     expect(JSON.parse(store.value ?? '{}').accounts.a.access).toBe('accA'); // A's token untouched
   });
+
+  it('finds an artist’s songs through search, page by page, keeping only that artist', async () => {
+    const pages: string[] = [];
+    const item = (n: number, artist: string) => ({
+      id: `song${String(n).padStart(10, '0')}`,
+      name: `Song ${n}`,
+      artists: [{ name: artist }],
+    });
+    const fetchFn = (async (u: unknown) => {
+      const url = new URL(String(u));
+      pages.push(
+        `${url.searchParams.get('offset')} ${url.searchParams.get('limit')} ${url.searchParams.get('q')}`,
+      );
+      const offset = Number(url.searchParams.get('offset'));
+      return json({
+        tracks: {
+          items: [item(offset + 1, 'Muse'), item(offset + 2, 'Other'), item(offset + 3, 'Muse')],
+        },
+      });
+    }) as unknown as typeof fetch;
+    const sp = new Spotify({ fetch: fetchFn, store: signedIn(), openExternal: vi.fn() });
+    const songs = await sp.artistSongs('Muse', 5);
+    expect(songs.length).toBeGreaterThanOrEqual(5);
+    expect(songs.every((t) => t.artists.includes('Muse'))).toBe(true);
+    expect(pages[0]).toBe('0 10 artist:"Muse"'); // ten at a time: Spotify's limit now
+    expect(pages.length).toBeLessThanOrEqual(5);
+    expect(await sp.artistSongs('x')).toEqual([]);
+  });
 });

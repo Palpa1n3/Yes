@@ -97,6 +97,22 @@ export function registerSorterIpc(ctx: MainContext): void {
     ].filter(Boolean);
     return { ok: tracks.length > 0, message: bits.join(' '), tracks };
   };
+  handle(IPC.sorter.artistSongs, async (artist, count) => {
+    const name = String(artist ?? '').trim();
+    if (name.length < 2) return { ok: false, message: 'Type an artist’s name.', tracks: [] };
+    try {
+      const tracks = await spotify.artistSongs(name, typeof count === 'number' ? count : 25);
+      return {
+        ok: tracks.length > 0,
+        message: tracks.length
+          ? `Found ${tracks.length} songs by ${name}.`
+          : `Spotify found no songs by an artist called “${name}”. Check the spelling.`,
+        tracks,
+      };
+    } catch (e) {
+      return { ok: false, message: msg(e), tracks: [] };
+    }
+  });
   handle(IPC.sorter.importPasted, (text) => importPasted(String(text ?? '').slice(0, 30_000)));
   handle(IPC.sorter.playlists, async () => {
     // Every connected account, one after the other (never in parallel: they share one store).

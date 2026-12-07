@@ -278,6 +278,7 @@ const api: ArcAPI = {
     disconnect: (id) => invoke(IPC.sorter.disconnect, id),
     switchAccount: (id) => invoke(IPC.sorter.switchAccount, id),
     importPasted: (t) => invoke(IPC.sorter.importPasted, t),
+    artistSongs: (a, n) => invoke(IPC.sorter.artistSongs, a, n),
     playlists: () => invoke(IPC.sorter.playlists),
     start: (s, nn, p) => invoke(IPC.sorter.start, s, nn, p),
     resume: () => invoke(IPC.sorter.resume),

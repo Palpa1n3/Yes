@@ -80,6 +80,7 @@ export function installArcMock(): ArcAPI {
         accounts: [],
       })),
       importPasted: vi.fn(async () => ({ ok: true, message: '', tracks: [] })),
+      artistSongs: vi.fn(async () => ({ ok: true, message: '', tracks: [] })),
       playlists: vi.fn(async () => ({ ok: true, message: '', playlists: [] })),
       start: vi.fn(async () => ({ ok: false, message: '', session: null })),
       resume: vi.fn(async () => null),

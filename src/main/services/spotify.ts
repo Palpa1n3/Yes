@@ -10,6 +10,7 @@ import {
   cleanName,
   dedupeTracks,
   fromApiTrack,
+  songsByArtist,
   type SpPlaylist,
   type SpTrack,
 } from '@shared/playlist-sorter';
@@ -444,6 +445,21 @@ export class Spotify {
       `/search?type=track&limit=10&offset=${Math.max(0, Math.min(40, offset))}&q=${encodeURIComponent(q)}`,
     )) as { tracks?: { items?: unknown[] } };
     return (j.tracks?.items ?? []).map(fromApiTrack).filter((t): t is SpTrack => !!t);
+  }
+
+  /** Songs by one artist: Spotify's search, a page of ten at a time (the artist's "top songs" and
+   *  album lists are closed to apps now). Only songs that really list that artist. */
+  async artistSongs(name: string, count = 25): Promise<SpTrack[]> {
+    const artist = name.replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (artist.length < 2) return [];
+    const want = Math.max(5, Math.min(50, Math.round(count)));
+    const found: SpTrack[] = [];
+    for (let page = 0; page < 5 && songsByArtist(found, artist, 60).length < want; page++) {
+      const got = await this.search(`artist:"${artist.replace(/"/g, ' ')}"`, page * 10);
+      if (!got.length) break;
+      found.push(...got);
+    }
+    return songsByArtist(found, artist, want);
   }
 
   /** Make a new PRIVATE playlist holding these songs. Never touches existing playlists. */
