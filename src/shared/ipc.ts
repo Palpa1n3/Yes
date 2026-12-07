@@ -662,7 +662,11 @@ export interface InvokeMap {
     result: { ok: boolean; message: string; playlists: import('./playlist-sorter').SpPlaylist[] };
   };
   [IPC.sorter.start]: {
-    args: [sources: Array<{ id: string; name: string }>, newName: string, pasted?: string];
+    args: [
+      sources: Array<{ id: string; name: string; account?: string }>,
+      newName: string,
+      pasted?: string,
+    ];
     result: {
       ok: boolean;
       message: string;
@@ -680,7 +684,7 @@ export interface InvokeMap {
     result: { ok: boolean; message: string; found: import('./playlist-sorter').SpTrack[] };
   };
   [IPC.sorter.create]: {
-    args: [session: import('./playlist-sorter').SorterSession];
+    args: [session: import('./playlist-sorter').SorterSession, accountId?: string];
     result: { ok: boolean; message: string; url: string };
   };
   [IPC.sorter.play]: { args: [uri: string]; result: boolean };
@@ -1340,7 +1344,7 @@ export interface ArcAPI {
       playlists: import('./playlist-sorter').SpPlaylist[];
     }>;
     start(
-      sources: Array<{ id: string; name: string }>,
+      sources: Array<{ id: string; name: string; account?: string }>,
       newName: string,
       pasted?: string,
     ): Promise<{
@@ -1358,6 +1362,7 @@ export interface ArcAPI {
     /** Makes a NEW private playlist from the kept songs. The only thing that changes Spotify. */
     create(
       session: import('./playlist-sorter').SorterSession,
+      accountId?: string,
     ): Promise<{ ok: boolean; message: string; url: string }>;
     play(uri: string): Promise<boolean>;
     openPlaylist(url: string): Promise<boolean>;

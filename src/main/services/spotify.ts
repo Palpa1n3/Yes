@@ -78,7 +78,11 @@ export class Spotify {
   private images = new Map<string, string | null>();
   private readonly now: () => number;
 
-  constructor(private readonly d: SpotifyDeps) {
+  /** Set on a view of one particular account (see as()); otherwise the account in use. */
+  constructor(
+    private readonly d: SpotifyDeps,
+    private readonly fixed?: string,
+  ) {
     this.now = d.now ?? Date.now;
   }
 
@@ -109,6 +113,12 @@ export class Spotify {
   }
   private save(s: Saved): Promise<void> {
     return this.d.store.set(JSON.stringify(s));
+  }
+
+  /** The same Spotify, but every call uses this connected account (so several accounts can be
+   *  read in one go without switching the one in use). */
+  as(id: string): Spotify {
+    return new Spotify(this.d, id);
   }
 
   async status(): Promise<SpotifyStatus> {
@@ -300,7 +310,11 @@ export class Spotify {
   private async token(force = false): Promise<string> {
     const s = await this.load();
     const id =
-      s?.active && s.accounts?.[s.active]?.refresh ? s.active : Object.keys(s?.accounts ?? {})[0];
+      this.fixed && s?.accounts?.[this.fixed]?.refresh
+        ? this.fixed
+        : s?.active && s.accounts?.[s.active]?.refresh
+          ? s.active
+          : Object.keys(s?.accounts ?? {})[0];
     const a = id ? s?.accounts?.[id] : undefined;
     if (!s || !id || !a?.refresh) throw new Error('Connect Spotify first.');
     if (!force && a.access && (a.expires ?? 0) > this.now()) return a.access;
@@ -311,12 +325,16 @@ export class Spotify {
     });
     const others = Object.fromEntries(Object.entries(s.accounts ?? {}).filter(([k]) => k !== id));
     if (!r) {
-      await this.save({ clientId: s.clientId, accounts: others, active: Object.keys(others)[0] });
+      await this.save({
+        clientId: s.clientId,
+        accounts: others,
+        active: s.active && s.active !== id ? s.active : Object.keys(others)[0],
+      });
       throw new Error(`Spotify signed ${a.name} out. Connect it again.`);
     }
     await this.save({
       clientId: s.clientId,
-      active: id,
+      active: s.active && s.accounts?.[s.active] ? s.active : id,
       accounts: { ...s.accounts, [id]: { name: a.name, ...r, refresh: r.refresh ?? a.refresh } },
     });
     return r.access;

@@ -139,4 +139,75 @@ describe('Playlist sorter', () => {
     await waitFor(() => expect(arc.sorter.connect).toHaveBeenCalledWith(undefined, true));
     expect(screen.getByText(/User Management/)).toBeTruthy();
   });
+
+  it('lists both accounts, sorts songs from both together, and makes the playlist in the one you pick', async () => {
+    const arc = installArcMock();
+    vi.mocked(arc.sorter.status).mockResolvedValue({
+      connected: true,
+      hasClientId: true,
+      redirectUri: '',
+      accounts: [
+        { id: 'a', name: 'Main', active: true },
+        { id: 'b', name: 'Palpatine', active: false },
+      ],
+    });
+    vi.mocked(arc.sorter.playlists).mockResolvedValue({
+      ok: true,
+      message: '',
+      playlists: [
+        {
+          id: 'pl1abcdefgh1',
+          name: 'Mine A',
+          tracks: 2,
+          mine: true,
+          owner: 'Main',
+          account: 'a',
+          accountName: 'Main',
+        },
+        {
+          id: 'pl2abcdefgh2',
+          name: 'Skib',
+          tracks: 0,
+          mine: false,
+          owner: 'Palpatine',
+          account: 'a',
+          accountName: 'Main',
+        },
+        {
+          id: 'pl2abcdefgh2',
+          name: 'Skib',
+          tracks: 5,
+          mine: true,
+          owner: 'Palpatine',
+          account: 'b',
+          accountName: 'Palpatine',
+        },
+      ],
+    });
+    const session = newSession({ id: 'mix', name: 'Mine A + Skib' }, [1, 2].map(tr), 'Both');
+    vi.mocked(arc.sorter.start).mockResolvedValue({ ok: true, message: '2 songs', session });
+    render(<SorterTab />);
+    await screen.findByText('Mine A');
+    // The other account's own playlist is listed once (under it), not also as "can't be read".
+    expect(screen.getAllByText('Skib')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Liked Songs')).toHaveLength(2);
+    fireEvent.click(screen.getByLabelText('Mine A'));
+    fireEvent.click(screen.getByLabelText('Skib'));
+    fireEvent.click(screen.getByText('Start sorting'));
+    await waitFor(() =>
+      expect(arc.sorter.start).toHaveBeenCalledWith(
+        [
+          { id: 'pl1abcdefgh1', name: 'Mine A (Main)', account: 'a' },
+          { id: 'pl2abcdefgh2', name: 'Skib (Palpatine)', account: 'b' },
+        ],
+        'Mine A (Main) + more (sorted)',
+        undefined,
+      ),
+    );
+    fireEvent.click(await screen.findByLabelText('Keep this song'));
+    fireEvent.click(screen.getByText('Finish'));
+    fireEvent.change(screen.getByLabelText('Make the playlist in'), { target: { value: 'b' } });
+    fireEvent.click(screen.getByText('Make the playlist'));
+    await waitFor(() => expect(arc.sorter.create).toHaveBeenCalledWith(expect.anything(), 'b'));
+  });
 });

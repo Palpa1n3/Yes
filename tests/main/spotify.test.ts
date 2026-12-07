@@ -315,4 +315,36 @@ describe('Spotify calls', () => {
     expect(r.message).toMatch(/already connected.*log out of Spotify in your browser/);
     expect((await sp.status()).accounts).toHaveLength(1);
   });
+
+  it('reads a second account without switching the one in use, and keeps its own token', async () => {
+    const store = memory();
+    store.value = JSON.stringify({
+      clientId: CLIENT,
+      active: 'a',
+      accounts: {
+        a: { name: 'Main', refresh: 'rA', access: 'accA', expires: Date.now() + 3_600_000 },
+        b: { name: 'Palpatine', refresh: 'rB', access: 'accB', expires: 1 },
+      },
+    });
+    const seen: string[] = [];
+    const fetchFn = (async (u: unknown, init?: RequestInit) => {
+      if (String(u).includes('/api/token'))
+        return json({ access_token: 'freshB', expires_in: 3600 });
+      seen.push(
+        `${String(u).replace('https://api.spotify.com/v1', '')} ${(init?.headers as Record<string, string>)?.authorization}`,
+      );
+      return String(u).endsWith('/me')
+        ? json({ id: 'b' })
+        : json({
+            items: [{ id: 'plBabcdefgh1', name: 'Skib', owner: { id: 'b' }, items: { total: 5 } }],
+          });
+    }) as unknown as typeof fetch;
+    const sp = new Spotify({ fetch: fetchFn, store, openExternal: vi.fn() });
+    const list = await sp.as('b').playlists();
+    expect(list[0]?.mine).toBe(true);
+    expect(seen.every((x) => x.endsWith('Bearer freshB'))).toBe(true); // used B's token, refreshed
+    const st = await sp.status();
+    expect(st.accounts.find((a) => a.active)?.id).toBe('a'); // still the same account in use
+    expect(JSON.parse(store.value ?? '{}').accounts.a.access).toBe('accA'); // A's token untouched
+  });
 });

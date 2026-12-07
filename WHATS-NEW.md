@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.65.0: sort songs from both Spotify accounts at once
+
+The Playlist sorter now lists **every connected account's** Liked Songs and playlists together,
+under each account's name. Tick songs sources from both and they go into one deck.
+
+- **No switching needed.** Both accounts are read in one go. "Use" only matters for which account
+  suggestions and searches go through.
+- **A playlist one account made isn't listed twice.** It appears once, under the account that owns
+  it, instead of also showing up as "can't be read" under the other.
+- **Pick where the new playlist goes.** On the final screen, **Make it in which Spotify account?**
+  chooses the account that gets the new private playlist (the one in use by default).
+- Songs that are in both accounts only appear once in the deck.
+
 ## 1.64.2: shows Spotify's own reason for refusing an account
 
 If an account signs in but Spotify then refuses to let it use your app, Alton now shows the exact

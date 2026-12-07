@@ -24,6 +24,9 @@ export interface SpPlaylist {
   /** One you made or share (the only kind Spotify lets other apps read now). */
   mine: boolean;
   owner: string;
+  /** Which connected Spotify account this playlist is in. */
+  account?: string;
+  accountName?: string;
 }
 
 export const LIKED = 'liked';

@@ -145,11 +145,35 @@ export function SorterTab() {
     setBusy(false);
   };
 
+  const accounts = status?.accounts ?? [];
+  const many = accounts.length > 1;
+  const keyOf = (p: { id: string; account?: string }): string => `${p.account ?? ''}|${p.id}`;
+  /** Each account's Liked Songs and playlists. A playlist another connected account made is
+   *  listed once, under that account (not as "can't be read" under this one too). */
+  const sources: SpPlaylist[] = [
+    ...accounts.map((a): SpPlaylist => ({
+      id: LIKED,
+      name: 'Liked Songs',
+      tracks: 0,
+      mine: true,
+      owner: '',
+      account: a.id,
+      accountName: a.name,
+    })),
+    ...(playlists ?? []).filter(
+      (p) => p.mine || !accounts.some((a) => a.id !== p.account && a.name === p.owner),
+    ),
+  ].sort((a, b) => (a.accountName ?? '').localeCompare(b.accountName ?? ''));
+  const [makeIn, setMakeIn] = useState('');
+
   const start = async (): Promise<void> => {
-    const chosen = [
-      ...(picked.has(LIKED) ? [{ id: LIKED, name: 'Liked Songs' }] : []),
-      ...(playlists ?? []).filter((p) => picked.has(p.id)).map((p) => ({ id: p.id, name: p.name })),
-    ];
+    const chosen = sources
+      .filter((p) => picked.has(keyOf(p)))
+      .map((p) => ({
+        id: p.id,
+        name: many ? `${p.name} (${p.accountName ?? 'account'})` : p.name,
+        ...(p.account ? { account: p.account } : {}),
+      }));
     if (!chosen.length && !paste.trim()) return setMsg('Tick a playlist, or paste some songs.');
     setBusy(true);
     setMsg('Reading the songs…');
@@ -280,7 +304,7 @@ export function SorterTab() {
     if (!session) return;
     setBusy(true);
     try {
-      const r = await window.arc.sorter.create(session);
+      const r = await window.arc.sorter.create(session, makeIn || undefined);
       if (r.ok) {
         setMade({ message: r.message, url: r.url });
         setSession(null);
@@ -398,11 +422,13 @@ export function SorterTab() {
           </label>
           <Label>Sort which ones? (tick one or more)</Label>
           <ul className="space-y-1">
-            {[
-              { id: LIKED, name: 'Liked Songs', tracks: 0, mine: true, owner: '' } as SpPlaylist,
-              ...(playlists ?? []),
-            ].map((p) => (
-              <li key={p.id}>
+            {sources.map((p, i) => (
+              <li key={keyOf(p)}>
+                {many && p.accountName !== sources[i - 1]?.accountName && (
+                  <p className="mb-1 mt-2 text-[11px] uppercase tracking-[0.2em] text-accent">
+                    {p.accountName}
+                  </p>
+                )}
                 <label
                   className={`${field} flex w-full items-center gap-2 ${p.mine ? 'cursor-pointer hover:border-accent' : 'opacity-50'}`}
                   title={
@@ -414,13 +440,13 @@ export function SorterTab() {
                   <input
                     type="checkbox"
                     disabled={busy || !p.mine}
-                    checked={picked.has(p.id)}
+                    checked={picked.has(keyOf(p))}
                     aria-label={p.name}
                     onChange={(e) =>
                       setPicked((cur) => {
                         const next = new Set(cur);
-                        if (e.target.checked) next.add(p.id);
-                        else next.delete(p.id);
+                        if (e.target.checked) next.add(keyOf(p));
+                        else next.delete(keyOf(p));
                         return next;
                       })
                     }
@@ -644,6 +670,23 @@ export function SorterTab() {
             aria-label="Playlist name"
             onChange={(e) => setSession({ ...session, newName: e.target.value })}
           />
+          {many && (
+            <label className="block text-[12px] text-ice/70">
+              Make it in which Spotify account?
+              <select
+                className={`${field} ml-2`}
+                aria-label="Make the playlist in"
+                value={makeIn || accounts.find((a) => a.active)?.id || ''}
+                onChange={(e) => setMakeIn(e.target.value)}
+              >
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <p className="text-ice/60">Your old playlists aren’t changed.</p>
           <div className="flex gap-2">
             <button

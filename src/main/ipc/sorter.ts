@@ -11,6 +11,7 @@ import {
   pickMatch,
   readSession,
   type SorterSession,
+  type SpPlaylist,
   type SpTrack,
 } from '@shared/playlist-sorter';
 import type { MainContext } from '../context';
@@ -98,11 +99,23 @@ export function registerSorterIpc(ctx: MainContext): void {
   };
   handle(IPC.sorter.importPasted, (text) => importPasted(String(text ?? '').slice(0, 30_000)));
   handle(IPC.sorter.playlists, async () => {
-    try {
-      return { ok: true, message: '', playlists: await spotify.playlists() };
-    } catch (e) {
-      return { ok: false, message: msg(e), playlists: [] };
+    // Every connected account, one after the other (never in parallel: they share one store).
+    const st = await spotify.status();
+    const all: SpPlaylist[] = [];
+    const problems: string[] = [];
+    for (const a of st.accounts) {
+      try {
+        const list = await spotify.as(a.id).playlists();
+        all.push(...list.map((p) => ({ ...p, account: a.id, accountName: a.name })));
+      } catch (e) {
+        problems.push(`${a.name}: ${msg(e)}`);
+      }
     }
+    return {
+      ok: all.length > 0 || problems.length === 0,
+      message: problems.join(' '),
+      playlists: all,
+    };
   });
   handle(IPC.sorter.start, async (sources, newName, pasted) => {
     const picked = (Array.isArray(sources) ? sources : [])
@@ -110,8 +123,11 @@ export function registerSorterIpc(ctx: MainContext): void {
       .slice(0, 8);
     try {
       let tracks: SpTrack[] = [];
-      for (const src of picked)
-        tracks.push(...(await spotify.tracks(src.id === LIKED ? LIKED : src.id)));
+      for (const src of picked) {
+        const from =
+          typeof src.account === 'string' && src.account ? spotify.as(src.account) : spotify;
+        tracks.push(...(await from.tracks(src.id === LIKED ? LIKED : src.id)));
+      }
       let note = '';
       if (typeof pasted === 'string' && pasted.trim()) {
         const r = await importPasted(pasted);
@@ -168,11 +184,12 @@ export function registerSorterIpc(ctx: MainContext): void {
     }
   });
   // The only thing that changes anything on Spotify: a NEW private playlist, from this screen.
-  handle(IPC.sorter.create, async (raw) => {
+  handle(IPC.sorter.create, async (raw, accountId) => {
     const s = readSession(raw);
     if (!s || !s.kept.length) return { ok: false, message: 'Keep some songs first.', url: '' };
     try {
-      const r = await spotify.create(
+      const into = typeof accountId === 'string' && accountId ? spotify.as(accountId) : spotify;
+      const r = await into.create(
         s.newName,
         s.kept.map((t) => t.id),
       );
