@@ -3,6 +3,13 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.64.2: shows Spotify's own reason for refusing an account
+
+If an account signs in but Spotify then refuses to let it use your app, Alton now shows the exact
+words Spotify gave. "User not registered in the Developer Dashboard" means the account's email isn't
+under User Management (it must match the email that account signed up with, exactly). Anything
+about Premium means the account that owns the app needs Premium.
+
 ## 1.64.1: clearer Spotify sign-in errors
 
 Adding a second Spotify account said "try again" without saying why. Now it tells you:

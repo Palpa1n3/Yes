@@ -274,6 +274,7 @@ describe('Spotify calls', () => {
     const r = await sp.connect(CLIENT, true);
     expect(r.ok).toBe(false);
     expect(r.message).toMatch(/User Management/);
+    expect(r.message).toMatch(/Spotify said: .User not registered in the Developer Dashboard/);
     expect((await sp.status()).connected).toBe(false); // nothing half-saved
   });
 

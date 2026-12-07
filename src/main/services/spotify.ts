@@ -226,6 +226,7 @@ export class Spotify {
     // Who signed in (so a second account is kept apart from the first).
     let me: { id?: unknown; display_name?: unknown } = {};
     let status = 0;
+    let said = '';
     try {
       const w = await this.d.fetch(`${API}/me`, {
         headers: { authorization: `Bearer ${r.access}` },
@@ -233,6 +234,12 @@ export class Spotify {
       });
       status = w.status;
       if (w.ok) me = (await w.json()) as typeof me;
+      else {
+        // Spotify's own reason, so the screen can show it word for word.
+        const e = (await w.json().catch(() => ({}))) as { error?: { message?: unknown } | string };
+        const m = typeof e.error === 'object' ? e.error?.message : e.error;
+        said = typeof m === 'string' ? m.slice(0, 160) : '';
+      }
     } catch {
       /* handled below */
     }
@@ -242,8 +249,8 @@ export class Spotify {
         ok: false,
         message:
           status === 403
-            ? 'Spotify let this account sign in but won’t let it use your app yet. Add its name and email under User Management at developer.spotify.com/dashboard (your app’s Settings), then try again. The account that owns the app needs Premium.'
-            : `Spotify wouldn’t say who signed in${status ? ` (it answered ${status})` : ''}. Try again in a minute.`,
+            ? `Spotify let this account sign in but won’t let it use your app yet${said ? ` (Spotify said: “${said}”)` : ''}. Add its name and the exact email it signed up with under User Management at developer.spotify.com/dashboard (your app’s Settings), then try again. The account that owns the app needs Premium.`
+            : `Spotify wouldn’t say who signed in${status ? ` (it answered ${status}${said ? `: ${said}` : ''})` : ''}. Try again in a minute.`,
       };
     const name = (typeof me.display_name === 'string' && me.display_name.slice(0, 60)) || who;
     const sameAgain = another && !!prior?.accounts?.[who];
