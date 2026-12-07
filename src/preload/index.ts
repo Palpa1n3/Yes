@@ -300,6 +300,7 @@ const api: ArcAPI = {
   },
   installed: {
     view: () => invoke(IPC.installed.view),
+    checkup: () => invoke(IPC.installed.checkup),
     checkUpdates: () => invoke(IPC.installed.checkUpdates),
     switchOff: (id) => invoke(IPC.installed.switchOff, id),
     switchOn: (id) => invoke(IPC.installed.switchOn, id),

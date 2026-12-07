@@ -2,6 +2,7 @@
  * installed game, read a mod's details (description, files, what it needs), and download a file
  * (checked against the site's hash). Everything shown comes from the mod sites, so it's plain
  * text only, and links only open the mod's own page on its own site. */
+import { useUiStore } from '@renderer/stores/uiStore';
 import {
   ArrowLeft,
   ExternalLink,
@@ -806,10 +807,20 @@ export function BrowseTab() {
       .games()
       .then((g) => {
         setGames(g);
-        const first = g[0];
+        // A suggestion clicked on Installed mods opens straight onto that mod.
+        const want = useUiStore.getState().openMod;
+        const asked = want && g.find((x) => x.key === want.gameKey);
+        const first = asked || g[0];
         if (first) {
           setGameKey(first.key);
-          setSource(first.sources[0]?.source ?? '');
+          setSource(asked ? want.card.source : (first.sources[0]?.source ?? ''));
+        }
+        if (asked) {
+          useUiStore.setState({ openMod: null });
+          void window.arc.browse
+            .details(asked.key, want.card.source, want.card.id)
+            .then(setDetails)
+            .catch((e: unknown) => setErr(cleanError(e)));
         }
       })
       .catch(() => setGames([]));

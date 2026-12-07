@@ -107,6 +107,11 @@ export interface MainContext {
     complete: boolean;
     list(): Promise<import('@shared/compat').KnownMod[]>;
   }>;
+  /** Each game's own checks, for "Check all my mods" (null: the game isn't here). */
+  modChecks?: Array<{
+    game: string;
+    run(): Promise<import('@shared/mod-checkup').GameCheck | null>;
+  }>;
   /** "Find mods that…" (Games › Browse mods), for Alton's chat. */
   browseGames?(): Promise<Array<{ key: string; name: string }>>;
   findMods?(gameKey: string, wish: string): Promise<import('@shared/mod-finder').FindResult>;

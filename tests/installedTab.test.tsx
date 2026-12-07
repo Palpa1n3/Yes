@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InstalledView } from '@shared/mod-install';
 import { InstalledTab } from '@renderer/components/tabs/InstalledTab';
+import { useUiStore } from '@renderer/stores/uiStore';
 import { installArcMock } from './arcMock';
 
 const rec = {
@@ -23,6 +24,21 @@ const rec = {
 
 describe('Installed mods screen', () => {
   beforeEach(() => installArcMock());
+
+  it('checks every game on one press and shows what it finds', async () => {
+    vi.mocked(window.arc.installed.checkup).mockResolvedValue([
+      {
+        game: 'Sons of the Forest',
+        checked: 'RedLoader and what each mod needs',
+        tab: 'sotf',
+        issues: [{ level: 'problem', text: 'RedLoader isn’t installed.' }],
+      },
+    ]);
+    render(<InstalledTab />);
+    fireEvent.click(await screen.findByText('Check now'));
+    expect(await screen.findByText('1 game checked: 1 problem, 0 things to watch.')).toBeTruthy();
+    expect(screen.getByLabelText('Fix Sons of the Forest')).toBeTruthy();
+  });
 
   it('says so when nothing is installed yet', async () => {
     render(<InstalledTab />);
@@ -196,6 +212,8 @@ describe('Installed mods screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Suggest for me' }));
     await waitFor(() => expect(window.arc.browse.find).toHaveBeenCalledWith('steam:1', ''));
     fireEvent.click(await screen.findByText('Better Raft'));
-    expect(window.arc.browse.open).toHaveBeenCalledWith('https://www.nexusmods.com/raft/mods/7');
+    // It opens in Browse mods (where Download is), not the website.
+    expect(useUiStore.getState().tab).toBe('browse');
+    expect(useUiStore.getState().openMod).toMatchObject({ gameKey: 'steam:1', card: { id: '7' } });
   });
 });

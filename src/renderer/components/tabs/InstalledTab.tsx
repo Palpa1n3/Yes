@@ -8,6 +8,7 @@ import type { InstalledView } from '@shared/mod-install';
 import type { Rdr2Result } from '@shared/rdr2';
 import { useUiStore, type TabId } from '@renderer/stores/uiStore';
 import type { BrowseGame } from '@shared/mod-sources';
+import { checkupHeadline, type GameCheck } from '@shared/mod-checkup';
 import { cleanError, Finder } from './BrowseTab';
 import { CyberpunkSection, MinecraftSection, matches } from './InstalledGames';
 
@@ -36,6 +37,82 @@ const OTHERS: Array<{ tab: TabId; label: string }> = [
   { tab: 'skyrim', label: 'Skyrim mods' },
 ];
 
+/** One button: every game's checks, in one list. */
+function Checkup() {
+  const [list, setList] = useState<GameCheck[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const run = (): void => {
+    setBusy(true);
+    setErr('');
+    void window.arc.installed
+      .checkup()
+      .then(setList)
+      .catch((e: unknown) => setErr(cleanError(e)))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <section aria-label="Check all my mods" className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <Label>Check all my mods</Label>
+        <button type="button" className={pill} disabled={busy} onClick={run}>
+          <RefreshCw size={11} /> {busy ? 'Checking…' : list ? 'Check again' : 'Check now'}
+        </button>
+      </div>
+      <p className={`text-[12px] text-ice/55 ${HALO}`}>
+        Looks for missing requirements, wrong game versions, clashes and crash logs. Nothing is
+        changed. It can’t promise a mod works in-game, only show what it finds.
+      </p>
+      {err && <p className="text-[12px] text-amber">{err}</p>}
+      {list && (
+        <p role="status" className={`text-[13px] text-ice ${HALO}`}>
+          {checkupHeadline(list)}
+        </p>
+      )}
+      <ul className="flex flex-col divide-y divide-line/30 text-[13px]">
+        {list?.map((g) => (
+          <li key={g.game} className={`flex flex-col gap-1 py-2 ${HALO}`}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-ice">
+                {g.game}{' '}
+                <span className={g.issues.length || g.missed ? 'text-amber' : 'text-ok'}>
+                  {g.issues.length
+                    ? `· ${g.issues.length} to look at`
+                    : g.missed
+                      ? '· not fully checked'
+                      : '· no problems found'}
+                </span>
+              </span>
+              {g.tab && g.tab !== 'installed' && g.issues.length > 0 && (
+                <button
+                  type="button"
+                  className={small}
+                  aria-label={`Fix ${g.game}`}
+                  onClick={() => useUiStore.getState().setTab(g.tab as TabId)}
+                >
+                  Open to fix
+                </button>
+              )}
+            </div>
+            {g.issues.map((i) => (
+              <p
+                key={i.text}
+                className={`text-[12px] ${i.level === 'problem' ? 'text-alert' : 'text-amber'}`}
+              >
+                {i.level === 'problem' ? 'Problem: ' : 'Watch: '}
+                {i.text}
+              </p>
+            ))}
+            <p className="text-[11px] text-ice/45">
+              Checked {g.checked}.{g.missed ? ` ${g.missed}` : ''}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Suggestions for the mods you have: pick a game, and Alton suggests what goes with them. */
 function Suggestions() {
   const [games, setGames] = useState<BrowseGame[]>([]);
@@ -54,8 +131,8 @@ function Suggestions() {
     <section aria-label="Suggestions for your mods" className="flex flex-col gap-2">
       <Label>Suggestions for your mods</Label>
       <p className={`text-[12px] text-ice/55 ${HALO}`}>
-        Alton looks at the mods you have for a game and suggests ones that go with them. Open one to
-        read about it on its own site; downloads and “Will it work?” are in Browse mods.
+        Alton looks at the mods you have for a game and suggests ones that go with them. Click one
+        to open it in Browse mods, where “Will it work?” and Download are.
       </p>
       <select
         aria-label="Game for suggestions"
@@ -69,7 +146,10 @@ function Suggestions() {
           </option>
         ))}
       </select>
-      <Finder gameKey={key} onOpen={(c) => void window.arc.browse.open(c.url)} />
+      <Finder
+        gameKey={key}
+        onOpen={(card) => useUiStore.setState({ openMod: { gameKey: key, card }, tab: 'browse' })}
+      />
     </section>
   );
 }
@@ -144,6 +224,8 @@ export function InstalledTab() {
           className="mt-3 w-full max-w-sm rounded-full border border-line/60 bg-void/50 px-3 py-1 text-[13px] text-ice placeholder:text-ice/40 focus:border-accent focus:outline-none"
         />
       </div>
+
+      <Checkup />
 
       <section aria-label="Installed through Browse mods" className="flex flex-col gap-2">
         <div className="flex items-center justify-between">

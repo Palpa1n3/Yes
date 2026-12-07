@@ -27,6 +27,15 @@ import { findMods } from '../services/mod-finder';
 import { resolveBasket } from '../services/mod-basket';
 import { ModInstaller } from '../services/mod-installer';
 import { minecraftMods } from '../services/minecraft-mods';
+import { cyberpunkMods } from '../services/cyberpunk-mods';
+import {
+  compatIssues,
+  cyberpunkCheck,
+  minecraftCheck,
+  sortIssues,
+  type CheckIssue,
+  type GameCheck,
+} from '@shared/mod-checkup';
 import { ModSources } from '../services/mod-sources';
 import { SecretStore } from '../services/secret-store';
 import { emit, handle } from './handle';
@@ -484,6 +493,58 @@ export function registerBrowseIpc(ctx: MainContext): ModSources {
       })),
   };
   handle(IPC.installed.view, () => view());
+  // "Check all my mods": read only. One game failing doesn't stop the rest.
+  handle(IPC.installed.checkup, () => checkup());
+  const checkup = async (): Promise<GameCheck[]> => {
+    const out: GameCheck[] = [];
+    const one = async (game: string, run: () => Promise<GameCheck | null>): Promise<void> => {
+      try {
+        const r = await run();
+        if (r) out.push(r);
+      } catch (e) {
+        const why = e instanceof Error ? e.message : 'Something went wrong.';
+        out.push({ game, checked: 'nothing', missed: why.slice(0, 200), issues: [] });
+      }
+    };
+    for (const c of ctx.modChecks ?? []) await one(c.game, () => c.run());
+    for (const p of minecraftMods().profiles())
+      await one(`Minecraft (${p.name})`, async () => {
+        const r = await minecraftMods().scan(p.id);
+        return r.mods.length ? minecraftCheck(p.name, r) : null;
+      });
+    await one('Cyberpunk 2077', async () => {
+      const cp = cyberpunkMods();
+      if (!(await cp.findGame()) || !cp.list().length) return null;
+      const launch = await cp.diagnose();
+      const deps = await cp.dependencies();
+      const order = await cp.loadOrder();
+      return cyberpunkCheck({ launch, deps, moves: order.moves.length });
+    });
+    // Mods from Browse mods: ask each one's page again whether it still fits.
+    const mine = installer.records().filter((r) => !r.off);
+    if (mine.length)
+      await one('Mods from Browse mods', async () => {
+        const issues: CheckIssue[] = [];
+        let unchecked = Math.max(0, mine.length - 40);
+        for (const r of mine.slice(0, 40)) {
+          try {
+            issues.push(...compatIssues(r.name, await compatFor(r.gameKey, r.modSource, r.modId)));
+          } catch {
+            unchecked++;
+          }
+        }
+        return {
+          game: 'Mods from Browse mods',
+          checked: 'each mod’s page: game version, what it needs and known clashes',
+          ...(unchecked
+            ? { missed: `${unchecked} mod${unchecked === 1 ? '' : 's'} couldn’t be looked up.` }
+            : {}),
+          tab: 'installed',
+          issues: sortIssues(issues),
+        };
+      });
+    return out;
+  };
   handle(IPC.installed.checkUpdates, async () => {
     updates.clear();
     for (const r of installer.records()) {

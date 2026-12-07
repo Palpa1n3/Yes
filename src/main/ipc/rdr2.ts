@@ -1,4 +1,5 @@
 /** Red Dead Redemption 2 mods screen channels (see services/rdr2-mods.ts). */
+import { rdr2Check } from '@shared/mod-checkup';
 import { modsSource } from './search';
 import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
@@ -93,6 +94,10 @@ export function registerRdr2Ipc(ctx: MainContext): void {
   });
 
   handle(IPC.rdr2.status, () => mods.status());
+  ctx.modChecks = [
+    ...(ctx.modChecks ?? []),
+    { game: 'Red Dead Redemption 2', run: async () => rdr2Check(await mods.status()) },
+  ];
   ctx.search?.add(
     'rdr2',
     modsSource('Red Dead Redemption 2', 'rdr2', async () =>

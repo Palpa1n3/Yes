@@ -44,6 +44,8 @@ export const SETTINGS_TABS = [
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 interface UiState {
+  /** A suggested mod to open in Browse mods. */
+  openMod: { gameKey: string; card: import('@shared/mod-sources').ModCard } | null;
   tab: TabId;
   settingsOpen: boolean;
   settingsTab: SettingsTab;
@@ -66,6 +68,7 @@ export const useUiStore = create<UiState>((set) => ({
   settingsTab: 'general',
   settingsQuery: '',
   paletteOpen: false,
+  openMod: null,
   setTab: (tab) => set({ tab }),
   openSettings: (tab, query) => {
     void import('@renderer/voice/sfx').then((m) => m.playSfx('open'));

@@ -1,4 +1,5 @@
 /** Skyrim mods screen channels (see services/skyrim-mods.ts). */
+import { skyrimCheck } from '@shared/mod-checkup';
 import { modsSource } from './search';
 import { dialog, shell } from 'electron';
 import { existsSync } from 'node:fs';
@@ -36,6 +37,10 @@ export function registerSkyrimIpc(ctx: MainContext): void {
   });
 
   handle(IPC.skyrim.status, () => sky.status());
+  ctx.modChecks = [
+    ...(ctx.modChecks ?? []),
+    { game: 'Skyrim Special Edition', run: async () => skyrimCheck(await sky.status()) },
+  ];
   ctx.knownMods = [
     ...(ctx.knownMods ?? []),
     {

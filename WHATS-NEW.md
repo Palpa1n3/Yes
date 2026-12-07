@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.67.0: check all your mods in one go
+
+- **Check all my mods.** At the top of Games › Installed mods, press **Check now**. Alton looks at
+  every modded game it can see (Skyrim, Red Dead 2, Sons of the Forest, Cyberpunk, Minecraft, and
+  mods you got from Browse mods) for missing requirements, wrong game versions, clashes and crash
+  logs. **Open to fix** takes you to that game's screen. The check changes nothing.
+- **What it can't do:** "no problems found" means these checks found nothing. It can't prove every
+  mod works until you play.
+- **Suggested mods.** Further down, under **Suggestions for your mods**, pick a game and press
+  **Suggest for me**. Clicking a suggestion now opens it in Browse mods, ready for "Will it work?"
+  and Download.
+
 ## 1.66.1: the phone and PC now show each other's version
 
 - **Why:** while the phone was connected to the PC, neither side learned the other's version, so

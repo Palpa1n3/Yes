@@ -112,6 +112,7 @@ export function installArcMock(): ArcAPI {
     },
     installed: {
       view: vi.fn(async () => ({ alton: [], rdr2: [] })),
+      checkup: vi.fn(async () => []),
       checkUpdates: vi.fn(async () => ({ alton: [], rdr2: [] })),
       switchOff: vi.fn(async () => ({ ok: true, message: 'Switched off.' })),
       switchOn: vi.fn(async () => ({ ok: true, message: 'Switched on.' })),

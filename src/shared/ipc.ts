@@ -321,6 +321,7 @@ export const IPC = {
   },
   installed: {
     view: 'installed:view',
+    checkup: 'installed:checkup',
     checkUpdates: 'installed:check-updates',
     switchOff: 'installed:switch-off',
     switchOn: 'installed:switch-on',
@@ -550,6 +551,7 @@ export interface InvokeMap {
   [IPC.library.remove]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
   [IPC.library.openFolder]: { args: [key: string]; result: import('./rdr2').Rdr2Result };
   [IPC.installed.view]: { args: []; result: import('./mod-install').InstalledView };
+  [IPC.installed.checkup]: { args: []; result: import('./mod-checkup').GameCheck[] };
   [IPC.installed.checkUpdates]: { args: []; result: import('./mod-install').InstalledView };
   [IPC.installed.switchOff]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
   [IPC.installed.switchOn]: { args: [id: string]; result: import('./rdr2').Rdr2Result };
@@ -1407,6 +1409,8 @@ export interface ArcAPI {
   installed: {
     /** Mods installed through Browse mods, and Red Dead's (each with its own records). */
     view(): Promise<import('./mod-install').InstalledView>;
+    /** Check every game's mods for faults and clashes (read only). */
+    checkup(): Promise<import('./mod-checkup').GameCheck[]>;
     /** Look for newer files on Nexus and Modrinth. */
     checkUpdates(): Promise<import('./mod-install').InstalledView>;
     /** Files move aside (checked first; changed files are left alone), never deleted. */
