@@ -1,6 +1,7 @@
 /** The Life screen's channels (EXPANSION-PLAN.md, Stage D2b). Edits become sync v2 records in
  *  the LifeStore, so the phone picks them up on its next sync (newer change wins on both sides);
  *  shifts go into the ShiftStore, which the phone already merges from. */
+import { tooOld } from '@shared/shifts';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
@@ -79,8 +80,8 @@ export function registerLifeIpc(ctx: MainContext): void {
       String(location ?? ''),
     );
     if ('error' in s) return { ok: false, message: s.error };
-    if (new Date(s.end).getTime() <= Date.now())
-      return { ok: false, message: 'That shift has already finished.' };
+    if (tooOld(s, Date.now()))
+      return { ok: false, message: 'That’s more than 10 weeks ago, which the rota doesn’t keep.' };
     // Kept in the Life records once the phone understands them (changes and removals carry
     // across), else the old way (the phone merges it in).
     if (ctx.shifts.synced()) ctx.life.merge([putRecord('shifts', { ...s, by: 'pc' }, Date.now())]);

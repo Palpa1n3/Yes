@@ -3,7 +3,12 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
-## 1.68.0: change shifts by asking, and the new times stick
+## 1.68.1: add a shift you've already worked, from the PC
+
+- Alton on the PC refused to add a finished shift ("add today's anyway for pay"). It adds it now,
+  and it counts towards pay. Shifts up to 10 weeks old are fine.
+
+ change shifts by asking, and the new times stick
 
 - **Ask on the phone.** "Make today's shift finish at 17:00", "add 2 hours to yesterday's shift"
   or "remove Friday's shift". The phone asks you to confirm before anything changes. (The PC could

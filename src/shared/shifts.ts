@@ -20,6 +20,10 @@ export interface Shift {
 }
 
 export const MAX_SHIFTS = 31;
+/** Worked shifts are kept this long, so one can still be added or fixed for pay. */
+export const KEEP_DAYS = 70;
+export const tooOld = (s: Shift, now: number): boolean =>
+  new Date(s.end).getTime() <= now - KEEP_DAYS * 86_400_000;
 const ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
 const WAS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
@@ -233,7 +237,7 @@ export function weekHours(shifts: Shift[], day = new Date()): number {
 export function mergeShifts(saved: Shift[], incoming: Shift[], now = new Date()): Shift[] {
   const byKey = new Map(saved.map((s) => [shiftKey(s), s]));
   for (const s of incoming) byKey.set(shiftKey(s), s);
-  const cutoff = now.getTime() - 70 * 86_400_000;
+  const cutoff = now.getTime() - KEEP_DAYS * 86_400_000;
   return [...byKey.values()]
     .filter((s) => (parts(s.end)?.getTime() ?? 0) > cutoff)
     .sort((a, b) => a.start.localeCompare(b.start))

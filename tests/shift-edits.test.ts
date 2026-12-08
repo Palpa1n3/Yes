@@ -6,6 +6,7 @@ import {
   replaceRota,
   rotaChanges,
   shiftKey,
+  tooOld,
   withWas,
   type Shift,
 } from '@shared/shifts';
@@ -56,5 +57,13 @@ describe('changing shifts in the phone chat', () => {
   it('removes only a shift it can pick out', () => {
     expect(runPhoneTool('remove_shift', { start: '2026-12-07' }, st).shiftEdit).toBeUndefined();
     expect(runPhoneTool('remove_shift', { start: rota.start }, st).shiftEdit?.old).toBe(rota);
+  });
+});
+
+describe('a shift already worked', () => {
+  it('can be added for pay, up to ten weeks back', () => {
+    const at = now.getTime();
+    expect(tooOld({ ...rota, end: '2026-12-05T15:00' }, at)).toBe(false);
+    expect(tooOld({ ...rota, end: '2026-09-01T15:00' }, at)).toBe(true);
   });
 });

@@ -7,6 +7,7 @@ import {
   describeShift,
   paidHours,
   shiftKey,
+  tooOld,
   weekPay,
   withWas,
   type Shift,
@@ -109,8 +110,9 @@ export async function workRota(ctx: Ctx, raw: unknown, now = Date.now()): Promis
   if (action === 'add_shift') {
     const sh = shiftFrom(s('day'), s('from'), s('to'), s('job'), s('where'));
     if ('error' in sh) return { ok: false, error: sh.error };
-    if (new Date(sh.end).getTime() <= now)
-      return { ok: false, error: 'That shift has already finished.' };
+    // A shift already worked goes in too: it counts towards pay.
+    if (tooOld(sh, now))
+      return { ok: false, error: 'That’s more than 10 weeks ago, which the rota doesn’t keep.' };
     if (synced) ctx.life.merge([putRecord('shifts', { ...sh, by: 'pc' }, now)]);
     else ctx.shifts.merge([sh]);
     ctx.audit.add('action', `Shift added from chat: ${sh.start}`);
