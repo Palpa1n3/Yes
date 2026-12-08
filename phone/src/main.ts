@@ -155,6 +155,7 @@ import {
   timeLeft,
   leaveBy,
   replaceRota,
+  withWas,
   shiftsFromPc,
   rotaChanges,
   nextShift,
@@ -623,6 +624,20 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
           unpaidBreak: S.unpaidBreak,
           breakOver: S.breakAll ? 0 : 6,
         });
+        // A change or removal Alton asks for happens only when the user says yes here.
+        if (out.shiftEdit) {
+          const { old, next, question } = out.shiftEdit;
+          if (confirm(question)) {
+            if (next) addShifts([next], old);
+            else {
+              S.shifts = S.shifts.filter((y) => y !== old);
+              save();
+              renderShifts();
+              renderShiftCard();
+            }
+            void scheduleWatch();
+          } else out.result = 'The user said no, so nothing was changed.';
+        }
         if (out.shifts?.length) {
           alertRotaChanges(S.shifts, out.shifts);
           S.shifts = replaceRota(S.shifts, out.shifts);
@@ -5792,7 +5807,10 @@ function wireShiftsTab(): void {
       $<HTMLInputElement>('shTitle').value,
     );
     if (!s) return toast('Fill in the date, start and finish.');
-    addShifts([{ ...s, by: 'hand' }], editing ?? undefined);
+    addShifts(
+      [editing ? withWas(editing, { ...s, by: editing.by ?? 'hand' }) : { ...s, by: 'hand' }],
+      editing ?? undefined,
+    );
     $('shGetMsg').textContent = `${editing ? 'Updated' : 'Saved'}: ${describeShift(s)}.`;
     editing = null;
     $('shForm').hidden = true;

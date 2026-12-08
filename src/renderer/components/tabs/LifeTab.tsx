@@ -17,7 +17,7 @@ import { shiftFrom, type LifeResult, type LifeState } from '@shared/life-edit';
 import type { Collection } from '@shared/life-sync';
 import type { Payslip, PriceWatch } from '@shared/money';
 import type { Person } from '@shared/phone';
-import { describeShift, shiftKey, type Shift } from '@shared/shifts';
+import { describeShift, shiftKey, type Shift, withWas } from '@shared/shifts';
 
 const HALO = '[text-shadow:0_0_4px_rgb(0_0_0),0_0_14px_rgb(0_0_0/.9)]';
 const money = (n: number | null | undefined): string =>
@@ -252,7 +252,7 @@ function ShiftForm({
           return;
         }
         void window.arc.life
-          .save('shifts', { ...s, by: editing.by }, shiftKey(editing))
+          .save('shifts', withWas(editing, { ...s, by: editing.by }), shiftKey(editing))
           .then((r) => {
             done(
               r.ok && editing.alarm && shiftKey(s) !== shiftKey(editing)

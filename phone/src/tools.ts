@@ -13,6 +13,7 @@ import {
   weekPay,
   rotaChanges,
   type Shift,
+  withWas,
 } from '@shared/shifts';
 import {
   androidAlarmLink,
@@ -54,6 +55,8 @@ export interface ToolOutcome {
   actions?: PhoneAction[];
   /** Shifts read from a rota, to keep on the phone. */
   shifts?: Shift[];
+  /** A saved shift to change (next) or remove (no next), once the user says yes. */
+  shiftEdit?: { old: Shift; next?: Shift; question: string };
   /** A reminder to list in the app. */
   reminder?: { what: string; at: number };
   /** Changes to keep (new memory, list items, contact). */
@@ -181,6 +184,26 @@ export const PHONE_TOOLS: Anthropic.Tool[] = [
     description:
       'The user’s upcoming work shifts saved on this phone (from rotas they shared), with hours this week and next. Use for “when am I working?”, “how many hours this week?”, “am I off on Saturday?”.',
     input_schema: obj({}),
+  },
+  {
+    name: 'change_shift',
+    description:
+      'Change one of the user’s saved shifts (“make today’s shift finish at 17:00”, “add 2 hours to yesterday’s shift”, “move Friday’s shift to Saturday”). Past shifts can be changed too, to record the hours really worked. start picks the shift (its start like 2026-12-10T07:00, or just the date); give only what changes. The phone asks the user to confirm. Say “yesterday” and “today” by the current local date given to you.',
+    input_schema: obj(
+      {
+        start: { type: 'string' },
+        day: { type: 'string', description: 'New date, YYYY-MM-DD.' },
+        from: { type: 'string', description: 'New start, HH:MM.' },
+        to: { type: 'string', description: 'New finish, HH:MM.' },
+      },
+      ['start'],
+    ),
+  },
+  {
+    name: 'remove_shift',
+    description:
+      'Remove one of the user’s saved shifts. start is its start like 2026-12-10T07:00, or just the date. The phone asks the user to confirm.',
+    input_schema: obj({ start: { type: 'string' } }, ['start']),
   },
   {
     name: 'tell_alexa',
@@ -661,6 +684,46 @@ export function runPhoneTool(name: string, input: unknown, st: ToolState): ToolO
               ics: { name: 'reminder.ics', text: reminderIcs(what, at, before) },
             },
         reminder: { what, at },
+      };
+    }
+    case 'change_shift':
+    case 'remove_shift': {
+      const o = (input ?? {}) as Record<string, unknown>;
+      const text = (k: string): string => (typeof o[k] === 'string' ? (o[k] as string) : '');
+      const want = text('start');
+      const all = st.shifts ?? [];
+      const exact = all.filter((x) => x.start === want.slice(0, 16));
+      const day = all.filter((x) => x.start.slice(0, 10) === want.slice(0, 10));
+      const old = exact.length === 1 ? exact[0] : day.length === 1 ? day[0] : undefined;
+      if (!old)
+        return {
+          result: day.length
+            ? `More than one shift that day: ${day.map((x) => x.start).join(', ')}. Ask which.`
+            : `No saved shift at ${want || 'that time'}.`,
+        };
+      if (name === 'remove_shift')
+        return {
+          result: `Removed ${describeShift(old)}. If it is in their phone calendar, offer to delete that entry too.`,
+          shiftEdit: { old, question: `Remove your shift ${describeShift(old)}?` },
+        };
+      const [next] = cleanShifts([
+        {
+          ...old,
+          start: `${text('day') || old.start.slice(0, 10)}T${text('from') || old.start.slice(11, 16)}`,
+          // A finish at or before the start counts as the next morning.
+          end: `${text('day') || old.start.slice(0, 10)}T${text('to') || old.end.slice(11, 16)}`,
+          by: old.by ?? 'hand',
+          alarm: false,
+        },
+      ]);
+      if (!next) return { result: 'Those times don’t make a shift. Ask for the start and finish.' };
+      return {
+        result: `Changed to ${describeShift(next)}. If the old time is in their phone calendar, offer to change that entry too (read_calendar, then edit_event).${old.alarm ? ' A wake-up alarm was set for the old shift: ask them to check their Clock app.' : ''}`,
+        shiftEdit: {
+          old,
+          next: withWas(old, next),
+          question: `Change your shift ${describeShift(old)} to ${describeShift(next)}?`,
+        },
       };
     }
     case 'get_shifts': {

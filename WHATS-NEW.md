@@ -3,7 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
-## 1.67.0: check all your mods in one go
+## 1.68.0: change shifts by asking, and the new times stick
+
+- **Ask on the phone.** "Make today's shift finish at 17:00", "add 2 hours to yesterday's shift"
+  or "remove Friday's shift". The phone asks you to confirm before anything changes. (The PC could
+  already do this once the phone app was 1.55 or later.)
+- **Your times are remembered.** Before, reading your rota again could put a shift back to the old
+  times. Now your change stays while the rota still shows the old times. If work really changes
+  that shift, the rota wins.
+- **Calendar:** changing a shift doesn't change the copy in your phone calendar by itself. Alton
+  offers to change it too.
+- Shifts you changed before this update aren't marked, so check those after the next rota read.
+
+ check all your mods in one go
 
 - **Check all my mods.** At the top of Games › Installed mods, press **Check now**. Alton looks at
   every modded game it can see (Skyrim, Red Dead 2, Sons of the Forest, Cyberpunk, Minecraft, and

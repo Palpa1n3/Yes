@@ -14,10 +14,14 @@ export interface Shift {
   by?: 'hand' | 'pc';
   /** The phone has already set a wake-up alarm for it (sent to the PC so it can warn). */
   alarm?: boolean;
+  /** Changed by the user from what the rota says: the rota's own times ("start/end"). While
+   *  the rota still says those, a rota read keeps the user's times instead. */
+  was?: string;
 }
 
 export const MAX_SHIFTS = 31;
 const ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
+const WAS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 function parts(s: string): Date | null {
   const m = s.match(ISO);
@@ -59,6 +63,7 @@ export function cleanShifts(raw: unknown, defaultTitle = 'Work'): Shift[] {
     if (notes) s.notes = notes;
     if (o.by === 'hand' || o.by === 'pc') s.by = o.by;
     if (o.alarm === true) s.alarm = true;
+    if (typeof o.was === 'string' && WAS.test(o.was)) s.was = o.was;
     const k = shiftKey(s);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -270,6 +275,26 @@ export function leaveBy(s: Shift, travelMin: number): string {
   return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
 
+/** The user's change to a shift: remember what the rota said (only shifts that came from a
+ *  rota; ones added by hand have nothing to go back to). */
+export function withWas(old: Shift, next: Shift): Shift {
+  const was = old.was ?? (old.by ? undefined : shiftKey(old));
+  const out = { ...next };
+  delete out.was;
+  return was && was !== shiftKey(next) ? { ...out, was } : out;
+}
+
+/** A new rota still showing a shift's old times: leave the user's own times in place. */
+function keepEdits(saved: Shift[], incoming: Shift[]): { saved: Shift[]; incoming: Shift[] } {
+  const keys = new Set(incoming.map(shiftKey));
+  const kept = new Set(saved.filter((s) => s.was && keys.has(s.was)));
+  const old = new Set([...kept].map((s) => s.was));
+  return {
+    saved: saved.filter((s) => !kept.has(s)),
+    incoming: incoming.filter((s) => !old.has(shiftKey(s))),
+  };
+}
+
 /* ── Rota changes: compare a new rota with the shifts already saved ── */
 
 export interface RotaChanges {
@@ -287,11 +312,12 @@ export function rotaChanges(saved: Shift[], incoming: Shift[]): RotaChanges {
   const days = incoming.map(dayOf).sort();
   const first = days[0] ?? '';
   const last = days[days.length - 1] ?? '';
-  const inRange = saved.filter((s) => dayOf(s) >= first && dayOf(s) <= last);
-  const keys = new Set(incoming.map(shiftKey));
+  const rest = keepEdits(saved, incoming);
+  const inRange = rest.saved.filter((s) => dayOf(s) >= first && dayOf(s) <= last);
+  const keys = new Set(rest.incoming.map(shiftKey));
   const savedKeys = new Set(inRange.map(shiftKey));
   const gone = inRange.filter((s) => !keys.has(shiftKey(s)));
-  const fresh = incoming.filter((s) => !savedKeys.has(shiftKey(s)));
+  const fresh = rest.incoming.filter((s) => !savedKeys.has(shiftKey(s)));
   for (const f of fresh) {
     const i = gone.findIndex((g) => dayOf(g) === dayOf(f));
     if (i >= 0) {
@@ -310,10 +336,16 @@ export function replaceRota(saved: Shift[], incoming: Shift[], now = new Date())
   const days = incoming.map(dayOf).sort();
   const first = days[0] ?? '';
   const last = days[days.length - 1] ?? '';
-  const overlaps = (s: Shift): boolean => incoming.some((x) => x.start < s.end && s.start < x.end);
+  const rest = keepEdits(saved, incoming);
+  const kept = saved.filter((s) => !rest.saved.includes(s));
+  const overlaps = (s: Shift): boolean =>
+    rest.incoming.some((x) => x.start < s.end && s.start < x.end);
   return mergeShifts(
-    saved.filter((s) => dayOf(s) < first || dayOf(s) > last || (!!s.by && !overlaps(s))),
-    incoming,
+    [
+      ...rest.saved.filter((s) => dayOf(s) < first || dayOf(s) > last || (!!s.by && !overlaps(s))),
+      ...kept,
+    ],
+    rest.incoming,
     now,
   );
 }

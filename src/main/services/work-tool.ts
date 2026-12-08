@@ -8,6 +8,7 @@ import {
   paidHours,
   shiftKey,
   weekPay,
+  withWas,
   type Shift,
 } from '@shared/shifts';
 import type { MainContext } from '../context';
@@ -177,7 +178,12 @@ export async function workRota(ctx: Ctx, raw: unknown, now = Date.now()): Promis
       `To ${describeShift(sh)}${sh.title !== old.title ? ` (${sh.title})` : ''}. Your phone gets it next time it syncs.`,
     );
     if (!yes) return { ok: false, error: 'The user said no; nothing was changed.' };
-    const r = editRecords('shifts', { ...sh, by: old.by ?? 'pc' }, shiftKey(old), now);
+    const r = editRecords(
+      'shifts',
+      withWas(old, { ...sh, by: old.by ?? 'pc' }),
+      shiftKey(old),
+      now,
+    );
     if ('error' in r) return { ok: false, error: r.error };
     ctx.life.merge(r.records);
     ctx.audit.add('action', `Shift changed from chat: ${old.start} → ${sh.start}`);
@@ -197,7 +203,8 @@ export function addShiftsToRota(
 ): { added: Shift[]; already: number; finished: number; clashes: string[] } {
   const incoming = cleanShifts(raw);
   const have = ctx.shifts.all();
-  const keys = new Set(have.map(shiftKey));
+  // A shift the user changed still counts as its rota times being there already.
+  const keys = new Set(have.flatMap((h) => (h.was ? [shiftKey(h), h.was] : [shiftKey(h)])));
   const added: Shift[] = [];
   const clashes: string[] = [];
   let already = 0;
