@@ -3,7 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
-## 1.68.1: add a shift you've already worked, from the PC
+## 1.69.0: the phone and PC keep up with each other in seconds
+
+- **No more waiting.** Before, a change on one could take up to about 4 minutes to reach the
+  other. Now, with the phone app open and your PC connected, PC changes show on the phone within
+  a few seconds, and phone changes reach the PC about 2 seconds after you make them. Opening the
+  app catches up at once.
+- You still pair only once. Nothing to press.
+- With the phone app closed, it catches up when you next open it.
+- Update **both** the PC and the phone to get this.
+
+ add a shift you've already worked, from the PC
 
 - Alton on the PC refused to add a finished shift ("add today's anyway for pay"). It adds it now,
   and it counts towards pay. Shifts up to 10 weeks old are fine.

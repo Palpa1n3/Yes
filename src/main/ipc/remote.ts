@@ -25,6 +25,7 @@ import type { NotesStore } from '../services/notes-store';
 import type { Routine } from '@shared/routines';
 import type { CanonicalCommand, CommandResult } from '@shared/commands';
 import { phoneStatus } from '../services/phone-status';
+import { syncStamp } from '@shared/sync-stamp';
 
 /** MAC addresses of the adapters with a home-network address (for Wake-on-LAN apps). */
 export const macs = (): string[] => [
@@ -365,6 +366,11 @@ const { ipcRenderer } = require('electron');
         agent: { state: a.state, task: a.task, last: a.last, question: a.question },
         now: src.now?.() ?? '',
         activeChat: src.activeChat?.() ?? null,
+        rev: syncStamp([
+          ctx.life.records().map((r) => [r.id, r.updatedAt]),
+          src.phone.notes.state(),
+          src.phone.chats.state().chats.map((c) => [c.id, c.updatedAt]),
+        ]),
         notices: src.notices(),
         approvals: ctx.pendingApprovals?.() ?? [],
         history: src.history(),

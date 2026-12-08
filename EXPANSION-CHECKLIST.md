@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 8 Dec 2026 · version 1.68.1 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 8 Dec 2026 · version 1.69.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -182,5 +182,6 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Sort songs from both Spotify accounts at once, and choose which account gets the new playlist (1.65.0; unit-tested, not tried with your real accounts yet)
 - [x] Add songs by a specific artist, and pick from artists you have few songs by (1.66.0; unit-tested, not tried against live Spotify yet)
 - [x] Change or remove shifts by asking on the phone, and changed times survive a rota re-read (1.68.0; unit-tested, not tried on your phone yet)
+- [x] Add already-worked shifts from the PC (1.68.1) and sync phone and PC within seconds while the app is open (1.69.0; unit-tested, not timed on your phone yet)
 - [x] Check all my mods in one press, and open a suggested mod straight in Browse mods (1.67.0; unit-tested, not tried on your real mod folders yet)
 - [ ] Playlist sorter on the phone (not built yet)

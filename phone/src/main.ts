@@ -221,8 +221,32 @@ import {
 /* ── State (this browser only) ── */
 import { KEY, S, ls, setState, type State } from './state';
 let apiKey = ls.get('alton-key') ?? '';
+/* Changes made here go to the PC within a couple of seconds (once a first sync has run). */
+let sentMark: string | null = null;
+let sendTimer: ReturnType<typeof setTimeout> | undefined;
+const changeMark = (): string =>
+  JSON.stringify([
+    S.newMemories,
+    S.newListItems,
+    S.listOps,
+    S.goalOps,
+    S.newNotes,
+    S.shifts,
+    S.reminders,
+    S.people,
+    S.chats.reduce((n, c) => n + c.messages.length, 0),
+  ]);
+/** Not in the middle of a reply (a sync redraws the chat). */
+const sendSoon = (): void => {
+  if (busy) sendTimer = setTimeout(sendSoon, 3000);
+  else void syncWithPc();
+};
 const save = (): void => {
   ls.set(KEY, JSON.stringify(S));
+  if (sentMark !== null && changeMark() !== sentMark) {
+    clearTimeout(sendTimer);
+    sendTimer = setTimeout(sendSoon, 2000);
+  }
   queueWorkSync();
   updateSpeechVocab();
 };
@@ -1493,8 +1517,11 @@ async function syncWithPc(manual = false): Promise<void> {
       undefined,
       30_000,
     );
+    // Copying the PC's data in isn't a change to send back.
+    sentMark = null;
     applyFromPc(r.payload);
     takeLife(r.payload.life);
+    sentMark = changeMark();
     applyLook();
     renderSpend(); // the shared PC + phone total just changed
     if (view === 'chat') renderMsgs();
@@ -1508,6 +1535,26 @@ async function syncWithPc(manual = false): Promise<void> {
     if (manual) toast(`Couldn’t sync: ${(e as Error).message}`);
   } finally {
     syncing = false;
+  }
+}
+
+/* While the app is open, ask the PC every few seconds whether anything changed. */
+let seenRev = '';
+let watching = false;
+async function watchPc(): Promise<void> {
+  const c = conn();
+  if (!c || document.hidden || watching || syncing || busy) return;
+  watching = true;
+  try {
+    const s = await pcApi<PcStatus>(c, 'GET', '/api/status', undefined, 5000);
+    if (s.rev && s.rev !== seenRev) {
+      await syncWithPc();
+      seenRev = s.rev;
+    }
+  } catch {
+    /* the minute check says why */
+  } finally {
+    watching = false;
   }
 }
 
@@ -6958,13 +7005,15 @@ function wire(): void {
   setInterval(() => {
     if (!document.hidden) void checkPc();
   }, 60_000);
+  setInterval(() => void watchPc(), 4000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       hiddenAt = Date.now();
       installOnLeave();
     } else {
       if (S.pinHash && hiddenAt && Date.now() - hiddenAt > 5 * 60_000) lockNow();
-      void checkPc();
+      // Back in the app: catch up at once.
+      void checkPc().then(watchPc);
       if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000) void checkUpdate();
     }
   });

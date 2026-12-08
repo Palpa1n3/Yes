@@ -15,6 +15,8 @@ export const REMOTE_PORT = 47615;
 const MAX_UPLOAD = 200 * 1024 * 1024;
 
 export interface RemoteStatus {
+  /** Changes when something the phone copies has changed. */
+  rev?: string;
   name: string;
   pc: {
     cpu: number | null;
