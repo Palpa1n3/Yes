@@ -4,6 +4,8 @@
  *  hash (no account needed) and fixes things: update, add a missing mod, switch a mod off
  *  (".jar.disabled", which Lunar understands). Downloads only from Modrinth's CDN, checked by
  *  hash; replaced jars are kept in "_alton_backup" so every change can be undone. */
+import { readJsonSafe } from './safe-json';
+import { writeFileAtomic } from './atomic';
 import { createHash } from 'node:crypto';
 import { jobLocks } from './job-locks';
 import { execFile } from 'node:child_process';
@@ -375,7 +377,8 @@ export class MinecraftMods {
   /* ── Changes (all undoable) ── */
   history(): McChange[] {
     try {
-      return JSON.parse(readFileSync(this.historyFile, 'utf8')) as McChange[];
+      const j = readJsonSafe(this.historyFile);
+      return Array.isArray(j) ? (j as McChange[]) : [];
     } catch {
       return [];
     }
@@ -388,7 +391,7 @@ export class MinecraftMods {
       at: Date.now(),
       undone: false,
     };
-    writeFileSync(this.historyFile, JSON.stringify([...all, rec].slice(-200)));
+    writeFileAtomic(this.historyFile, JSON.stringify([...all, rec].slice(-200)));
     return rec;
   }
 
@@ -613,7 +616,7 @@ export class MinecraftMods {
       return { ok: false, message: e instanceof Error ? e.message : 'Couldn’t undo it.' };
     }
     c.undone = true;
-    writeFileSync(this.historyFile, JSON.stringify(all));
+    writeFileAtomic(this.historyFile, JSON.stringify(all));
     return { ok: true, message: `Undone: ${c.note}` };
   }
 }

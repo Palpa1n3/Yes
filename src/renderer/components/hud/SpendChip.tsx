@@ -44,7 +44,7 @@ export function SpendChip() {
       type="button"
       onClick={() => useUiStore.getState().openSettings('ai')}
       title={tip}
-      aria-label={`Spending ${fmtUsd(u.month)} this month${budget > 0 ? ` of ${fmtUsd(budget)}` : ''}. Open spending`}
+      aria-label={`Spending ${fmtUsd(u.month)}${budget > 0 ? ` / ${fmtUsd(budget)}` : ''} this month. Open spending`}
       className="no-drag flex h-7 shrink-0 flex-col justify-center gap-[3px] border border-line/70 px-2 hover:border-accent"
     >
       <span className={`flex items-center gap-1.5 font-mono text-[11px] tabular-nums ${text}`}>

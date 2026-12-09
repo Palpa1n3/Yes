@@ -1,6 +1,8 @@
 /** Assorted local abilities for Claude: tidy a folder (with undo), search inside documents,
  *  check Minecraft mods, optimisation tips and a quick benchmark. All read-only except the
  *  folder tidy, which only moves files (never deletes) after the user approves. */
+import { readJsonSafe } from './safe-json';
+import { writeFileAtomic } from './atomic';
 import { createHash } from 'node:crypto';
 import {
   closeSync,
@@ -14,7 +16,6 @@ import {
   renameSync,
   rmSync,
   statSync,
-  writeFileSync,
   writeSync,
 } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
@@ -506,7 +507,7 @@ export function compareBench(
 /** Simple JSON list file helpers. */
 export function readList<T>(file: string): T[] {
   try {
-    const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const raw = readJsonSafe(file);
     return Array.isArray(raw) ? (raw as T[]) : [];
   } catch {
     return [];
@@ -515,7 +516,7 @@ export function readList<T>(file: string): T[] {
 export function writeList<T>(file: string, list: T[]): void {
   try {
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify(list));
+    writeFileAtomic(file, JSON.stringify(list));
   } catch {
     /* not fatal */
   }

@@ -60,6 +60,7 @@ export function recoveryNotice(list: Recovery[] = recoveries): string {
         'timers.json': 'your timers',
         'life.json': 'your pay, payslips, people and money records',
         'shifts.json': 'your work shifts',
+        'mod-installs.json': 'the list of mods Alton installed',
         'paired-phones.json': 'your paired phones',
       }) as Record<string, string>
     )[f] ?? f;

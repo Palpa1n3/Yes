@@ -58,9 +58,9 @@ describe('Game library screen', () => {
     render(<LibraryTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Mods for Red Dead Redemption 2' }));
     expect(useUiStore.getState().tab).toBe('rdr2');
-    expect(screen.queryByRole('button', { name: 'Take Raft off the list' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Take My Game off the list' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Take Old Game off the list' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove Raft from the list' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove My Game from the list' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove Old Game from the list' })).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: 'Filter games' }), {
       target: { value: 'rockstar' },
     });

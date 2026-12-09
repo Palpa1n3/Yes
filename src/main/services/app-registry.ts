@@ -1,6 +1,7 @@
 /** App registry: userData/apps.json, seeded with defaults on first run.
  *  Users can edit the file to add apps, change paths, or add trigger phrases. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileAtomic } from './atomic';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 import type { AppEntry } from '@shared/types';
@@ -123,7 +124,7 @@ export class AppRegistry {
     try {
       if (!existsSync(this.file)) {
         mkdirSync(dirname(this.file), { recursive: true });
-        writeFileSync(this.file, JSON.stringify(DEFAULT_APPS, null, 2));
+        writeFileAtomic(this.file, JSON.stringify(DEFAULT_APPS, null, 2));
       }
       const parsed: unknown = JSON.parse(readFileSync(this.file, 'utf8'));
       this.apps = Array.isArray(parsed) ? parsed.filter(valid) : DEFAULT_APPS;
@@ -168,7 +169,7 @@ export class AppRegistry {
   private write(): void {
     try {
       mkdirSync(dirname(this.file), { recursive: true });
-      writeFileSync(this.file, JSON.stringify(this.apps, null, 2));
+      writeFileAtomic(this.file, JSON.stringify(this.apps, null, 2));
     } catch {
       /* non-fatal */
     }

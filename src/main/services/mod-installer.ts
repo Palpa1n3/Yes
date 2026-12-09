@@ -8,6 +8,7 @@
  *    match the mod's), never a guess.
  *  Programs and scripts are never copied or run. A file that would be replaced is moved aside
  *  first (kept), and a failed install is undone. Nothing is deleted. */
+import { readJsonSafe } from './safe-json';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   constants,
@@ -152,7 +153,7 @@ export class ModInstaller {
 
   records(): ModInstallRecord[] {
     try {
-      const j = JSON.parse(readFileSync(this.recordsFile, 'utf8')) as unknown;
+      const j = readJsonSafe(this.recordsFile);
       return Array.isArray(j) ? (j as ModInstallRecord[]) : [];
     } catch {
       return [];

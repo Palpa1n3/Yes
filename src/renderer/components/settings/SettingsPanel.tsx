@@ -361,7 +361,7 @@ export function SettingsPanel() {
                     </SettingsSearch.Provider>
                   ) : (
                     <>
-                      <header className="mb-5 flex items-center gap-3">
+                      <div className="mb-5 flex items-center gap-3">
                         <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-accent/40 bg-accent/10 text-accent shadow-glow-sm">
                           <page.Icon size={18} strokeWidth={1.5} />
                         </span>
@@ -371,7 +371,7 @@ export function SettingsPanel() {
                           </h3>
                           <p className="text-[12px] text-text-muted">{page.blurb}</p>
                         </div>
-                      </header>
+                      </div>
                       <page.View />
                     </>
                   )}

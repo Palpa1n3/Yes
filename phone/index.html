@@ -2350,10 +2350,10 @@
         Forgot PIN
       </button>
     </div>
-    <div id="setup" hidden>
+    <div id="setup" role="main" hidden>
       <div style="text-align: center">
         <img src="./icon-192.png" width="72" height="72" alt="" style="border-radius: 18px" />
-        <h2 style="margin: 10px 0 4px; font-weight: 500">Alton on your phone</h2>
+        <h1 style="margin: 10px 0 4px; font-weight: 500; font-size: 1.5em">Alton on your phone</h1>
         <p class="muted">Works anywhere, even with your PC off.</p>
       </div>
       <div class="card">
@@ -2498,7 +2498,13 @@
           <div class="card">
             <div class="lbl"><span class="dot"></span>Alarm</div>
             <div class="row">
-              <input type="time" id="alTime" class="input" style="flex: 1; font-size: 20px" />
+              <input
+                type="time"
+                id="alTime"
+                aria-label="Alarm time"
+                class="input"
+                style="flex: 1; font-size: 20px"
+              />
               <button class="btn acc" id="alSet">Set</button>
             </div>
             <input

@@ -1,5 +1,6 @@
 import { app, screen, type BrowserWindow, type Rectangle } from 'electron';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileAtomic } from './services/atomic';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const DEFAULT_SIZE = { width: 1280, height: 800 };
@@ -48,7 +49,7 @@ export function trackWindowState(win: BrowserWindow, shouldSave: () => boolean =
     if (win.isDestroyed() || win.isMinimized() || !shouldSave()) return;
     const state: SavedState = { bounds: win.getNormalBounds(), maximized: win.isMaximized() };
     try {
-      writeFileSync(file(), JSON.stringify(state));
+      writeFileAtomic(file(), JSON.stringify(state));
     } catch {
       /* non-fatal: next launch simply centres */
     }

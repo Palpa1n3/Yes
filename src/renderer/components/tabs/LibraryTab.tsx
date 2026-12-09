@@ -192,7 +192,7 @@ export function LibraryTab() {
                     <button
                       type="button"
                       className={small}
-                      aria-label={`Take ${g.name} off the list`}
+                      aria-label={`Remove ${g.name} from the list`}
                       onClick={() => remove(g)}
                     >
                       <X size={11} /> Remove

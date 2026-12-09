@@ -68,9 +68,9 @@ const pill =
 
 function Label({ children }: { children: ReactNode }) {
   return (
-    <h3 className={`font-mono text-[11px] uppercase tracking-[0.3em] text-accent ${HALO}`}>
+    <h2 className={`font-mono text-[11px] uppercase tracking-[0.3em] text-accent ${HALO}`}>
       {children}
-    </h3>
+    </h2>
   );
 }
 
@@ -407,9 +407,9 @@ function WorkArea({ s, done }: AreaProps) {
         <div className="mt-3">
           <MonthRota shifts={s.shifts} picked={picked} onPick={setPicked} />
         </div>
-        <h4 className={`mt-5 text-[13px] text-ice/70 ${HALO}`}>
+        <h3 className={`mt-5 text-[13px] text-ice/70 ${HALO}`}>
           {picked ? `Shifts on ${dayName(picked)}` : 'Upcoming shifts'}
-        </h4>
+        </h3>
         <ul className="mt-1">
           {list.map((x: Shift) => (
             <Row

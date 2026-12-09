@@ -29,7 +29,7 @@ function NameList({
   };
   return (
     <div className="flex w-full flex-col gap-1.5">
-      <div className="flex flex-wrap gap-1.5" aria-label={label}>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
         {values.map((v) => (
           <span
             key={v}

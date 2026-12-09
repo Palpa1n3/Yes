@@ -6,6 +6,7 @@
  *    against the SHA-512 in that release's latest.yml; Alton's data goes back to the copy made
  *    just before the update; the broken version is never installed again automatically; then the
  *    old installer runs silently and starts Alton again. */
+import { writeFileAtomic } from './atomic';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -15,7 +16,6 @@ import {
   readFileSync,
   renameSync,
   rmSync,
-  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,7 +62,7 @@ export class BootGuard {
 
   private write(r: BootRecord): void {
     try {
-      writeFileSync(this.file, JSON.stringify(r));
+      writeFileAtomic(this.file, JSON.stringify(r));
     } catch {
       /* not fatal */
     }

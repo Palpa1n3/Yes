@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 8 Dec 2026 · version 1.69.1 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 12 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K, L) · last updated 9 Dec 2026 · version 1.70.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -165,12 +165,12 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Download progress and notifications (1.60.0; start a hash-checked download from the phone, see progress, and a message when it finishes)
 - [x] Review install and removal plans (final removal confirm stays on the PC) (1.63.0; the phone shows the install plan and an Install button that asks first. For removal it only says what taking out would do: taking out is done on the PC. Unit-tested, not yet tried on a real phone)
 
-## ⬜ L. Final testing
+## ✅ L. Final testing
 
 - [x] PC and phone sync tested both ways (1.69.1; automated tests on the real sync code: shifts made, edited and removed on either side, newer change wins, repeats change nothing, junk is ignored, no keys or passwords are sent. Not yet timed with your real phone)
 - [x] Security and bypass attempts (1.69.1; automated attacks on the real phone server: every route refused without pairing, 10 kinds of wrong token, path tricks, oversized or broken requests, pairing code reuse and lock-out, other websites, upload names. Nothing got through. Not a penetration test by an outside expert)
-- [ ] Speed and accessibility
-- [ ] Long-running and crash-recovery tests
+- [x] Speed and accessibility (1.70.0; automatic checker on every PC screen and the main phone screens, problems fixed except one calendar-button wording; window up in 1.4 s, screens switch in under 35 ms on this PC. Not tried with real screen reader software, and speed not measured on your phone)
+- [x] Long-running and crash-recovery tests (1.70.0; 15 minutes and 1,153 screen changes with steady memory, hundreds of record changes across restarts, half-written and damaged files recovered. Not a days-long run or a real power cut)
 
 ## ✅ Extras you asked for
 

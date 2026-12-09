@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.70.0: speed, accessibility and crash safety (Stage L finished)
+
+- **Safer if the PC crashes or loses power.** Pay, shifts and money records, your own routines
+  and projects are now in the daily backup (they weren't before). A few more of Alton's files
+  are saved so a crash can't leave them half-written, and if the list of mods Alton installed
+  gets damaged, it's put back from the last good copy instead of starting empty.
+- **Easier with a screen reader or keyboard.** An automatic checker went through every screen of
+  the PC app and the main phone screens, and the problems it found are fixed. One is left on
+  purpose: on the shift calendar, the day buttons read out the date and number of shifts rather
+  than the exact text shown.
+- **Speed.** On this PC the window opens in under 2 seconds and screens switch in well under a
+  tenth of a second. A 15-minute run through 1,153 screen changes showed no memory build-up.
+- In the Game library, the "Remove" button is now also called Remove for screen readers.
+- Still not tried: a real power cut, a run lasting days, and screen reader software by hand.
+
 ## 1.69.1: final checks on sync and security (Stage L, part 1)
 
 - Nothing changes in how Alton looks or works. This adds automatic tests that try to break the
@@ -14,7 +29,7 @@ The full plan is in ROADMAP.md.
   that no key or password is ever sent to the phone.
 - Still to do in Stage L: speed and accessibility, and long-running and crash-recovery tests.
 
- the phone and PC keep up with each other in seconds
+the phone and PC keep up with each other in seconds
 
 - **No more waiting.** Before, a change on one could take up to about 4 minutes to reach the
   other. Now, with the phone app open and your PC connected, PC changes show on the phone within
@@ -24,12 +39,12 @@ The full plan is in ROADMAP.md.
 - With the phone app closed, it catches up when you next open it.
 - Update **both** the PC and the phone to get this.
 
- add a shift you've already worked, from the PC
+add a shift you've already worked, from the PC
 
 - Alton on the PC refused to add a finished shift ("add today's anyway for pay"). It adds it now,
   and it counts towards pay. Shifts up to 10 weeks old are fine.
 
- change shifts by asking, and the new times stick
+change shifts by asking, and the new times stick
 
 - **Ask on the phone.** "Make today's shift finish at 17:00", "add 2 hours to yesterday's shift"
   or "remove Friday's shift". The phone asks you to confirm before anything changes. (The PC could
@@ -41,7 +56,7 @@ The full plan is in ROADMAP.md.
   offers to change it too.
 - Shifts you changed before this update aren't marked, so check those after the next rota read.
 
- check all your mods in one go
+check all your mods in one go
 
 - **Check all my mods.** At the top of Games › Installed mods, press **Check now**. Alton looks at
   every modded game it can see (Skyrim, Red Dead 2, Sons of the Forest, Cyberpunk, Minecraft, and

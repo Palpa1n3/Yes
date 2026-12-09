@@ -505,7 +505,7 @@ function OrbitHome({ onMoon, narrow }: { onMoon(m: Moon): void; narrow: boolean 
                       className={`whitespace-nowrap font-display text-[11px] uppercase tracking-[0.25em] text-ice ${HALO}`}
                     >
                       {m.label}
-                    </span>
+                    </span>{' '}
                     {!narrow && read[m.id] && (
                       <span className={`whitespace-nowrap text-[11px] text-ice/70 ${HALO}`}>
                         {read[m.id]}
@@ -743,87 +743,90 @@ export function OrbitShell({
           ) : undefined
         }
       />
-      <h1 className="sr-only">
-        {name}: {place == null ? 'Orbit' : placeLabel(place)}
-      </h1>
+      <main className="relative flex min-h-0 flex-1 flex-col">
+        <h1 className="sr-only">
+          {name}: {place == null ? 'Orbit' : placeLabel(place)}
+        </h1>
 
-      <div className="relative min-h-0 flex-1">
-        <AnimatePresence mode="wait" initial={false}>
-          {place == null || !View ? (
-            <motion.div
-              key="home"
-              className="absolute inset-0"
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-            >
-              <OrbitHome onMoon={onMoon} narrow={narrow} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="inside"
-              className="absolute inset-0 flex flex-col"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className={`flex min-h-0 min-w-0 flex-1 flex-col pb-1 ${narrow ? '' : 'px-4'}`}>
-                <PagesNav place={place} go={go} />
+        <div className="relative min-h-0 flex-1">
+          <AnimatePresence mode="wait" initial={false}>
+            {place == null || !View ? (
+              <motion.div
+                key="home"
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+              >
+                <OrbitHome onMoon={onMoon} narrow={narrow} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="inside"
+                className="absolute inset-0 flex flex-col"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
                 <div
-                  id="tab-panel"
-                  className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}
-                  onTouchStart={(e) => {
-                    const t = e.touches[0];
-                    if (t) swipe.current = { x: t.clientX, y: t.clientY };
-                  }}
-                  onTouchEnd={(e) => {
-                    const t = e.changedTouches[0];
-                    const s0 = swipe.current;
-                    swipe.current = null;
-                    if (!t || !s0) return;
-                    const dx = t.clientX - s0.x;
-                    if (Math.abs(dx) < 70 || Math.abs(t.clientY - s0.y) > 50) return;
-                    step(dx < 0 ? 1 : -1);
-                  }}
+                  className={`flex min-h-0 min-w-0 flex-1 flex-col pb-1 ${narrow ? '' : 'px-4'}`}
                 >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.section
-                      key={place}
-                      aria-label={placeLabel(place)}
-                      className={`no-drag flex h-full min-h-0 flex-col ${
-                        // Today floats straight on the background; other sections sit on glass.
-                        place === 'today'
-                          ? ''
-                          : 'rounded-[18px] border-t border-accent/40 bg-void/45 shadow-[0_0_60px_rgb(var(--accent)/0.12)] backdrop-blur-md'
-                      }`}
-                      initial={{ opacity: 0, x: 50 * dir }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -50 * dir }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="min-h-0 flex-1 overflow-auto p-4">
-                        <View />
-                      </div>
-                    </motion.section>
-                  </AnimatePresence>
+                  <PagesNav place={place} go={go} />
+                  <div
+                    id="tab-panel"
+                    className={`relative min-h-0 flex-1 ${narrow ? 'px-1' : ''}`}
+                    onTouchStart={(e) => {
+                      const t = e.touches[0];
+                      if (t) swipe.current = { x: t.clientX, y: t.clientY };
+                    }}
+                    onTouchEnd={(e) => {
+                      const t = e.changedTouches[0];
+                      const s0 = swipe.current;
+                      swipe.current = null;
+                      if (!t || !s0) return;
+                      const dx = t.clientX - s0.x;
+                      if (Math.abs(dx) < 70 || Math.abs(t.clientY - s0.y) > 50) return;
+                      step(dx < 0 ? 1 : -1);
+                    }}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={place}
+                        className={`no-drag flex h-full min-h-0 flex-col ${
+                          // Today floats straight on the background; other sections sit on glass.
+                          place === 'today'
+                            ? ''
+                            : 'rounded-[18px] border-t border-accent/40 bg-void/45 shadow-[0_0_60px_rgb(var(--accent)/0.12)] backdrop-blur-md'
+                        }`}
+                        initial={{ opacity: 0, x: 50 * dir }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -50 * dir }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <div className="min-h-0 flex-1 overflow-auto p-4">
+                          <View />
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-      <div className="no-drag relative z-10 mx-auto w-[min(720px,92%)] pb-3 pt-2">
-        {place !== 'chat' && <Subtitles max={place == null && !narrow ? 2 : 1} />}
-        {/* Chat has its own input */}
-        {place !== 'chat' && (
-          <div className="mt-2 opacity-80 transition focus-within:opacity-100 hover:opacity-100">
-            <CommandInput assistantName={name} compact />
-          </div>
-        )}
-      </div>
+        <div className="no-drag relative z-10 mx-auto w-[min(720px,92%)] pb-3 pt-2">
+          {place !== 'chat' && <Subtitles max={place == null && !narrow ? 2 : 1} />}
+          {/* Chat has its own input */}
+          {place !== 'chat' && (
+            <div className="mt-2 opacity-80 transition focus-within:opacity-100 hover:opacity-100">
+              <CommandInput assistantName={name} compact />
+            </div>
+          )}
+        </div>
+      </main>
       {place != null && !narrow && <StatusBar />}
     </div>
   );

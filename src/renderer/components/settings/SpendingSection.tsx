@@ -48,6 +48,10 @@ export function SpendingSection() {
           {s.monthlyBudget > 0 && (
             <div
               className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(100, Math.round(pct))}
               aria-label={`${Math.round(pct)}% of the limit`}
             >
               <div

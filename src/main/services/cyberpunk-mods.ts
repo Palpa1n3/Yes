@@ -3,6 +3,7 @@
  *  and install (Premium: straight away via an nxm:// link; free accounts: the mod's Files page,
  *  where "Mod manager download" sends it to Vortex). Alton never runs or unpacks mod files
  *  itself. Pure parts in src/shared/cpmods.ts. */
+import { writeFileAtomic } from './atomic';
 import { execFile, spawn } from 'node:child_process';
 import {
   closeSync,
@@ -1297,7 +1298,7 @@ export class CyberpunkMods {
 
   private saveFixes(): void {
     try {
-      writeFileSync(this.fixFile, JSON.stringify(this.fixState));
+      writeFileAtomic(this.fixFile, JSON.stringify(this.fixState));
     } catch {
       /* not fatal */
     }
@@ -1651,7 +1652,7 @@ export class CyberpunkMods {
         if (d.length) notify('Cyberpunk mods changed', describeDrift(d));
       }
       try {
-        writeFileSync(this.driftFile, JSON.stringify(now));
+        writeFileAtomic(this.driftFile, JSON.stringify(now));
       } catch {
         /* not fatal */
       }
@@ -1804,7 +1805,7 @@ export class CyberpunkMods {
     }
   }
   saveRemoved(r: ReturnType<CyberpunkMods['removed']>): void {
-    writeFileSync(this.removedFile, JSON.stringify(r));
+    writeFileAtomic(this.removedFile, JSON.stringify(r));
     void this.writeRemovedNote(r);
   }
 
@@ -2280,7 +2281,7 @@ export class CyberpunkMods {
   hideRecommendation(modId: number): void {
     const p = this.recPrefs();
     if (!p.hidden.includes(modId)) p.hidden.push(modId);
-    writeFileSync(this.recFile, JSON.stringify(p));
+    writeFileAtomic(this.recFile, JSON.stringify(p));
     if (this.recCache)
       this.recCache.report = {
         ...this.recCache.report,
@@ -2289,7 +2290,7 @@ export class CyberpunkMods {
   }
 
   setShowAdult(on: boolean): void {
-    writeFileSync(this.recFile, JSON.stringify({ ...this.recPrefs(), showAdult: on }));
+    writeFileAtomic(this.recFile, JSON.stringify({ ...this.recPrefs(), showAdult: on }));
     this.recCache = null;
   }
 

@@ -29,9 +29,9 @@ const SAVE_EVERY = 5;
 
 function Label({ children }: { children: ReactNode }) {
   return (
-    <h3 className={`font-mono text-[11px] uppercase tracking-[0.3em] text-accent ${HALO}`}>
+    <h2 className={`font-mono text-[11px] uppercase tracking-[0.3em] text-accent ${HALO}`}>
       {children}
-    </h3>
+    </h2>
   );
 }
 

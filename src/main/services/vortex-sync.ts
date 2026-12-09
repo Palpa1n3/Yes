@@ -7,6 +7,7 @@
  *  - Vortex's automatic install / enable / deploy are switched on.
  *  While Alton is updating mods it also presses Continue on Vortex's "already installed"
  *  question (Replace is already the selected answer), using Windows UI Automation. */
+import { writeFileAtomic } from './atomic';
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import {
   cpSync,
@@ -18,7 +19,6 @@ import {
   statSync,
   unlinkSync,
   rmSync,
-  writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
@@ -96,7 +96,7 @@ export class VortexSync {
     }
   }
   private save(p: Pending): void {
-    writeFileSync(this.file, JSON.stringify(p));
+    writeFileAtomic(this.file, JSON.stringify(p));
   }
 
   async vortexRunning(): Promise<boolean> {

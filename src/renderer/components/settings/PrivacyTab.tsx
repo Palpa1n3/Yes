@@ -129,7 +129,11 @@ export function PrivacyTab() {
             </button>
           )}
         </div>
-        <ol className="max-h-[340px] space-y-1 overflow-y-auto py-1" aria-label="Action history">
+        <ol
+          className="max-h-[340px] space-y-1 overflow-y-auto py-1"
+          aria-label="Action history"
+          tabIndex={0}
+        >
           {items?.map((r, i) => {
             const Icon = ICON[r.source];
             return (
