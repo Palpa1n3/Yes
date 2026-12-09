@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 8 Dec 2026 · version 1.69.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 11 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K) · last updated 8 Dec 2026 · version 1.69.1 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -167,8 +167,8 @@ _Split: the data and sync part now; the screens after you've picked a design._
 
 ## ⬜ L. Final testing
 
-- [ ] PC and phone sync tested both ways
-- [ ] Security and bypass attempts
+- [x] PC and phone sync tested both ways (1.69.1; automated tests on the real sync code: shifts made, edited and removed on either side, newer change wins, repeats change nothing, junk is ignored, no keys or passwords are sent. Not yet timed with your real phone)
+- [x] Security and bypass attempts (1.69.1; automated attacks on the real phone server: every route refused without pairing, 10 kinds of wrong token, path tricks, oversized or broken requests, pairing code reuse and lock-out, other websites, upload names. Nothing got through. Not a penetration test by an outside expert)
 - [ ] Speed and accessibility
 - [ ] Long-running and crash-recovery tests
 

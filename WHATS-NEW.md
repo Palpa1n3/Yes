@@ -3,7 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
-## 1.69.0: the phone and PC keep up with each other in seconds
+## 1.69.1: final checks on sync and security (Stage L, part 1)
+
+- Nothing changes in how Alton looks or works. This adds automatic tests that try to break the
+  phone link: using every part of it without pairing, forged and wrong tokens, tricks with file
+  paths, huge or broken requests, reusing or guessing the pairing code, other websites, and
+  unsafe file names. None got through.
+- It also checks that shifts, chats and lists made or changed on either the PC or the phone reach
+  the other, that the newest change wins, that sending the same thing twice changes nothing, and
+  that no key or password is ever sent to the phone.
+- Still to do in Stage L: speed and accessibility, and long-running and crash-recovery tests.
+
+ the phone and PC keep up with each other in seconds
 
 - **No more waiting.** Before, a change on one could take up to about 4 minutes to reach the
   other. Now, with the phone app open and your PC connected, PC changes show on the phone within
