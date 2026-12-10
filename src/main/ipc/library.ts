@@ -1,4 +1,5 @@
 /** Games › Library (Stage G): the IPC for the game library, its search source and start-up scan. */
+import { updateLine, updatedToWarn, type Warned } from '@shared/game-updates';
 import { app, dialog, shell } from 'electron';
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -123,9 +124,43 @@ export function registerLibraryIpc(ctx: MainContext): GameLibrary {
       battlenet: [join(pf86, 'Battle.net')],
       rockstar: [join(pf, 'Rockstar Games', 'Launcher')],
     },
-    onChange: (s) => emit(ctx.getWindow(), IPC.library.onChange, s),
+    onChange: (s) => {
+      emit(ctx.getWindow(), IPC.library.onChange, s);
+      void warnAboutUpdates();
+    },
   });
   ctx.library = lib;
+
+  // After an update, say which games with mods may now be broken (once per new version).
+  const warnedFile = join(app.getPath('userData'), 'game-updates.json');
+  const readWarned = (): Warned => {
+    try {
+      return JSON.parse(readFileSync(warnedFile, 'utf8')) as Warned;
+    } catch {
+      return {};
+    }
+  };
+  async function warnAboutUpdates(): Promise<void> {
+    for (const g of updatedToWarn(lib.installed(), readWarned(), Date.now())) {
+      let known = 0;
+      for (const k of ctx.knownMods ?? [])
+        if (k.game.test(g.name)) known += (await k.list().catch(() => [])).length;
+      const mine = ctx.phoneMods?.installed();
+      const alton = [...(mine?.alton ?? []), ...(mine?.others ?? [])].filter(
+        (m) => m.game.toLowerCase() === g.name.toLowerCase(),
+      ).length;
+      // The two lists overlap, so the bigger one is the honest count.
+      const mods = Math.max(known, alton);
+      // Another refresh may have warned while the lists were being read.
+      const warned = readWarned();
+      if (!mods || warned[g.key] === g.version) continue;
+      writeFileSync(warnedFile, JSON.stringify({ ...warned, [g.key]: g.version }));
+      const line = updateLine(g.name, mods);
+      ctx.notify(line);
+      ctx.command({ type: 'notice', text: line });
+      ctx.audit.add('action', line);
+    }
+  }
 
   handle(IPC.library.state, () => lib.state());
   handle(IPC.library.refresh, () => lib.refresh());
@@ -169,6 +204,7 @@ export function registerLibraryIpc(ctx: MainContext): GameLibrary {
   if (process.platform === 'win32') {
     const t = setTimeout(() => void lib.refresh().catch(() => undefined), 20_000);
     t.unref?.();
+    setInterval(() => void lib.refresh().catch(() => undefined), 30 * 60_000).unref?.();
   }
   return lib;
 }

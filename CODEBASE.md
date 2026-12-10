@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.82.0); don't edit by hand.
-509 source files, 109,757 lines, 242 test files.
+Written automatically by Alton from its own code (version 1.83.0); don't edit by hand.
+510 source files, 109,816 lines, 243 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -34,7 +34,7 @@ Written automatically by Alton from its own code (version 1.82.0); don't edit by
 | `ipc/index.ts` | Central registration: every channel group is wired here, once. | 521 | 1 | 0 |
 | `ipc/info.ts` | — | 83 | 1 | 0 |
 | `ipc/initiative.ts` | — | 69 | 1 | 0 |
-| `ipc/library.ts` | Games › Library (Stage G): the IPC for the game library, its search source and start-up scan. | 175 | 1 | 1 |
+| `ipc/library.ts` | Games › Library (Stage G): the IPC for the game library, its search source and start-up scan. | 211 | 1 | 1 |
 | `ipc/life.ts` | The Life screen's channels (EXPANSION-PLAN.md, Stage D2b). | 155 | 1 | 0 |
 | `ipc/lights.ts` | The Lights tab and the pc_lights tool share one controller. | 207 | 1 | 0 |
 | `ipc/media.ts` | — | 14 | 1 | 0 |
@@ -406,8 +406,9 @@ Written automatically by Alton from its own code (version 1.82.0); don't edit by
 | `drift.ts` | Noticing changes nobody asked for: a sudden big drop or jump in what's installed in the game folder (e.g. | 51 | 1 | 1 |
 | `email.ts` | Email (any provider over IMAP, read-only). | 47 | 10 | 65 |
 | `features.ts` | What Alton on the phone can do and where each thing lives, for the Settings search box and for "what can you do?" (the alton_features tool). | 325 | 2 | 5 |
-| `game-library.ts` | The game library (EXPANSION-PLAN.md §3.1, Stage G): every installed game from every store, kept between scans so moves, updates and uninstalls can be noticed. | 285 | 7 | 43 |
+| `game-library.ts` | The game library (EXPANSION-PLAN.md §3.1, Stage G): every installed game from every store, kept between scans so moves, updates and uninstalls can be noticed. | 285 | 8 | 44 |
 | `game-mix.ts` | Turning the music down while a chosen game runs (so small game sounds can be heard). | 24 | 1 | 1 |
+| `game-updates.ts` | Which updated games to warn about: any with mods, once per new version. | 23 | 1 | 2 |
 | `gaming.ts` | Gaming mode: spot a running game, then boost and quieten the PC until it closes. | 128 | 8 | 47 |
 | `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 53 |
 | `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 5 | 41 |

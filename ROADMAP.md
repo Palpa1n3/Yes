@@ -535,7 +535,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 3D. Gaming, Work, Quiet and Performance modes (**1.80.0**).
 - ✅ 5A. Bigger projects with specialists, review and delivered files (**1.81.0**).
 - ✅ 3E. Unusual resource use, and advice from real usage (**1.82.0**).
-- ⬜ 4A. Game-update warnings for every installed game.
+- ✅ 4A. Game-update warnings for every game with mods (**1.83.0**).
 - ⬜ 4B. CurseForge and mod.io (needs the owner's keys).
 - ⬜ 5B. Project control from the phone.
 - ⬜ 6. Real-world testing report.

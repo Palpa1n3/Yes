@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.83.0: a warning when a game update may break your mods (10 Dec 2026)
+
+**What changed**
+
+When any game in your library updates and you have mods for it, Alton tells you once, before you
+find out the hard way. It checks when it starts and every half hour. Nothing is changed.
+
+**What to test**
+
+- Nothing to do: the next time a modded game updates, you should get the message.
+
 ## 1.82.0: warnings when an app uses far more than usual (10 Dec 2026)
 
 **What changed**
