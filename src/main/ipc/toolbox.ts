@@ -63,6 +63,7 @@ import {
 } from '@shared/pc-checkup';
 import type { TaskInfo } from '@shared/tasks';
 import { handle } from './handle';
+import { startupAdvice } from '@shared/usual-use';
 import { movesLanded } from '@shared/verify';
 import { sessionGuard } from '../services/session-guard';
 import { workRota } from '../services/work-tool';
@@ -857,7 +858,11 @@ export function registerToolbox(
       const files = await big;
       lastBigFiles = files.files.map((f) => ({ path: f.path, size: f.size }));
       return {
-        tips: optimisationTips(data),
+        tips: [
+          ...(ctx.usualUse?.unusual().map((u) => `${u.name} is ${u.what}.`) ?? []),
+          ...optimisationTips(data),
+          ...startupAdvice(ctx.usualUse?.baseline() ?? {}, data.optionalStartup ?? []),
+        ],
         details: {
           ...data,
           startup: startup.map((x) => ({

@@ -1,14 +1,14 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.81.0); don't edit by hand.
-507 source files, 109,584 lines, 241 test files.
+Written automatically by Alton from its own code (version 1.82.0); don't edit by hand.
+509 source files, 109,757 lines, 242 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
 | `compact.ts` | Compact mode: the main window collapses into a Spotlight-style pill near the top of the current display, pinned always-on-top. | 54 | 2 | 12 |
-| `context.ts` | Everything main-process modules share. | 168 | 45 | 12 |
+| `context.ts` | Everything main-process modules share. | 170 | 45 | 12 |
 | `desk-icons.ts` | Small taskbar icons drawn in code (no image files): the overlay badge dots and the thumbnail toolbar buttons. | 101 | 1 | 1 |
 | `desk-state.ts` | Small bits of live state the desktop widget and taskbar need, reported by the parts of the app that know them (the renderer, Agent Mode, the updater). | 14 | 5 | 1 |
 | `desk.ts` | The desktop widget, the taskbar strip and the taskbar features (thumbnail toolbar, jump list, overlay badge, progress bar, live tray tooltip), all from one snapshot of what's go… | 610 | 2 | 1 |
@@ -31,7 +31,7 @@ Written automatically by Alton from its own code (version 1.81.0); don't edit by
 | `ipc/gaming.ts` | — | 179 | 1 | 0 |
 | `ipc/handle.ts` | Channels with a handler or listener in main (for the start-up health check). | 64 | 40 | 9 |
 | `ipc/hardware.ts` | Engine Room's channels and the pc_performance tool share one Hardware service. | 78 | 1 | 0 |
-| `ipc/index.ts` | Central registration: every channel group is wired here, once. | 501 | 1 | 0 |
+| `ipc/index.ts` | Central registration: every channel group is wired here, once. | 521 | 1 | 0 |
 | `ipc/info.ts` | — | 83 | 1 | 0 |
 | `ipc/initiative.ts` | — | 69 | 1 | 0 |
 | `ipc/library.ts` | Games › Library (Stage G): the IPC for the game library, its search source and start-up scan. | 175 | 1 | 1 |
@@ -54,7 +54,7 @@ Written automatically by Alton from its own code (version 1.81.0); don't edit by
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1285 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1290 | 1 | 0 |
 | `ipc/updates.ts` | Checks GitHub Releases (repo set in electron-builder.yml), downloads in the background, installs when ARC restarts. | 119 | 1 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -157,16 +157,17 @@ Written automatically by Alton from its own code (version 1.81.0); don't edit by
 | `services/storage-info.ts` | Storage helpers: recent downloads and on-demand folder sizes (time-boxed). | 119 | 2 | 2 |
 | `services/system-actions.ts` | OS actions beyond launching: closing apps, volume, media keys, folders, file search, timers and locking. | 330 | 10 | 4 |
 | `services/system-stats.ts` | Stage 2: a basic snapshot from `os` (CPU, memory, uptime). | 76 | 3 | 33 |
-| `services/task-manager.ts` | Full process list for the Task Manager tab, grouped by app. | 48 | 2 | 1 |
+| `services/task-manager.ts` | Full process list for the Task Manager tab, grouped by app. | 48 | 3 | 1 |
 | `services/telemetry.ts` | Live telemetry. | 374 | 2 | 14 |
 | `services/timer-service.ts` | Timers & reminders: persisted to userData/timers.json so they survive restarts. | 187 | 4 | 18 |
 | `services/toolbox.ts` | Assorted local abilities for Claude: tidy a folder (with undo), search inside documents, check Minecraft mods, optimisation tips and a quick benchmark. | 542 | 1 | 3 |
 | `services/usage-tracker.ts` | Records what Claude costs, per day and per feature (userData/usage.json), and warns once when the month passes 80% and 100% of the user's limit. | 147 | 2 | 13 |
+| `services/usual-use.ts` | Samples what's running every 10 minutes and keeps each app's normal in userData/usual-use.json. | 43 | 2 | 12 |
 | `services/vortex-sync.ts` | Keeping Vortex in step with Alton, through Vortex's own command line (Vortex.exe --get / --set), only while Vortex and the game are closed, after backing up Vortex's state: - mo… | 771 | 1 | 0 |
 | `services/wallpapers.ts` | Windows desktop wallpapers: list the user's previous ones (and Windows' own) with previews, and set one when the user taps it in Settings › Appearance. | 86 | 1 | 1 |
 | `services/weather.ts` | Weather from Open-Meteo: place search (geocoding) and forecast. | 224 | 2 | 1 |
 | `services/whisper.ts` | Local speech-to-text with Whisper (Transformers.js + onnxruntime on the CPU). | 299 | 1 | 1 |
-| `services/win-processes.ts` | Fast per-app CPU on Windows. | 121 | 3 | 3 |
+| `services/win-processes.ts` | Fast per-app CPU on Windows. | 121 | 4 | 3 |
 | `services/windows.ts` | Reading and moving app windows (Windows' own user32). | 145 | 2 | 0 |
 | `services/work-tool.ts` | Work in Alton's PC chat (1.55): the rota, pay per shift, and changes to shifts and at-work notes. | 232 | 3 | 2 |
 | `services/workflows.ts` | Alton's memory of how it did things (userData/workflows.json; shared/workflows.ts). | 78 | 2 | 12 |
@@ -413,7 +414,7 @@ Written automatically by Alton from its own code (version 1.81.0); don't edit by
 | `headsups.ts` | Watch heads-ups: notifications the phone app schedules so a paired watch (e.g. | 331 | 1 | 3 |
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 40 |
 | `humour.ts` | Context-sensitive humour (Phase 5, item 2): Alton's humour setting is a ceiling, not a rule. | 54 | 4 | 43 |
-| `initiative.ts` | Independent initiative: small, rule-based suggestions Alton offers unprompted. | 347 | 6 | 43 |
+| `initiative.ts` | Independent initiative: small, rule-based suggestions Alton offers unprompted. | 373 | 6 | 43 |
 | `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 34 |
 | `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 15 |
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
@@ -478,13 +479,14 @@ Written automatically by Alton from its own code (version 1.81.0); don't edit by
 | `spending.ts` | Spending from bank-app notifications ("You spent £4.20 at Tesco"). | 132 | 5 | 54 |
 | `status.ts` | "Right now": what Alton is doing, why, and what it's waiting on you for, in plain words, put together from the parts that already know. | 69 | 2 | 41 |
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
-| `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 5 | 41 |
+| `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 194 | 3 | 33 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 766 | 73 | 99 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 101 |
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
 | `updates.ts` | Automatic updates from the GitHub Releases of the ARC repo. | 24 | 3 | 39 |
 | `usage.ts` | Claude spending: what each request cost, from the token counts Anthropic returns. | 210 | 12 | 76 |
+| `usual-use.ts` | What each app normally uses on this PC, learnt from samples, so Alton can say when one is well past its own normal (rather than past a fixed number). | 77 | 2 | 13 |
 | `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 109 | 3 | 48 |
 | `verify.ts` | Checking a change after making it: what was asked for against what the PC reports now. | 36 | 2 | 3 |
 | `vocab.ts` | Helping speech recognition with your voice: a vocabulary hint for Whisper (your words and app names), corrections learnt from voice training ("necklion" → "Lunar Client"), and a… | 163 | 6 | 99 |

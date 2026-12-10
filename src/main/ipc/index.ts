@@ -1,3 +1,6 @@
+import { UsualUse } from '../services/usual-use';
+import { TaskManager } from '../services/task-manager';
+import { sampleWindowsProcesses } from '../services/win-processes';
 import { phoneMessages, startPhoneMessages } from '../services/phone-messages';
 import { lastPayday, phoneStatus } from '../services/phone-status';
 import { buildCatchup } from '@shared/catchup';
@@ -143,6 +146,22 @@ export function registerIpc(ctx: MainContext): void {
   );
   commands.setRoutineRunner(routines.run);
   const gaming = registerGamingIpc(ctx, commands.execute);
+  const usualUse = new UsualUse({
+    file: join(app.getPath('userData'), 'usual-use.json'),
+    tasks: async () => {
+      // A game's heavy use is expected, and sampling then costs frames.
+      if (process.platform !== 'win32' || gaming.get().active) return [];
+      const manager = new TaskManager({
+        sample: () => sampleWindowsProcesses(),
+        isProtected: () => false,
+      });
+      await manager.list();
+      await new Promise((r) => setTimeout(r, 2000));
+      return (await manager.list())?.tasks ?? [];
+    },
+  });
+  ctx.usualUse = usualUse;
+  setInterval(() => void usualUse.sample(), 10 * 60_000).unref?.();
   const screenWatch = registerScreenIpc(ctx, () => gaming.get().active);
   const clips = registerClipboardIpc(ctx);
   const email = registerEmailIpc(ctx);
@@ -370,6 +389,7 @@ export function registerIpc(ctx: MainContext): void {
         recentErrors: ctx.errors.recentErrors(),
         workflow: awareness.habits.workflow(known),
         usualApp: awareness.habits.usual(),
+        unusualUse: usualUse.unusual()[0] ?? null,
         staleGoal: notes.staleGoal(),
       };
     },

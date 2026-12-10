@@ -9,7 +9,16 @@ import type { RawIntent, SystemStats } from './types';
 import type { WeatherData } from './weather';
 
 export type SuggestionKind =
-  'memory' | 'rain' | 'email' | 'evening' | 'error' | 'bugs' | 'workflow' | 'goal' | 'usual';
+  | 'memory'
+  | 'rain'
+  | 'email'
+  | 'evening'
+  | 'error'
+  | 'bugs'
+  | 'workflow'
+  | 'goal'
+  | 'usual'
+  | 'usage';
 
 export interface Suggestion {
   id: string;
@@ -41,6 +50,8 @@ export interface InitiativeInput {
   staleGoal?: { title: string; days: number } | null;
   /** An app the user usually opens around this time and hasn't yet today. */
   usualApp?: { app: string; days: number } | null;
+  /** An app far above what it normally uses. */
+  unusualUse?: { name: string; what: string } | null;
 }
 
 /** The first time each app was opened on each day (see main/services/habits.ts). */
@@ -84,6 +95,7 @@ export const COOLDOWN_MS: Record<SuggestionKind, number> = {
   workflow: 7 * 24 * 3600_000,
   goal: 3 * 24 * 3600_000,
   usual: 3 * 3600_000,
+  usage: 4 * 3600_000,
 };
 
 /** Minimum gap between any two suggestions. */
@@ -271,6 +283,19 @@ export function errorDialogRule(i: InitiativeInput): Suggestion | null {
   };
 }
 
+/** An app is far above its own normal. */
+export function usageRule(i: InitiativeInput): Suggestion | null {
+  const u = i.unusualUse;
+  if (!u) return null;
+  return {
+    id: `usage-${u.name}-${i.now.toDateString()}`,
+    kind: 'usage',
+    text: `${u.name} is ${u.what}. Want me to look at why?`,
+    ask: { label: 'Look into it', text: `Why is ${u.name} using so much of my PC right now?` },
+    at: i.now.getTime(),
+  };
+}
+
 /** Alton itself has been hitting errors. */
 export function bugRule(i: InitiativeInput): Suggestion | null {
   if ((i.recentErrors ?? 0) < 3) return null;
@@ -339,6 +364,7 @@ export const RULES = [
   rainRule,
   memoryRule,
   bugRule,
+  usageRule,
   eveningRule,
   workflowRule,
   usualAppRule,

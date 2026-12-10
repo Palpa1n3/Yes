@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.82.0: warnings when an app uses far more than usual (10 Dec 2026)
+
+**What changed**
+
+Alton notes every 10 minutes what each app is using (kept on your PC) and learns what is normal.
+When one stays far above its own normal, it says so, and the PC check-up mentions it. It also
+suggests start-up apps to switch off based on what they really use. It needs about 5 hours of an
+app running before it will judge it. It doesn't sample while gaming mode is on.
+
+**What to test**
+
+- Nothing to do: leave Alton running for a few days, then ask it to check your PC.
+
 ## 1.81.0: bigger projects that deliver one finished piece (10 Dec 2026)
 
 **What changed**
