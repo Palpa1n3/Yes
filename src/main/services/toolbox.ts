@@ -386,11 +386,29 @@ export interface OptimiseInput {
   disks: Array<{ mount: string; freePct: number }>;
   memUsedPct: number;
   topMemory: Array<{ name: string; gb: number }>;
+  /** Apps with a window that has stopped responding. */
+  hung?: string[];
+  heavy?: Array<{ name: string; cpu: number }>;
+  /** Start-up apps Alton knows are safe to switch off. */
+  optionalStartup?: string[];
 }
 
 export function optimisationTips(i: OptimiseInput): string[] {
   const tips: string[] = [];
-  if (i.startupApps.length > 6)
+  if (i.hung?.length)
+    tips.push(
+      `Not responding right now: ${i.hung.join(', ')}. Wait a moment, or end it in the Tasks tab (unsaved work in it is lost).`,
+    );
+  const busy = (i.heavy ?? []).filter((h) => h.cpu >= 25);
+  if (busy.length)
+    tips.push(
+      `Working the processor hard right now: ${busy.map((h) => `${h.name} (${Math.round(h.cpu)}%)`).join(', ')}.`,
+    );
+  if (i.optionalStartup?.length)
+    tips.push(
+      `Fine to stop starting with Windows: ${i.optionalStartup.join(', ')} (Task Manager › Startup apps; you can switch them back on there).`,
+    );
+  else if (!i.optionalStartup && i.startupApps.length > 6)
     tips.push(
       `${i.startupApps.length} apps start with Windows (${i.startupApps.slice(0, 6).join(', ')}…). Turning off the ones you don't need (Task Manager › Startup apps) speeds up boot and frees memory.`,
     );

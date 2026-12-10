@@ -46,6 +46,12 @@ import {
   type BenchResult,
   type Move,
 } from '../services/toolbox';
+import { biggestFiles } from '../services/storage-info';
+import { startupApps } from '../services/startup-apps';
+import { TaskManager } from '../services/task-manager';
+import { sampleWindowsProcesses } from '../services/win-processes';
+import { optionalStartup, type ExplainedStartup } from '@shared/pc-checkup';
+import type { TaskInfo } from '@shared/tasks';
 import { handle } from './handle';
 import { movesLanded } from '@shared/verify';
 import { sessionGuard } from '../services/session-guard';
@@ -641,22 +647,36 @@ export function registerToolbox(
         si.time(),
         ctx.telemetry.snapshotWithProcesses().catch(() => null),
       ]);
-      let startupApps: string[] = [];
+      let startup: ExplainedStartup[] = [];
+      let tasks: TaskInfo[] = [];
       let powerPlan: string | null = null;
+      const places = (
+        ['downloads', 'documents', 'desktop', 'videos', 'pictures', 'music'] as const
+      ).map((k) => app.getPath(k));
+      const big = biggestFiles(places, { budgetMs: 12_000, top: 10 });
       if (win) {
-        const s = await ps(
-          '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_StartupCommand | Select-Object -ExpandProperty Name',
-          20_000,
-        );
-        startupApps = s.out
-          .split(/\r?\n/)
-          .map((x) => x.trim())
-          .filter(Boolean);
+        startup = await startupApps().catch(() => []);
+        // Two samples a moment apart: CPU use is the difference between them.
+        const manager = new TaskManager({
+          sample: () => sampleWindowsProcesses(),
+          isProtected: () => false,
+        });
+        await manager.list().catch(() => null);
+        await new Promise((r) => setTimeout(r, 1500));
+        tasks = (await manager.list().catch(() => null))?.tasks ?? [];
         const p = await ps('powercfg /getactivescheme', 10_000);
         powerPlan = /\(([^)]+)\)/.exec(p.out)?.[1] ?? null;
       }
+      const own = (t: TaskInfo): boolean => t.kind === 'app' || t.kind === 'background';
       const data = {
-        startupApps,
+        startupApps: startup.filter((x) => x.enabled).map((x) => x.name),
+        optionalStartup: win ? optionalStartup(startup).map((x) => x.name) : undefined,
+        hung: tasks.filter((t) => !t.responding).map((t) => t.label),
+        heavy: tasks
+          .filter(own)
+          .sort((a, b) => b.cpu - a.cpu)
+          .slice(0, 5)
+          .map((t) => ({ name: t.label, cpu: t.cpu })),
         powerPlan,
         uptimeHours: Math.round(Number(time.uptime) / 3600),
         disks: fs
@@ -669,7 +689,26 @@ export function registerToolbox(
           .slice(0, 5)
           .map((x) => ({ name: x.name, gb: x.mem / 1024 ** 3 })),
       };
-      return { tips: optimisationTips(data), details: data };
+      const files = await big;
+      return {
+        tips: optimisationTips(data),
+        details: {
+          ...data,
+          startup: startup.map((x) => ({
+            name: x.name,
+            on: x.enabled,
+            advice: x.advice,
+            about: x.about,
+          })),
+          biggestFiles: files.files.map((f) => ({
+            path: f.path,
+            gb: Math.round((f.size / 1024 ** 3) * 100) / 100,
+            lastChanged: new Date(f.modified).toISOString().slice(0, 10),
+          })),
+          searchedEverything: files.complete,
+        },
+        note: 'Nothing was changed. Never delete a file or switch anything off unless asked.',
+      };
     },
     run_benchmark: () => {
       const history = readList<BenchResult>(benchFile);

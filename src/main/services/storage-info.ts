@@ -36,6 +36,44 @@ interface WalkOptions {
   olderThan?: number;
 }
 
+export interface BigFileFound {
+  path: string;
+  size: number;
+  modified: number;
+}
+
+/** The biggest files under these folders. Time-boxed; says when it didn't get everywhere. */
+export async function biggestFiles(
+  roots: string[],
+  opts: { budgetMs: number; top: number; atLeast?: number },
+): Promise<{ files: BigFileFound[]; complete: boolean }> {
+  const deadline = Date.now() + opts.budgetMs;
+  const found: BigFileFound[] = [];
+  const stack = [...roots];
+  let complete = true;
+  while (stack.length) {
+    if (Date.now() > deadline) {
+      complete = false;
+      break;
+    }
+    const dir = stack.pop() as string;
+    const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+    for (let i = 0; i < entries.length; i += 64) {
+      await Promise.all(
+        entries.slice(i, i + 64).map(async (e) => {
+          const p = join(dir, e.name);
+          if (e.isSymbolicLink()) return;
+          if (e.isDirectory()) return void stack.push(p);
+          const s = await stat(p).catch(() => null);
+          if (s && s.size >= (opts.atLeast ?? 100 * 1024 ** 2))
+            found.push({ path: p, size: s.size, modified: s.mtimeMs });
+        }),
+      );
+    }
+  }
+  return { files: found.sort((a, b) => b.size - a.size).slice(0, opts.top), complete };
+}
+
 /** Sum file sizes under `root`. Skips symlinks; never throws; marks partial results. */
 export async function folderSize(
   root: string,

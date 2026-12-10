@@ -47,7 +47,7 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'get_optimization_tips',
     description:
-      'Check the PC for easy speed-ups: startup apps, days since restart, drive space, memory hogs and power plan, with plain-English tips. Use when the PC feels slow or they ask how to optimise it.',
+      'A read-only PC check-up: every app that starts with Windows (what it is, whether it can safely be switched off), the biggest files in their folders, apps not responding, what is using the processor and memory now, drive space, days since restart and power plan, with plain-English tips. Use when the PC feels slow or they ask how to optimise it, what starts with Windows, what is taking up space, or what has frozen. It changes nothing.',
     input_schema: none,
   },
   {

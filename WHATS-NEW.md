@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.74.0: ask Alton to check your PC (10 Dec 2026)
+
+**What changed**
+
+Ask Alton on the PC to check your PC and it now tells you:
+
+- every app that starts with Windows, what it is, and whether it's safe to switch off
+- the biggest files in Downloads, Documents, Desktop, Videos, Pictures and Music
+- which apps have frozen, and what is using the processor and memory right now
+
+It only looks. It doesn't delete or switch off anything. Apps from the Microsoft Store that start
+with Windows aren't listed, and apps it doesn't recognise are marked as such.
+
+**What to test**
+
+- "What starts with my PC, and which can I turn off?"
+- "What's taking up space?" and "Why is my PC slow?"
+
 ## 1.73.0: deleting something stays deleted (10 Dec 2026)
 
 **What changed**
