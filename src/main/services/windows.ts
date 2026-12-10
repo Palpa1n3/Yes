@@ -1,6 +1,13 @@
 /** Reading and moving app windows (Windows' own user32). Moves only: nothing is opened, closed
  *  or typed into. A window run as administrator can't be moved by Alton; that's reported. */
-import { parseDesktop, type Desktop, type Move } from '@shared/window-layout';
+import { readFileSync } from 'node:fs';
+import {
+  parseDesktop,
+  planRestore,
+  type Desktop,
+  type Move,
+  type SavedLayout,
+} from '@shared/window-layout';
 import { ps } from './system-actions';
 
 const CSHARP = `
@@ -101,4 +108,37 @@ export async function applyMoves(moves: Move[]): Promise<{ moved: string[]; fail
     (ok ? moved : failed).push(m.app);
   }
   return { moved, failed };
+}
+
+/** Arrange a saved layout by name, remembering where those windows were (for PC modes). */
+export function layoutWindows(file: string): {
+  arrange(name: string): Promise<{ moved: number; before: SavedLayout } | null>;
+  restore(layout: SavedLayout): Promise<void>;
+} {
+  return {
+    async arrange(name) {
+      let saved: SavedLayout | undefined;
+      try {
+        const all = JSON.parse(readFileSync(file, 'utf8')) as SavedLayout[];
+        saved = all.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      } catch {
+        return null;
+      }
+      if (!saved) return null;
+      const now = await readDesktop();
+      const { moves } = planRestore(saved, now);
+      const windows = now.windows
+        .filter((w) => moves.some((m) => m.id === w.id))
+        .map((w) => {
+          const copy: Partial<typeof w> = { ...w };
+          delete copy.id;
+          return copy as Omit<typeof w, 'id'>;
+        });
+      const done = await applyMoves(moves);
+      return { moved: done.moved.length, before: { name: 'before', savedAt: Date.now(), windows } };
+    },
+    async restore(layout) {
+      await applyMoves(planRestore(layout, await readDesktop()).moves);
+    },
+  };
 }

@@ -3,8 +3,10 @@ import { Feather, Gauge, Rocket, RotateCcw, Scale } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Chip } from '@renderer/components/panels/Chip';
 import { Panel } from '@renderer/components/panels/Panel';
+import { Button } from '@renderer/components/ui/Button';
 import { an } from '@renderer/lib/name';
 import { MODES, type HardwareStatus, type PerfMode } from '@shared/hardware';
+import { PC_MODES, type PcMode, type PcModeState } from '@shared/pc-modes';
 import type { LightsResult } from '@shared/lights';
 import { Columns } from './Columns';
 
@@ -42,6 +44,66 @@ function Figure({ label, value, unit }: { label: string; value: number | null; u
         <span className="ml-1 text-[12px] text-text-muted">{unit}</span>
       </div>
     </div>
+  );
+}
+
+/** Gaming, Work, Quiet, Performance: each says what it will change first, and can be left. */
+function PcModesPanel({ refresh }: { refresh(): Promise<void> }) {
+  const [state, setState] = useState<PcModeState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<LightsResult | null>(null);
+  useEffect(() => {
+    void window.arc.hardware.pcMode('state').then((r) => setState(r.state));
+  }, []);
+  const run = async (action: 'enter' | 'exit', mode?: PcMode): Promise<void> => {
+    if (
+      mode &&
+      !(await askConfirm({
+        title: `${PC_MODES[mode].label} mode`,
+        body: PC_MODES[mode].changes.join('\n'),
+        confirm: `Start ${PC_MODES[mode].label} mode`,
+      }))
+    )
+      return;
+    setBusy(true);
+    try {
+      const r = await window.arc.hardware.pcMode(action, mode);
+      setState(r.state);
+      setResult(r.result ?? null);
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Panel code="ENG.00" title="PC modes" className="shrink-0">
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(PC_MODES) as PcMode[]).map((m) => (
+          <Button
+            key={m}
+            variant={state?.mode === m ? 'primary' : undefined}
+            aria-pressed={state?.mode === m}
+            disabled={busy}
+            onClick={() => void run('enter', m)}
+          >
+            {PC_MODES[m].label}
+          </Button>
+        ))}
+        {state?.mode ? (
+          <Button disabled={busy} onClick={() => void run('exit')}>
+            Leave {state.label} mode
+          </Button>
+        ) : null}
+      </div>
+      {result ? (
+        <p
+          role="status"
+          className={`mt-2 text-[12px] ${result.ok ? 'text-text-muted' : 'text-alert'}`}
+        >
+          {result.message}
+        </p>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -270,7 +332,12 @@ export function HardwareTab() {
   const { st, refresh } = useHardware();
   return (
     <Columns
-      left={<ModePanel st={st} refresh={refresh} />}
+      left={
+        <>
+          <PcModesPanel refresh={refresh} />
+          <ModePanel st={st} refresh={refresh} />
+        </>
+      }
       center={<GpuPanel st={st} refresh={refresh} />}
       right={<CantPanel st={st} />}
     />

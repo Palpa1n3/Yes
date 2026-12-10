@@ -152,7 +152,7 @@ Phase 6 is also checked inside every milestone. The report at the end collects i
 No new packages, release settings or keys without your approval.
 
 **Progress:** milestone 1 (sync) released in 1.73.0, milestone 2 (PC check-up) in 1.74.0, milestone 3
-(dropped connections) in 1.75.0, milestone 4 (acting on the check-up) in 1.76.0, milestone 5 (one identity) in 1.77.0, milestone 6 (window layouts) in 1.78.0, milestone 7 (status view) in 1.79.0. Chat renames and pins still stay per device.
+(dropped connections) in 1.75.0, milestone 4 (acting on the check-up) in 1.76.0, milestone 5 (one identity) in 1.77.0, milestone 6 (window layouts) in 1.78.0, milestone 7 (status view) in 1.79.0, milestone 8 (modes) in 1.80.0. Chat renames and pins still stay per device.
 
 ## 6. Recommended start
 

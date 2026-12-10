@@ -411,6 +411,7 @@ export const IPC = {
     mode: 'hardware:mode',
     plan: 'hardware:plan',
     gpuPower: 'hardware:gpu-power',
+    pcMode: 'hardware:pc-mode',
   },
   lights: {
     status: 'lights:status',
@@ -745,6 +746,10 @@ export interface InvokeMap {
   [IPC.hardware.mode]: { args: [mode: PerfMode]; result: LightsResult };
   [IPC.hardware.plan]: { args: [guid: string]; result: LightsResult };
   [IPC.hardware.gpuPower]: { args: [watts: number | 'default']; result: LightsResult };
+  [IPC.hardware.pcMode]: {
+    args: [action: 'state' | 'enter' | 'exit', mode?: import('./pc-modes').PcMode];
+    result: { state: import('./pc-modes').PcModeState; result?: LightsResult };
+  };
   [IPC.lights.act]: { args: [command: Record<string, unknown>]; result: LightsResult };
   [IPC.lights.priority]: { args: [on: boolean]; result: LightsResult };
   [IPC.lights.count]: {
@@ -1605,6 +1610,11 @@ export interface ArcAPI {
     plan(guid: string): Promise<LightsResult>;
     /** Lower the GPU power limit (never above its default), or 'default'. */
     gpuPower(watts: number | 'default'): Promise<LightsResult>;
+    /** The four PC modes: what's on, and entering or leaving one. */
+    pcMode(
+      action: 'state' | 'enter' | 'exit',
+      mode?: import('./pc-modes').PcMode,
+    ): Promise<{ state: import('./pc-modes').PcModeState; result?: LightsResult }>;
   };
   lights: {
     /** OpenRGB's devices, the remembered lighting and who has priority. */

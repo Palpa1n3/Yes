@@ -390,6 +390,7 @@ const api: ArcAPI = {
     mode: (m) => invoke(IPC.hardware.mode, m),
     plan: (g) => invoke(IPC.hardware.plan, g),
     gpuPower: (w) => invoke(IPC.hardware.gpuPower, w),
+    pcMode: (a, m) => invoke(IPC.hardware.pcMode, a, m),
   },
   lights: {
     status: () => invoke(IPC.lights.status),

@@ -71,7 +71,7 @@ export function riskyTool(name: string, input: unknown): string | null {
     case 'close_app':
       return 'close an app';
     case 'pc_performance':
-      return field(input, 'action') === 'status' || !field(input, 'action')
+      return ['status', 'preview', ''].includes(String(field(input, 'action') ?? ''))
         ? null
         : 'change the PC’s performance mode or graphics card power';
     case 'pc_lights':

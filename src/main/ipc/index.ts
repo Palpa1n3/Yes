@@ -320,7 +320,7 @@ export function registerIpc(ctx: MainContext): void {
   });
   registerTimersIpc(ctx);
   registerLightsIpc(ctx);
-  registerHardwareIpc(ctx);
+  registerHardwareIpc(ctx, gaming);
   registerWorkIpc(ctx);
   registerLifeIpc(ctx);
   registerRdr2Ipc(ctx);

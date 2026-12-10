@@ -343,12 +343,18 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'pc_performance',
     description:
-      'Engine Room: the PC’s performance mode and graphics card. action "status" (mode, power plan, GPU temperature, fan %, power, clocks, use, and what this PC can’t do), "mode" with mode silent | balanced | turbo (silent = power saver plan + graphics card held to a lower power limit, so cooler and quieter; turbo = highest-performance plan, GPU at its normal limit; e.g. "turbo mode", "make the fans quiet" → silent), "gpu_power" with watts (only between the card’s minimum and its default, never above; or "default"), "reset" (balanced). Changing the GPU limit shows a Windows prompt the user confirms. Case/CPU fan speeds, fan curves, CPU temperature and overclocking are NOT available on this PC: say so plainly if asked.',
+      'Engine Room: the PC’s performance mode and graphics card. action "status" (mode, power plan, GPU temperature, fan %, power, clocks, use, and what this PC can’t do), "mode" with mode silent | balanced | turbo (silent = power saver plan + graphics card held to a lower power limit, so cooler and quieter; turbo = highest-performance plan, GPU at its normal limit; e.g. "turbo mode", "make the fans quiet" → silent), "gpu_power" with watts (only between the card’s minimum and its default, never above; or "default"), "reset" (balanced). Whole-PC modes: gaming, work, quiet, performance. "preview" (mode optional) says what each would change; always tell the user before "enter" with mode; "exit" puts things back as they were. Prefer these for "gaming mode", "work mode", "quiet mode", "performance mode". Changing the GPU limit shows a Windows prompt the user confirms. Case/CPU fan speeds, fan curves, CPU temperature and overclocking are NOT available on this PC: say so plainly if asked.',
     input_schema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['status', 'mode', 'gpu_power', 'reset'] },
-        mode: { type: 'string', enum: ['silent', 'balanced', 'turbo'] },
+        action: {
+          type: 'string',
+          enum: ['status', 'mode', 'gpu_power', 'reset', 'preview', 'enter', 'exit'],
+        },
+        mode: {
+          type: 'string',
+          enum: ['silent', 'balanced', 'turbo', 'gaming', 'work', 'quiet', 'performance'],
+        },
         watts: {},
       },
       required: ['action'],

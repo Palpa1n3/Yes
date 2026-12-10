@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.80.0: Gaming, Work, Quiet and Performance modes (10 Dec 2026)
+
+**What changed**
+
+**PC > Engine Room** has four mode buttons. Each says what it will change before it does it, and
+**Leave mode** puts the PC back as it was, even after a restart or crash. You can also ask Alton
+("work mode", "leave the mode"). Work mode uses your saved window layout called "Work", if you
+have one.
+
+**What to test**
+
+- Start Work mode, check the power plan changed, then leave and check it changed back.
+- Quiet mode asks Windows for permission, because it limits the graphics card.
+
 ## 1.79.0: see what Alton is doing right now (10 Dec 2026)
 
 **What changed**

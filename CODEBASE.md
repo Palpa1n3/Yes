@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.79.0); don't edit by hand.
-504 source files, 108,916 lines, 239 test files.
+Written automatically by Alton from its own code (version 1.80.0); don't edit by hand.
+506 source files, 109,283 lines, 240 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -30,7 +30,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `ipc/games.ts` | Where Steam is installed (from the registry), or null. | 87 | 7 | 2 |
 | `ipc/gaming.ts` | — | 179 | 1 | 0 |
 | `ipc/handle.ts` | Channels with a handler or listener in main (for the start-up health check). | 64 | 40 | 9 |
-| `ipc/hardware.ts` | Engine Room's channels and the pc_performance tool share one Hardware service. | 34 | 1 | 0 |
+| `ipc/hardware.ts` | Engine Room's channels and the pc_performance tool share one Hardware service. | 78 | 1 | 0 |
 | `ipc/index.ts` | Central registration: every channel group is wired here, once. | 501 | 1 | 0 |
 | `ipc/info.ts` | — | 83 | 1 | 0 |
 | `ipc/initiative.ts` | — | 69 | 1 | 0 |
@@ -82,12 +82,12 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 3 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 28 |
-| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 694 | 1 | 28 |
+| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 700 | 1 | 28 |
 | `services/fish-tts.ts` | Text-to-speech with Fish Audio (POST https://api.fish.audio/v1/tts). | 102 | 2 | 1 |
 | `services/foreground-watch.ts` | The app in front (Windows): a long-lived PowerShell reads the foreground window's process, title and whether it fills the screen every 2 s, printing a JSON line on change. | 140 | 2 | 1 |
 | `services/game-library.ts` | The game library (Stage G): scans Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect and Battle.net, plus games added by hand, and remembers them between scans so moves, updates an… | 271 | 2 | 12 |
 | `services/gaming-sessions.ts` | Gaming performance: while gaming mode is on, sample CPU/GPU load and temperatures every 15 s; when it ends, keep a summary (last 30 sessions) for "how did my game run?". | 133 | 3 | 13 |
-| `services/gaming.ts` | Watches for games; while one runs: High performance power plan, close chosen apps (politely), quiet ARC. | 125 | 1 | 1 |
+| `services/gaming.ts` | Watches for games; while one runs: High performance power plan, close chosen apps (politely), quiet ARC. | 125 | 2 | 1 |
 | `services/gmail-imap.ts` | The real mail backend: any IMAP server (Gmail, Yahoo, iCloud, BT, your own domain…), with the INBOX opened read-only. | 83 | 1 | 0 |
 | `services/habits.ts` | Habits: when the user first opens each app each day (to spot a regular routine worth automating), plus "remind me when I open X" reminders. | 162 | 1 | 1 |
 | `services/hardware.ts` | Engine Room: performance modes, power plans and the graphics card's power limit, through powercfg and nvidia-smi only (see shared/hardware.ts for what's supported and why). | 140 | 1 | 1 |
@@ -120,6 +120,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `services/ollama-provider.ts` | Offline AI: a language model running on this PC through Ollama (ollama.com). | 95 | 1 | 1 |
 | `services/openrgb.ts` | PC lighting through OpenRGB's SDK server (OpenRGB › SDK Server › Start server; it listens on 127.0.0.1:6742). | 738 | 2 | 3 |
 | `services/os-launch.ts` | Real OS bindings for the executor (Electron main process). | 80 | 1 | 0 |
+| `services/pc-modes.ts` | Entering and leaving a PC mode. | 156 | 1 | 1 |
 | `services/perf-tracker.ts` | Records Alton's own performance per version (userData/perf.json; shared/perf.ts) and says when a version is clearly slower than the one before. | 80 | 2 | 13 |
 | `services/phone-messages.ts` | Phone messages on the PC: the phone sends each new message here (POST /api/phone-messages). | 170 | 5 | 9 |
 | `services/phone-status.ts` | The phone's latest status (battery, unread messages, next payday), from its sync. | 38 | 4 | 9 |
@@ -166,7 +167,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `services/weather.ts` | Weather from Open-Meteo: place search (geocoding) and forecast. | 224 | 2 | 1 |
 | `services/whisper.ts` | Local speech-to-text with Whisper (Transformers.js + onnxruntime on the CPU). | 299 | 1 | 1 |
 | `services/win-processes.ts` | Fast per-app CPU on Windows. | 121 | 3 | 3 |
-| `services/windows.ts` | Reading and moving app windows (Windows' own user32). | 105 | 1 | 0 |
+| `services/windows.ts` | Reading and moving app windows (Windows' own user32). | 145 | 2 | 0 |
 | `services/work-tool.ts` | Work in Alton's PC chat (1.55): the rota, pay per shift, and changes to shifts and at-work notes. | 232 | 3 | 2 |
 | `services/workflows.ts` | Alton's memory of how it did things (userData/workflows.json; shared/workflows.ts). | 78 | 2 | 12 |
 | `services/zip.ts` | A tiny read-only zip reader (mod .jar files): list entries and read one, using Node's zlib. | 63 | 1 | 0 |
@@ -269,7 +270,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `components/tabs/ChatTab.tsx` | — | 309 | 1 | 0 |
 | `components/tabs/CleanTab.tsx` | Games › Clean Mods (Stage J): look through a game's folder, tick mod files, and move them to quarantine. | 378 | 1 | 1 |
 | `components/tabs/Columns.tsx` | The 3 / 6 / 3 HUD grid. | 36 | 12 | 6 |
-| `components/tabs/HardwareTab.tsx` | — | 279 | 1 | 0 |
+| `components/tabs/HardwareTab.tsx` | — | 346 | 1 | 0 |
 | `components/tabs/InstalledGames.tsx` | Games › Installed mods: the Cyberpunk (Vortex) and Minecraft lists, folded in from their own screens. | 281 | 1 | 1 |
 | `components/tabs/InstalledTab.tsx` | Games › Installed mods (Stage H3): the mods Alton installed through Browse mods (its own records: update, switch off and on, take out), the ones the Red Dead tool set up, and th… | 416 | 1 | 1 |
 | `components/tabs/LibraryTab.tsx` | Games › Library (Stage G): every installed game from every store, in the orbit look. | 219 | 1 | 1 |
@@ -298,7 +299,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `components/transcript/Markdown.tsx` | ARC's replies: Markdown (no raw HTML), HUD-styled, links open in the browser. | 106 | 1 | 6 |
 | `components/transcript/Transcript.tsx` | Put text in the message box (Edit on your last message). | 360 | 4 | 6 |
 | `components/transcript/Typewriter.tsx` | Reveals streamed text at ~20ms/char. | 71 | 2 | 6 |
-| `components/ui/Button.tsx` | Alton's one button (Stage B kit): the HUD button look, four variants, two sizes, an optional icon, and a busy state that keeps its width and tells screen readers it's working. | 48 | 3 | 5 |
+| `components/ui/Button.tsx` | Alton's one button (Stage B kit): the HUD button look, four variants, two sizes, an optional icon, and a busy state that keeps its width and tells screen readers it's working. | 48 | 4 | 5 |
 | `components/ui/ConfirmDialog.tsx` | In-app confirmation (Stage B kit), replacing the browser's plain confirm() pop-up: a proper dialog in Alton's look, keyboard and screen-reader friendly, with an optional "type t… | 139 | 12 | 5 |
 | `components/ui/controls.tsx` | The settings search text; rows that don't match hide themselves. | 221 | 3 | 4 |
 | `components/ui/index.ts` | Alton's shared component kit (EXPANSION-PLAN.md, Stage B). | 6 | 0 | 0 |
@@ -407,7 +408,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `game-mix.ts` | Turning the music down while a chosen game runs (so small game sounds can be heard). | 24 | 1 | 1 |
 | `gaming.ts` | Gaming mode: spot a running game, then boost and quieten the PC until it closes. | 128 | 8 | 47 |
 | `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 53 |
-| `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 4 | 40 |
+| `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 5 | 41 |
 | `headsups.ts` | Watch heads-ups: notifications the phone app schedules so a paired watch (e.g. | 331 | 1 | 3 |
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 40 |
 | `humour.ts` | Context-sensitive humour (Phase 5, item 2): Alton's humour setting is a ceiling, not a rule. | 54 | 4 | 43 |
@@ -415,7 +416,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 34 |
 | `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 15 |
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
-| `ipc.ts` | Single source of truth for renderer <-> main communication. | 1950 | 57 | 39 |
+| `ipc.ts` | Single source of truth for renderer <-> main communication. | 1960 | 57 | 39 |
 | `knowledge.ts` | Alton's personal knowledge graph: the people, places, projects, things and events the user has mentioned, and how they connect ("Will — shares shifts with — the user", "Alton — … | 171 | 3 | 32 |
 | `life-edit.ts` | Editing Life data on the PC (EXPANSION-PLAN.md, Stage D2b). | 210 | 4 | 45 |
 | `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 292 | 9 | 52 |
@@ -438,6 +439,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `names.ts` | The assistant's name as it reads in a sentence: "ALTON" → "Alton" (a short all-capitals name like "ARC" or "HAL" stays as it is). | 9 | 1 | 7 |
 | `notes.ts` | Lists (shopping, to-do…), quick notes, and things ARC has been asked to remember. | 154 | 12 | 64 |
 | `pc-checkup.ts` | The PC check-up: what starts with Windows and whether it's worth it. | 156 | 2 | 2 |
+| `pc-modes.ts` | The four PC modes: what each one changes, said before it happens. | 43 | 4 | 40 |
 | `perf.ts` | Performance benchmarking (Phase 3, item 9): Alton records how fast it really is in use, per version (start-up time, time to the first word of a reply, full reply time, memory an… | 130 | 1 | 14 |
 | `personal-touch.ts` | Personalised interactions (Phase 5, item 7): Alton follows up on things the person told it about. | 84 | 1 | 1 |
 | `personalities.ts` | Personality is data, not code. | 283 | 17 | 112 |
@@ -490,7 +492,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 | `vortex.ts` | Talking to Vortex through its own command line (Vortex.exe --get / --set, used only while Vortex is closed): escaping state paths, reading --get output, and working out file con… | 176 | 2 | 3 |
 | `wallpapers.ts` | Windows desktop wallpapers: the ones the user had before (Windows keeps the last few in the registry) and Windows' own. | 50 | 3 | 40 |
 | `weather.ts` | Weather types and pure helpers shared by main (fetch/parse) and renderer (display). | 136 | 21 | 111 |
-| `window-layout.ts` | Window layouts: remember where your windows are and put them back, or tile a few side by side. | 143 | 2 | 1 |
+| `window-layout.ts` | Window layouts: remember where your windows are and put them back, or tile a few side by side. | 143 | 3 | 2 |
 | `work.ts` | "Alton's work" (EXPANSION-PLAN.md, Stage D1): what the PC screen shows of Alton's own background work: research tasks (shared/bg-tasks.ts) and multi-day projects (shared/project… | 175 | 8 | 40 |
 | `workflows.ts` | Learning from successful workflows (Phase 4, item 6): Alton remembers how it did things. | 140 | 3 | 13 |
 
@@ -498,7 +500,7 @@ Written automatically by Alton from its own code (version 1.79.0); don't edit by
 
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
-| `index.ts` | — | 467 | 0 | 0 |
+| `index.ts` | — | 468 | 0 | 0 |
 
 ## phone/src: Phone app
 
