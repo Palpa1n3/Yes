@@ -528,7 +528,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 1A. Sync that respects deletions and edits (**1.73.0**; chat renames and pins stay per device).
 - ✅ 3A. PC check-up, read-only: startup apps, biggest files, hung and heavy apps (**1.74.0**).
 - ✅ 1B. Dropped connections, and offering to wake the PC (**1.75.0**; not yet tried on a real phone).
-- ⬜ 3B. Acting on the check-up, with preview, approval and undo.
+- ✅ 3B. Acting on the check-up: start-up switches and the Recycle Bin, with approval (**1.76.0**).
 - ⬜ 7A. Preferences and personality in step both ways.
 - ⬜ 3C. Window and monitor layouts.
 - ⬜ 7B. Live status view: what Alton is doing and why.

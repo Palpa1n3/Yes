@@ -8,7 +8,13 @@ export interface StartupEntry {
   /** False when it's switched off in Task Manager › Startup apps. */
   enabled: boolean;
   everyone: boolean;
+  /** Where Windows keeps its on/off state, and under what name. */
+  kind: StartupKind;
+  key: string;
 }
+
+export type StartupKind = 'Run' | 'Run32' | 'StartupFolder';
+const KINDS: readonly string[] = ['Run', 'Run32', 'StartupFolder'];
 
 /** keep: leave it on. optional: fine to switch off. unknown: Alton doesn't recognise it. */
 export type StartupAdvice = 'keep' | 'optional' | 'unknown';
@@ -87,7 +93,7 @@ export function parseStartup(json: string): StartupEntry[] {
   }
   return (Array.isArray(raw) ? raw : [raw])
     .filter(
-      (x): x is { n: string; c?: string; e?: boolean; all?: boolean } =>
+      (x): x is { n: string; c?: string; e?: boolean; all?: boolean; k?: string; v?: string } =>
         !!x && typeof (x as { n?: unknown }).n === 'string',
     )
     .slice(0, 80)
@@ -96,9 +102,54 @@ export function parseStartup(json: string): StartupEntry[] {
       file: programFile(typeof x.c === 'string' ? x.c : ''),
       enabled: x.e !== false,
       everyone: x.all === true,
+      kind: (KINDS.includes(x.k ?? '') ? x.k : 'Run') as StartupKind,
+      key: typeof x.v === 'string' && x.v ? x.v : x.n,
     }));
 }
 
 /** The enabled entries Alton knows are fine to switch off. */
 export const optionalStartup = (list: ExplainedStartup[]): ExplainedStartup[] =>
   list.filter((s) => s.enabled && s.advice === 'optional');
+
+/** The one entry to switch, or why not. */
+export function startupChange(
+  list: ExplainedStartup[],
+  name: string,
+  on: boolean,
+): { entry: ExplainedStartup } | { error: string } {
+  const want = name.trim().toLowerCase();
+  const exact = list.filter((s) => s.name.toLowerCase() === want);
+  const hits = exact.length ? exact : list.filter((s) => s.name.toLowerCase().includes(want));
+  if (!want || !hits.length)
+    return { error: `Nothing that starts with Windows matches “${name}”.` };
+  if (hits.length > 1) return { error: `Which one? ${hits.map((h) => h.name).join(', ')}.` };
+  const entry = hits[0] as ExplainedStartup;
+  if (entry.enabled === on) return { error: `${entry.name} is already ${on ? 'on' : 'off'}.` };
+  if (!on && entry.advice === 'keep')
+    return { error: `${entry.name} should stay on. ${entry.about}` };
+  if (entry.everyone)
+    return {
+      error: `${entry.name} is set for every user of this PC, which needs administrator rights: switch it in Task Manager › Startup apps.`,
+    };
+  return { entry };
+}
+
+export interface Recyclable {
+  path: string;
+  size: number;
+}
+
+/** Only files the last check-up listed may be binned; anything else is refused by name. */
+export function recycleChoice(
+  listed: Recyclable[],
+  asked: string[],
+): { files: Recyclable[]; refused: string[] } {
+  const files: Recyclable[] = [];
+  const refused: string[] = [];
+  for (const path of new Set(asked)) {
+    const hit = listed.find((f) => f.path.toLowerCase() === path.toLowerCase());
+    if (hit) files.push(hit);
+    else refused.push(path);
+  }
+  return { files, refused };
+}

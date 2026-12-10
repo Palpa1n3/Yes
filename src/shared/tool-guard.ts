@@ -62,6 +62,10 @@ export function riskyTool(name: string, input: unknown): string | null {
       return 'move files into folders';
     case 'undo_organize':
       return 'move files back';
+    case 'set_startup_app':
+      return 'change what starts with Windows';
+    case 'recycle_files':
+      return 'move files to the Recycle Bin';
     case 'close_app':
       return 'close an app';
     case 'pc_performance':

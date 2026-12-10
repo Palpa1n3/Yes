@@ -17,6 +17,28 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'set_startup_app',
+    description:
+      'Switch one app that starts with Windows off or on (the same switch as Task Manager › Startup apps). Use only when the user asks. The user approves each one; the app stays installed; on=true undoes it. Names come from get_optimization_tips.',
+    input_schema: {
+      type: 'object',
+      properties: { name: { type: 'string' }, on: { type: 'boolean' } },
+      required: ['name', 'on'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'recycle_files',
+    description:
+      'Move files the user picked from the last PC check-up to the Recycle Bin. Only exact paths from get_optimization_tips biggestFiles work. Never choose files yourself: use only the ones the user named. The user approves the list first.',
+    input_schema: {
+      type: 'object',
+      properties: { paths: { type: 'array', items: { type: 'string' } } },
+      required: ['paths'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'undo_organize',
     description: 'Undo the last folder tidy-up (puts the files back).',
     input_schema: none,

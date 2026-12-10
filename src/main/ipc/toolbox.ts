@@ -47,10 +47,16 @@ import {
   type Move,
 } from '../services/toolbox';
 import { biggestFiles } from '../services/storage-info';
-import { startupApps } from '../services/startup-apps';
+import { setStartup, startupApps } from '../services/startup-apps';
 import { TaskManager } from '../services/task-manager';
 import { sampleWindowsProcesses } from '../services/win-processes';
-import { optionalStartup, type ExplainedStartup } from '@shared/pc-checkup';
+import {
+  optionalStartup,
+  recycleChoice,
+  startupChange,
+  type ExplainedStartup,
+  type Recyclable,
+} from '@shared/pc-checkup';
 import type { TaskInfo } from '@shared/tasks';
 import { handle } from './handle';
 import { movesLanded } from '@shared/verify';
@@ -63,6 +69,9 @@ import { sotfTool } from './sotf';
 
 const DISCORD_RE =
   /^https:\/\/(?:canary\.|ptb\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
+
+/** What the last check-up listed: the only files that can be binned. */
+let lastBigFiles: Recyclable[] = [];
 
 export function registerToolbox(
   ctx: MainContext,
@@ -566,6 +575,59 @@ export function registerToolbox(
       ctx.lights
         ? ctx.lights.act(raw)
         : { error: 'The lights aren’t ready yet. Try again in a moment.' },
+    set_startup_app: async (raw) => {
+      if (process.platform !== 'win32') return { error: 'Windows only.' };
+      const o = input(raw);
+      const on = o.on === true;
+      const found = startupChange(await startupApps(), String(o.name ?? ''), on);
+      if ('error' in found) return found;
+      const e = found.entry;
+      const ok = await ctx.askApproval?.(
+        `Switch ${e.name} ${on ? 'on' : 'off'} at start-up?`,
+        `${e.about}\n\nThe app stays installed. You can switch it ${on ? 'off' : 'back on'} again.`,
+      );
+      if (!ok) return { result: 'The user said no; nothing changed.' };
+      const done = await setStartup(e, on);
+      const what = `${e.name} switched ${on ? 'on' : 'off'} at start-up`;
+      ctx.audit.add('action', done ? what : `Couldn't change start-up for ${e.name}`, done);
+      return done
+        ? { result: `${what} (checked).`, undo: `Switch ${e.name} ${on ? 'off' : 'on'} again.` }
+        : { error: `Windows didn't take the change. Use Task Manager › Startup apps.` };
+    },
+    recycle_files: async (raw) => {
+      const asked = input(raw).paths;
+      const { files, refused } = recycleChoice(
+        lastBigFiles,
+        (Array.isArray(asked) ? asked : []).filter((p): p is string => typeof p === 'string'),
+      );
+      const there = files.filter((f) => existsSync(f.path)).slice(0, 20);
+      if (!there.length)
+        return {
+          error:
+            'None of those are in the last check-up. Run get_optimization_tips first and use the paths it gives.',
+        };
+      const gb = (n: number): string => `${(n / 1024 ** 3).toFixed(2)} GB`;
+      const total = there.reduce((n, f) => n + f.size, 0);
+      const ok = await ctx.askApproval?.(
+        `Move ${there.length} file${there.length === 1 ? '' : 's'} (${gb(total)}) to the Recycle Bin?`,
+        `${there.map((f) => `${f.path} (${gb(f.size)})`).join('\n')}\n\nThey can be restored from the Recycle Bin until it is emptied.`,
+      );
+      if (!ok) return { result: 'The user said no; nothing was moved.' };
+      for (const f of there) await shell.trashItem(f.path).catch(() => undefined);
+      const gone = there.filter((f) => !existsSync(f.path));
+      const left = there.filter((f) => existsSync(f.path)).map((f) => f.path);
+      ctx.audit.add(
+        'action',
+        `Moved ${gone.length} of ${there.length} chosen files to the Recycle Bin`,
+        !left.length,
+      );
+      return {
+        moved: gone.map((f) => f.path),
+        ...(left.length ? { notMoved: left } : {}),
+        ...(refused.length ? { refused } : {}),
+        note: 'Restore from the Recycle Bin. Space is freed only once it is emptied.',
+      };
+    },
     organize_folder: async (raw) => {
       const which = String(input(raw).folder ?? 'downloads').toLowerCase();
       const dir = folders()[which];
@@ -690,6 +752,7 @@ export function registerToolbox(
           .map((x) => ({ name: x.name, gb: x.mem / 1024 ** 3 })),
       };
       const files = await big;
+      lastBigFiles = files.files.map((f) => ({ path: f.path, size: f.size }));
       return {
         tips: optimisationTips(data),
         details: {

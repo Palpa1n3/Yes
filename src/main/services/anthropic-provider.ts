@@ -58,6 +58,8 @@ const ACTIVITY_TEXT: Record<string, string> = {
   search_documents: 'Searching your files…',
   organize_folder: 'Planning the tidy-up…',
   get_optimization_tips: 'Checking the PC…',
+  set_startup_app: 'Asking about start-up…',
+  recycle_files: 'Asking about those files…',
   check_minecraft_mods: 'Checking your mods…',
   run_self_test: 'Running my tests…',
   diagnose_alton: 'Checking myself…',

@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.76.0: act on the PC check-up (10 Dec 2026)
+
+**What changed**
+
+After a check-up you can ask Alton on the PC to:
+
+- switch an app off (or back on) at start-up. It's the same switch Task Manager uses; the app stays
+  installed. Alton won't switch off Tailscale, your antivirus or itself, and apps set up for every
+  user have to be changed in Task Manager.
+- move files you name from the check-up's list to the Recycle Bin.
+
+Both ask you first with an Approve card, check it worked, and are recorded in your history.
+
+**What to test**
+
+- "Check what starts with my PC", then "stop Opera starting with Windows". Look in Task Manager ›
+  Startup apps, then ask Alton to switch it back on.
+- "What's taking up space?", then name one file you don't need.
+
 ## 1.75.0: when the connection drops (10 Dec 2026)
 
 **What changed**
