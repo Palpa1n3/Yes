@@ -13,7 +13,7 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'home', label: 'Home', items: ['overview'] },
   { id: 'assistant', label: 'Assistant', items: ['chat'] },
-  { id: 'work', label: 'Alton’s work', items: ['agents', 'routines'] },
+  { id: 'work', label: 'Alton’s work', items: ['agents', 'routines', 'new'] },
   { id: 'life', label: 'Life', items: ['life', 'notes', 'sorter'] },
   {
     id: 'pc',
@@ -74,6 +74,7 @@ export const TAB_KEYWORDS: Record<TabId, string> = {
   installed: 'installed mods my mods update mods switch off disable uninstall take out remove mod',
   clean:
     'clean mods quarantine leftovers remove old mods start fresh vanilla tidy game folder restore',
+  new: 'new features try test what is new changes',
   sorter:
     'playlist sorter spotify music songs tinder swipe keep skip new playlist suggestions liked songs',
   browse: 'browse mods find search nexus mods modrinth steam workshop download new mods',
@@ -90,7 +91,7 @@ export const SETTINGS_GROUPS: Array<{ label: string; pages: SettingsTab[] }> = [
   { label: 'You & Alton', pages: ['general', 'personality', 'voice'] },
   { label: 'Look', pages: ['appearance'] },
   { label: 'Smarts', pages: ['ai', 'smart'] },
-  { label: 'Connections', pages: ['connections'] },
+  { label: 'Connections', pages: ['connections', 'keys'] },
   { label: 'Games', pages: ['gaming'] },
   { label: 'Safety', pages: ['privacy'] },
   { label: 'More', pages: ['hotkeys', 'advanced', 'sections'] },

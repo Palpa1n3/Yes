@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.86.0: a Keys page, a New features page, and a phone update fix (10 Dec 2026)
+
+**What changed**
+
+- **Settings › Keys:** every key and private link in one place, including new boxes for
+  CurseForge and mod.io. Alton can't browse mods on those two sites yet.
+- **Work › New features:** a list of what still needs trying, with Works and Problem buttons.
+- **Phone app updates:** if GitHub refused the check, the app wrongly said it was up to date, and
+  if the newest release had no app file it offered nothing. Both are fixed.
+
+**What to test**
+
+- On the phone, open Settings › This app and check for an update. If it still doesn't update,
+  download Alton.apk from the releases page on GitHub once, and tell Claude what the message said.
+
 ## 1.85.2: the phone app for 1.85 (10 Dec 2026)
 
 **What changed**

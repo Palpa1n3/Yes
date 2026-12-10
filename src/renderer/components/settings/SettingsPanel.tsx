@@ -4,6 +4,7 @@ import {
   Brain,
   Gamepad2,
   Keyboard,
+  KeyRound,
   Mic,
   Palette,
   Plug,
@@ -36,6 +37,7 @@ import {
 } from './OtherTabs';
 import { PersonalityTab } from './PersonalityTab';
 import { GamingTab } from './GamingTab';
+import { KeysTab } from './KeysTab';
 import { PrivacyTab } from './PrivacyTab';
 
 interface Page {
@@ -70,6 +72,12 @@ export const PAGES: Record<SettingsTab, Page> = {
     blurb: 'Phone, calendar, email, Discord',
     Icon: Plug,
     View: ConnectionsTab,
+  },
+  keys: {
+    label: 'Keys',
+    blurb: 'API keys and private links',
+    Icon: KeyRound,
+    View: KeysTab,
   },
   personality: {
     label: 'Personality',

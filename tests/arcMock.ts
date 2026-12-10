@@ -573,6 +573,11 @@ export function installArcMock(): ArcAPI {
       set: vi.fn(async () => ({ ok: true, message: 'Connected' })),
       clear: vi.fn(async () => false),
     },
+    keys: {
+      status: vi.fn(async () => ({ curseforge: false, modio: false })),
+      set: vi.fn(async () => ({ ok: true, message: 'Saved' })),
+      clear: vi.fn(async () => ({ curseforge: false, modio: false })),
+    },
     discord: {
       status: vi.fn(async () => false),
       set: vi.fn(async () => ({ ok: true, message: 'Saved' })),

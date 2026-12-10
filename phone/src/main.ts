@@ -37,6 +37,7 @@ import {
   type SyncFromPc,
   type SyncToPc,
 } from '@shared/phone';
+import { newerVersion as newer, pickUpdate, type Release } from '@shared/phone-update';
 import { profileChanges, threeWay } from '@shared/profile-sync';
 import { applyGoalOps, type GoalOp } from '@shared/goal-ops';
 import { esc, md, plain } from './md';
@@ -1764,39 +1765,38 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
 
 /* ── Updates: GitHub Pages has a newer build than this one ── */
 let newVersion = '';
-const newer = (a: string, b: string): boolean => {
-  const pa = a.split('.').map(Number);
-  const pb = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
-  return false;
-};
-/** The Android app: newest release that already has its APK (GitHub's API allows this). */
+/** The Android app: the newest release that already has its APK (GitHub's API allows this).
+ *  GitHub limits how often one connection may ask, so a refusal is not "you're up to date":
+ *  then the app's own web page says which version is out. */
 let apkUrl = __APK_URL__;
+async function findUpdate(): Promise<ReturnType<typeof pickUpdate>> {
+  const r = await fetch(`https://api.github.com/repos/${__REPO__}/releases?per_page=10`, {
+    cache: 'no-store',
+    headers: { accept: 'application/vnd.github+json' },
+  }).catch(() => null);
+  if (r?.ok) return pickUpdate((await r.json()) as Release[], __APP_VERSION__);
+  const page = await fetch(`${__PAGES_URL__}version.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!page.ok) throw new Error('No answer');
+  const v = ((await page.json()) as { version?: string }).version ?? '';
+  const url = `https://github.com/${__REPO__}/releases/download/v${v}/Alton.apk`;
+  return { ready: newer(v, __APP_VERSION__) ? { version: v, url } : null, building: '' };
+}
 async function checkAppUpdate(manual: boolean): Promise<void> {
   try {
-    const r = await fetch(`https://api.github.com/repos/${__REPO__}/releases/latest`, {
-      cache: 'no-store',
-      headers: { accept: 'application/vnd.github+json' },
-    });
-    const j = (await r.json()) as {
-      tag_name?: string;
-      assets?: Array<{ name: string; browser_download_url: string }>;
-    };
-    const v = (j.tag_name ?? '').replace(/^v/, '');
-    const apk = j.assets?.find((a) => a.name === 'Alton.apk');
-    if (v && apk && newer(v, __APP_VERSION__)) {
-      newVersion = v;
-      apkUrl = apk.browser_download_url;
+    const { ready, building } = await findUpdate();
+    if (ready) {
+      newVersion = ready.version;
+      apkUrl = ready.url;
       const ver = document.getElementById('updVer');
-      if (ver) ver.textContent = v;
+      if (ver) ver.textContent = ready.version;
       $('updateBar').hidden = false;
-      if (manual) $('updMsg').textContent = `Version ${v} is ready: tap the banner at the top.`;
+      if (manual)
+        $('updMsg').textContent = `Version ${ready.version} is ready: tap the banner at the top.`;
       void autoDownload();
     } else if (manual)
-      $('updMsg').textContent =
-        v && newer(v, __APP_VERSION__)
-          ? `Version ${v} is still being built. Try again in a few minutes.`
-          : 'You’re on the latest version. ✓';
+      $('updMsg').textContent = building
+        ? `Version ${building} is still being built. Try again in a few minutes.`
+        : 'You’re on the latest version. ✓';
   } catch {
     if (manual) $('updMsg').textContent = 'Couldn’t check (no signal?).';
   }

@@ -26,6 +26,8 @@ export const SECRET_FILES: Array<{ label: string; file: string }> = [
   { label: 'email password', file: 'email.bin' },
   { label: 'calendar link', file: 'calendar-url.bin' },
   { label: 'Nexus key', file: 'nexus-key.bin' },
+  { label: 'CurseForge key', file: 'curseforge-key.bin' },
+  { label: 'mod.io key', file: 'modio-key.bin' },
 ];
 
 export async function runHealthChecks(d: {

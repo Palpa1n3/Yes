@@ -160,6 +160,11 @@ const api: ArcAPI = {
     set: (t) => invoke(IPC.smarthome.set, t),
     clear: () => invoke(IPC.smarthome.clear),
   },
+  keys: {
+    status: () => invoke(IPC.keys.status),
+    set: (id, k, p) => invoke(IPC.keys.set, id, k, p),
+    clear: (id) => invoke(IPC.keys.clear, id),
+  },
   discord: {
     status: () => invoke(IPC.discord.status),
     set: (u) => invoke(IPC.discord.set, u),

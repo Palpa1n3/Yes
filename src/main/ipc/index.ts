@@ -25,6 +25,7 @@ import { registerRoutinesIpc } from './routines';
 import { registerTimersIpc } from './timers';
 import { registerLightsIpc } from './lights';
 import { registerHardwareIpc } from './hardware';
+import { registerKeysIpc } from './keys';
 import { registerWorkIpc, workCommands } from './work';
 import { SearchIndex } from '../services/search-index';
 import { registerLibraryIpc } from './library';
@@ -340,6 +341,7 @@ export function registerIpc(ctx: MainContext): void {
   registerTimersIpc(ctx);
   registerLightsIpc(ctx);
   registerHardwareIpc(ctx, gaming);
+  registerKeysIpc();
   registerWorkIpc(ctx);
   registerLifeIpc(ctx);
   registerRdr2Ipc(ctx);

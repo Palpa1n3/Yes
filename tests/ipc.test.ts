@@ -48,6 +48,7 @@ describe('IPC channel contract', () => {
         'rdr2',
         'remote',
         'routines',
+        'keys',
         'library',
         'browse',
         'installed',

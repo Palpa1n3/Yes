@@ -24,6 +24,7 @@ export const TAB_IDS = [
   'installed',
   'clean',
   'sorter',
+  'new',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
@@ -33,6 +34,7 @@ export const SETTINGS_TABS = [
   'ai',
   'smart',
   'connections',
+  'keys',
   'personality',
   'appearance',
   'voice',

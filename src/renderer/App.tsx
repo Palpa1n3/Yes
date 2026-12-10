@@ -29,6 +29,7 @@ import { NotesTab } from '@renderer/components/tabs/NotesTab';
 import { TasksTab } from '@renderer/components/tabs/TasksTab';
 import { LightsTab } from '@renderer/components/tabs/LightsTab';
 import { HardwareTab } from '@renderer/components/tabs/HardwareTab';
+import { TryTab } from '@renderer/components/tabs/TryTab';
 import { WorkTab } from '@renderer/components/tabs/WorkTab';
 import { bindDevStateKeys, DevStateSwitcher } from '@renderer/components/core/DevStateSwitcher';
 import { useFakeAudio } from '@renderer/hooks/useFakeAudio';
@@ -105,6 +106,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   installed: InstalledTab,
   clean: CleanTab,
   sorter: SorterTab,
+  new: TryTab,
 };
 
 export function App() {

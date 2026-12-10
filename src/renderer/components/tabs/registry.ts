@@ -22,6 +22,7 @@ import {
   PackageSearch,
   Eraser,
   ListMusic,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import type { TabId } from '@renderer/stores/uiStore';
@@ -57,4 +58,5 @@ export const TABS: TabDef[] = [
   { id: 'installed', label: 'Installed mods', code: 'SEC.21', icon: PackageSearch },
   { id: 'clean', label: 'Clean Mods', code: 'SEC.22', icon: Eraser },
   { id: 'sorter', label: 'Playlist sorter', code: 'SEC.23', icon: ListMusic },
+  { id: 'new', label: 'New features', code: 'SEC.24', icon: Sparkles },
 ];

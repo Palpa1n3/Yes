@@ -1,5 +1,6 @@
 /** Single source of truth for renderer <-> main communication.
  *  Both the preload bridge and main handlers import from here. */
+import type { ModKeyId, ModKeyStatus } from './mod-keys';
 import type { CanonicalCommand, CommandResult } from './commands';
 import type { WeatherData, WeatherPlace } from './weather';
 import type {
@@ -60,6 +61,11 @@ export const IPC = {
     displays: 'desk:displays',
     wallpapers: 'desk:wallpapers',
     setWallpaper: 'desk:set-wallpaper',
+  },
+  keys: {
+    status: 'keys:status',
+    set: 'keys:set',
+    clear: 'keys:clear',
   },
   mods: {
     status: 'mods:status',
@@ -839,6 +845,12 @@ export interface InvokeMap {
   [IPC.smarthome.status]: { args: []; result: boolean };
   [IPC.smarthome.set]: { args: [token: string]; result: { ok: boolean; message: string } };
   [IPC.smarthome.clear]: { args: []; result: boolean };
+  [IPC.keys.status]: { args: []; result: ModKeyStatus };
+  [IPC.keys.set]: {
+    args: [id: ModKeyId, key: string, path?: string];
+    result: { ok: boolean; message: string };
+  };
+  [IPC.keys.clear]: { args: [id: ModKeyId]; result: ModKeyStatus };
   [IPC.discord.status]: { args: []; result: boolean };
   [IPC.discord.set]: { args: [url: string]; result: { ok: boolean; message: string } };
   [IPC.discord.clear]: { args: []; result: boolean };
@@ -1157,6 +1169,12 @@ export interface ArcAPI {
     /** Checks the token with SmartThings, then stores it encrypted. */
     set(token: string): Promise<{ ok: boolean; message: string }>;
     clear(): Promise<boolean>;
+  };
+  keys: {
+    status(): Promise<ModKeyStatus>;
+    /** Check a CurseForge or mod.io key, then store it encrypted. It never comes back. */
+    set(id: ModKeyId, key: string, path?: string): Promise<{ ok: boolean; message: string }>;
+    clear(id: ModKeyId): Promise<ModKeyStatus>;
   };
   discord: {
     /** Is a webhook saved (the link itself never comes back)? */
