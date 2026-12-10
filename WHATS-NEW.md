@@ -3,6 +3,12 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.86.1: the phone app for 1.86 (10 Dec 2026)
+
+**What changed**
+
+The 1.86.0 phone app failed to build on GitHub, so this is the same thing built again.
+
 ## 1.86.0: a Keys page, a New features page, and a phone update fix (10 Dec 2026)
 
 **What changed**
