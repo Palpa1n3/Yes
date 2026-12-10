@@ -87,6 +87,16 @@ export function renderWork(
   head.textContent = workLine(w);
   box.textContent = '';
   const now = Date.now();
+  for (const l of w.now ?? []) {
+    const li = make('div', 'li');
+    li.style.flexDirection = 'column';
+    li.style.alignItems = 'stretch';
+    li.appendChild(
+      make('b', undefined, `${l.kind === 'waiting' ? 'Waiting for you: ' : ''}${l.what}`),
+    );
+    li.appendChild(make('p', 'muted', l.why));
+    box.appendChild(li);
+  }
   if (w.budgetPct >= 80)
     box.appendChild(
       make(

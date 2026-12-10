@@ -143,6 +143,8 @@ export interface MainContext {
   startAgent?(task: string, opts?: import('./services/agent-runner').AgentOptions): unknown;
   stopAgent?(): void;
   pauseAgent?(on: boolean): void;
+  /** What Agent Mode is doing (for the "Right now" list). */
+  agentStatus?(): import('@shared/agent').AgentStatus;
   /** Speaks text in the PC's Fish Audio voice (MP3), when a Fish key is saved. */
   fishSpeak?(text: string): Promise<Uint8Array>;
   fishReady?(): boolean;

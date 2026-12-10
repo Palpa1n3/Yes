@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.79.0: see what Alton is doing right now (10 Dec 2026)
+
+**What changed**
+
+Alton's Work page on the PC, and the work card on the phone (while connected), now start with
+**Right now**: what needs your OK, what Alton is doing and why, and what is waiting its turn.
+
+**What to test**
+
+- Start a background request, then open Work. Ask for something that needs approval and look again.
+
 ## 1.78.0: window layouts (10 Dec 2026)
 
 **What changed**

@@ -531,7 +531,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 3B. Acting on the check-up: start-up switches and the Recycle Bin, with approval (**1.76.0**).
 - ✅ 7A. Names and personality in step both ways (**1.77.0**).
 - ✅ 3C. Window and monitor layouts: save, restore, tile, undo (**1.78.0**).
-- ⬜ 7B. Live status view: what Alton is doing and why.
+- ✅ 7B. Live status view: what Alton is doing and why (**1.79.0**).
 - ⬜ 3D. Gaming, Work, Quiet and Performance modes.
 - ⬜ 5A. Bigger projects with specialists, review and delivered files.
 - ⬜ 3E. Unusual resource use, and advice from real usage.

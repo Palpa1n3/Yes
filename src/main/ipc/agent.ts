@@ -543,6 +543,7 @@ export function registerAgentIpc(
     ctx.getWindow,
   );
   ctx.startAgent = start;
+  ctx.agentStatus = () => runner.get();
   ctx.agentAnswer = (id, answer) =>
     pending.get(id)?.(typeof answer === 'boolean' ? answer : answer.slice(0, 2000));
   ctx.pauseAgent = (on) => runner.pause(on);

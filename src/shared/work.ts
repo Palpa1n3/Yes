@@ -12,6 +12,8 @@ export interface WorkState {
   maxRunning: number;
   /** This month's Claude spending as % of the limit (0 = no limit); near it, low-priority work waits. */
   budgetPct: number;
+  /** What Alton is doing, why, and what it's waiting on you for. */
+  now?: import('./status').NowLine[];
 }
 
 export type WorkFilter = 'active' | 'queued' | 'done' | 'all';
@@ -130,6 +132,7 @@ export interface PhoneWork {
   maxRunning: number;
   tasks: PhoneWorkTask[];
   projects: PhoneWorkProject[];
+  now?: import('./status').NowLine[];
 }
 
 /** What the phone gets: active and waiting work first, then the latest finished (up to 20). */
@@ -142,6 +145,7 @@ export function phoneWork(s: WorkState): PhoneWork {
     summary: workSummary(s),
     budgetPct: s.budgetPct,
     maxRunning: s.maxRunning,
+    now: s.now,
     tasks: [...live, ...done].map((t) => ({
       id: t.id,
       goal: t.goal.slice(0, 300),

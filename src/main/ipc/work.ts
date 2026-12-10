@@ -5,6 +5,7 @@
 import { MAX_RUNNING } from '@shared/bg-tasks';
 import { IPC } from '@shared/ipc';
 import { SPECIALISTS, type SpecialistId } from '@shared/specialists';
+import { nowLines } from '@shared/status';
 import { workResult, type WorkResult, type WorkState } from '@shared/work';
 import type { MainContext } from '../context';
 import { handle } from './handle';
@@ -19,11 +20,23 @@ export function workCommands(ctx: MainContext, from: 'PC' | 'phone') {
   return {
     state(): WorkState {
       const b = ctx.settings.get().monthlyBudget;
+      const tasks = ctx.work?.tasks.list() ?? [];
+      const projects = ctx.work?.projects.all() ?? [];
+      const budgetPct = b > 0 ? Math.round((ctx.usage.summary().month / b) * 100) : 0;
       return {
-        tasks: ctx.work?.tasks.list() ?? [],
-        projects: ctx.work?.projects.all() ?? [],
+        tasks,
+        projects,
         maxRunning: MAX_RUNNING,
-        budgetPct: b > 0 ? Math.round((ctx.usage.summary().month / b) * 100) : 0,
+        budgetPct,
+        now: nowLines({
+          approvals: ctx.pendingApprovals?.() ?? [],
+          agent: ctx.agentStatus?.(),
+          download: ctx.power?.download?.get(),
+          tasks,
+          projects,
+          budgetPct,
+          now: Date.now(),
+        }),
       };
     },
     add(goal: unknown, specialist?: unknown): WorkResult {

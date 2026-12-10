@@ -230,6 +230,22 @@ function TaskList({
           </button>
         ))}
       </div>
+      {st?.now?.length ? (
+        <section aria-label="Right now" className="mb-3 shrink-0">
+          <h3 className="micro-label">Right now</h3>
+          <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto">
+            {st.now.map((l, i) => (
+              <li key={i} className="text-[12px] leading-snug">
+                <span className={l.kind === 'waiting' ? 'text-amber' : 'text-text-primary'}>
+                  {l.kind === 'waiting' ? 'Waiting for you: ' : ''}
+                  {l.what}
+                </span>{' '}
+                <span className="text-text-muted">{l.why}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {st && (st.budgetPct ?? 0) >= 80 ? (
         <p className="mb-2 text-[12px] text-amber">
           {st.budgetPct}% of this month’s spending limit used: low-priority work waits.
