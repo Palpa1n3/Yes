@@ -1,3 +1,4 @@
+import { profilePatch } from '@shared/profile-sync';
 import { cleanGoalOp } from '@shared/goal-ops';
 import { COLLECTIONS } from '@shared/life-sync';
 import { phoneMessages } from '../services/phone-messages';
@@ -470,6 +471,15 @@ export function makePhoneRoutes(
             title: str(c.title, 80),
             research: c.research === true,
           });
+      // Names and personality changed on the phone, unless the PC changed them too.
+      if (data.profile) {
+        const st = ctx.settings.get();
+        const patch = profilePatch(
+          { userName: st.userName, name: st.assistantName, personality: st.personality },
+          data.profile,
+        );
+        if (Object.keys(patch).length) ctx.settings.set(patch);
+      }
       // Deletions and rewordings first, so a reworded memory isn't added a second time.
       let dropped = 0;
       for (const o of (Array.isArray(data.memoryOps) ? data.memoryOps : []).slice(0, 200))

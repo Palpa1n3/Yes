@@ -37,6 +37,7 @@ import {
   type SyncFromPc,
   type SyncToPc,
 } from '@shared/phone';
+import { profileChanges, threeWay } from '@shared/profile-sync';
 import { applyGoalOps, type GoalOp } from '@shared/goal-ops';
 import { esc, md, plain } from './md';
 import { digestForAi, groupMessages, quickSummary, type PhoneMsg } from '@shared/messages';
@@ -234,6 +235,9 @@ const changeMark = (): string =>
     S.newMemories,
     S.memoryOps,
     S.chatDrops,
+    S.userName,
+    S.name,
+    S.personality,
     S.newListItems,
     S.listOps,
     S.goalOps,
@@ -342,12 +346,26 @@ function lookFromPc(l: SyncFromPc['look']): Partial<State> {
 function applyFromPc(d: SyncFromPc): void {
   setState({
     ...S,
-    name: d.name || S.name,
-    userName: d.userName || S.userName,
+    // A change made here and not on the PC stays; otherwise the PC's.
+    name: S.matchPersonality
+      ? threeWay(S.name, S.pcProfile?.name, d.name || S.name)
+      : S.pcProfile
+        ? S.name
+        : d.name || S.name,
+    userName: threeWay(S.userName, S.pcProfile?.userName, d.userName || S.userName),
+    pcProfile: d.personality
+      ? { userName: d.userName, name: d.name, personality: sanitizePersonality(d.personality) }
+      : S.pcProfile,
     systemPrompt: d.systemPrompt || S.systemPrompt,
     pcVoice: d.voice ?? S.pcVoice,
     personality:
-      S.matchPersonality && d.personality ? sanitizePersonality(d.personality) : S.personality,
+      S.matchPersonality && d.personality
+        ? threeWay(
+            S.personality ?? sanitizePersonality(d.personality),
+            S.pcProfile?.personality,
+            sanitizePersonality(d.personality),
+          )
+        : S.personality,
     model: d.model || S.model,
     memories: applyMemoryOps([...new Set([...d.memories, ...S.newMemories])], S.memoryOps),
     pcDrops: d.drops === true,
@@ -1500,6 +1518,11 @@ async function syncWithPc(manual = false): Promise<void> {
         S.workNotes = ps.notes.map((text) => ({ text, at: at.get(text) ?? since }));
       }
     }
+    const profile = profileChanges(
+      { userName: S.userName, name: S.name, personality: S.personality ?? undefined },
+      S.pcProfile,
+      S.matchPersonality,
+    );
     S.lifeMeta = pruneOldShifts(S.lifeMeta, since);
     const life = detectChanges(lifeData(), S.lifeMeta, since);
     const sendLife = life.records.some((r) => r.updatedAt > S.lifeSentAt) || !S.lifeSentAt;
@@ -1508,6 +1531,7 @@ async function syncWithPc(manual = false): Promise<void> {
       n.m ||
       n.mo ||
       n.cd ||
+      profile ||
       n.i ||
       n.o ||
       n.t ||
@@ -1523,6 +1547,7 @@ async function syncWithPc(manual = false): Promise<void> {
         memories: S.newMemories.slice(0, n.m),
         ...(n.mo ? { memoryOps: S.memoryOps.slice(0, n.mo) } : {}),
         ...(n.cd ? { chatDrops: S.chatDrops.slice(0, n.cd) } : {}),
+        ...(profile ? { profile } : {}),
         listItems: S.newListItems.slice(0, n.i),
         listOps: S.listOps.slice(0, n.o),
         ...(n.g ? { goalOps: S.goalOps.slice(0, n.g) } : {}),
@@ -3344,8 +3369,6 @@ function setPersonality(ch: Partial<Personality>): void {
   const base = S.personality ?? PRESETS[0];
   if (!base) return;
   S.personality = sanitizePersonality({ ...base, ...ch });
-  if (S.matchPersonality) toast('This phone now has its own personality.');
-  S.matchPersonality = false;
   save();
   renderPersonality();
 }
@@ -3419,7 +3442,6 @@ function wireLook(): void {
     const v = (e.target as HTMLInputElement).value.trim().slice(0, 30);
     if (!v) return;
     S.name = v;
-    S.matchPersonality = false;
     save();
     renderPersonality();
     toast(`Call me ${v}.`);

@@ -152,6 +152,8 @@ export interface SyncToPc {
   listItems: Array<{ list: string; text: string }>;
   /** Memories deleted (no `to`) or reworded on the phone. */
   memoryOps?: MemoryOp[];
+  /** Names and personality changed on the phone. */
+  profile?: import('./profile-sync').ProfileChanges;
   /** Ids of chats deleted on the phone. */
   chatDrops?: string[];
   /** Items ticked off or deleted on the phone. */

@@ -6,6 +6,7 @@ import { type PhoneAvatar } from '@shared/looks';
 import { type Payslip, type PriceWatch } from '@shared/money';
 import { type Personality } from '@shared/personalities';
 import { type MemoryOp, type Person, type PhoneChat, type SyncFromPc } from '@shared/phone';
+import { type Profile } from '@shared/profile-sync';
 import { DEFAULT_PROMPTS, type SavedPrompt } from '@shared/prompts';
 import { type PayCycle, type Shift, type ShiftAlarmRule } from '@shared/shifts';
 import { type ThemeId } from '@shared/types';
@@ -39,6 +40,8 @@ export interface State {
   goals: Array<{ title: string; progress: number }>;
   /** Memories deleted or reworded here, and chats deleted here, waiting to go to the PC. */
   memoryOps: MemoryOp[];
+  /** Your names and personality as the PC last gave them, to tell what changed here. */
+  pcProfile: Profile | null;
   chatDrops: string[];
   /** The PC applies those, and never asks one message twice (from its last sync). */
   pcDrops: boolean;
@@ -275,6 +278,7 @@ export const DEFAULTS: State = {
   goalOps: [],
   goals: [],
   memoryOps: [],
+  pcProfile: null,
   chatDrops: [],
   pcDrops: false,
   notes: [],

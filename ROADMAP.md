@@ -529,7 +529,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 3A. PC check-up, read-only: startup apps, biggest files, hung and heavy apps (**1.74.0**).
 - ✅ 1B. Dropped connections, and offering to wake the PC (**1.75.0**; not yet tried on a real phone).
 - ✅ 3B. Acting on the check-up: start-up switches and the Recycle Bin, with approval (**1.76.0**).
-- ⬜ 7A. Preferences and personality in step both ways.
+- ✅ 7A. Names and personality in step both ways (**1.77.0**).
 - ⬜ 3C. Window and monitor layouts.
 - ⬜ 7B. Live status view: what Alton is doing and why.
 - ⬜ 3D. Gaming, Work, Quiet and Performance modes.

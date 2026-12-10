@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.77.0: one set of preferences (10 Dec 2026)
+
+**What changed**
+
+With “Same personality as my PC” on, changing your name, the assistant's name or its personality
+on the phone now changes the PC too. Before, it stayed on the phone or got overwritten. If you
+change the same thing on both before they sync, the PC's wins.
+
+**What to test**
+
+- Turn “Same personality as my PC” on (it may be off if you've edited the personality on the phone
+  before), change the humour on the phone, and check the PC's settings a few seconds later.
+
 ## 1.76.0: act on the PC check-up (10 Dec 2026)
 
 **What changed**
