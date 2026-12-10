@@ -79,7 +79,7 @@ describe('Alton’s work on the phone', () => {
     const r = (await call('GET', '/api/work'))?.json as ReturnType<typeof phoneWork>;
     expect(r.tasks.map((t) => t.id)).toEqual(['t3', 't1', 't2']);
     expect(r.tasks[0]?.actions).toEqual(['pause', 'cancel']); // no "prioritise" on the phone
-    expect(r.tasks[1]?.actions).toEqual(['cancel']); // no "edit" either
+    expect(r.tasks[1]?.actions).toEqual(['prioritise', 'cancel']); // waiting: can go first; no "edit"
     expect(r.tasks[2]).toMatchObject({ words: 'Done', result: 'Found it.', actions: [] });
     expect(r.budgetPct).toBe(80);
     expect(r.projects[0]).toMatchObject({ id: 'p1', runs: 1, actions: ['pause', 'cancel'] });

@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.84.0: more control of Alton's work from your phone (10 Dec 2026)
+
+**What changed**
+
+On the phone's work card, a waiting task has **Do first**, and a bigger project shows which step
+it is on, what it has spent, and the start of the finished piece when it is done.
+
+**What to test**
+
+- With the phone connected, start more than three background requests and press Do first on a
+  waiting one.
+
 ## 1.83.0: a warning when a game update may break your mods (10 Dec 2026)
 
 **What changed**

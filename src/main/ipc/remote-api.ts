@@ -233,6 +233,8 @@ export function makePhoneRoutes(
       const id = str(body.id, 80);
       if (method === 'POST' && b === 'task' && ['pause', 'resume', 'cancel'].includes(action))
         return ok(w.task(id, action));
+      if (method === 'POST' && b === 'task' && action === 'prioritise')
+        return ok(w.task(id, action, 'high'));
       if (method === 'POST' && b === 'project' && ['pause', 'resume', 'cancel'].includes(action))
         return ok(w.project(id, action));
       return bad('Unknown');

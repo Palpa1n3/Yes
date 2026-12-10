@@ -10,7 +10,12 @@ export interface WorkDeps {
   confirm(text: string): boolean;
 }
 
-const WORD: Record<string, string> = { pause: 'Pause', resume: 'Carry on', cancel: 'Stop' };
+const WORD: Record<string, string> = {
+  prioritise: 'Do first',
+  pause: 'Pause',
+  resume: 'Carry on',
+  cancel: 'Stop',
+};
 
 function make<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -129,6 +134,13 @@ export function renderWork(
         void deps.post('/api/work/project', { id: p.id, action: a });
       };
       row.appendChild(b);
+    }
+    if (p.result) {
+      const r = make('p', undefined, p.result);
+      r.style.whiteSpace = 'pre-wrap';
+      r.style.maxHeight = '7.5em';
+      r.style.overflow = 'hidden';
+      li.appendChild(r);
     }
     li.appendChild(row);
     box.appendChild(li);

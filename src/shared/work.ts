@@ -112,7 +112,7 @@ export interface PhoneWorkTask {
   status: BgStatus;
   words: string;
   /** Pause, resume and cancel only (editing and priority stay on the PC). */
-  actions: Array<'pause' | 'resume' | 'cancel'>;
+  actions: Array<'pause' | 'resume' | 'cancel' | 'prioritise'>;
   /** The start of the result, or why it failed. */
   result: string;
   at: number;
@@ -127,6 +127,8 @@ export interface PhoneWorkProject {
   until: number;
   /** A bigger project's step and spending, in words. */
   progress?: string;
+  /** The start of a finished piece. */
+  result?: string;
   actions: ProjectAction[];
 }
 export interface PhoneWork {
@@ -155,15 +157,25 @@ export function phoneWork(s: WorkState): PhoneWork {
       status: t.status,
       words: STATUS_WORDS[t.status],
       actions: taskActions(t).filter(
-        (a): a is 'pause' | 'resume' | 'cancel' =>
-          a === 'pause' || a === 'resume' || a === 'cancel',
+        // "Do first" only means something for a task still waiting its turn.
+        (a): a is PhoneWorkTask['actions'][number] =>
+          a === 'pause' ||
+          a === 'resume' ||
+          a === 'cancel' ||
+          (a === 'prioritise' && t.status === 'queued' && t.priority !== 'high'),
       ),
       result: (t.status === 'failed' ? (t.error ?? '') : (t.result ?? '')).slice(0, 600),
       at: t.finishedAt ?? t.updatedAt,
       project: !!t.projectId,
     })),
     projects: s.projects
-      .filter((p) => p.status === 'active' || p.status === 'paused')
+      .filter(
+        (p, i) =>
+          p.status === 'active' ||
+          p.status === 'paused' ||
+          // A bigger project just finished: its result is worth seeing here too.
+          (p.status === 'done' && !!p.big && i < 5),
+      )
       .map((p) => ({
         id: p.id,
         goal: p.goal.slice(0, 300),
@@ -171,7 +183,15 @@ export function phoneWork(s: WorkState): PhoneWork {
         runs: p.runs.length,
         nextAt: p.nextAt,
         until: p.until,
-        ...(p.big ? { progress: bigProgress(p.big) } : {}),
+        ...(p.big
+          ? {
+              progress:
+                p.status === 'done'
+                  ? 'Finished and saved on your PC, in Documents > Alton projects'
+                  : bigProgress(p.big),
+            }
+          : {}),
+        ...(p.status === 'done' ? { result: p.runs.at(-1)?.summary.slice(0, 600) ?? '' } : {}),
         actions: projectActions(p),
       })),
   };

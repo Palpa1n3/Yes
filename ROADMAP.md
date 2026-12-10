@@ -537,7 +537,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 3E. Unusual resource use, and advice from real usage (**1.82.0**).
 - ✅ 4A. Game-update warnings for every game with mods (**1.83.0**).
 - ⬜ 4B. CurseForge and mod.io (needs the owner's keys).
-- ⬜ 5B. Project control from the phone.
+- ✅ 5B. Project control from the phone (**1.84.0**).
 - ⬜ 6. Real-world testing report.
 
 ## Requests along the way

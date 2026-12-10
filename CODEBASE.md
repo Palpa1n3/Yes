@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.83.0); don't edit by hand.
-510 source files, 109,816 lines, 243 test files.
+Written automatically by Alton from its own code (version 1.84.0); don't edit by hand.
+510 source files, 109,850 lines, 243 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -43,7 +43,7 @@ Written automatically by Alton from its own code (version 1.83.0); don't edit by
 | `ipc/power.ts` | Minutes from now until "HH:MM" (today, or tomorrow if it's passed), or the given minutes. | 501 | 1 | 1 |
 | `ipc/previews.ts` | — | 28 | 1 | 0 |
 | `ipc/rdr2.ts` | Red Dead Redemption 2 mods screen channels (see services/rdr2-mods.ts). | 225 | 2 | 0 |
-| `ipc/remote-api.ts` | — | 661 | 1 | 7 |
+| `ipc/remote-api.ts` | — | 663 | 1 | 7 |
 | `ipc/remote.ts` | MAC addresses of the adapters with a home-network address (for Wake-on-LAN apps). | 469 | 1 | 0 |
 | `ipc/routines.ts` | — | 92 | 1 | 0 |
 | `ipc/screen.ts` | Picture of the display under the mouse pointer, longest side ≤ 1568 px. | 59 | 3 | 0 |
@@ -497,7 +497,7 @@ Written automatically by Alton from its own code (version 1.83.0); don't edit by
 | `wallpapers.ts` | Windows desktop wallpapers: the ones the user had before (Windows keeps the last few in the registry) and Windows' own. | 50 | 3 | 40 |
 | `weather.ts` | Weather types and pure helpers shared by main (fetch/parse) and renderer (display). | 136 | 21 | 111 |
 | `window-layout.ts` | Window layouts: remember where your windows are and put them back, or tile a few side by side. | 143 | 3 | 2 |
-| `work.ts` | "Alton's work" (EXPANSION-PLAN.md, Stage D1): what the PC screen shows of Alton's own background work: research tasks (shared/bg-tasks.ts) and multi-day projects (shared/project… | 179 | 8 | 40 |
+| `work.ts` | "Alton's work" (EXPANSION-PLAN.md, Stage D1): what the PC screen shows of Alton's own background work: research tasks (shared/bg-tasks.ts) and multi-day projects (shared/project… | 199 | 8 | 40 |
 | `workflows.ts` | Learning from successful workflows (Phase 4, item 6): Alton remembers how it did things. | 140 | 3 | 13 |
 
 ## src/preload: PC app: the bridge between window and main
@@ -534,7 +534,7 @@ Written automatically by Alton from its own code (version 1.83.0); don't edit by
 | `sorter.ts` | The playlist sorter on the phone: swipe or tap through the songs of an old playlist, and make a new private one from the ones you keep. | 224 | 1 | 1 |
 | `state.ts` | The phone app's saved state (S) and its defaults. | 439 | 9 | 0 |
 | `tools.ts` | Phone tools for Claude. | 911 | 1 | 4 |
-| `work.ts` | "Alton's work" on the phone's PC screen (Stage E): what Alton is doing in the background on the PC, with Pause / Carry on / Stop for each task and project, and a box to ask for … | 142 | 1 | 1 |
+| `work.ts` | "Alton's work" on the phone's PC screen (Stage E): what Alton is doing in the background on the PC, with Pause / Carry on / Stop for each task and project, and a box to ask for … | 154 | 1 | 1 |
 | `workmap.ts` | A small street map (OpenStreetMap tiles, no library): drag to move, + / − to zoom, tap to put the pin, and the circle Alton watches drawn to scale. | 217 | 1 | 1 |
 
 ## scripts
