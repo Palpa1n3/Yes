@@ -538,7 +538,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 4A. Game-update warnings for every game with mods (**1.83.0**).
 - ⬜ 4B. CurseForge and mod.io (needs the owner's keys).
 - ✅ 5B. Project control from the phone (**1.84.0**).
-- ⬜ 6. Real-world testing report.
+- 🔶 6. Testing report written (TESTING-REPORT.md); the several-day run and your own checks are still to do.
 
 ## Requests along the way
 
