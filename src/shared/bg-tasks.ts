@@ -22,6 +22,8 @@ export interface BgTask {
   /** The finished write-up (start of it), or why it failed. */
   result?: string;
   error?: string;
+  /** Extra instructions and earlier findings (a project's step). */
+  context?: string;
   /** A run of this multi-day project (shared/projects.ts). */
   projectId?: string;
   /** How important it is (set by the person, or guessed from the wording). */

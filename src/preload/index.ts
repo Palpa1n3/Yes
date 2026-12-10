@@ -383,7 +383,7 @@ const api: ArcAPI = {
     add: (g, s) => invoke(IPC.work.add, g, s),
     task: (id, a, v) => invoke(IPC.work.task, id, a, v),
     project: (id, a) => invoke(IPC.work.project, id, a),
-    startProject: (g, h, d) => invoke(IPC.work.startProject, g, h, d),
+    startProject: (g, h, d, b) => invoke(IPC.work.startProject, g, h, d, b),
   },
   hardware: {
     status: () => invoke(IPC.hardware.status),

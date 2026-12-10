@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.81.0: bigger projects that deliver one finished piece (10 Dec 2026)
+
+**What changed**
+
+Ask for a report, comparison or plan as a project and Alton splits it into steps, gives them to
+specialists, has a reviewer send weak ones back once, writes it up and saves it in
+**Documents > Alton projects**. It stops at a spending limit ($0.50 unless you say otherwise),
+and only carries on if you resume it. On the Work page, tick "One finished piece".
+
+**What to test**
+
+- Start a small one (this uses your Claude credit) and watch its steps on the Work page.
+
 ## 1.80.0: Gaming, Work, Quiet and Performance modes (10 Dec 2026)
 
 **What changed**

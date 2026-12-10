@@ -740,7 +740,7 @@ export interface InvokeMap {
   [IPC.work.task]: { args: [id: string, action: TaskAction, value?: string]; result: WorkResult };
   [IPC.work.project]: { args: [id: string, action: ProjectAction]; result: WorkResult };
   [IPC.work.startProject]: {
-    args: [goal: string, everyHours: number, days: number];
+    args: [goal: string, everyHours: number, days: number, build?: boolean];
     result: WorkResult;
   };
   [IPC.hardware.mode]: { args: [mode: PerfMode]; result: LightsResult };
@@ -1600,7 +1600,12 @@ export interface ArcAPI {
     add(goal: string, specialist?: import('./specialists').SpecialistId): Promise<WorkResult>;
     task(id: string, action: TaskAction, value?: string): Promise<WorkResult>;
     project(id: string, action: ProjectAction): Promise<WorkResult>;
-    startProject(goal: string, everyHours: number, days: number): Promise<WorkResult>;
+    startProject(
+      goal: string,
+      everyHours: number,
+      days: number,
+      build?: boolean,
+    ): Promise<WorkResult>;
   };
   hardware: {
     /** Graphics card figures, power plans, the current mode and what this PC can't do. */

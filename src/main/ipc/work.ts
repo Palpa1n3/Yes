@@ -83,11 +83,12 @@ export function registerWorkIpc(ctx: MainContext): void {
   handle(IPC.work.task, (id, action, value): WorkResult => w.task(id, action, value));
   handle(IPC.work.project, (id, action): WorkResult => w.project(id, action));
 
-  handle(IPC.work.startProject, (goal, everyHours, days): WorkResult => {
+  handle(IPC.work.startProject, (goal, everyHours, days, build): WorkResult => {
     if (!ctx.work) return notReady;
     const r = workResult(
       ctx.work.projects.tool({
         action: 'start',
+        ...(build ? { kind: 'build' } : {}),
         goal: String(goal ?? ''),
         every_hours: Number(everyHours) || undefined,
         days: Number(days) || undefined,

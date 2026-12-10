@@ -5,6 +5,8 @@
  *  repeated; on the last day a final summary of the whole project is written.
  *  Pure; tested in tests/projects.test.ts. */
 
+import { bigProgress } from './big-project';
+
 export type ProjectStatus = 'active' | 'paused' | 'done' | 'cancelled';
 
 export interface ProjectRun {
@@ -28,6 +30,8 @@ export interface Project {
   runningTask?: string;
   /** The final summary has been asked for. */
   finalAsked?: boolean;
+  /** A bigger project: one finished piece, in reviewed steps (shared/big-project.ts). */
+  big?: import('./big-project').BigState;
 }
 
 export const HOUR = 3_600_000;
@@ -109,6 +113,14 @@ export function recordRun(
 /** A line about each project for the person. */
 export function describeProject(p: Project, now: number): Record<string, unknown> {
   const d = day(p, now);
+  if (p.big)
+    return {
+      id: p.id,
+      goal: p.goal,
+      status: p.status,
+      progress: bigProgress(p.big),
+      ...(p.big.file ? { file: p.big.file } : {}),
+    };
   return {
     id: p.id,
     goal: p.goal,

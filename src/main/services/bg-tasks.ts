@@ -131,6 +131,7 @@ export class BackgroundTasks {
     kind: BgTask['kind'] = 'research',
     projectId?: string,
     specialist?: BgTask['specialist'],
+    context?: string,
   ): BgTask {
     const t = this.now();
     const task: BgTask = {
@@ -144,6 +145,7 @@ export class BackgroundTasks {
       costUsd: 0,
       ...(projectId ? { projectId } : {}),
       ...(specialist ? { specialist } : {}),
+      ...(context ? { context: context.slice(0, 40_000) } : {}),
       priority: guessPriority(goal),
     };
     this.tasks.unshift(task);
@@ -189,7 +191,9 @@ export class BackgroundTasks {
       });
       if (ctrl.signal.aborted) return; // paused, cancelled or edited meanwhile: that state stands
       task.status = 'done';
-      task.result = text.slice(0, 2000);
+      // A project's step is read by the next one, so more of it is kept.
+      task.result = text.slice(0, task.projectId ? 20_000 : 2000);
+      delete task.context;
     } catch (err) {
       if (ctrl.signal.aborted) return;
       task.status = 'failed';

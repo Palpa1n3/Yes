@@ -533,7 +533,7 @@ Speaker recognition and guest mode were dropped the same day (no biometrics).
 - ✅ 3C. Window and monitor layouts: save, restore, tile, undo (**1.78.0**).
 - ✅ 7B. Live status view: what Alton is doing and why (**1.79.0**).
 - ✅ 3D. Gaming, Work, Quiet and Performance modes (**1.80.0**).
-- ⬜ 5A. Bigger projects with specialists, review and delivered files.
+- ✅ 5A. Bigger projects with specialists, review and delivered files (**1.81.0**).
 - ⬜ 3E. Unusual resource use, and advice from real usage.
 - ⬜ 4A. Game-update warnings for every installed game.
 - ⬜ 4B. CurseForge and mod.io (needs the owner's keys).

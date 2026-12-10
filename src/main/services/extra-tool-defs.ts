@@ -374,13 +374,15 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'background_project',
     description:
-      'A project you keep working on in the background over several days, e.g. "watch PS5 prices every day for a week" or "keep researching new AI phone apps every two days this month". action "start" with goal, every_hours (6–168, default 24) and days (1–30, default 7): the first run is now; each later run is told what earlier runs found and reports what changed; results go in Notes; the last day brings a final summary. A run missed while the PC was off is caught up once. "list"; "pause" / "resume" / "cancel" with project (its id or words from its goal). Runs only research (web search) and count towards the spending limit.',
+      'A project you keep working on in the background over several days, e.g. "watch PS5 prices every day for a week" or "keep researching new AI phone apps every two days this month". action "start" with goal, every_hours (6–168, default 24) and days (1–30, default 7): the first run is now; each later run is told what earlier runs found and reports what changed; results go in Notes; the last day brings a final summary. A run missed while the PC was off is caught up once. "list"; "pause" / "resume" / "cancel" with project (its id or words from its goal). Runs only research (web search) and count towards the spending limit. For ONE finished piece of work rather than repeats (a report, a comparison, a plan), use "start" with kind "build": it is planned, split between specialists, reviewed, written up and saved in Documents/Alton projects; limit_usd (default 0.5) caps what it spends, so tell the user the limit.',
     input_schema: {
       type: 'object',
       properties: {
         action: { type: 'string', enum: ['start', 'list', 'pause', 'resume', 'cancel'] },
         goal: { type: 'string' },
         every_hours: { type: 'number' },
+        kind: { type: 'string', enum: ['repeat', 'build'] },
+        limit_usd: { type: 'number' },
         days: { type: 'number' },
         project: { type: 'string' },
       },

@@ -114,7 +114,9 @@ export function renderWork(
       make(
         'p',
         'muted',
-        `${p.status === 'paused' ? 'Paused' : `Next run in ${duration(p.nextAt - now)}`} · ${p.runs} run${p.runs === 1 ? '' : 's'} so far · ends in ${duration(p.until - now)}`,
+        p.progress
+          ? `${p.status === 'paused' ? 'Paused · ' : ''}${p.progress}`
+          : `${p.status === 'paused' ? 'Paused' : `Next run in ${duration(p.nextAt - now)}`} · ${p.runs} run${p.runs === 1 ? '' : 's'} so far · ends in ${duration(p.until - now)}`,
       ),
     );
     const row = make('div', 'row');

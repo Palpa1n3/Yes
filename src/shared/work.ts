@@ -2,6 +2,7 @@
  *  background work: research tasks (shared/bg-tasks.ts) and multi-day projects
  *  (shared/projects.ts). The same services back the chat tools, so both always agree.
  *  Pure; tested in tests/work.test.ts. */
+import { bigProgress } from './big-project';
 import type { BgStatus, BgTask } from './bg-tasks';
 import type { Project } from './projects';
 
@@ -124,6 +125,8 @@ export interface PhoneWorkProject {
   runs: number;
   nextAt: number;
   until: number;
+  /** A bigger project's step and spending, in words. */
+  progress?: string;
   actions: ProjectAction[];
 }
 export interface PhoneWork {
@@ -168,6 +171,7 @@ export function phoneWork(s: WorkState): PhoneWork {
         runs: p.runs.length,
         nextAt: p.nextAt,
         until: p.until,
+        ...(p.big ? { progress: bigProgress(p.big) } : {}),
         actions: projectActions(p),
       })),
   };

@@ -12,6 +12,7 @@ import { useUiStore } from '@renderer/stores/uiStore';
 import type { ActionRecord } from '@shared/audit';
 import type { BgTask } from '@shared/bg-tasks';
 import type { Project } from '@shared/projects';
+import { bigProgress } from '@shared/big-project';
 import { SPECIALISTS, type SpecialistId } from '@shared/specialists';
 import {
   STATUS_WORDS,
@@ -428,6 +429,7 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
   const [goal, setGoal] = useState('');
   const [every, setEvery] = useState('24');
   const [days, setDays] = useState('7');
+  const [build, setBuild] = useState(false);
   const [r, setR] = useState<WorkResult | null>(null);
   const open = list.filter((p) => p.status === 'active' || p.status === 'paused');
   const act = async (p: Project, a: 'pause' | 'resume' | 'cancel'): Promise<void> => {
@@ -461,11 +463,17 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
                 <Chip tone={p.status === 'active' ? 'accent' : 'amber'}>{p.status}</Chip>
               </div>
               <p className="micro-label mt-0.5">
-                {p.runs.length} run{p.runs.length === 1 ? '' : 's'} · every {p.everyHours} h ·
-                {p.status === 'active'
-                  ? ` next in ${duration(Math.max(0, p.nextAt - Date.now()))} ·`
-                  : ''}{' '}
-                until {new Date(p.until).toLocaleDateString()}
+                {p.big ? (
+                  bigProgress(p.big)
+                ) : (
+                  <>
+                    {p.runs.length} run{p.runs.length === 1 ? '' : 's'} · every {p.everyHours} h ·
+                    {p.status === 'active'
+                      ? ` next in ${duration(Math.max(0, p.nextAt - Date.now()))} ·`
+                      : ''}{' '}
+                    until {new Date(p.until).toLocaleDateString()}
+                  </>
+                )}
               </p>
               <div className="mt-1 flex gap-2">
                 {projectActions(p).map((a) => (
@@ -492,7 +500,7 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
         className="mt-3 space-y-2 border-t border-line/50 pt-3"
         onSubmit={async (e) => {
           e.preventDefault();
-          const res = await window.arc.work.startProject(goal, Number(every), Number(days));
+          const res = await window.arc.work.startProject(goal, Number(every), Number(days), build);
           setR(res);
           if (res.ok) setGoal('');
           await refresh();
@@ -507,8 +515,12 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
             className="mt-1 h-8 w-full rounded-[6px] border border-line bg-panel-raised px-2 text-[13px] text-text-primary focus:border-accent focus:outline-none"
           />
         </label>
+        <label className="flex items-center gap-2 text-[12px] text-text-muted">
+          <input type="checkbox" checked={build} onChange={(e) => setBuild(e.target.checked)} />
+          One finished piece, done in reviewed steps (stops at $0.50)
+        </label>
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-text-muted">
-          <label>
+          <label className={build ? 'hidden' : undefined}>
             Every{' '}
             <input
               value={every}
@@ -519,7 +531,7 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
             />{' '}
             h
           </label>
-          <label>
+          <label className={build ? 'hidden' : undefined}>
             for{' '}
             <input
               value={days}

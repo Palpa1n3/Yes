@@ -11,6 +11,7 @@ import {
   runBrief,
   type Project,
 } from '@shared/projects';
+import { advanceBig, bigBrief, newBig } from '@shared/big-project';
 
 export class Projects {
   private list: Project[] = [];
@@ -19,7 +20,13 @@ export class Projects {
     private readonly d: {
       file?: string;
       /** Start a background task for a run; returns its id. */
-      startTask(goal: string, projectId: string): string;
+      startTask(
+        goal: string,
+        projectId: string,
+        extra?: { specialist: BgTask['specialist']; context: string },
+      ): string;
+      /** Save a bigger project's finished piece; returns where. */
+      deliver?(p: Project, text: string): string | undefined;
       /** Is that task still going? (After a restart it may not be.) */
       taskOpen(id: string): boolean;
       now?: () => number;
@@ -70,6 +77,19 @@ export class Projects {
     return p;
   }
 
+  /** A bigger project: planned, done in steps, reviewed and written up, within a limit. */
+  startBig(goal: string, limitUsd?: number): Project {
+    const now = this.now();
+    const p: Project = {
+      ...newProject({ id: `pr-${now.toString(36)}`, goal, days: 30, now }),
+      big: newBig(limitUsd),
+    };
+    this.list.unshift(p);
+    this.save();
+    this.tick();
+    return p;
+  }
+
   /** Start every run that's due (called every few minutes and at start-up). */
   tick(): void {
     const now = this.now();
@@ -79,6 +99,13 @@ export class Projects {
       if (p.runningTask && !this.d.taskOpen(p.runningTask)) {
         delete p.runningTask;
         changed = true;
+      }
+      if (p.big) {
+        if (p.status !== 'active' || p.runningTask) continue;
+        const b = bigBrief(p.goal, p.big);
+        p.runningTask = this.d.startTask(b.goal, p.id, b);
+        changed = true;
+        continue;
       }
       const act = projectAction(p, now);
       if (!act) continue;
@@ -93,6 +120,10 @@ export class Projects {
   taskFinished(task: BgTask): void {
     const p = this.list.find((x) => x.runningTask === task.id);
     if (!p) return;
+    if (p.big) {
+      this.stepFinished(p, task);
+      return;
+    }
     const final = !!p.finalAsked;
     const i = this.list.indexOf(p);
     if (task.status !== 'done') {
@@ -109,6 +140,40 @@ export class Projects {
       });
     this.save();
     if (final && task.status === 'done') this.d.onFinished?.(this.list[i] ?? p);
+  }
+
+  private stepFinished(p: Project, task: BgTask): void {
+    const b = p.big;
+    if (!b) return;
+    delete p.runningTask;
+    const spent = b.spentUsd + (task.costUsd || 0);
+    if (task.status !== 'done') {
+      // Never retried on its own: that could keep spending.
+      p.big = { ...b, spentUsd: spent, why: `Stopped: ${task.error ?? 'the step was cancelled'}` };
+      if (p.status === 'active') p.status = 'paused';
+      this.save();
+      return;
+    }
+    const { big, done } = advanceBig(b, p.goal, task.result ?? '');
+    p.big = { ...big, spentUsd: spent };
+    p.runs = [
+      ...p.runs,
+      { at: this.now(), taskId: task.id, summary: (task.result ?? '').slice(0, 300) },
+    ].slice(-40);
+    if (done !== undefined) {
+      const file = this.d.deliver?.(p, done);
+      if (file) p.big.file = file;
+      if (p.status !== 'cancelled') p.status = 'done';
+      this.save();
+      this.d.onFinished?.(p);
+      return;
+    }
+    if (spent >= b.limitUsd && p.status === 'active') {
+      p.status = 'paused';
+      p.big.why = 'Spending limit reached. Resume to allow as much again.';
+    }
+    this.save();
+    this.tick();
   }
 
   private find(which: string): Project | { error: string; projects: string[] } {
@@ -135,6 +200,13 @@ export class Projects {
     if (action === 'start') {
       const goal = typeof o.goal === 'string' ? o.goal.trim() : '';
       if (!goal) return { error: 'What should the project do?' };
+      if (o.kind === 'build') {
+        const b = this.startBig(goal, Number(o.limit_usd) || undefined);
+        return {
+          result: `Started “${b.goal}”: planned, done in steps, reviewed, then written up. It stops if it spends $${b.big?.limitUsd.toFixed(2)}.`,
+          project: describeProject(b, this.now()),
+        };
+      }
       const p = this.start(goal, Number(o.every_hours) || undefined, Number(o.days) || undefined);
       return {
         result: `Started the project “${p.goal}”: a run every ${p.everyHours} hours until ${new Date(p.until).toLocaleDateString()}, the first one now. Each run's findings go in Notes; the last day brings a final summary.`,
@@ -152,6 +224,10 @@ export class Projects {
       if (p.status !== 'paused') return { result: `“${p.goal}” isn't paused.` };
       p.status = 'active';
       p.nextAt = Math.min(p.nextAt, now);
+      if (p.big) {
+        if (p.big.spentUsd >= p.big.limitUsd) p.big.limitUsd = p.big.spentUsd + p.big.allowanceUsd;
+        delete p.big.why;
+      }
     } else if (action === 'cancel') {
       p.status = 'cancelled';
     } else return { error: 'action must be start, list, pause, resume or cancel.' };
