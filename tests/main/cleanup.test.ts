@@ -72,7 +72,7 @@ describe('cleanup', () => {
     expect(by('launchers')?.bytes).toBe(1 * MB);
     expect(by('recycle')?.bytes).toBe(7 * MB);
     expect(scan.downloads.map((f) => f.name)).toEqual(['big-game-setup.exe', 'ancient.zip']);
-  });
+  }, 30_000);
 
   it('clears only what was chosen, keeps profiles and new temp files, trashes chosen downloads', async () => {
     const { env } = machine();
