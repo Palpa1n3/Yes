@@ -1,6 +1,7 @@
 /** Four more avatars, drawn on canvas without React (so the phone app can use them too):
  *  a sound-wave line, a particle swarm, a liquid orb and a 3D wireframe head. All original.
  *  Unit space: radius 210 around the centre, like the other avatars. */
+import { cancelFrame, nextFrame } from '../../lib/frame';
 import { avatarMotion, cssRgb, ease, mix, moodNow, rgba, type RGB } from './avatarKit';
 
 export type EngineName = 'wave' | 'swarm' | 'orb' | 'head';
@@ -288,7 +289,7 @@ export function runAvatar(canvas: HTMLCanvasElement, name: EngineName, io: Avata
   let colors = { accent: v.tone, amber: [255, 181, 71] as RGB, alert: [255, 77, 94] as RGB };
   const frame = (now: number): void => {
     if (gap && now - last < gap) {
-      if (!document.hidden) raf = requestAnimationFrame(frame);
+      if (!document.hidden) raf = nextFrame(frame);
       return;
     }
     const still = io.reduced();
@@ -342,19 +343,19 @@ export function runAvatar(canvas: HTMLCanvasElement, name: EngineName, io: Avata
     else if (name === 'orb') orb(f, mem.orb as OrbMem);
     else head(f, mem.head as HeadMem);
     ctx.restore();
-    if (!document.hidden) raf = requestAnimationFrame(frame);
+    if (!document.hidden) raf = nextFrame(frame);
   };
   const onVis = (): void => {
     if (!document.hidden) {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      raf = nextFrame(frame);
     }
   };
   document.addEventListener('visibilitychange', onVis);
-  raf = requestAnimationFrame(frame);
+  raf = nextFrame(frame);
   return () => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     ro?.disconnect();
     document.removeEventListener('visibilitychange', onVis);
   };

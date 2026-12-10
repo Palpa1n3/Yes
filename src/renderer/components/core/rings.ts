@@ -1,3 +1,4 @@
+import { cancelFrame, nextFrame } from '../../lib/frame';
 import type { AssistantState } from '@shared/types';
 import { avatarMotion } from './avatarKit';
 import {
@@ -312,12 +313,12 @@ export function runRings(
   };
 
   const loop = (now: number): void => {
-    raf = requestAnimationFrame(loop);
+    raf = nextFrame(loop);
     frame++;
     if (frame % 60 === 0) colors = readColors(canvas); // picks up runtime theme swaps
     const st = stateRef.current;
     const calm = st === 'idle' && settled(params, STATE_TARGETS.idle);
-    if (calm && now - lastPaint < IDLE_FRAME_MS) return;
+    if (calm && now - lastPaint < IDLE_FRAME_MS - 12) return;
     const dt = Math.min(0.1, (now - last) / 1000) * avatarMotion();
     last = now;
     lastPaint = now;
@@ -325,10 +326,10 @@ export function runRings(
   };
 
   const start = (): void => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     if (document.hidden) return;
     last = performance.now();
-    raf = requestAnimationFrame(loop);
+    raf = nextFrame(loop);
   };
 
   if (reducedMotion) {
@@ -344,7 +345,7 @@ export function runRings(
   }
 
   return () => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     document.removeEventListener('visibilitychange', start);
     draw.current = null;
   };

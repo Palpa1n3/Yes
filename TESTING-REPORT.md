@@ -20,13 +20,15 @@ A test copy of 1.84.0 on its home screen, on your 16-thread PC:
 
 | State | Share of the whole processor | Memory |
 | --- | ---: | ---: |
-| Window showing | about 14% | about 920 MB |
+| Window showing, 1.84.0 | about 14% | about 920 MB |
+| Window showing, 1.85.0 | about 4% | not measured again |
 | Window minimised | about 1% | about 900 MB |
 
-**14% while doing nothing is too much.** Nearly all of it is drawing the animated home screen.
-Your installed Alton (1.69.1) shows the same drawing cost, so these releases did not cause it.
-Its background part was also busier than the test copy's (5% to 9% of the processor); I don't
-know why yet.
+**Fixed in 1.85.0:** the animations were keeping the app redrawing at your screen's refresh rate
+(about 190 times a second). They now share one clock at 30 a second.
+
+Your installed 1.69.1 also had a busier background part than the test copy (5% to 9% of the
+processor); I don't know why yet.
 
 ## Failed, then fixed before release
 
@@ -65,7 +67,7 @@ know why yet.
 
 ## Outstanding
 
-- The home screen's processor use (above).
+- Why the installed app's background part was busier than a test copy's.
 - Your PC was still running 1.69.1 when this was written: update to get any of the new features.
 - CurseForge and mod.io (milestone 4B) need your own keys.
 - Speaker recognition and guest mode were dropped at your request.

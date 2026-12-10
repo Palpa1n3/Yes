@@ -392,7 +392,7 @@ function OrbitHome({ onMoon, narrow }: { onMoon(m: Moon): void; narrow: boolean 
           <svg className="pointer-events-none absolute inset-0" width={w} height={h} aria-hidden>
             <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgb(var(--accent) / 0.22)" />
             <g
-              className="animate-[spin_160s_linear_infinite] motion-reduce:animate-none"
+              className="animate-[spin_160s_steps(960)_infinite] motion-reduce:animate-none"
               style={{ transformOrigin: `${cx}px ${cy}px` }}
             >
               <circle

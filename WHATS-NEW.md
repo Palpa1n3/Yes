@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.85.0: much less processor used while Alton sits idle (10 Dec 2026)
+
+**What changed**
+
+The moving background and centre piece now draw 30 times a second instead of keeping up with your
+screen's refresh rate. In a test copy on your PC, idle use on the home screen fell from about 14%
+of the processor to about 4%. It looks the same.
+
+**What to test**
+
+- Open the home screen and check the animation still looks right to you, including while Alton
+  is speaking.
+
 ## 1.84.0: more control of Alton's work from your phone (10 Dec 2026)
 
 **What changed**

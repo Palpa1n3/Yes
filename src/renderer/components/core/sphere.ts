@@ -1,3 +1,4 @@
+import { cancelFrame, nextFrame } from '../../lib/frame';
 import type { AssistantState } from '@shared/types';
 import { avatarMotion, moodNow } from './avatarKit';
 import type { LiveAvatar } from './avatarKit';
@@ -357,20 +358,20 @@ export function runSphere(
     ctx.restore();
 
     if (still) return;
-    if (!document.hidden) raf = requestAnimationFrame(frame);
+    if (!document.hidden) raf = nextFrame(frame);
   };
 
   const onVis = (): void => {
     if (!document.hidden && !live.current.reducedMotion) {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      raf = nextFrame(frame);
     }
   };
   document.addEventListener('visibilitychange', onVis);
-  raf = requestAnimationFrame(frame);
+  raf = nextFrame(frame);
   return () => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     document.removeEventListener('visibilitychange', onVis);
   };
 }

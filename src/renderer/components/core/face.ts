@@ -1,3 +1,4 @@
+import { cancelFrame, nextFrame } from '../../lib/frame';
 import type { AssistantState } from '@shared/types';
 import { avatarMotion, moodNow, replyMood } from './avatarKit';
 import type { LiveAvatar } from './avatarKit';
@@ -341,20 +342,20 @@ export function runFace(
     ctx.restore();
 
     if (still) return; // one frame per change with reduced motion
-    if (!document.hidden) raf = requestAnimationFrame(frame);
+    if (!document.hidden) raf = nextFrame(frame);
   };
 
   const onVis = (): void => {
     if (!document.hidden && !live.current.reducedMotion) {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      raf = nextFrame(frame);
     }
   };
   document.addEventListener('visibilitychange', onVis);
-  raf = requestAnimationFrame(frame);
+  raf = nextFrame(frame);
   return () => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     window.removeEventListener('mousemove', onMove);
     document.removeEventListener('visibilitychange', onVis);
   };

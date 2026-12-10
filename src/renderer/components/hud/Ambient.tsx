@@ -1,3 +1,4 @@
+import { cancelFrame, nextFrame } from '@renderer/lib/frame';
 import { useEffect, useRef, useState } from 'react';
 import {
   dayPhase,
@@ -59,8 +60,8 @@ export function AmbientBack() {
     let last = 0;
     let t = 0;
     const draw = (ts: number): void => {
-      raf = requestAnimationFrame(draw);
-      if (document.hidden || ts - last < 33) return; // ~30 fps is plenty
+      raf = nextFrame(draw);
+      if (document.hidden || ts - last < 21) return; // ~30 fps is plenty
       last = ts;
       t += 0.033;
       const W = canvas.width;
@@ -90,9 +91,9 @@ export function AmbientBack() {
         }
       }
     };
-    raf = requestAnimationFrame(draw);
+    raf = nextFrame(draw);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       window.removeEventListener('resize', resize);
     };
   }, [on, reduced, fall, heavy]);

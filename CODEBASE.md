@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.84.0); don't edit by hand.
-510 source files, 109,850 lines, 243 test files.
+Written automatically by Alton from its own code (version 1.85.0); don't edit by hand.
+511 source files, 109,894 lines, 244 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -181,9 +181,9 @@ Written automatically by Alton from its own code (version 1.84.0); don't edit by
 | --- | --- | ---: | ---: | ---: |
 | `App.tsx` | — | 320 | 1 | 0 |
 | `components/core/avatarKit.ts` | Shared bits for the avatars: moods (pleased / confused), the user's motion setting, and colour helpers. | 80 | 10 | 14 |
-| `components/core/bgMotion.ts` | Moving backgrounds: a light canvas layer over the painted (still) background. | 353 | 2 | 4 |
+| `components/core/bgMotion.ts` | Moving backgrounds: a light canvas layer over the painted (still) background. | 354 | 2 | 4 |
 | `components/core/BootSequence.tsx` | Should the boot sequence play? | 154 | 2 | 1 |
-| `components/core/codeRing.ts` | Draws the avatar on the canvas until the returned function is called. | 299 | 2 | 4 |
+| `components/core/codeRing.ts` | Draws the avatar on the canvas until the returned function is called. | 300 | 2 | 4 |
 | `components/core/CoreCanvas.tsx` | — | 60 | 1 | 4 |
 | `components/core/CoreCode.tsx` | — | 44 | 1 | 4 |
 | `components/core/CoreDisplay.tsx` | The central core: canvas rings + HTML readout + SVG leader lines. | 302 | 4 | 4 |
@@ -191,17 +191,17 @@ Written automatically by Alton from its own code (version 1.84.0); don't edit by
 | `components/core/CoreFace.tsx` | — | 53 | 1 | 4 |
 | `components/core/CoreSphere.tsx` | — | 47 | 1 | 4 |
 | `components/core/DevStateSwitcher.tsx` | Development-only: force the assistant state to review the core's motion. | 76 | 1 | 0 |
-| `components/core/engines.ts` | Four more avatars, drawn on canvas without React (so the phone app can use them too): a sound-wave line, a particle swarm, a liquid orb and a 3D wireframe head. | 362 | 2 | 4 |
-| `components/core/face.ts` | Draws the avatar on the canvas until the returned function is called. | 363 | 2 | 4 |
+| `components/core/engines.ts` | Four more avatars, drawn on canvas without React (so the phone app can use them too): a sound-wave line, a particle swarm, a liquid orb and a 3D wireframe head. | 363 | 2 | 4 |
+| `components/core/face.ts` | Draws the avatar on the canvas until the returned function is called. | 364 | 2 | 4 |
 | `components/core/geometry.ts` | Polar helpers. | 14 | 1 | 4 |
 | `components/core/motion.ts` | Pure motion model for the core. | 88 | 2 | 13 |
-| `components/core/rings.ts` | The classic rings, drawn until the returned function is called (framework-free). | 352 | 2 | 4 |
+| `components/core/rings.ts` | The classic rings, drawn until the returned function is called (framework-free). | 353 | 2 | 4 |
 | `components/core/spaceArt.ts` | Realistic space backgrounds, painted once onto a canvas (no animation, so no battery cost): stars with real colours and brightness spread, noise-based nebulae, shaded planets wi… | 869 | 2 | 3 |
-| `components/core/sphere.ts` | Draws the avatar on the canvas until the returned function is called. | 377 | 2 | 4 |
+| `components/core/sphere.ts` | Draws the avatar on the canvas until the returned function is called. | 378 | 2 | 4 |
 | `components/hud/AgentPanel.tsx` | Agent Mode card (bottom right): the task, progress, Stop, and its questions. | 202 | 1 | 0 |
-| `components/hud/Ambient.tsx` | Weather and seasons behind the HUD: rain or snow falling, frost on the edges when it's cold, a warm glow around sunset, and snow all through December. | 156 | 1 | 0 |
+| `components/hud/Ambient.tsx` | Weather and seasons behind the HUD: rain or snow falling, frost on the edges when it's cold, a warm glow around sunset, and snow all through December. | 157 | 1 | 0 |
 | `components/hud/ApprovalCards.tsx` | "yes"/"no" typed or said while a card is waiting answers the oldest one. | 78 | 6 | 12 |
-| `components/hud/Background.tsx` | Grid + vignette (CSS) and a sparse drifting particle field (canvas). | 171 | 2 | 3 |
+| `components/hud/Background.tsx` | Grid + vignette (CSS) and a sparse drifting particle field (canvas). | 172 | 2 | 3 |
 | `components/hud/CommandPalette.tsx` | Ctrl+K (EXPANSION-PLAN.md, Stage C): go to any section or settings page, run a quick action, or search every setting. | 300 | 1 | 2 |
 | `components/hud/CompactView.tsx` | The 420×120 always-on-top pill: core + one-line status + command input. | 172 | 1 | 0 |
 | `components/hud/DesktopWidget.tsx` | The desktop widget window (#widget): see-through, clicks pass through except on tiles. | 661 | 2 | 4 |
@@ -325,6 +325,7 @@ Written automatically by Alton from its own code (version 1.84.0); don't edit by
 | `hooks/useWindowState.ts` | Tracks maximised / compact state (title-bar glyph, shell radius, compact layout). | 18 | 1 | 0 |
 | `lib/attachments.ts` | A file ready to send (pictures shrunk), or a plain reason it can't be. | 72 | 2 | 12 |
 | `lib/format.ts` | Threshold tone for a 0–100 load/usage value. | 42 | 13 | 13 |
+| `lib/frame.ts` | One shared frame clock for the decorative animations, at most 30 a second. | 36 | 8 | 6 |
 | `lib/name.ts` | The assistant's name for interface text ("Alton"), from Settings › General. | 7 | 11 | 6 |
 | `lib/navigation.ts` | Alton's navigation (EXPANSION-PLAN.md, Stage C): sidebar groups for every section, settings pages grouped under headings, and the Ctrl+K search over sections, settings and quick… | 108 | 4 | 4 |
 | `main.tsx` | — | 34 | 0 | 0 |

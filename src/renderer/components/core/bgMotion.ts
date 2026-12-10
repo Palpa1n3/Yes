@@ -4,6 +4,7 @@
  *  satellites crossing, drifting glow for the other backgrounds). It pauses when the app is
  *  hidden, stops for "reduce motion", and runs at 30 fps or less. Framework-free: shared by
  *  the PC and the phone. `motionPlan` is pure (tests/bgMotion.test.ts). */
+import { cancelFrame, nextFrame } from '../../lib/frame';
 
 export type BgMotion = 'off' | 'calm' | 'lively';
 export type MotionEffect =
@@ -140,9 +141,9 @@ export function startBgMotion(
   let raf = 0;
   let last = 0;
   const draw = (now: number): void => {
-    raf = requestAnimationFrame(draw);
+    raf = nextFrame(draw);
     const p = plan;
-    if (!p || now - last < 1000 / p.fps) return;
+    if (!p || now - last < 1000 / p.fps - 12) return;
     last = now;
     const t = (now / 1000) * p.speed;
     ctx.clearRect(0, 0, W, H);
@@ -329,8 +330,8 @@ export function startBgMotion(
   };
 
   const start = (): void => {
-    cancelAnimationFrame(raf);
-    if (!document.hidden) raf = requestAnimationFrame(draw);
+    cancelFrame(raf);
+    if (!document.hidden) raf = nextFrame(draw);
   };
   let rt: ReturnType<typeof setTimeout> | undefined;
   const onResize = (): void => {
@@ -341,7 +342,7 @@ export function startBgMotion(
   window.addEventListener('resize', onResize);
   start();
   return () => {
-    cancelAnimationFrame(raf);
+    cancelFrame(raf);
     clearTimeout(rt);
     document.removeEventListener('visibilitychange', start);
     window.removeEventListener('resize', onResize);

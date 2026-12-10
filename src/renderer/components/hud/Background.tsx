@@ -1,3 +1,4 @@
+import { cancelFrame, nextFrame } from '@renderer/lib/frame';
 import '@shared/space-backdrops.css';
 import '@shared/flat-backdrops.css';
 import { useSettingsStore } from '@renderer/stores/settingsStore';
@@ -50,8 +51,8 @@ export function Background({
     let last = 0;
     let frame = 0;
     const draw = (t: number): void => {
-      raf = requestAnimationFrame(draw);
-      if (t - last < FRAME_MS) return;
+      raf = nextFrame(draw);
+      if (t - last < FRAME_MS - 12) return;
       last = t;
       if (frame++ % 60 === 0) {
         accent =
@@ -69,13 +70,13 @@ export function Background({
       }
     };
     const start = (): void => {
-      cancelAnimationFrame(raf);
-      if (!document.hidden) raf = requestAnimationFrame(draw);
+      cancelFrame(raf);
+      if (!document.hidden) raf = nextFrame(draw);
     };
     document.addEventListener('visibilitychange', start);
     start();
     return () => {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', start);
     };
