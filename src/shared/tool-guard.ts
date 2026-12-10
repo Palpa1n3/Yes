@@ -62,6 +62,8 @@ export function riskyTool(name: string, input: unknown): string | null {
       return 'move files into folders';
     case 'undo_organize':
       return 'move files back';
+    case 'window_layout':
+      return ['list', 'save'].includes(field(input, 'action')) ? null : 'move your windows';
     case 'set_startup_app':
       return 'change what starts with Windows';
     case 'recycle_files':

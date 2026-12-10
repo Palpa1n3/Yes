@@ -17,6 +17,22 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: 'window_layout',
+    description:
+      'Arrange the windows on the user’s monitors. action: save (name) remembers where every open window is; restore (name) puts them back; tile (apps: up to 4 app names, monitor: 1 = main) puts them side by side; undo reverses the last restore or tile; list; forget (name). Only moves windows: it never opens or closes anything. Use for "save this layout as work", "put my windows back", "put Discord and Chrome side by side on my second screen".',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['save', 'restore', 'tile', 'undo', 'list', 'forget'] },
+        name: { type: 'string' },
+        apps: { type: 'array', items: { type: 'string' } },
+        monitor: { type: 'integer' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'set_startup_app',
     description:
       'Switch one app that starts with Windows off or on (the same switch as Task Manager › Startup apps). Use only when the user asks. The user approves each one; the app stays installed; on=true undoes it. Names come from get_optimization_tips.',

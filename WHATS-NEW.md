@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.78.0: window layouts (10 Dec 2026)
+
+**What changed**
+
+Ask Alton on the PC to:
+
+- “save this layout as work”, then later “restore my work layout”
+- “put Discord and Opera side by side on my second screen”
+- “undo that” to put the windows back where they were
+
+It only moves windows: it never opens or closes anything. A window from a monitor that's unplugged
+comes to your main one. Apps running as administrator can't be moved.
+
+**What to test**
+
+- Save a layout, drag things around (including to the other screen), then restore it.
+
 ## 1.77.0: one set of preferences (10 Dec 2026)
 
 **What changed**

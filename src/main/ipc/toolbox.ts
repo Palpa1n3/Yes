@@ -48,6 +48,8 @@ import {
 } from '../services/toolbox';
 import { biggestFiles } from '../services/storage-info';
 import { setStartup, startupApps } from '../services/startup-apps';
+import { applyMoves, readDesktop } from '../services/windows';
+import { planRestore, planTile, type SavedLayout, type WindowInfo } from '@shared/window-layout';
 import { TaskManager } from '../services/task-manager';
 import { sampleWindowsProcesses } from '../services/win-processes';
 import {
@@ -72,6 +74,13 @@ const DISCORD_RE =
 
 /** What the last check-up listed: the only files that can be binned. */
 let lastBigFiles: Recyclable[] = [];
+const withoutId = (w: WindowInfo): Omit<WindowInfo, 'id'> => {
+  const copy: Partial<WindowInfo> = { ...w };
+  delete copy.id;
+  return copy as Omit<WindowInfo, 'id'>;
+};
+/** Where the windows were before the last restore or tile, for undo. */
+let beforeLayout: SavedLayout | null = null;
 
 export function registerToolbox(
   ctx: MainContext,
@@ -79,6 +88,7 @@ export function registerToolbox(
 ): Record<string, (input: unknown) => unknown> {
   const userData = app.getPath('userData');
   const undoFile = join(userData, 'tidy-undo.json');
+  const layoutFile = join(userData, 'window-layouts.json');
   const benchFile = join(userData, 'benchmarks.json');
   const discord = new SecretStore(join(userData, 'discord-webhook.bin'), safeStorage);
   const smartToken = new SecretStore(join(userData, 'smartthings-token.bin'), safeStorage);
@@ -575,6 +585,73 @@ export function registerToolbox(
       ctx.lights
         ? ctx.lights.act(raw)
         : { error: 'The lights aren’t ready yet. Try again in a moment.' },
+    window_layout: async (raw) => {
+      if (process.platform !== 'win32') return { error: 'Windows only.' };
+      const o = input(raw);
+      const action = String(o.action ?? 'list');
+      const name = String(o.name ?? '')
+        .trim()
+        .slice(0, 40);
+      const layouts = readList<SavedLayout>(layoutFile);
+      const find = layouts.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      if (action === 'list')
+        return {
+          layouts: layouts.map((l) => ({ name: l.name, windows: l.windows.map((w) => w.app) })),
+        };
+      if (action === 'forget') {
+        if (!find) return { error: `No layout called “${name}”.` };
+        writeList(
+          layoutFile,
+          layouts.filter((l) => l !== find),
+        );
+        return { forgotten: find.name };
+      }
+      const now = await readDesktop();
+      if (!now.screens.length) return { error: 'Windows didn’t say where the windows are.' };
+      if (action === 'save') {
+        if (!name) return { error: 'Give the layout a name.' };
+        const windows = now.windows.map(withoutId);
+        writeList(
+          layoutFile,
+          [...layouts.filter((l) => l !== find), { name, savedAt: Date.now(), windows }].slice(-20),
+        );
+        return { saved: name, windows: windows.map((w) => w.app), monitors: now.screens.length };
+      }
+      if (action === 'undo') {
+        if (!beforeLayout) return { error: 'There is nothing to undo.' };
+        const back = planRestore(beforeLayout, now);
+        beforeLayout = null;
+        return applyMoves(back.moves);
+      }
+      let plan;
+      if (action === 'restore') {
+        if (!find) return { error: `No layout called “${name}”.` };
+        plan = planRestore(find, now);
+      } else if (action === 'tile') {
+        const apps = Array.isArray(o.apps) ? o.apps.map(String) : [];
+        plan = planTile(apps, now, Number(o.monitor) || 1);
+      } else return { error: 'Unknown action.' };
+      if (!plan.moves.length) return { error: 'None of those windows are open.', ...plan };
+      beforeLayout = {
+        name: 'before',
+        savedAt: Date.now(),
+        windows: now.windows.filter((w) => plan.moves.some((m) => m.id === w.id)).map(withoutId),
+      };
+      const done = await applyMoves(plan.moves);
+      ctx.audit.add(
+        'action',
+        `Moved ${done.moved.length} window${done.moved.length === 1 ? '' : 's'}`,
+        !done.failed.length,
+      );
+      return {
+        ...done,
+        ...(plan.missing.length ? { notOpen: plan.missing } : {}),
+        ...(done.failed.length
+          ? { why: 'Windows run as administrator can’t be moved by Alton.' }
+          : {}),
+        undo: 'window_layout with action "undo".',
+      };
+    },
     set_startup_app: async (raw) => {
       if (process.platform !== 'win32') return { error: 'Windows only.' };
       const o = input(raw);
