@@ -15,6 +15,8 @@ export interface PhoneMessage {
   actions?: PhoneAction[];
   /** Answered by the PC's Alton (already in the PC's chat, so never sent back). */
   pc?: boolean;
+  /** The PC job still writing this reply: set until it has all arrived. */
+  job?: string;
 }
 
 export interface PhoneAction {
@@ -431,6 +433,39 @@ export function reminderIcs(title: string, startMs: number, minutesBefore = 0): 
     'END:VCALENDAR',
     '',
   ].join('\r\n');
+}
+
+/** Put what the PC has now into a reply that was cut off. `job` is null when the PC no longer
+ *  has it. Returns whether the message changed. */
+export function finishReply(
+  m: PhoneMessage,
+  job: { text: string; done: boolean; error?: string; sources?: PhoneMessage['sources'] } | null,
+): boolean {
+  if (!job) {
+    m.text += '\n\n_The rest didn’t reach this phone: open this chat on your PC._';
+    delete m.job;
+    return true;
+  }
+  const text = job.error ? `${job.text}${job.text ? '\n\n' : ''}_${job.error}_` : job.text;
+  const changed = text !== m.text || job.done;
+  m.text = text || m.text;
+  m.sources = job.sources ?? m.sources;
+  if (job.done) delete m.job;
+  return changed;
+}
+
+/** Requests that are no use without the PC (its apps, games, files and power). */
+export function needsPc(text: string): boolean {
+  const t = text.toLowerCase();
+  return (
+    /\b(on|from) (my |the )?(pc|computer|desktop)\b/.test(t) ||
+    /\b(shut ?down|restart|sleep|lock|wake|check)\b.*\b(my |the )?(pc|computer)\b/.test(t) ||
+    /\b(my |the )(pc|computer)('s)?\b/.test(t) ||
+    /\b(steam|mods?|cyberpunk|skyrim|minecraft|vortex)\b.*\b(updat|download|install|crash|need|work)/.test(
+      t,
+    ) ||
+    /\b(updat|download|install)\w*\b.*\b(steam|mods?)\b/.test(t)
+  );
 }
 
 /** Requests only this phone can do (its apps, texts, calendar, alarms): the phone's Alton answers

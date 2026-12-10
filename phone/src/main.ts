@@ -24,6 +24,8 @@ import {
   mergeChatHistory,
   needsPhone,
   mergeLists,
+  finishReply,
+  needsPc,
   applyMemoryOps,
   dropChats,
   snapNames,
@@ -976,6 +978,19 @@ function send(text?: string, expanded = false, typed?: string): void {
       .then(go);
     return;
   }
+  // Something only the PC can do, and it isn't answering: offer to wake it first.
+  const asleep = isApp && S.usePc && pcLink === 'off' && !!pcToken() && S.macs.length > 0;
+  if (
+    asleep &&
+    needsPc(t) &&
+    confirm('That needs your PC, which isn’t answering. Wake it? (home Wi-Fi only)')
+  ) {
+    void wakeMyPc().then(
+      () => toast('Wake-up sent. Give it half a minute, then send again.'),
+      (e: Error) => toast(e.message),
+    );
+    return;
+  }
   ta.value = '';
   ta.style.height = 'auto';
   const c = chat() ?? newChat(research);
@@ -994,7 +1009,7 @@ function send(text?: string, expanded = false, typed?: string): void {
   if (!navigator.onLine) {
     // No signal: keep it and send it when the phone is back online.
     if (!S.queue.includes(c.id)) S.queue.push(c.id);
-    queuedImages.set(
+    keepQueuedImages(
       c.id,
       imgs.map((i) => i.data),
     );
@@ -1456,6 +1471,7 @@ async function syncWithPc(manual = false): Promise<void> {
   if (syncing) return;
   syncing = true;
   try {
+    await resumeReplies();
     const since = Date.now();
     const n = {
       m: S.newMemories.length,
@@ -1567,6 +1583,33 @@ async function syncWithPc(manual = false): Promise<void> {
   }
 }
 
+/** Fetch the rest of any reply that was cut off. */
+let resuming = false;
+async function resumeReplies(): Promise<void> {
+  const c = conn();
+  if (!c || busy || resuming) return;
+  resuming = true;
+  try {
+    let changed = false;
+    for (const m of S.chats.flatMap((x) => x.messages)) {
+      if (!m.job) continue;
+      try {
+        const j = await pcApi<PcJob>(c, 'GET', `/api/job/${encodeURIComponent(m.job)}`);
+        changed = finishReply(m, j) || changed;
+      } catch (e) {
+        if (!(e instanceof PcError) || e.status !== 404) break;
+        changed = finishReply(m, null) || changed;
+      }
+    }
+    if (changed) {
+      save();
+      if (view === 'chat') renderMsgs();
+    }
+  } finally {
+    resuming = false;
+  }
+}
+
 /* While the app is open, ask the PC every few seconds whether anything changed. */
 let seenRev = '';
 let watching = false;
@@ -1575,6 +1618,8 @@ async function watchPc(): Promise<void> {
   if (!c || document.hidden || watching || syncing || busy) return;
   watching = true;
   try {
+    // Before any sync, so a cut-off reply isn't copied in a second time.
+    await resumeReplies();
     const s = await pcApi<PcStatus>(c, 'GET', '/api/status', undefined, 5000);
     if (s.rev && s.rev !== seenRev) {
       await syncWithPc();
@@ -1630,12 +1675,15 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
       return post();
     });
     last.pc = true;
-    reply = { role: 'assistant', text: '', at: Date.now(), sources: [], pc: true };
+    reply = { role: 'assistant', text: '', at: Date.now(), sources: [], pc: true, job: r.jobId };
     chat.messages.push(reply);
+    // Kept now, so a closed app or a dropped connection can fetch the rest later.
+    save();
     let fails = 0;
     for (;;) {
       if (ctrl.signal.aborted) {
         void pcApi(c, 'POST', '/api/cancel', {}).catch(() => undefined);
+        delete reply.job;
         break;
       }
       await new Promise((res) => setTimeout(res, 500));
@@ -1658,6 +1706,7 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
       renderMsgs(j.text ? undefined : j.activity || 'Thinking…');
       if (j.done) {
         if (j.error) reply.text = `${reply.text}${reply.text ? '\n\n' : ''}_${j.error}_`;
+        delete reply.job;
         break;
       }
     }
@@ -1674,11 +1723,12 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
         imgs.map((i) => i.data),
       );
     }
-    reply.text = `${reply.text}${reply.text ? '\n\n' : ''}_Lost the connection to the PC (${(err as Error).message})._`;
+    // The PC carries on; the rest is fetched when it answers again.
+    toast(`Lost the connection to your PC (${(err as Error).message}). I’ll fetch the rest.`);
   }
   busy = null;
   setSending(false);
-  if (!reply.text) reply.text = '_(stopped)_';
+  if (!reply.text) reply.text = reply.job ? '_Waiting for your PC…_' : '_(stopped)_';
   chat.updatedAt = Date.now();
   save();
   renderMsgs();
@@ -4570,8 +4620,28 @@ function trainOnce(phrase: string, out: HTMLElement): void {
   r.start();
 }
 
+async function wakeMyPc(): Promise<void> {
+  for (const m of S.macs) await Native.wakeOnLan({ mac: m });
+  setTimeout(() => void checkPc(), 20_000);
+}
+
 /* ── Offline queue ── */
+/** Photos waiting with a queued message, kept so closing the app doesn't lose them. */
 const queuedImages = new Map<string, string[]>();
+const QUEUED = 'alton-queued-';
+function keepQueuedImages(id: string, images: string[]): void {
+  if (!images.length) return;
+  queuedImages.set(id, images);
+  ls.set(QUEUED + id, JSON.stringify(images));
+  if (!ls.get(QUEUED + id)) toast('That photo is too big to keep if you close the app.');
+}
+function queuedFor(id: string): string[] {
+  try {
+    return queuedImages.get(id) ?? (JSON.parse(ls.get(QUEUED + id) ?? '[]') as string[]);
+  } catch {
+    return [];
+  }
+}
 let flushing = false;
 async function flushQueue(): Promise<void> {
   if (flushing || !navigator.onLine || !apiKey) return;
@@ -4585,8 +4655,9 @@ async function flushQueue(): Promise<void> {
       const c = S.chats.find((x) => x.id === id);
       if (!c || c.messages[c.messages.length - 1]?.role !== 'user') continue;
       if (chatId === id) renderMsgs('Thinking…');
-      await ask(c, queuedImages.get(id) ?? []);
+      await ask(c, queuedFor(id));
       queuedImages.delete(id);
+      ls.del(QUEUED + id);
     }
   } finally {
     flushing = false;
@@ -6339,10 +6410,9 @@ function renderPc(): void {
   $('wakePc').onclick = async () => {
     $('wakeMsg').textContent = 'Sending the wake-up signal…';
     try {
-      for (const m of S.macs) await Native.wakeOnLan({ mac: m });
+      await wakeMyPc();
       $('wakeMsg').textContent =
         'Sent. Give it 10–30 seconds, then tap Check now. If it doesn’t wake, the PC needs Wake-on-LAN switched on (see below).';
-      setTimeout(() => void checkPc(), 20_000);
     } catch (e) {
       $('wakeMsg').textContent = (e as Error).message;
     }

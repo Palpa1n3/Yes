@@ -151,7 +151,8 @@ Phase 6 is also checked inside every milestone. The report at the end collects i
 
 No new packages, release settings or keys without your approval.
 
-**Progress:** milestone 1 (sync) released in 1.73.0, milestone 2 (PC check-up) in 1.74.0. Chat renames and pins still stay per device.
+**Progress:** milestone 1 (sync) released in 1.73.0, milestone 2 (PC check-up) in 1.74.0, milestone 3
+(dropped connections) in 1.75.0. Chat renames and pins still stay per device.
 
 ## 6. Recommended start
 

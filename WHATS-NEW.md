@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.75.0: when the connection drops (10 Dec 2026)
+
+**What changed**
+
+- If your phone loses the PC half-way through an answer, it fetches the rest when the PC is back,
+  even if you closed the app. (The PC keeps an answer for about 30 minutes; after that, open the
+  chat on the PC.)
+- A photo you send with no signal is still there if you close the app before it goes.
+- Ask for something only the PC can do while it isn't answering, and the phone offers to wake it.
+  This works on your home Wi-Fi only.
+
+**What to test**
+
+- Ask a long question, switch Tailscale off for a moment, then back on.
+- Put the PC to sleep, then on the phone ask "what mods need updating?"
+
 ## 1.74.0: ask Alton to check your PC (10 Dec 2026)
 
 **What changed**
