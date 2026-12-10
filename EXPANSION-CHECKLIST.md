@@ -185,4 +185,3 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Change or remove shifts by asking on the phone, and changed times survive a rota re-read (1.68.0; unit-tested, not tried on your phone yet)
 - [x] Add already-worked shifts from the PC (1.68.1) and sync phone and PC within seconds while the app is open (1.69.0; unit-tested, not timed on your phone yet)
 - [x] Check all my mods in one press, and open a suggested mod straight in Browse mods (1.67.0; unit-tested, not tried on your real mod folders yet)
-- [ ] Playlist sorter on the phone (not built yet)
