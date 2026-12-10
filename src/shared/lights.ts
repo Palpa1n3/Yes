@@ -398,3 +398,8 @@ export interface CountResult {
   message: string;
   state: CountState;
 }
+
+/** The key a header's LED count was saved under before OpenRGB 1.0 renamed ASUS headers from
+ *  "Aura Addressable N" to "Addressable RGB Header N" (the same key back for anything else). */
+export const oldZoneKey = (key: string): string =>
+  key.replace(/\|Addressable RGB Header (\d+)$/, '|Aura Addressable $1');

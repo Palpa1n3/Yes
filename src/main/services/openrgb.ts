@@ -12,6 +12,7 @@ import {
   toHex,
   type LightDevice,
   type Rgb,
+  oldZoneKey,
 } from '@shared/lights';
 
 export const OPENRGB_PORT = 6742;
@@ -511,7 +512,10 @@ export class PcLights {
       const want: Array<{ d: Controller; z: number; n: number; label: string }> = [];
       for (const d of before)
         d.zones.forEach((zone, z) => {
-          const n = sizes[`${d.name}|${zone.name}`];
+          const key = `${d.name}|${zone.name}`;
+          // A count saved under the header's old name only ever adds LEDs, never takes away.
+          const old = sizes[oldZoneKey(key)];
+          const n = sizes[key] ?? (old !== undefined && old > zone.leds ? old : undefined);
           if (n === undefined || n === zone.leds) return;
           const label = `${zone.name} → ${n} LEDs`;
           if (n < zone.min || n > zone.max)

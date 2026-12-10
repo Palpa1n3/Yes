@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 12 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K, L) · last updated 9 Dec 2026 · version 1.70.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 12 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K, L) · last updated 10 Dec 2026 · version 1.70.1 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 

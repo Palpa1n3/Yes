@@ -3,6 +3,12 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.70.1: your light header counts come back after a restart
+
+- The LED counts you set for the motherboard's light headers were saved under the headers' old
+  names, so they could be left off after a restart. They're put back now. A count saved under an
+  old name only ever adds lights, never switches any off.
+
 ## 1.70.0: speed, accessibility and crash safety (Stage L finished)
 
 - **Safer if the PC crashes or loses power.** Pay, shifts and money records, your own routines

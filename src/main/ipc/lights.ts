@@ -15,6 +15,7 @@ import {
   type CountResult,
   type LightsResult,
   type LightsStatus,
+  oldZoneKey,
 } from '@shared/lights';
 import type { MainContext } from '../context';
 import { LightPriority } from '../services/light-priority';
@@ -174,7 +175,9 @@ export function registerLightsIpc(ctx: MainContext): void {
       return { ok: false, message: 'Enter a number of LEDs from 1 to 300.' };
     if (n === 0) {
       ctx.settings.set({
-        lightsZoneSizes: Object.fromEntries(Object.entries(sizes).filter(([k]) => k !== key)),
+        lightsZoneSizes: Object.fromEntries(
+          Object.entries(sizes).filter(([k]) => k !== key && k !== oldZoneKey(key)),
+        ),
       });
       return { ok: true, message: `Forgot the LED count for ${String(zone)}.` };
     }
