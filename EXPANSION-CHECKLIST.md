@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 13 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, I, J, K, L) · last updated 10 Dec 2026 · version 1.71.0 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 13 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, I, J, K, L) · last updated 10 Dec 2026 · version 1.72.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -176,6 +176,7 @@ _Split: the data and sync part now; the screens after you've picked a design._
 
 - [x] Turn the music down while Dead by Daylight runs, so quiet game sounds can be heard (1.61.0; only Spotify's own volume in the Windows mixer, restored when the game closes; checked live on this PC's mixer, and a real game session is for you to try)
 - [x] Playlist sorter: swipe through an old Spotify playlist or Liked Songs, keep or skip, and make a new private playlist (1.62.0; unit-tested only: it needs your own Spotify developer app and Premium, so I couldn't sign in to test it live)
+- [x] The playlist sorter on your phone (1.72.0; run by the PC, so the Spotify sign-in stays there; tested with sample answers and looked at on a phone-sized page, not with a real Spotify account or your phone)
 - [x] Song suggestions from what you kept: more by the same artists, and new artists in the same style (1.62.0; Claude names the songs and each is found on Spotify, since Spotify's own recommendations are closed to new apps)
 - [x] Songs from a friend's playlist in the sorter: paste song links or "Title - Artist" lines, sort several playlists together (1.64.0; Spotify won't let any app read a playlist you don't own or share, so pasting is how a friend's songs get in)
 - [x] A second Spotify account (can be a free one) alongside the first, switch between them (1.64.0; the free account has to be added under User Management in your Spotify developer app; not tried with a real account yet)

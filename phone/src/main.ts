@@ -1,6 +1,7 @@
 /** Alton on the phone, without the PC: talks to Claude directly with the key saved on this
  *  phone. Chats, people and lists live in this browser; memories and chats sync with the PC
  *  through links (nothing goes through any other server). */
+import { openSorter } from './sorter';
 import { backup, renderBackupNudge, restore } from './backup';
 import { wireHealth } from './health';
 import { projectState, wireProject } from './project';
@@ -6458,8 +6459,32 @@ async function refreshPcStatus(): Promise<void> {
     void refreshRoutinesTimers(c);
     void refreshWork();
     void refreshMods();
+    void refreshSorter();
   } catch {
     void checkPc();
+  }
+}
+/** The playlist sorter, run by the PC; offered once the PC says it has one. */
+async function refreshSorter(): Promise<void> {
+  const c = conn();
+  if (!c) return;
+  try {
+    await pcApi(c, 'GET', '/api/sorter', undefined, 8000);
+    $('sorterCard').hidden = false;
+    $('sorterOpen').onclick = () => {
+      $('sorterOpen').hidden = true;
+      void openSorter($('sorterBox'), {
+        get: (p) => pcApi(c, 'GET', p, undefined, 60_000),
+        post: (p, b) => pcApi(c, 'POST', p, b, 120_000),
+        toast,
+        confirm: (t) => confirm(t),
+      }).catch((e: Error) => {
+        $('sorterOpen').hidden = false;
+        toast(e.message);
+      });
+    };
+  } catch {
+    $('sorterCard').hidden = true;
   }
 }
 /** Mods (Stage K) from the PC; hidden on an older PC. */

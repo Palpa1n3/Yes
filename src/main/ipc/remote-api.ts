@@ -18,6 +18,8 @@ import type { RouteResult } from '../services/remote-server';
 import { buildSystemPrompt } from '@shared/personalities';
 import type { PhoneChat, SyncFromPc, SyncToPc } from '@shared/phone';
 import { phoneWork } from '@shared/work';
+import { phoneDeck } from '@shared/phone-sorter';
+import { decide, undo, weaveSuggestions } from '@shared/playlist-sorter';
 import { workCommands } from './work';
 import { cleanQuery, forPhone } from '@shared/search';
 import { PHONE_KINDS } from './search';
@@ -220,6 +222,56 @@ export function makePhoneRoutes(
       if (method === 'POST' && b === 'project' && ['pause', 'resume', 'cancel'].includes(action))
         return ok(w.project(id, action));
       return bad('Unknown');
+    }
+
+    // ── Playlist sorter: the same deck as the PC's, so either can carry on ──
+    if (a === 'sorter') {
+      const sorter = ctx.sorter;
+      if (!sorter) return bad('The sorter isn’t ready on the PC yet', 503);
+      const view = (message = '') =>
+        sorter
+          .status()
+          .then((st) => ok({ connected: st.connected, deck: phoneDeck(sorter.read()), message }));
+      if (method === 'GET' && !b) return view();
+      if (method === 'GET' && b === 'playlists') return ok(await sorter.playlists());
+      if (method !== 'POST') return null;
+      if (b === 'start') {
+        const r = await sorter.start(
+          body.sources,
+          str(body.newName, 100),
+          str(body.pasted, 30_000),
+        );
+        return r.ok ? view(r.message) : bad(r.message);
+      }
+      if (b === 'image') return ok({ data: await sorter.image(str(body.url, 300)) });
+      const s = sorter.read();
+      if (!s) return bad('Nothing is being sorted', 409);
+      if (b === 'decide') {
+        // Only the song the phone was looking at, so a double tap never skips the next one.
+        if (s.queue[0]?.id === body.id) sorter.write(decide(s, body.keep === true));
+        return view();
+      }
+      if (b === 'undo') {
+        sorter.write(undo(s));
+        return view();
+      }
+      if (b === 'suggest') {
+        const r = await sorter.suggest(s, body.mode);
+        // Songs may have been decided while it searched: weave into the deck as it is now.
+        const now = sorter.read();
+        if (now && r.found.length) sorter.write(weaveSuggestions(now, r.found));
+        return view(r.message);
+      }
+      if (b === 'discard') {
+        sorter.discard();
+        return view();
+      }
+      if (b === 'create') {
+        if (body.confirm !== true) return bad('Confirm on the phone first');
+        const r = await sorter.create(s);
+        return r.ok ? ok(r) : bad(r.message);
+      }
+      return null;
     }
 
     if (a === 'mods') {

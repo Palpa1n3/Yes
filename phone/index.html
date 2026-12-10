@@ -2249,6 +2249,40 @@
         background: none;
         font-size: 24px;
       }
+      .sorter-list {
+        max-height: 220px;
+        overflow-y: auto;
+        margin-bottom: 8px;
+      }
+      .sorter-pick {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-height: 40px;
+      }
+      .sorter-card {
+        text-align: center;
+        touch-action: pan-y;
+        user-select: none;
+        padding: 8px 0;
+      }
+      .sorter-card img {
+        width: min(220px, 60vw);
+        border-radius: 12px;
+        pointer-events: none;
+      }
+      .sorter-title {
+        font-size: 18px;
+        margin-top: 8px;
+      }
+      .sorter-row {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      .sorter-row .btn {
+        flex: 1;
+      }
     </style>
   </head>
   <body>
@@ -3039,6 +3073,11 @@
                 />
                 <button class="btn acc" id="workGo">Start</button>
               </div>
+            </div>
+            <div class="card" id="sorterCard" hidden>
+              <div class="lbl"><span class="dot"></span>Playlist sorter</div>
+              <div id="sorterBox"></div>
+              <button class="btn full" id="sorterOpen">Sort a playlist</button>
             </div>
             <div class="card" id="modsCard" hidden>
               <div class="lbl"><span class="dot"></span>Mods</div>

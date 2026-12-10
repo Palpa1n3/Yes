@@ -18,6 +18,19 @@
       "@renderer/*": ["./src/renderer/*"]
     }
   },
-  "include": ["src/renderer/**/*", "src/shared/**/*", "tests/**/*", "tailwind.config.ts", "phone/src/tools.ts", "phone/src/md.ts", "phone/src/workmap.ts", "phone/src/work.ts", "phone/src/mods.ts", "phone/src/search.ts", "phone/src/pc.ts"],
+  "include": [
+    "src/renderer/**/*",
+    "src/shared/**/*",
+    "tests/**/*",
+    "tailwind.config.ts",
+    "phone/src/tools.ts",
+    "phone/src/md.ts",
+    "phone/src/workmap.ts",
+    "phone/src/work.ts",
+    "phone/src/sorter.ts",
+    "phone/src/mods.ts",
+    "phone/src/search.ts",
+    "phone/src/pc.ts"
+  ],
   "exclude": ["tests/main/**/*"]
 }

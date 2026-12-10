@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.72.0: the playlist sorter on your phone
+
+- In the phone app's PC tab there's a new "Playlist sorter" card. Pick playlists (or paste a
+  friend's songs), then tap Keep or Skip, or swipe right or left. "Listen in Spotify" opens the
+  song, and "Make" creates a new private playlist after you say yes.
+- It's the same sorting as on the PC, so you can start on one and carry on with the other (use
+  one at a time).
+- Your PC needs to be on and connected, with Spotify connected there. The Spotify sign-in never
+  goes to the phone.
+- Not tried with a real Spotify account or on your phone yet.
+
 ## 1.71.0: install plans say whose files they'd replace
 
 - Before you press Install, each file that would be replaced now says which mod it came from, or

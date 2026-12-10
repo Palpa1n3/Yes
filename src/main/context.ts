@@ -108,6 +108,8 @@ export interface MainContext {
     list(): Promise<import('@shared/compat').KnownMod[]>;
   }>;
   /** Each game's own checks, for "Check all my mods" (null: the game isn't here). */
+  /** The playlist sorter, shared with the phone's routes (the Spotify sign-in stays here). */
+  sorter?: import('./services/sorter-host').SorterHost;
   modChecks?: Array<{
     game: string;
     run(): Promise<import('@shared/mod-checkup').GameCheck | null>;

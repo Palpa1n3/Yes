@@ -114,7 +114,7 @@ export function registerSorterIpc(ctx: MainContext): void {
     }
   });
   handle(IPC.sorter.importPasted, (text) => importPasted(String(text ?? '').slice(0, 30_000)));
-  handle(IPC.sorter.playlists, async () => {
+  const playlists = async () => {
     // Every connected account, one after the other (never in parallel: they share one store).
     const st = await spotify.status();
     const all: SpPlaylist[] = [];
@@ -132,8 +132,8 @@ export function registerSorterIpc(ctx: MainContext): void {
       message: problems.join(' '),
       playlists: all,
     };
-  });
-  handle(IPC.sorter.start, async (sources, newName, pasted) => {
+  };
+  const start = async (sources: unknown, newName: unknown, pasted: unknown) => {
     const picked = (Array.isArray(sources) ? sources : [])
       .filter((x) => x && typeof x.id === 'string')
       .slice(0, 8);
@@ -145,8 +145,9 @@ export function registerSorterIpc(ctx: MainContext): void {
         tracks.push(...(await from.tracks(src.id === LIKED ? LIKED : src.id)));
       }
       let note = '';
-      if (typeof pasted === 'string' && pasted.trim()) {
-        const r = await importPasted(pasted);
+      const text = typeof pasted === 'string' ? pasted.trim() : '';
+      if (text) {
+        const r = await importPasted(text);
         tracks.push(...r.tracks.map((t) => ({ ...t, pasted: true })));
         note = ` ${r.message}`;
       }
@@ -154,8 +155,8 @@ export function registerSorterIpc(ctx: MainContext): void {
       if (!tracks.length)
         return { ok: false, message: `Nothing to sort yet.${note}`, session: null };
       const names = picked.map((x) => String(x.name ?? '').slice(0, 60) || 'Playlist');
-      if (pasted?.trim()) names.push('pasted songs');
-      const only = picked.length === 1 && !pasted?.trim() ? picked[0] : undefined;
+      if (text) names.push('pasted songs');
+      const only = picked.length === 1 && !text ? picked[0] : undefined;
       const s = newSession(
         { id: only ? only.id : 'mix', name: names.join(' + ').slice(0, 100) || 'Songs' },
         tracks,
@@ -166,18 +167,25 @@ export function registerSorterIpc(ctx: MainContext): void {
     } catch (e) {
       return { ok: false, message: msg(e), session: null };
     }
-  });
+  };
+  handle(IPC.sorter.playlists, playlists);
+  handle(IPC.sorter.start, start);
   handle(IPC.sorter.resume, () => read());
   handle(IPC.sorter.save, (s) => {
     const clean = readSession(s);
-    if (clean) write(clean);
+    // The phone may have carried on with this deck while the PC screen held an older copy.
+    const cur = read();
+    const stale =
+      !!clean && !!cur && cur.source.id === clean.source.id && cur.updatedAt > clean.updatedAt;
+    if (clean && !stale) write(clean);
     return !!clean;
   });
-  handle(IPC.sorter.discard, (): undefined => {
+  const discard = (): undefined => {
     rmSync(file, { force: true });
     return undefined;
-  });
-  handle(IPC.sorter.suggest, async (raw, mode) => {
+  };
+  handle(IPC.sorter.discard, discard);
+  const suggest = async (raw: unknown, mode: unknown) => {
     const s = readSession(raw);
     if (!s) return { ok: false, message: 'Nothing to base suggestions on.', found: [] };
     const m: SuggestMode = mode === 'same' || mode === 'new' ? mode : 'both';
@@ -198,9 +206,10 @@ export function registerSorterIpc(ctx: MainContext): void {
     } catch (e) {
       return { ok: false, message: msg(e), found: [] as SpTrack[] };
     }
-  });
+  };
+  handle(IPC.sorter.suggest, suggest);
   // The only thing that changes anything on Spotify: a NEW private playlist, from this screen.
-  handle(IPC.sorter.create, async (raw, accountId) => {
+  const create = async (raw: unknown, accountId?: unknown) => {
     const s = readSession(raw);
     if (!s || !s.kept.length) return { ok: false, message: 'Keep some songs first.', url: '' };
     try {
@@ -215,7 +224,8 @@ export function registerSorterIpc(ctx: MainContext): void {
     } catch (e) {
       return { ok: false, message: msg(e), url: '' };
     }
-  });
+  };
+  handle(IPC.sorter.create, create);
   handle(IPC.sorter.play, async (uri) => {
     const u = String(uri ?? '');
     if (!/^spotify:track:[A-Za-z0-9]{10,30}$/.test(u)) return false;
@@ -228,5 +238,17 @@ export function registerSorterIpc(ctx: MainContext): void {
     await shell.openExternal(u);
     return true;
   });
-  handle(IPC.sorter.image, (url) => spotify.image(String(url ?? '')));
+  const image = (url: unknown) => spotify.image(String(url ?? ''));
+  handle(IPC.sorter.image, image);
+  ctx.sorter = {
+    status: () => spotify.status(),
+    playlists,
+    start,
+    read,
+    write,
+    discard,
+    suggest,
+    create,
+    image,
+  };
 }
