@@ -3,11 +3,12 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
-## 1.85.1: the phone app for 1.85 (10 Dec 2026)
+## 1.85.2: the phone app for 1.85 (10 Dec 2026)
 
 **What changed**
 
-The 1.85.0 build stopped part-way, so it had no phone app. This is the same thing, built again.
+The 1.85.0 build stopped part-way, so it had no phone app. This is the same thing, built again
+once GitHub recovered from an outage.
 
 ## 1.85.0: much less processor used while Alton sits idle (10 Dec 2026)
 
