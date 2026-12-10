@@ -10,6 +10,21 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    /** Alton is on screen: the background updater waits. */
+    static volatile boolean visible;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        visible = true;
+    }
+
+    @Override
+    public void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IntentLinksPlugin.class);
@@ -21,6 +36,7 @@ public class MainActivity extends BridgeActivity {
             AltonNativePlugin.assistMode = mode;
         }
         watchKeyboard();
+        UpdateJob.schedule(this);
     }
 
     private int lastKb = -1;

@@ -197,6 +197,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     clipboardHistory: bool('clipboardHistory'),
     healthAlerts: bool('healthAlerts'),
     gamingMode: bool('gamingMode'),
+    autoRestartUpdates: bool('autoRestartUpdates'),
     gamingPowerPlan: bool('gamingPowerPlan'),
     gamingQuiet: bool('gamingQuiet'),
     gamingCloseApps: names(r['gamingCloseApps']),

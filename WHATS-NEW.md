@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.87.0: updates install themselves (10 Dec 2026)
+
+**What changed**
+
+- **PC:** Alton checks every half hour. Once an update is downloaded, it restarts itself after
+  you've left the PC alone for 3 minutes, and not during a game, a full-screen app, a running task,
+  a focus timer or a conversation. If it was in the tray, it comes back in the tray. The switch is
+  in Settings › Advanced › Updates.
+- **Phone:** the app can now update while it is closed (checked about every 3 hours). It reopens
+  on the new version the next time you open it. This needs Android 12 or newer, and one update
+  where you tap Install yourself.
+
+**What to test**
+
+- Close Alton on the PC fully and reopen it once to get this version. On the phone, install it once
+  from the update banner. After the next release, check both updated without you doing anything.
+
 ## 1.86.1: the phone app for 1.86 (10 Dec 2026)
 
 **What changed**

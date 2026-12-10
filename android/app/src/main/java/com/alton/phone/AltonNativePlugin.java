@@ -210,6 +210,13 @@ public class AltonNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** Settings › This app: whether Alton may also update itself while closed. */
+    @PluginMethod
+    public void setAutoUpdate(final PluginCall call) {
+        SelfUpdate.prefs(getContext()).edit().putBoolean("auto", Boolean.TRUE.equals(call.getBoolean("on", true))).apply();
+        call.resolve();
+    }
+
     /**
      * Updates the app in one tap: downloads the new APK (GitHub releases only), checks it's Alton
      * signed with the same key, and hands it to Android's installer (SelfUpdate). Android asks for

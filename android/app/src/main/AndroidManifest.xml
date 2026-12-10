@@ -111,9 +111,15 @@
         <receiver android:name=".PlaceReceiver" android:exported="false" />
         <!-- The result of an update Alton handed to Android's installer -->
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <!-- Updates Alton while it is closed -->
+        <service
+            android:name=".UpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

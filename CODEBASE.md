@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.86.1); don't edit by hand.
-517 source files, 110,433 lines, 247 test files.
+Written automatically by Alton from its own code (version 1.87.0); don't edit by hand.
+518 source files, 110,512 lines, 248 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -14,7 +14,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `desk.ts` | The desktop widget, the taskbar strip and the taskbar features (thumbnail toolbar, jump list, overlay badge, progress bar, live tray tooltip), all from one snapshot of what's go… | 610 | 2 | 1 |
 | `holo.ts` | Notifications in Alton's own holographic style: small glowing cards that slide in at the bottom-right of the desktop widget's screen, stack, and fade after a few seconds. | 109 | 7 | 1 |
 | `hotkey.ts` | Registers the show/hide shortcut. | 49 | 3 | 12 |
-| `index.ts` | — | 762 | 0 | 0 |
+| `index.ts` | — | 763 | 0 | 0 |
 | `ipc/agent.ts` | — | 561 | 1 | 0 |
 | `ipc/app.ts` | — | 97 | 1 | 0 |
 | `ipc/approval.ts` | A generic Approve / Deny card for risky steps that aren't ordinary actions (moving files, posting to Discord…). | 33 | 1 | 0 |
@@ -31,7 +31,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `ipc/gaming.ts` | — | 179 | 1 | 0 |
 | `ipc/handle.ts` | Channels with a handler or listener in main (for the start-up health check). | 64 | 41 | 9 |
 | `ipc/hardware.ts` | Engine Room's channels and the pc_performance tool share one Hardware service. | 78 | 1 | 0 |
-| `ipc/index.ts` | Central registration: every channel group is wired here, once. | 523 | 1 | 0 |
+| `ipc/index.ts` | Central registration: every channel group is wired here, once. | 533 | 1 | 0 |
 | `ipc/info.ts` | — | 83 | 1 | 0 |
 | `ipc/initiative.ts` | — | 69 | 1 | 0 |
 | `ipc/keys.ts` | Settings › Keys: the CurseForge and mod.io keys. | 59 | 1 | 0 |
@@ -56,7 +56,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
 | `ipc/toolbox.ts` | — | 1290 | 1 | 0 |
-| `ipc/updates.ts` | Checks GitHub Releases (repo set in electron-builder.yml), downloads in the background, installs when ARC restarts. | 119 | 1 | 0 |
+| `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
 | `ipc/window.ts` | — | 31 | 1 | 0 |
@@ -265,7 +265,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `components/settings/SettingsPanel.tsx` | Settings window: a page list on the left (with search across every setting), the page on the right. | 395 | 2 | 3 |
 | `components/settings/SmartHomeSection.tsx` | Smart home: a SmartThings personal access token, so Alton can control lights, plugs, heating… | 61 | 1 | 3 |
 | `components/settings/SpendingSection.tsx` | Estimated Claude spending (from the token counts on each reply) and a monthly limit. | 155 | 1 | 3 |
-| `components/settings/UpdatesSection.tsx` | — | 83 | 1 | 3 |
+| `components/settings/UpdatesSection.tsx` | — | 95 | 1 | 3 |
 | `components/settings/VoiceSection.tsx` | Who speaks (Windows voice or Fish Audio) and the local Whisper mic. | 347 | 1 | 3 |
 | `components/settings/VoiceTraining.tsx` | Voice training: read phrases out loud; whatever the speech model gets wrong is learnt as a correction ("necklion" → "Lunar Client") and fixed in everything you say from then on. | 214 | 1 | 3 |
 | `components/tabs/AppsTab.tsx` | — | 386 | 1 | 0 |
@@ -348,7 +348,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `stores/mediaStore.ts` | — | 10 | 5 | 4 |
 | `stores/notesStore.ts` | — | 18 | 3 | 0 |
 | `stores/routinesStore.ts` | Mirror of main's RoutineService. | 69 | 3 | 12 |
-| `stores/settingsStore.ts` | Keep in sync with changes made elsewhere (tray menu, main process). | 29 | 51 | 23 |
+| `stores/settingsStore.ts` | Keep in sync with changes made elsewhere (tray menu, main process). | 29 | 52 | 23 |
 | `stores/systemStore.ts` | — | 45 | 12 | 13 |
 | `stores/timersStore.ts` | Mirror of main's TimerService (main owns the clock and persistence). | 50 | 5 | 6 |
 | `stores/uiStore.ts` | — | 89 | 33 | 21 |
@@ -379,6 +379,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `attachments.ts` | Files and pictures added to a chat message. | 57 | 6 | 100 |
 | `audit.ts` | One entry in Alton's action history (Settings › Privacy). | 9 | 4 | 44 |
 | `auto-docs.ts` | Automatic documentation (Phase 3, item 8): Alton writes its own docs from its code, so they never drift. | 105 | 1 | 2 |
+| `auto-restart.ts` | When the PC app may restart itself to put a downloaded update in. | 18 | 1 | 1 |
 | `backdrops.ts` | Backgrounds for the PC (and their ids, shared with the phone): space scenes painted by spaceArt.ts over CSS (src/shared/space-backdrops.css), and the phone's original CSS backgr… | 36 | 5 | 100 |
 | `basket.ts` | Picking several mods (Stage I): the basket works out what's needed, then everything is downloaded in one go. | 64 | 4 | 40 |
 | `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 203 | 7 | 47 |
@@ -473,7 +474,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `search.ts` | Search everything (EXPANSION-PLAN.md §4, Stage F): one scorer for the PC's Ctrl+K, the index in main and the phone, so they all rank results the same way. | 117 | 7 | 41 |
 | `self-diagnosis.ts` | Self-diagnosis (Phase 3, item 1): Alton reads its own error log and works out what's actually wrong. | 193 | 3 | 2 |
 | `session.ts` | Noticing that Alton didn't close properly last time (a power cut, Windows crashing, or Alton itself crashing), and what was interrupted. | 58 | 2 | 1 |
-| `settings.ts` | Pure validation for stored settings: unknown keys dropped, wrong types replaced by defaults, so a hand-edited or corrupted settings.json can't break the app. | 324 | 1 | 30 |
+| `settings.ts` | Pure validation for stored settings: unknown keys dropped, wrong types replaced by defaults, so a hand-edited or corrupted settings.json can't break the app. | 325 | 1 | 30 |
 | `shiftChart.ts` | Shift charts as SVG markup (shared by the PC and the phone app): a week timeline with each shift as a bar, and hours (and pay) per week. | 147 | 2 | 4 |
 | `shiftFit.ts` | Open shifts and trades (e.g. | 120 | 2 | 1 |
 | `shifts.ts` | Work shifts read from a screenshot of the user's rota/shift app, turned into calendar entries: one .ics file with every shift (one tap imports them all), plus a Google Calendar … | 642 | 23 | 59 |
@@ -489,7 +490,7 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 194 | 3 | 33 |
 | `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 73 | 1 | 1 |
-| `types.ts` | Shared domain types used by main, preload and renderer. | 766 | 73 | 100 |
+| `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 100 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 102 |
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
 | `updates.ts` | Automatic updates from the GitHub Releases of the ARC repo. | 24 | 3 | 39 |
@@ -524,11 +525,11 @@ Written automatically by Alton from its own code (version 1.86.1); don't edit by
 | `dom.ts` | Small page helpers every phone screen uses. | 28 | 14 | 0 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 42 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7655 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7661 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
-| `native.ts` | The Android app's native features, with the browser's own as the fallback, so the same phone app works both as a web page and inside the app (Capacitor). | 513 | 8 | 0 |
+| `native.ts` | The Android app's native features, with the browser's own as the fallback, so the same phone app works both as a web page and inside the app (Capacitor). | 514 | 8 | 0 |
 | `opentrades.ts` | Open shifts and trades (the shift app’s Shift Trade tab). | 38 | 1 | 0 |
 | `pc.ts` | Talking to the PC's Alton straight from the phone app (over Tailscale HTTPS). | 154 | 5 | 1 |
 | `project.ts` | Update the Alton project from the phone (the PC unpacks, commits and pushes). | 50 | 1 | 0 |

@@ -22,6 +22,7 @@ import { CompactController } from './compact';
 import type { MainContext } from './context';
 import { Hotkey, prettyAccelerator } from './hotkey';
 import { registerIpc } from './ipc';
+import { takeStartHidden } from './ipc/updates';
 import { AuditLog, ErrorLog } from './services/diagnostics';
 import { UsageTracker } from './services/usage-tracker';
 import { emit } from './ipc/handle';
@@ -86,7 +87,7 @@ const lastSession = (() => {
 })();
 const settings = new SettingsStore(join(app.getPath('userData'), 'settings.json'));
 /** Started by "launch at login": stay in the tray until summoned. */
-const startHidden = process.argv.includes('--hidden');
+const startHidden = process.argv.includes('--hidden') || takeStartHidden();
 const getWindow = (): BrowserWindow | null =>
   mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
 const isShown = (w: BrowserWindow): boolean => w.isVisible() && !w.isMinimized();

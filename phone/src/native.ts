@@ -470,6 +470,7 @@ interface AltonNativePlugin {
   /** Wake-on-LAN on the home Wi-Fi (MAC like AA:BB:CC:DD:EE:FF). */
   wakeOnLan(o: { mac: string }): Promise<void>;
   /** Download the new APK and open the Install screen (rejects "ALLOW: …" if not allowed yet). */
+  setAutoUpdate(o: { on: boolean }): Promise<void>;
   installUpdate(o: { url: string }): Promise<void>;
   /** Download (and check) the new APK in the background, without installing it yet. */
   downloadUpdate(o: { url: string }): Promise<{ ready: boolean }>;

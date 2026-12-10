@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { RefreshCw, Undo2 } from 'lucide-react';
 import { useUpdatesStore } from '@renderer/stores/updatesStore';
-import { Field, Section } from './controls';
+import { useSettingsStore } from '@renderer/stores/settingsStore';
+import { Field, Section, Toggle } from './controls';
 
 const TEXT: Record<string, string> = {
   dev: 'Running from the project folder (npm run dev). The installed app updates itself.',
@@ -15,6 +16,7 @@ const TEXT: Record<string, string> = {
 
 export function UpdatesSection() {
   const u = useUpdatesStore();
+  const { settings: s, update } = useSettingsStore();
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   return (
@@ -46,6 +48,16 @@ export function UpdatesSection() {
             Check now
           </button>
         )}
+      </Field>
+      <Field
+        label="Install updates by itself"
+        hint="Restarts to finish an update once the PC has been left alone for 3 minutes and nothing is running."
+      >
+        <Toggle
+          label="Install updates by itself"
+          checked={s.autoRestartUpdates}
+          onChange={(v) => void update({ autoRestartUpdates: v })}
+        />
       </Field>
       {u.skipped && (
         <p className="text-[12px] text-amber">

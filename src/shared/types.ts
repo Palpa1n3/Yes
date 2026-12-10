@@ -235,6 +235,8 @@ export interface Settings {
   /* Gaming mode */
   /** Spot running games and switch gaming mode on/off automatically. */
   gamingMode: boolean;
+  /** Restart by itself to put an update in, once the PC has been left alone. */
+  autoRestartUpdates: boolean;
   gamingPowerPlan: boolean;
   /** No speech, sounds or wake word while gaming. */
   gamingQuiet: boolean;
@@ -452,6 +454,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clipboardHistory: true,
   healthAlerts: true,
   gamingMode: false,
+  autoRestartUpdates: true,
   gamingPowerPlan: true,
   gamingQuiet: true,
   gamingCloseApps: [],

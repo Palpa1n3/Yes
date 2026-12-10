@@ -191,3 +191,4 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] One page for every key (Settings › Keys), including CurseForge and mod.io
 - [x] A "New features" page listing what to try
 - [x] Phone app update check copes with a refused or unfinished release
+- [ ] PC and phone install updates by themselves (built; not yet seen working on a real update)

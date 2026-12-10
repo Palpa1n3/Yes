@@ -8,6 +8,11 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) PlaceAlerts.register(ctx);
+        // An update clears the alert too, and may have gone in while Alton was closed.
+        String action = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            PlaceAlerts.register(ctx);
+            UpdateJob.schedule(ctx);
+        }
     }
 }

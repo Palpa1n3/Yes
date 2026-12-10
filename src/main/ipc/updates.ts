@@ -1,5 +1,8 @@
 import { deskState } from '../desk-state';
-import { app } from 'electron';
+import { app, powerMonitor } from 'electron';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { mayRestartNow } from '@shared/auto-restart';
 import { autoUpdater } from 'electron-updater';
 import { IPC } from '@shared/ipc';
 import type { UpdateState } from '@shared/updates';
@@ -8,11 +11,21 @@ import { DataBackup } from '../services/data-backup';
 import { bootGuard, rollBack } from '../services/rollback';
 import { emit, handle } from './handle';
 
-const FOUR_HOURS = 4 * 3600_000;
+const HALF_HOUR = 30 * 60_000;
+
+const hiddenMarker = (): string => join(app.getPath('userData'), 'start-hidden-once');
+
+/** True once after Alton restarted itself while it was in the tray, so it stays there. */
+export function takeStartHidden(): boolean {
+  if (!existsSync(hiddenMarker())) return false;
+  rmSync(hiddenMarker(), { force: true });
+  return true;
+}
 
 /** Checks GitHub Releases (repo set in electron-builder.yml), downloads in the background,
- *  installs when ARC restarts. Only for the installed app, not `npm run dev`. */
-export function registerUpdatesIpc(ctx: MainContext): void {
+ *  installs on restart (by itself once the
+ *  PC is left alone). Only for the installed app, not `npm run dev`. */
+export function registerUpdatesIpc(ctx: MainContext, busy: () => boolean): void {
   let state: UpdateState = {
     status: app.isPackaged ? 'idle' : 'dev',
     current: app.getVersion(),
@@ -103,7 +116,9 @@ export function registerUpdatesIpc(ctx: MainContext): void {
     set({ status: 'ready', version: i.version, percent: 100 });
     ctx.command({
       type: 'notice',
-      text: `Update ${i.version} is ready. It installs when ARC restarts (or press “Restart to update”).`,
+      text: ctx.settings.get().autoRestartUpdates
+        ? `Update ${i.version} is ready. I’ll restart to install it once you’ve left the PC alone for a few minutes.`
+        : `Update ${i.version} is ready. It installs when ARC restarts (or press “Restart to update”).`,
     });
   });
   autoUpdater.on('error', (err) =>
@@ -114,5 +129,17 @@ export function registerUpdatesIpc(ctx: MainContext): void {
   );
   const check = (): void => void autoUpdater.checkForUpdates().catch(() => undefined);
   setTimeout(check, 30_000).unref?.();
-  setInterval(check, FOUR_HOURS).unref?.();
+  setInterval(check, HALF_HOUR).unref?.();
+  setInterval(() => {
+    const restart = mayRestartNow({
+      enabled: ctx.settings.get().autoRestartUpdates,
+      ready: state.status === 'ready',
+      idleSeconds: powerMonitor.getSystemIdleTime(),
+      busy: busy(),
+    });
+    if (!restart) return;
+    const w = ctx.getWindow();
+    if (!w || !w.isVisible()) writeFileSync(hiddenMarker(), '');
+    autoUpdater.quitAndInstall(true, true);
+  }, 30_000).unref?.();
 }

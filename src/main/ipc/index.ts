@@ -48,6 +48,7 @@ import { registerScreenIpc } from './screen';
 import { registerClipboardIpc, registerHealthIpc } from './clipHealth';
 import { registerEmailIpc } from './email';
 import { registerUpdatesIpc } from './updates';
+import { deskState } from '../desk-state';
 import type { EmailService } from '../services/email';
 import { emailSentence } from '@shared/email';
 import { describeSchedule, describeStep, sanitizeRoutine, stepProblem } from '@shared/routines';
@@ -351,7 +352,6 @@ export function registerIpc(ctx: MainContext): void {
   registerSettingsIpc(ctx);
   registerAppIpc(ctx);
   registerOffsiteIpc(ctx);
-  registerUpdatesIpc(ctx);
   const agent = registerAgentIpc(ctx, {
     lessons: () =>
       notes
@@ -364,6 +364,16 @@ export function registerIpc(ctx: MainContext): void {
       ctx.audit.add('memory', `Learned about an app: ${l}`);
     },
   });
+  registerUpdatesIpc(
+    ctx,
+    () =>
+      gaming.get().active ||
+      agentBusy(agent.get()) ||
+      ctx.timers.focusing() ||
+      awareness.foreground()?.fullscreen === true ||
+      deskState.assistant !== 'idle' ||
+      ctx.work?.tasks.list().some((t) => t.status === 'running') === true,
+  );
   registerInitiativeIpc(ctx, {
     events: () => {
       const s = calendar.state();

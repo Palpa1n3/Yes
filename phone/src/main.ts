@@ -1811,6 +1811,10 @@ let updDownloading = false;
 let updReady = false;
 let updSilent = false;
 let updFor = '';
+/** The part of Android that updates Alton while it is closed needs to know the switch. */
+async function tellAutoUpdate(): Promise<void> {
+  if (isApp) await Native.setAutoUpdate({ on: autoUpdateOn() }).catch(() => undefined);
+}
 /** The update banner: a bold part and the rest (plain text, nothing parsed as HTML). */
 function setBar(bold: string, rest: string): void {
   const b = document.createElement('b');
@@ -7557,8 +7561,10 @@ function wire(): void {
   autoUpd.checked = autoUpdateOn();
   autoUpd.onchange = () => {
     localStorage.setItem(AUTO_UPD, autoUpd.checked ? 'on' : 'off');
+    void tellAutoUpdate();
     if (autoUpd.checked && newVersion) void autoDownload();
   };
+  void tellAutoUpdate();
   void updateResult();
   $('updCheck').onclick = () => {
     $('updMsg').textContent = 'Checking…';
