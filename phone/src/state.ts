@@ -5,7 +5,7 @@ import { type LifeMeta } from '@shared/life-sync';
 import { type PhoneAvatar } from '@shared/looks';
 import { type Payslip, type PriceWatch } from '@shared/money';
 import { type Personality } from '@shared/personalities';
-import { type Person, type PhoneChat, type SyncFromPc } from '@shared/phone';
+import { type MemoryOp, type Person, type PhoneChat, type SyncFromPc } from '@shared/phone';
 import { DEFAULT_PROMPTS, type SavedPrompt } from '@shared/prompts';
 import { type PayCycle, type Shift, type ShiftAlarmRule } from '@shared/shifts';
 import { type ThemeId } from '@shared/types';
@@ -37,6 +37,11 @@ export interface State {
   /** Goal changes waiting to go to the PC. */
   goalOps: GoalOp[];
   goals: Array<{ title: string; progress: number }>;
+  /** Memories deleted or reworded here, and chats deleted here, waiting to go to the PC. */
+  memoryOps: MemoryOp[];
+  chatDrops: string[];
+  /** The PC applies those, and never asks one message twice (from its last sync). */
+  pcDrops: boolean;
   notes: string[];
   newNotes: string[];
   /** Claude spending on this phone, per day. */
@@ -269,6 +274,9 @@ export const DEFAULTS: State = {
   listOps: [],
   goalOps: [],
   goals: [],
+  memoryOps: [],
+  chatDrops: [],
+  pcDrops: false,
   notes: [],
   newNotes: [],
   usage: [],

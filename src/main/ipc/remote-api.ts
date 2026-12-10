@@ -33,6 +33,7 @@ export interface PhoneJob {
   error?: string;
   sources?: Source[];
   at: number;
+  sendId?: string;
 }
 
 export interface JobProgress {
@@ -174,8 +175,20 @@ export function makePhoneRoutes(
           (d.chats.get(want)?.id ?? d.chats.state().chats.find((c) => c.phoneId === want)?.id)) ||
         '';
       if (!chatId) chatId = d.chats.create(body.research === true).id;
+      // The phone sends again when it didn't hear back: answer with the job already running.
+      const sendId = str(body.sendId, 80);
+      const same = sendId ? [...jobs.values()].find((j) => j.sendId === sendId) : undefined;
+      if (same) return ok({ jobId: same.id, chatId: same.chatId });
       const id = `job-${++seq}-${Date.now().toString(36)}`;
-      jobs.set(id, { id, chatId, text: '', activity: 'Thinking…', done: false, at: Date.now() });
+      jobs.set(id, {
+        id,
+        chatId,
+        text: '',
+        activity: 'Thinking…',
+        done: false,
+        at: Date.now(),
+        sendId,
+      });
       // Old jobs are forgotten after a while.
       for (const [k, j] of jobs) if (Date.now() - j.at > 30 * 60_000) jobs.delete(k);
       ctx.command({ type: 'remote-message', id, text, chatId, images });
@@ -365,6 +378,8 @@ export function makePhoneRoutes(
         ),
         model: st.model,
         memories: d.notes.memoryTexts(),
+        drops: true,
+        deletedChats: d.chats.deletions(),
         lists: d.notes.state().lists.map((l) => ({
           name: l.name,
           items: l.items.map((i) => ({ text: i.text, done: i.done })),
@@ -455,9 +470,23 @@ export function makePhoneRoutes(
             title: str(c.title, 80),
             research: c.research === true,
           });
+      // Deletions and rewordings first, so a reworded memory isn't added a second time.
+      let dropped = 0;
+      for (const o of (Array.isArray(data.memoryOps) ? data.memoryOps : []).slice(0, 200))
+        if (o && typeof o.text === 'string')
+          if (d.notes.editExact(o.text, typeof o.to === 'string' ? o.to : undefined)) dropped++;
+      for (const raw of (Array.isArray(data.chatDrops) ? data.chatDrops : []).slice(0, 200)) {
+        const want = str(raw, 40);
+        const chat = d.chats.get(want) ?? d.chats.state().chats.find((c) => c.phoneId === want);
+        if (chat) {
+          d.chats.remove(chat.id);
+          dropped++;
+        }
+      }
       let memories = 0;
+      const known = new Set(d.notes.memoryTexts());
       for (const m of (Array.isArray(data.memories) ? data.memories : []).slice(0, 100))
-        if (typeof m === 'string' && d.notes.remember(m, true)) memories++;
+        if (typeof m === 'string' && !known.has(m) && d.notes.remember(m, true)) memories++;
       let items = 0;
       for (const li of (Array.isArray(data.listItems) ? data.listItems : []).slice(0, 200))
         if (li && typeof li.text === 'string') {
@@ -512,7 +541,7 @@ export function makePhoneRoutes(
       }
       ctx.audit.add(
         'action',
-        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${goals} goal changes, ${notes} notes, ${shifts} shifts, ${life} life records`,
+        `Synced from the phone app: ${messages} messages, ${memories} memories, ${items} list items, ${ops} ticked/removed, ${goals} goal changes, ${notes} notes, ${shifts} shifts, ${life} life records, ${dropped} deleted or reworded`,
       );
       return ok({ messages, memories, items, ops, goals, notes, shifts, life });
     }

@@ -275,6 +275,20 @@ export class NotesStore {
   }
 
   /** Forget memories matching the words (or by id); returns what was forgotten. */
+  /** A deletion or rewording from the phone: only the memory with exactly this text (as
+   *  memoryTexts() gives it). A reworded one keeps its category and project. */
+  editExact(text: string, to?: string): boolean {
+    const shown = (m: Memory): string => (m.project ? `[${m.project}] ${m.text}` : m.text);
+    const m = this.s.memories.find((x) => shown(x) === text);
+    if (!m) return false;
+    const prefix = m.project ? `[${m.project}] ` : '';
+    const next = str(to?.startsWith(prefix) ? to.slice(prefix.length) : to, 300);
+    if (next) m.text = next;
+    else this.s.memories = this.s.memories.filter((x) => x !== m);
+    this.changed();
+    return true;
+  }
+
   forget(query: string): string[] {
     const gone = this.s.memories.filter((m) => m.id === query || matches(m.text, query));
     if (!gone.length) return [];

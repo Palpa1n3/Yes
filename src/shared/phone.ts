@@ -99,6 +99,10 @@ export interface SyncFromPc {
   lists: Array<{ name: string; items: Array<{ text: string; done: boolean }> }>;
   chats: PhoneChat[];
   pcUrl: string;
+  /** This PC applies the phone's deletions and edits, and never asks one message twice. */
+  drops?: boolean;
+  /** Chats deleted on the PC, by the id the phone knows them by. */
+  deletedChats?: ChatDrop[];
   /** Network adapters' MAC addresses, for a Wake-on-LAN app. */
   macs: string[];
   /** Goals with progress, and quick notes (newest first). */
@@ -144,6 +148,10 @@ export interface SyncToPc {
   chats: PhoneChat[];
   memories: string[];
   listItems: Array<{ list: string; text: string }>;
+  /** Memories deleted (no `to`) or reworded on the phone. */
+  memoryOps?: MemoryOp[];
+  /** Ids of chats deleted on the phone. */
+  chatDrops?: string[];
   /** Items ticked off or deleted on the phone. */
   listOps?: Array<{ list: string; text: string; op: 'done' | 'remove' }>;
   /** Goals added or moved on the phone (stage E). */
@@ -329,6 +337,31 @@ export function androidTimerLink(minutes: number, label = ''): string {
 /** Android: set an alarm in the Clock app for HH:MM. */
 export function androidAlarmLink(hour: number, minute: number, label = ''): string {
   return `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${Math.floor(hour)};i.android.intent.extra.alarm.MINUTES=${Math.floor(minute)};S.android.intent.extra.alarm.MESSAGE=${enc(label || 'Alton alarm')};end`;
+}
+
+export interface MemoryOp {
+  text: string;
+  to?: string;
+}
+
+export interface ChatDrop {
+  id: string;
+  at: number;
+}
+
+/** The PC's memories with the phone's waiting deletions and rewordings applied. */
+export function applyMemoryOps(memories: string[], ops: MemoryOp[]): string[] {
+  let out = memories;
+  for (const o of ops) out = out.flatMap((m) => (m !== o.text ? [m] : o.to ? [o.to] : []));
+  return [...new Set(out)];
+}
+
+/** Without the chats the PC deleted; one with messages written since is kept. */
+export function dropChats(chats: PhoneChat[], gone: ChatDrop[]): PhoneChat[] {
+  return chats.filter((c) => {
+    const d = gone.find((x) => x.id === c.id);
+    return !d || c.messages.some((m) => m.at > d.at);
+  });
 }
 
 type SyncList = { name: string; items: Array<{ text: string; done: boolean }> };

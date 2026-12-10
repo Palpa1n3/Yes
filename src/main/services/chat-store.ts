@@ -23,9 +23,13 @@ export interface ChatStoreDeps {
 
 const ID = /^c[a-z0-9]{6,24}$/;
 
+const MAX_DELETED = 300;
+
 export class ChatStore {
   private chats: ChatMeta[] = [];
   private activeId = '';
+  /** Chats deleted here, so the phone drops its copy and an old copy doesn't bring one back. */
+  private deleted: Array<{ id: string; at: number }> = [];
   private memory = new Map<string, StoredMessage[]>();
   private readonly now: () => number;
 
@@ -61,6 +65,13 @@ export class ChatStore {
           ...(typeof c.phoneId === 'string' ? { phoneId: c.phoneId.slice(0, 40) } : {}),
         }));
       this.activeId = typeof raw.activeId === 'string' ? raw.activeId : '';
+      const gone = (raw as { deleted?: unknown }).deleted;
+      this.deleted = (Array.isArray(gone) ? gone : [])
+        .filter(
+          (d): d is { id: string; at: number } =>
+            !!d && typeof d.id === 'string' && typeof d.at === 'number',
+        )
+        .slice(-MAX_DELETED);
     } catch {
       this.chats = [];
     }
@@ -187,6 +198,9 @@ export class ChatStore {
     const prevActive = this.activeId;
     let meta = this.get(c.id) ?? this.chats.find((x) => x.phoneId === c.id);
     if (!meta) {
+      const gone = this.deleted.find((d) => d.id === c.id);
+      if (gone && !c.messages.some((m) => Number(m.at) > gone.at)) return 0;
+      this.deleted = this.deleted.filter((d) => d !== gone);
       meta = this.add(c.title.slice(0, 80) || NEW_CHAT_TITLE);
       meta.phoneId = c.id.slice(0, 40);
       meta.research = c.research === true;
@@ -249,7 +263,16 @@ export class ChatStore {
     this.changed();
   }
 
+  deletions(): Array<{ id: string; at: number }> {
+    return this.deleted.map((d) => ({ ...d }));
+  }
+
   remove(id: string): ChatsState {
+    const meta = this.get(id);
+    if (meta)
+      this.deleted = [...this.deleted, { id: meta.phoneId ?? meta.id, at: this.now() }].slice(
+        -MAX_DELETED,
+      );
     this.chats = this.chats.filter((c) => c.id !== id);
     this.memory.delete(id);
     rmSync(this.file(id), { force: true });
@@ -365,7 +388,7 @@ export class ChatStore {
     try {
       mkdirSync(this.d.dir, { recursive: true });
       const f = join(this.d.dir, 'index.json');
-      writeFileSync(`${f}.tmp`, JSON.stringify(this.state()));
+      writeFileSync(`${f}.tmp`, JSON.stringify({ ...this.state(), deleted: this.deleted }));
       renameSync(`${f}.tmp`, f);
     } catch {
       /* not fatal */

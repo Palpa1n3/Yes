@@ -24,6 +24,8 @@ import {
   mergeChatHistory,
   needsPhone,
   mergeLists,
+  applyMemoryOps,
+  dropChats,
   snapNames,
   type RouteMap,
   type Person,
@@ -228,6 +230,8 @@ let sendTimer: ReturnType<typeof setTimeout> | undefined;
 const changeMark = (): string =>
   JSON.stringify([
     S.newMemories,
+    S.memoryOps,
+    S.chatDrops,
     S.newListItems,
     S.listOps,
     S.goalOps,
@@ -343,10 +347,17 @@ function applyFromPc(d: SyncFromPc): void {
     personality:
       S.matchPersonality && d.personality ? sanitizePersonality(d.personality) : S.personality,
     model: d.model || S.model,
-    memories: [...new Set([...d.memories, ...S.newMemories])],
+    memories: applyMemoryOps([...new Set([...d.memories, ...S.newMemories])], S.memoryOps),
+    pcDrops: d.drops === true,
     // Keep the phone's not-yet-sent additions, ticks and deletions on top of the PC's lists.
     lists: mergeLists(d.lists, S.newListItems, S.listOps),
-    chats: mergeChatHistory(S.chats, d.chats),
+    chats: dropChats(
+      mergeChatHistory(
+        S.chats,
+        d.chats.filter((c) => !S.chatDrops.includes(c.id)),
+      ),
+      d.deletedChats ?? [],
+    ),
     pcUrl: d.pcUrl || S.pcUrl,
     macs: d.macs?.length ? d.macs : S.macs,
     sharedBudget: d.budget
@@ -942,7 +953,8 @@ function send(text?: string, expanded = false, typed?: string): void {
   const ta = $<HTMLTextAreaElement>('msg');
   const t = (text ?? ta.value).trim();
   if ((!t && !pending.length) || busy) return;
-  if (!apiKey) return toast('Add your Claude key in Settings first.');
+  // With the PC connected it answers with its own key, so the phone needs none.
+  if (!apiKey && !usePcNow()) return toast('Add your Claude key in Settings first.');
   // "/fix some text": a saved prompt. With nothing after it, use what was copied.
   const pm = expanded ? null : matchPromptCommand(t, S.prompts);
   if (pm) {
@@ -1002,7 +1014,11 @@ function send(text?: string, expanded = false, typed?: string): void {
   phoneOnlyNext = false;
   if (here) phoneChats.add(c.id);
   if (usePcNow() && !driving && !here) void askPc(c, imgs);
-  else
+  else if (!apiKey) {
+    save();
+    renderMsgs();
+    toast('This one is answered on the phone: add your Claude key in Settings.');
+  } else
     void ask(
       c,
       imgs.map((i) => i.data),
@@ -1443,6 +1459,8 @@ async function syncWithPc(manual = false): Promise<void> {
     const since = Date.now();
     const n = {
       m: S.newMemories.length,
+      mo: Math.min(200, S.memoryOps.length),
+      cd: Math.min(200, S.chatDrops.length),
       i: S.newListItems.length,
       o: S.listOps.length,
       t: S.newNotes.length,
@@ -1472,6 +1490,8 @@ async function syncWithPc(manual = false): Promise<void> {
     if (
       chats.length ||
       n.m ||
+      n.mo ||
+      n.cd ||
       n.i ||
       n.o ||
       n.t ||
@@ -1485,6 +1505,8 @@ async function syncWithPc(manual = false): Promise<void> {
         v: 1,
         chats,
         memories: S.newMemories.slice(0, n.m),
+        ...(n.mo ? { memoryOps: S.memoryOps.slice(0, n.mo) } : {}),
+        ...(n.cd ? { chatDrops: S.chatDrops.slice(0, n.cd) } : {}),
         listItems: S.newListItems.slice(0, n.i),
         listOps: S.listOps.slice(0, n.o),
         ...(n.g ? { goalOps: S.goalOps.slice(0, n.g) } : {}),
@@ -1522,6 +1544,12 @@ async function syncWithPc(manual = false): Promise<void> {
     sentMark = null;
     applyFromPc(r.payload);
     takeLife(r.payload.life);
+    // Deletions are kept until a PC that understands them has had them.
+    if (r.payload.drops) {
+      S.memoryOps = S.memoryOps.slice(n.mo);
+      S.chatDrops = S.chatDrops.slice(n.cd);
+      save();
+    }
     sentMark = changeMark();
     applyLook();
     renderSpend(); // the shared PC + phone total just changed
@@ -1587,18 +1615,20 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
       await pcApi(c, 'POST', '/api/import', { data }, 20_000);
       pcChatsSent.add(chat.id);
     }
-    const r = await pcApi<{ jobId: string }>(
-      c,
-      'POST',
-      '/api/send',
-      {
-        text: last.text,
-        chatId: chat.id,
-        research: chat.research,
-        images: imgs.map((i, k) => ({ name: `photo${k + 1}.jpg`, data: i.data, thumb: i.thumb })),
-      },
-      60_000,
-    );
+    const body = {
+      text: last.text,
+      chatId: chat.id,
+      sendId: `${chat.id}-${last.at}`,
+      research: chat.research,
+      images: imgs.map((i, k) => ({ name: `photo${k + 1}.jpg`, data: i.data, thumb: i.thumb })),
+    };
+    const post = (): Promise<{ jobId: string }> =>
+      pcApi<{ jobId: string }>(c, 'POST', '/api/send', body, 60_000);
+    // No answer doesn't mean it didn't arrive: ask again, and the PC returns the same job.
+    const r = await post().catch((e: unknown) => {
+      if (e instanceof PcError || !S.pcDrops) throw e;
+      return post();
+    });
     last.pc = true;
     reply = { role: 'assistant', text: '', at: Date.now(), sources: [], pc: true };
     chat.messages.push(reply);
@@ -1637,6 +1667,7 @@ async function askPc(chat: PhoneChat, imgs: Array<{ data: string; thumb: string 
       busy = null;
       setSending(false);
       void checkPc();
+      if (!apiKey) return toast('Couldn’t reach your PC. Add a Claude key to ask from here.');
       toast('Couldn’t reach your PC, so I asked from the phone.');
       return ask(
         chat,
@@ -4973,8 +5004,11 @@ function renderChatList(q = ''): void {
       };
       const x = el('button', 'x', '✕');
       x.onclick = () => {
-        if (!confirm(`Delete “${cleanTitle(c.title)}” from this phone?`)) return;
+        const both = !!pcBase() && !!pcToken();
+        const where = both ? 'your phone and PC' : 'this phone';
+        if (!confirm(`Delete “${cleanTitle(c.title)}” from ${where}?`)) return;
         S.chats = S.chats.filter((y) => y !== c);
+        if (both) S.chatDrops.push(c.id);
         if (chatId === c.id) chatId = S.chats[0]?.id ?? null;
         save();
         renderChatList(q);
@@ -6134,6 +6168,7 @@ function renderPeople(): void {
       const v = prompt('Edit memory', m)?.trim();
       if (!v || v === m) return;
       S.memories = S.memories.map((x) => (x === m ? v : x));
+      S.memoryOps.push({ text: m, to: v });
       S.newMemories = [...S.newMemories.filter((x) => x !== m), v];
       save();
       renderPeople();
@@ -6141,6 +6176,7 @@ function renderPeople(): void {
     const x = el('button', 'x', '✕');
     x.onclick = () => {
       S.memories = S.memories.filter((y) => y !== m);
+      S.memoryOps.push({ text: m });
       S.newMemories = S.newMemories.filter((y) => y !== m);
       save();
       renderPeople();

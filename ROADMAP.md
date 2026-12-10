@@ -507,14 +507,38 @@ sources, with CurseForge/mod.io switched on once the owner has their API keys).
   accessibility, discoverability, desktop, mobile, scalability). The owner chooses; no forced
   pick. Existing app untouched; nothing migrated into the prototypes. The chosen design becomes
   the foundation for the PC and phone overhaul.
-- ⬜ E. Phone redesign (shared tokens and components, new navigation, main.ts split by screen).
-- ⬜ F. Universal search across data (PC and phone).
-- ⬜ G. Game library: all stores, versions, moves, manual games.
-- ⬜ H. Mod sources, browsing, downloads, install profiles and plans, installed mods.
-- ⬜ I. Compatibility checker and recommendations.
-- ⬜ J. Clean Mods (scan, review, two confirmations, quarantine, restore, history).
-- ⬜ K. Phone mod companion.
-- ⬜ L. Integration, security, performance, accessibility and long-run testing.
+  Ticks for E–L brought up to date on 10 Dec 2026 from EXPANSION-CHECKLIST.md (H lacks only
+  CurseForge and mod.io, now milestone 4B below).
+
+- ✅ E. Phone redesign (shared tokens and components, new navigation, main.ts split by screen).
+- ✅ F. Universal search across data (PC and phone).
+- ✅ G. Game library: all stores, versions, moves, manual games.
+- 🔶 H. Mod sources, browsing, downloads, install profiles and plans, installed mods.
+- ✅ I. Compatibility checker and recommendations.
+- ✅ J. Clean Mods (scan, review, two confirmations, quarantine, restore, history).
+- ✅ K. Phone mod companion.
+- ✅ L. Integration, security, performance, accessibility and long-run testing.
+
+## Phase 8: Independence and intelligence
+
+Asked 10 Dec 2026. The audit, limits, sizes and test needs are in **ALTON-NEXT-PLAN.md**. The owner said to carry on automatically (apply, commit and push
+once checks pass).
+Speaker recognition and guest mode were dropped the same day (no biometrics).
+
+- ✅ 1A. Sync that respects deletions and edits (**1.73.0**; chat renames and pins stay per device).
+- ⬜ 3A. PC check-up, read-only: startup apps, biggest files, hung and heavy apps.
+- ⬜ 1B. Dropped connections, and offering to wake the PC.
+- ⬜ 3B. Acting on the check-up, with preview, approval and undo.
+- ⬜ 7A. Preferences and personality in step both ways.
+- ⬜ 3C. Window and monitor layouts.
+- ⬜ 7B. Live status view: what Alton is doing and why.
+- ⬜ 3D. Gaming, Work, Quiet and Performance modes.
+- ⬜ 5A. Bigger projects with specialists, review and delivered files.
+- ⬜ 3E. Unusual resource use, and advice from real usage.
+- ⬜ 4A. Game-update warnings for every installed game.
+- ⬜ 4B. CurseForge and mod.io (needs the owner's keys).
+- ⬜ 5B. Project control from the phone.
+- ⬜ 6. Real-world testing report.
 
 ## Requests along the way
 

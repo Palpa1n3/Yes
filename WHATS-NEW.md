@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.73.0: deleting something stays deleted (10 Dec 2026)
+
+**What changed**
+
+- Delete or reword a memory on the phone and your PC now does the same. Before, it came back.
+- Delete a chat on the phone and it goes from the PC too (the phone says so before you confirm).
+  Delete a chat on the PC and it goes from the phone, unless you've written in it since.
+- Sending through the PC no longer checks for a key on the phone (first set-up still asks for one).
+- A weak connection no longer asks your PC the same thing twice.
+
+Still per device: renaming and pinning chats. Both your PC and phone need this version.
+
+**What to test**
+
+- Delete a memory on the phone, wait a minute, and check it's gone on both.
+- Delete a test chat on the phone, then one on the PC, and check each disappears on the other.
+
 ## 1.72.0: the playlist sorter on your phone
 
 - In the phone app's PC tab there's a new "Playlist sorter" card. Pick playlists (or paste a
