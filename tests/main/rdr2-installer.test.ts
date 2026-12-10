@@ -97,7 +97,10 @@ describe.runIf(canRun)('RDR2 installer', () => {
     const inst = await make();
     const r = await inst.prepare(zip('Trainer.zip', { 'Trainer.asi': 'new' }));
     expect(r.preview?.replaces).toEqual(['Trainer.asi']);
+    expect(r.preview?.owners).toEqual({});
     expect((await inst.install(r.preview?.id ?? '')).ok).toBe(true);
+    const again = await inst.prepare(zip('Trainer2.zip', { 'Trainer.asi': 'newer' }));
+    expect(again.preview?.owners).toEqual({ 'Trainer.asi': 'Trainer' });
     expect(readFileSync(join(game, 'Trainer.asi'), 'utf8')).toBe('new');
 
     expect((await inst.remove('Trainer')).ok).toBe(true);

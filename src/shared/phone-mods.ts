@@ -58,7 +58,10 @@ export function phonePlan(p: ModInstallPlan): PhonePlan {
     files: p.files.length,
     fileNames: p.files.slice(0, 25).map(shortFile),
     replaces: p.replaces.length,
-    replaceNames: p.replaces.slice(0, 15).map(shortFile),
+    replaceNames: p.replaces.slice(0, 15).map((f) => {
+      const from = p.owners?.[f];
+      return from ? `${shortFile(f)} (from ${noPaths(from, 60)})` : shortFile(f);
+    }),
     same: p.same.length,
     older: p.older?.length ?? 0,
     skipped: p.skipped

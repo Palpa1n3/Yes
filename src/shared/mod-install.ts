@@ -39,6 +39,9 @@ export interface ModInstallPlan {
   files: string[];
   /** Files already there that would be moved aside (kept) first. */
   replaces: string[];
+  /** Which installed mod each replaced file came from (a file not listed isn't from a mod
+   *  Alton installed). Left out when Alton doesn't keep that record for the game. */
+  owners?: Record<string, string>;
   /** Files already there with exactly the same contents. */
   same: string[];
   /** An update: the older version's files the new one doesn't have (moved aside, kept). */
@@ -202,4 +205,22 @@ export function mcFit(
     ok: false,
     note: `${what}: this file is for ${loaders.join('/') || 'any loader'} ${file.gameVersions.slice(-3).join(', ')}`,
   };
+}
+
+/** Who owns each file about to be replaced, going by what Alton recorded when it installed mods
+ *  (newest first, so the mod that wrote a file last is named). */
+export function fileOwners(
+  replaces: string[],
+  installed: Array<{ name: string; files: string[] }>,
+): Record<string, string> {
+  const plain = (p: string): string => p.replace(/\\/g, '/').toLowerCase();
+  const by = new Map<string, string>();
+  for (const mod of installed)
+    for (const file of mod.files) if (!by.has(plain(file))) by.set(plain(file), mod.name);
+  return Object.fromEntries(
+    replaces.flatMap((f) => {
+      const name = by.get(plain(f));
+      return name ? [[f, name]] : [];
+    }),
+  );
 }

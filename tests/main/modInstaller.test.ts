@@ -156,6 +156,7 @@ describe('ModInstaller: any other game (a folder in the game)', () => {
     expect(plan.source).toBe('Downloaded by Alton from Nexus Mods (MD5 matched Nexus).');
     expect(plan.hints[0]).toMatch(/BepInEx plugins/);
     expect(plan.problem).toBeUndefined();
+    expect(plan.owners).toEqual({}); // not from a mod Alton installed
     // Planning changed nothing in the game.
     expect(readFileSync(join(root, 'Raft', 'BepInEx', 'plugins', 'AutoFish.dll'), 'utf8')).toBe(
       'old',
@@ -481,6 +482,8 @@ describe('ModInstaller: installed mods (switch off, on, take out)', () => {
     const { inst } = make({ d: v2, archive: { 'BepInEx/plugins/AutoFish.dll': 'mod v2' } });
     const p = await inst.plan('d2');
     expect(p.replaces).toEqual(['BepInEx/plugins/AutoFish.dll']);
+    // …and says whose file that is.
+    expect(p.owners).toEqual({ 'BepInEx/plugins/AutoFish.dll': 'AutoFish' });
     expect(await inst.install(p.id)).toMatchObject({ ok: true });
     const recs = inst.records();
     expect(recs).toHaveLength(1);

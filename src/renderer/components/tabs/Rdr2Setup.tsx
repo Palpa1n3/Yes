@@ -58,7 +58,11 @@ function Preview({
                 <li key={f}>
                   {f}
                   {p.replaces.includes(f) && (
-                    <span className="text-amber"> (replaces yours; yours is kept)</span>
+                    <span className="text-amber">
+                      {' '}
+                      (replaces {p.owners?.[f] ? `the one from ${p.owners[f]}` : 'yours'}; the old
+                      one is kept)
+                    </span>
                   )}
                 </li>
               ))}

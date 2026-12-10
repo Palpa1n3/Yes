@@ -191,7 +191,11 @@ function PlanPanel({
       <List title="Adds" items={plan.files} />
       <List
         title="Replaces (the old ones are moved aside and kept)"
-        items={plan.replaces}
+        items={plan.replaces.map((f) =>
+          plan.owners
+            ? `${f} (${plan.owners[f] ? `from ${plan.owners[f]}` : 'not from a mod Alton installed'})`
+            : f,
+        )}
         tone="text-amber/90"
       />
       <List

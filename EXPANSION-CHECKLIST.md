@@ -3,7 +3,7 @@
 How far the big expansion has got. Ticked = built **and** tested, then released. Updated after every
 stage. The full plan and each stage's report are in EXPANSION-PLAN.md.
 
-**Progress: 12 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, J, K, L) · last updated 10 Dec 2026 · version 1.70.1 (H done apart from CurseForge and mod.io, which need their keys)
+**Progress: 13 of 14 stages done** (A, B, C, D1, X, D2, E, F, G, I, J, K, L) · last updated 10 Dec 2026 · version 1.71.0 (H done apart from CurseForge and mod.io, which need their keys)
 
 ---
 
@@ -143,9 +143,9 @@ _Split: the data and sync part now; the screens after you've picked a design._
 - [x] Installed mods: update, disable, uninstall (1.52.0; switch off, on, take out and an update with renamed files checked live in a test game folder; Red Dead take out and Minecraft checked with tests)
 - [x] Cyberpunk and Minecraft moved into the new Games area (1.53.0; their lists, updates and switch off/on are in Installed mods; checked live with your 615 Cyberpunk mods and 5 Minecraft profiles, buttons checked with tests, not pressed on your real games)
 
-## ⬜ I. Compatibility and recommendations
+## ✅ I. Compatibility and recommendations
 
-- [x] Compatibility checker (clearly says how sure it is) (1.54.0; "Will it work?" on each mod in Browse mods; checked live with your Minecraft, Red Dead, Sons of the Forest, Skyrim and Cyberpunk mods; 1.54.1 fixed wrong "already installed" matches. Not yet: naming which installed mod owns files an install would replace)
+- [x] Compatibility checker (clearly says how sure it is) (1.54.0; "Will it work?" on each mod in Browse mods; checked live with your Minecraft, Red Dead, Sons of the Forest, Skyrim and Cyberpunk mods; 1.54.1 fixed wrong "already installed" matches. 1.71.0: install plans name which mod Alton installed each replaced file came from; unit-tested, not pressed on your real games)
 - [x] "Find mods that make … more realistic" style requests (1.56.0; box in Browse mods and in chat; searches checked live on Modrinth, Claude's ranking checked with tests)
 - [x] Recommendations that take your installed mods into account (1.57.0; "Suggest for me" in Browse mods, on the Installed mods screen (1.57.1), for any game even with no mods yet (1.57.2), and in chat; sees your mod lists live, Claude's ranking checked with tests)
 - [x] Pick several, one install plan with dependencies (1.58.0; a basket that adds what your picks need, skips what you have, picks the right file and downloads all at once; each download still gets its own install plan to review; checked live on Modrinth, Nexus and the downloads button with tests)

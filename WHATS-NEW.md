@@ -3,6 +3,16 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.71.0: install plans say whose files they'd replace
+
+- Before you press Install, each file that would be replaced now says which mod it came from, or
+  that it isn't from a mod Alton installed (it could be the game's own, or one you added). The old
+  file is still kept, as before. The phone shows the mod's name too.
+- This covers Minecraft, Red Dead and games Alton installs into by folder. Alton only knows about
+  mods it installed itself. Sons of the Forest is unchanged: its files already carry the mod's
+  name.
+- That finishes stage I. What's left on the plan is CurseForge and mod.io, which need their keys.
+
 ## 1.70.1: your light header counts come back after a restart
 
 - The LED counts you set for the motherboard's light headers were saved under the headers' old

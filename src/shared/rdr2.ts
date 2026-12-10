@@ -179,6 +179,8 @@ export interface Rdr2Preview {
   kind: 'asi' | 'lml' | 'mixed' | 'unknown';
   files: string[];
   replaces: string[];
+  /** Which mod Alton set up each replaced file came from. */
+  owners?: Record<string, string>;
   skipped: Array<{ path: string; why: string }>;
   hints: string[];
   missing: string[];

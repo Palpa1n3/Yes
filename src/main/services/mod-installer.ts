@@ -33,6 +33,7 @@ import {
   type InstallRoute,
   type ModInstallPlan,
   type ModInstallRecord,
+  fileOwners,
 } from '@shared/mod-install';
 import { safeFileName, type ModDownload } from '@shared/mod-downloads';
 import { SOURCE_LABEL } from '@shared/mod-sources';
@@ -480,6 +481,7 @@ export class ModInstaller {
             : 'RedLoader’s Mods folder, worked out by Alton’s Sons of the Forest mod tool.',
         files: p.files,
         replaces: p.replaces,
+        ...(p.owners ? { owners: p.owners } : {}),
         same: p.same,
         skipped: p.skipped,
         missing: p.missing,
@@ -530,6 +532,7 @@ export class ModInstaller {
       undo: 'Switch it off or take it out any time in Games › Installed mods. A file it replaces is kept in “_alton_backup” in the mods folder.',
       ...(prof ? { chosen: prof.id } : {}),
     });
+    h.plan.owners = this.ownersIn(prof?.modsDir ?? '', h.plan.replaces);
     delete h.plan.problem;
     if (prof) this.setOlder(h, prof.modsDir, [h.d.fileName]);
     if (!choices.length)
@@ -602,6 +605,19 @@ export class ModInstaller {
     }
   }
 
+  /** Which mods Alton installed into this folder own these files (switched-off ones aren't
+   *  there to be replaced). */
+  private ownersIn(root: string, replaces: string[]): Record<string, string> {
+    const at = resolve(root).toLowerCase();
+    return fileOwners(
+      replaces,
+      this.records()
+        .filter((r) => !r.off && resolve(r.root).toLowerCase() === at)
+        .sort((a, b) => b.at - a.at)
+        .map((r) => ({ name: r.name, files: r.files.map((f) => f.path) })),
+    );
+  }
+
   private tops(dir: string): string[] {
     try {
       return readdirSync(dir).filter((n) => {
@@ -629,6 +645,7 @@ export class ModInstaller {
           !sameFile(join(h.staging ?? '', x.from), join(root, x.to)),
       )
       .map((x) => x.to);
+    p.owners = this.ownersIn(root, p.replaces);
     p.same = (h.placements ?? [])
       .filter((x) => sameFile(join(h.staging ?? '', x.from), join(root, x.to)))
       .map((x) => x.to);

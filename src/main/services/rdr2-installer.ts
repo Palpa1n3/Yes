@@ -7,6 +7,7 @@
  *  a file that would be replaced is first moved into "Alton disabled mods/replaced" (never
  *  overwritten); removing a mod moves its files out (never deletes); nothing happens while the
  *  game is running. Every step goes in the audit log. */
+import { fileOwners } from '@shared/mod-install';
 import { app, safeStorage } from 'electron';
 import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -467,6 +468,10 @@ export class Rdr2Installer {
       kind: plan.kind,
       files: plan.placements.map((p) => p.to),
       replaces: plan.placements.filter((p) => existsSync(join(s.dir, p.to))).map((p) => p.to),
+      owners: fileOwners(
+        plan.placements.map((p) => p.to),
+        this.installed(),
+      ),
       skipped: plan.skipped,
       hints,
       missing,
