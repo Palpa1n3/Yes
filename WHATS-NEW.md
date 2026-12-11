@@ -3,6 +3,78 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.93.0: Alton keeps track of your promises (11 Dec 2026)
+
+**What changed**
+
+Tell Alton what you've promised and to whom ("I told Sam I'd send the invoice by Friday") and it
+keeps the list. Once a day it mentions anything overdue or due tomorrow. Ask "what do I owe people?"
+to see the list, and say "that's done" to tick one off. Saving a promise after Alton has read an
+email or web page needs your approval, like saving a memory.
+
+**What to test**
+
+- Tell Alton a promise with a date, then ask what you owe.
+
+## 1.92.0: Alton can plan a job in steps (11 Dec 2026)
+
+**What changed**
+
+For a job with parts that depend on each other, Alton can now set up a plan of 2 to 5 background
+research steps in one go. Steps with nothing to wait for run side by side; the others wait for the
+step before and start with what it found. It asks first, like any paid background research.
+
+**What to test**
+
+- Ask: "Find the three best budget keyboards, then compare prices for them, then plan when to buy."
+
+## 1.91.1: projects don't retry on their own (11 Dec 2026)
+
+**What changed**
+
+1.91.0 gave a bigger project's step one automatic retry, which went against the rule that projects
+never spend again without you. That's fixed. Asking Alton what it's working on now lists your
+projects as well as research tasks.
+
+**What to test**
+
+- With a project going, ask "what are you working on?".
+
+## 1.91.0: background research can be chained (11 Dec 2026)
+
+**What changed**
+
+A background task can wait for another one and start with what it found. If the first one fails or
+you cancel it, the waiting one stops too. A task that fails because the service is busy or the
+connection drops is tried once more after a minute.
+
+**What to test**
+
+- Ask Alton to research something in the background, then "when that's done, make me a plan from it".
+
+## 1.90.0: memories say where they came from (11 Dec 2026)
+
+**What changed**
+
+Each new memory records how it got there: typed on this PC, saved in a chat, noticed from a chat,
+from your phone, or learned by Agent Mode. Notes shows that and the date. Older memories show the
+date only.
+
+**What to test**
+
+- Ask Alton to remember something, then open Notes and check it says "saved in a chat".
+
+## 1.89.0: Alton notices which of its tools keep failing (11 Dec 2026)
+
+**What changed**
+
+Alton records on this PC how often each tool is used and fails. Its self-diagnosis now lists the
+ones that fail a third of the time or more.
+
+**What to test**
+
+- After a few days, ask Alton "diagnose yourself".
+
 ## 1.88.0: Alton 2.0 begins: tighter permissions (11 Dec 2026)
 
 **What changed**
