@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.87.1: the phone app opens again (11 Dec 2026)
+
+**What changed**
+
+1.87.0's new background updater was missing an Android permission, so the phone app closed as soon
+as it opened. Fixed.
+
+**What to do**
+
+- Download Alton.apk from GitHub and install it **over** the old app. Don't uninstall first: that
+  would delete what's stored on the phone.
+
 ## 1.87.0: updates install themselves (10 Dec 2026)
 
 **What changed**

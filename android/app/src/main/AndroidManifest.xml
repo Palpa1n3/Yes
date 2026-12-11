@@ -185,6 +185,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The background updater waits for a connection: without this, Android 14+ closes the app -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Talking to Alton, the live camera and "where am I?" (each asked for when first used) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

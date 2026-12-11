@@ -25,13 +25,18 @@ public class UpdateJob extends JobService {
     private static final String RELEASES = "https://github.com/Palpa1n3/Yes/releases/download/v";
 
     static void schedule(Context ctx) {
-        JobScheduler js = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-        if (js == null || js.getPendingJob(ID) != null) return;
-        js.schedule(new JobInfo.Builder(ID, new ComponentName(ctx, UpdateJob.class))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            .setPeriodic(EVERY)
-            .setPersisted(true)
-            .build());
+        // Runs as the app opens: updating in the background must never stop Alton opening.
+        try {
+            JobScheduler js = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js == null || js.getPendingJob(ID) != null) return;
+            js.schedule(new JobInfo.Builder(ID, new ComponentName(ctx, UpdateJob.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPeriodic(EVERY)
+                .setPersisted(true)
+                .build());
+        } catch (RuntimeException e) {
+            android.util.Log.w("Alton", "Background updates couldn't be set up", e);
+        }
     }
 
     @Override
