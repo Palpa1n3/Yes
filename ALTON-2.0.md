@@ -18,6 +18,11 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   outside content.
 - **Left:** Agent Mode and the phone still have their own prompt styles.
 
+- **14.1:** which tools are used and which fail is recorded on the PC; self-diagnosis lists the
+  ones that keep failing.
+- **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0.
+- **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
+
 ## 1. Short version
 
 Most of the vision already has a working first version. The problem is not missing features. It is

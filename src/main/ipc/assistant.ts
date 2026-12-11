@@ -1,4 +1,6 @@
 import { registerPower } from './power';
+import { actsOnSomething } from '@shared/tool-levels';
+import { ToolOutcomes } from '../services/tool-outcomes';
 import { messageBrief } from '@shared/brain';
 import { factsAbout, findMentions, whosWho } from '@shared/knowledge';
 import { KnowledgeService } from '../services/knowledge';
@@ -95,6 +97,7 @@ export function registerAssistantIpc(
   const bundledSource = app.isPackaged ? join(process.resourcesPath, 'source') : app.getAppPath();
   const source = new SourceReader(() => getSettings().sourceDir || bundledSource);
   /** Alton's own diagnosis (log + start-up check), for diagnose_alton and improvement ideas. */
+  const outcomes = new ToolOutcomes(join(userData, 'tool-outcomes.json'));
   const selfDiagnosis = (): Diagnosis => {
     const boot = app.isPackaged ? bootGuard().read() : null;
     return diagnose({
@@ -380,12 +383,13 @@ export function registerAssistantIpc(
       // Risky tools after outside content: the user's Approve / Deny card (enforced here, in main).
       approve: (title, detail) => ctx.askApproval?.(title, detail) ?? Promise.resolve(false),
       // Settings › Privacy › history: every tool that acted, and whether it worked.
-      acted: (tool, ok) =>
-        ctx.audit.add(
-          'action',
-          `Chat used ${tool.replace(/_/g, ' ')}${ok ? '' : ': not done'}`,
-          ok,
-        ),
+      finished: (tool, ok, error) => {
+        outcomes.add(tool, ok, error);
+        if (actsOnSomething(tool)) {
+          const what = `Chat used ${tool.replace(/_/g, ' ')}${ok ? '' : ': not done'}`;
+          ctx.audit.add('action', what, ok);
+        }
+      },
       extra: {
         look_up: (input) => {
           const q = String((input as { name?: unknown } | null)?.name ?? '').slice(0, 80);
@@ -409,7 +413,7 @@ export function registerAssistantIpc(
         },
         read_arc_source: (input) => source.tool(input),
         analyze_arc_code: (input) => source.analyze(input),
-        diagnose_alton: () => selfDiagnosis(),
+        diagnose_alton: () => ({ ...selfDiagnosis(), toolsOftenFailing: outcomes.failing() }),
         dev_sandbox: (input) => sandbox.tool(input, () => regression.last()),
         self_test: (input) => regression.tool(input, selfTestResult),
         apply_self_change: (input) => selfChange.tool(input),

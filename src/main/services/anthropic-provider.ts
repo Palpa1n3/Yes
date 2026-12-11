@@ -9,7 +9,7 @@ import {
   outsideApproval,
   needsApproval,
 } from '@shared/tool-guard';
-import { actsOnSomething, hasLevel } from '@shared/tool-levels';
+import { hasLevel } from '@shared/tool-levels';
 import { checkFirstNote } from '@shared/confidence';
 import { fmtTime, type CalEvent } from '@shared/calendar';
 import type { Source } from '@shared/chats';
@@ -882,8 +882,9 @@ export interface AnthropicDeps {
   /** The user's Approve / Deny (main's approval card). Without it, risky tools after outside
    *  content are refused. */
   approve?(title: string, detail: string): Promise<boolean>;
-  /** A tool that acts (permission level execute or approval) has finished, for the history. */
-  acted?(tool: string, ok: boolean): void;
+  /** A tool has finished (not called when the user said no): for the history and the records
+   *  of what keeps failing. `error` is what went wrong. */
+  finished?(tool: string, ok: boolean, error: string): void;
   /** Injectable for tests. */
   createClient?(apiKey: string): Pick<Anthropic, 'beta' | 'models'>;
 }
@@ -1435,7 +1436,10 @@ export class AnthropicProvider implements AIProvider {
         }
         for (const r of results) {
           const name = toolUses.find((t) => t.id === r.tool_use_id)?.name ?? '';
-          if (actsOnSomething(name)) this.deps.acted?.(name, r.is_error !== true);
+          const failed = r.is_error === true;
+          const text = typeof r.content === 'string' ? r.content : '';
+          if (hasLevel(name) && text !== DENIED_AFTER_OUTSIDE)
+            this.deps.finished?.(name, !failed, failed ? text : '');
         }
         this.transcript.push({ role: 'user', content: results });
       }
