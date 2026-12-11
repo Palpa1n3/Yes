@@ -7,8 +7,9 @@ import {
   DENIED_AFTER_OUTSIDE,
   OutsideContent,
   outsideApproval,
-  riskyTool,
+  needsApproval,
 } from '@shared/tool-guard';
+import { hasLevel } from '@shared/tool-levels';
 import { checkFirstNote } from '@shared/confidence';
 import { fmtTime, type CalEvent } from '@shared/calendar';
 import type { Source } from '@shared/chats';
@@ -1168,7 +1169,9 @@ export class AnthropicProvider implements AIProvider {
           // Reading outside content locks risky tools (this call's batch included).
           this.outside.saw(t.name);
           let approvedHere = false;
-          const risky = this.outside.active ? riskyTool(t.name, t.input) : null;
+          // A name that isn't a tool at all can't run, so there is nothing to ask about.
+          const real = hasLevel(t.name) || !('error' in toIntent(t.name, t.input));
+          const risky = real ? needsApproval(t.name, t.input, this.outside.active) : null;
           if (risky) {
             const a = outsideApproval(risky, this.outside.sources());
             yield { type: 'activity', text: 'Waiting for your OK…' };
