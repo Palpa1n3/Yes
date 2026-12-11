@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.89.0: Alton notices which of its tools keep failing (11 Dec 2026)
+
+**What changed**
+
+Alton records on this PC how often each tool is used and fails. Its self-diagnosis now lists the
+ones that fail a third of the time or more.
+
+**What to test**
+
+- After a few days, ask Alton "diagnose yourself".
+
 ## 1.88.0: Alton 2.0 begins: tighter permissions (11 Dec 2026)
 
 **What changed**

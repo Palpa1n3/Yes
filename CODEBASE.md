@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.88.0); don't edit by hand.
-520 source files, 110,733 lines, 250 test files.
+Written automatically by Alton from its own code (version 1.89.0); don't edit by hand.
+522 source files, 110,810 lines, 251 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -18,7 +18,7 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `ipc/agent.ts` | — | 561 | 1 | 0 |
 | `ipc/app.ts` | — | 97 | 1 | 0 |
 | `ipc/approval.ts` | A generic Approve / Deny card for risky steps that aren't ordinary actions (moving files, posting to Discord…). | 33 | 1 | 0 |
-| `ipc/assistant.ts` | — | 744 | 1 | 0 |
+| `ipc/assistant.ts` | — | 748 | 1 | 0 |
 | `ipc/awareness.ts` | The app in front, first-opens per day (habits) and app-triggered reminders. | 112 | 1 | 0 |
 | `ipc/browse.ts` | Games › Browse mods (Stage H1/H2): browse Nexus Mods, Modrinth and the Steam Workshop for your installed games, and download a chosen file (hash-checked). | 631 | 1 | 0 |
 | `ipc/calendar.ts` | — | 68 | 1 | 0 |
@@ -65,7 +65,7 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `services/agent-input-win.ts` | Windows mouse + keyboard for Agent Mode: one long-lived PowerShell process with a small C# helper (user32 SendInput / SetCursorPos). | 221 | 3 | 14 |
 | `services/agent-runner.ts` | Agent Mode: Claude operates the PC with the computer toolset (screenshots, mouse, keyboard) until the task is done, the step limit is reached, or the user stops it. | 823 | 2 | 14 |
 | `services/ai-provider.ts` | AI provider abstraction. | 630 | 3 | 33 |
-| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1548 | 3 | 29 |
+| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1552 | 3 | 29 |
 | `services/app-registry.ts` | App registry: userData/apps.json, seeded with defaults on first run. | 189 | 3 | 2 |
 | `services/app-volume.ts` | One app's own volume in the Windows volume mixer (not the whole PC's volume), through the Core Audio session interfaces. | 104 | 1 | 0 |
 | `services/atomic.ts` | Save one of Alton's own data files without ever leaving half of it: written to a temporary file first, then renamed over the old one. | 12 | 7 | 17 |
@@ -80,7 +80,7 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `services/cyberpunk-mods.ts` | Cyberpunk 2077 mods: reads what Vortex has installed, asks Nexus Mods (with the user's own API key, stored encrypted) which have newer versions, and hands updates to Vortex to d… | 2446 | 4 | 0 |
 | `services/data-backup.ts` | Automatic backup and recovery of Alton's own data: settings, notes and memories, routines, apps list, chats, shifts, habits, plugins and the mod tools' records. | 239 | 7 | 5 |
 | `services/dev-sandbox.ts` | Sandboxed development (Phase 3, item 4): Alton makes a separate copy of its own project (a local git clone outside the project folder; dependencies linked, not copied), changes … | 377 | 3 | 3 |
-| `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 3 | 15 |
+| `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 4 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 29 |
 | `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 702 | 1 | 29 |
@@ -138,7 +138,7 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `services/rollback.ts` | Going back to the previous version when an update is broken. | 207 | 3 | 0 |
 | `services/rota-reader.ts` | Reading a rota from pictures on the PC (1.55): Claude looks at screenshots of the user's shift app and fills in a form of shifts. | 95 | 1 | 1 |
 | `services/routine-service.ts` | Saved routines (userData/routines.json) and the runner. | 226 | 1 | 2 |
-| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 11 | 29 |
+| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 12 | 29 |
 | `services/save-backups.ts` | Game-save backups: after a gaming session, files changed during it in the usual save folders are copied to userData/save-backups/<game>/<date-time>. | 86 | 1 | 1 |
 | `services/screen-watch.ts` | Screen awareness: keeps the latest picture of what the user is looking at (never ARC itself), in memory only, so Claude can look when a question needs it. | 83 | 3 | 30 |
 | `services/search-index.ts` | Search everything (Stage F): one index in main over notes, lists, goals, memories, Alton's work, chat titles, installed games and mods. | 65 | 3 | 12 |
@@ -161,6 +161,7 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `services/task-manager.ts` | Full process list for the Task Manager tab, grouped by app. | 48 | 3 | 1 |
 | `services/telemetry.ts` | Live telemetry. | 374 | 2 | 14 |
 | `services/timer-service.ts` | Timers & reminders: persisted to userData/timers.json so they survive restarts. | 187 | 4 | 18 |
+| `services/tool-outcomes.ts` | userData/tool-outcomes.json (see shared/tool-outcomes.ts). | 31 | 1 | 0 |
 | `services/toolbox.ts` | Assorted local abilities for Claude: tidy a folder (with undo), search inside documents, check Minecraft mods, optimisation tips and a quick benchmark. | 542 | 1 | 3 |
 | `services/usage-tracker.ts` | Records what Claude costs, per day and per feature (userData/usage.json), and warns once when the month passes 80% and 100% of the user's limit. | 147 | 2 | 13 |
 | `services/usual-use.ts` | Samples what's running every 10 minutes and keeps each app's normal in userData/usual-use.json. | 43 | 2 | 12 |
@@ -490,7 +491,8 @@ Written automatically by Alton from its own code (version 1.88.0); don't edit by
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 220 | 5 | 35 |
-| `tool-levels.ts` | Every tool Alton has, with its permission level. | 111 | 2 | 35 |
+| `tool-levels.ts` | Every tool Alton has, with its permission level. | 111 | 3 | 35 |
+| `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
 | `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 73 | 1 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 101 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 103 |
