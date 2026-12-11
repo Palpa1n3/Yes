@@ -310,6 +310,9 @@ describe('waiting on another task, and trying again', () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(bg.get(bad.id)).toMatchObject({ status: 'failed' });
       expect(calls).toBe(3);
+      const step = bg.add('busy', 'research', 'project-1');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(bg.get(step.id)).toMatchObject({ status: 'failed' });
     } finally {
       vi.useRealTimers();
     }

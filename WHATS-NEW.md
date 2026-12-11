@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.91.1: projects don't retry on their own (11 Dec 2026)
+
+**What changed**
+
+1.91.0 gave a bigger project's step one automatic retry, which went against the rule that projects
+never spend again without you. That's fixed. Asking Alton what it's working on now lists your
+projects as well as research tasks.
+
+**What to test**
+
+- With a project going, ask "what are you working on?".
+
 ## 1.91.0: background research can be chained (11 Dec 2026)
 
 **What changed**

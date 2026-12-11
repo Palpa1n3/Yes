@@ -5,6 +5,7 @@ import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, findTask, isOpen, type BgTask } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
+import { describeProject } from '@shared/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
 import { noteTitle, pickSpecialist, type Specialist } from '@shared/specialists';
 import {
@@ -1291,8 +1292,11 @@ export function registerToolbox(
     learned_workflows: (raw) => ctx.workflows.tool(raw),
     background_project: (raw) => projects.tool(raw),
     list_background_tasks: () => {
-      const list = bg.list();
-      return list.length ? { tasks: describeTasks(list, Date.now()) } : { tasks: [] };
+      const going = projects.all().filter((p) => p.status === 'active' || p.status === 'paused');
+      return {
+        tasks: describeTasks(bg.list(), Date.now()),
+        ...(going.length ? { projects: going.map((p) => describeProject(p, Date.now())) } : {}),
+      };
     },
   };
 }

@@ -25,8 +25,10 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **8.4, first part:** a background research task can wait for another and use its findings, and
   gets one more try after a temporary failure. One task record for projects, routines and Agent
   Mode is not built.
+- **8.4, small step:** asking what is running now lists projects with research tasks. A project's
+  step no longer gets the automatic retry (1.91.0 gave it one, against the projects' spending rule).
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
-  (first part) in 1.91.0.
+  (first part) in 1.91.0, the small step in 1.91.1.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

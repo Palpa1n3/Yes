@@ -1,6 +1,6 @@
 # What Alton can do
 
-Written automatically by Alton from its own tool definitions (version 1.91.0); don't edit by hand.
+Written automatically by Alton from its own tool definitions (version 1.91.1); don't edit by hand.
 92 tools.
 
 - **add_note**: Save a quick note for the user (shown in the Notes tab).
@@ -43,7 +43,7 @@ Written automatically by Alton from its own tool definitions (version 1.91.0); d
 - **life_info**: The user’s life admin and work, synced with their phone app (read-only): "shifts" (the rota from today for 4 weeks, or between from/to dates YYYY-MM-DD: each shift with paid hours and pay before tax, totals and this week’s pay), "work" (at-work notes the phone shows on arrival, workplace, wake-up alarm lead, lists shown at work), "payday" (next payday, the period it pays for, hours, gross and estimated take-home, as the phone worked it out; the user is paid every 4 weeks and the payday week isn’t included), "payslips" (latest first: pay date, period, hours, gross, tax, NI, pension, net), "pay" (rate, unpaid break, pay cycle), "people" (saved contacts by name), "watches" (price watches: item, price, lowest), "reminders" (upcoming), "sleep" (bedtime settings). Use for questions like "when’s my next payday?", "how much will I get?", "what did my last payslip say?".
 - **list_app_reminders**: App-triggered reminders still waiting.
 - **list_apps**: List the apps in the user's app registry with the phrases that open them.
-- **list_background_tasks**: Background research jobs and their status.
+- **list_background_tasks**: Everything you are working on in the background: research jobs and ongoing projects, with their status.
 - **list_installed_games**: Games installed on this PC from every store (Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect, Battle.net, Rockstar) and ones added by hand: name, store, version, size, and whether launch_game can start it (Steam and Epic only).
 - **list_routines**: List the user's saved routines (named sequences of actions such as "Focus mode") with their steps.
 - **list_timers**: List running and ringing timers/reminders with their labels and time left.
