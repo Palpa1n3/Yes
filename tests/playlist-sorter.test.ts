@@ -70,6 +70,14 @@ describe('playlist sorter logic', () => {
     expect(undo(s)).toBe(s);
   });
 
+  it('keeps the name of a second playlist for the skipped songs only when there is one', () => {
+    const s = newSession({ id: 'liked', name: 'Liked Songs' }, [tr(1)], 'Mine');
+    expect(readSession(JSON.parse(JSON.stringify(s)))).not.toHaveProperty('otherName');
+    const back = readSession(JSON.parse(JSON.stringify({ ...s, otherName: 'The rest' })));
+    expect(back?.otherName).toBe('The rest');
+    expect(readSession({ ...s, otherName: '   ' })).not.toHaveProperty('otherName');
+  });
+
   it('survives being saved and read back, and refuses bad data', () => {
     let s = newSession(
       { id: 'liked', name: 'Liked Songs' },
