@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.93.0); don't edit by hand.
-525 source files, 111,272 lines, 254 test files.
+Written automatically by Alton from its own code (version 1.94.0); don't edit by hand.
+525 source files, 111,318 lines, 254 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -51,7 +51,7 @@ Written automatically by Alton from its own code (version 1.93.0); don't edit by
 | `ipc/search.ts` | Search everything (Stage F): the sources, the Ctrl+K channel and what the phone may see. | 142 | 5 | 7 |
 | `ipc/settings.ts` | — | 12 | 1 | 0 |
 | `ipc/skyrim.ts` | Skyrim mods screen channels (see services/skyrim-mods.ts). | 110 | 2 | 0 |
-| `ipc/sorter.ts` | The playlist sorter (Tinder for songs): Spotify sign-in, your playlists, suggestions and the new playlist. | 255 | 1 | 0 |
+| `ipc/sorter.ts` | The playlist sorter (Tinder for songs): Spotify sign-in, your playlists, suggestions and the new playlist. | 269 | 1 | 0 |
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
@@ -292,7 +292,7 @@ Written automatically by Alton from its own code (version 1.93.0); don't edit by
 | `components/tabs/registry.ts` | — | 63 | 7 | 5 |
 | `components/tabs/RoutinesTab.tsx` | — | 675 | 1 | 0 |
 | `components/tabs/SkyrimTab.tsx` | Skyrim Special Edition mods (Games › Skyrim mods), in the orbit look. | 323 | 1 | 0 |
-| `components/tabs/SorterTab.tsx` | Life › Playlist sorter: go through an old Spotify playlist one song at a time, keep or skip each (swipe, arrow keys or buttons), let Alton suggest more songs in the same style, … | 851 | 1 | 1 |
+| `components/tabs/SorterTab.tsx` | Life › Playlist sorter: go through an old Spotify playlist one song at a time, keep or skip each (swipe, arrow keys or buttons), let Alton suggest more songs in the same style, … | 880 | 1 | 1 |
 | `components/tabs/SotfTab.tsx` | Sons of the Forest mods (Games › Sons of the Forest), in the orbit look. | 223 | 1 | 0 |
 | `components/tabs/StorageTab.tsx` | — | 184 | 1 | 0 |
 | `components/tabs/SystemTab.tsx` | — | 275 | 1 | 0 |
@@ -461,7 +461,7 @@ Written automatically by Alton from its own code (version 1.93.0); don't edit by
 | `phone-update.ts` | Which version the Android app should update to. | 38 | 1 | 1 |
 | `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 496 | 10 | 52 |
 | `plan.ts` | A plan Alton makes from a chat request: a few background tasks, some waiting for earlier ones (shared/bg-tasks.ts). | 34 | 1 | 1 |
-| `playlist-sorter.ts` | Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then make a new playlist from what you kept, with suggested songs mixed in. | 449 | 8 | 45 |
+| `playlist-sorter.ts` | Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then make a new playlist from what you kept, with suggested songs mixed in. | 452 | 8 | 45 |
 | `preview.ts` | Picture cards for the pages and products a research answer links to. | 44 | 5 | 102 |
 | `profile-sync.ts` | Your name, the assistant's name and its personality, kept the same on PC and phone. | 73 | 4 | 53 |
 | `projects.ts` | Long-running projects (Phase 4, item 3): a goal Alton keeps working on over several days, e.g. | 137 | 5 | 46 |

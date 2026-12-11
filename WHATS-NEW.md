@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.94.0: split an old playlist into two (11 Dec 2026)
+
+**What changed**
+
+In the playlist sorter, when you finish sorting there's a new tick box: "Also make a second playlist
+from the songs I skipped". Keep goes in one new playlist, skipped songs in another, so an old
+playlist becomes two. Your old playlist is never changed, and both new ones are private.
+
+**What to test**
+
+- Sort a few songs, press finish, tick the box, name both, and check both appear in Spotify.
+
 ## 1.93.0: Alton keeps track of your promises (11 Dec 2026)
 
 **What changed**
