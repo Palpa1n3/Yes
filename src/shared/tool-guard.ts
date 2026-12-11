@@ -86,6 +86,8 @@ export function riskyTool(name: string, input: unknown): string | null {
       return 'create a routine';
     case 'schedule_agent_task':
       return 'schedule an Agent Mode task';
+    case 'start_background_plan':
+      return 'start a paid multi-step plan';
     case 'start_background_research':
       return 'start paid background research';
     case 'remind_when_app_opens':

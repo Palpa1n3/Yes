@@ -91,6 +91,7 @@ export const TOOL_LEVELS: Readonly<Record<string, PermissionLevel>> = {
   set_volume: 'execute',
   shop: 'approval',
   smart_home: 'execute',
+  start_background_plan: 'approval',
   start_background_research: 'approval',
   // Only reads, but it still locks after outside content, as it always has.
   steam_downloads: 'execute',

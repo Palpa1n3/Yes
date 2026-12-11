@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.92.0: Alton can plan a job in steps (11 Dec 2026)
+
+**What changed**
+
+For a job with parts that depend on each other, Alton can now set up a plan of 2 to 5 background
+research steps in one go. Steps with nothing to wait for run side by side; the others wait for the
+step before and start with what it found. It asks first, like any paid background research.
+
+**What to test**
+
+- Ask: "Find the three best budget keyboards, then compare prices for them, then plan when to buy."
+
 ## 1.91.1: projects don't retry on their own (11 Dec 2026)
 
 **What changed**
