@@ -525,6 +525,39 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     input_schema: none,
   },
   {
+    name: 'start_background_plan',
+    description:
+      'Start a few background research steps as one plan (2 to 5). A step with no "after" starts at once, alongside the others (up to 3 at a time); a step with "after" (the number of an earlier step) waits for it and starts with its findings, and stops if that step fails. Use when the job has parts that depend on each other ("find the best three keyboards, then compare prices for them, then plan the order"), not for one job. Same specialists and limits as start_background_research.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        steps: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 5,
+          items: {
+            type: 'object',
+            properties: {
+              topic: { type: 'string', description: 'What this step does, in the user’s words.' },
+              specialist: {
+                type: 'string',
+                enum: ['researcher', 'shopper', 'planner', 'checker', 'writer'],
+              },
+              after: {
+                type: 'number',
+                description: 'Number (from 1) of an earlier step it needs.',
+              },
+            },
+            required: ['topic'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['steps'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'start_background_research',
     description:
       'Start a background task while the conversation carries on; the result is checked, saved in Notes and announced. A specialist does it, picked from the wording or named: "researcher" (default: look into a topic, summary with sources), "shopper" (compare prices incl. postage, UK first, top options in a table; never buys), "planner" (step-by-step or day-by-day plans with times, costs and what to book; books nothing), "checker" (fact-check a claim against several sources, with a verdict), "writer" (draft an email, post or letter for the user to send themselves; no web, never sends). Up to 3 run at once. Use when the user says "look into X and tell me later", or the job would take a while.',

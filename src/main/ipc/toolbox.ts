@@ -4,6 +4,7 @@ import { phoneMessages } from '../services/phone-messages';
 import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, findTask, isOpen, type BgTask } from '@shared/bg-tasks';
+import { readPlan } from '@shared/plan';
 import { Projects } from '../services/projects';
 import { describeProject } from '@shared/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
@@ -1254,6 +1255,37 @@ export function registerToolbox(
         });
         p.on('error', (e) => resolve({ error: e.message }));
       });
+    },
+    start_background_plan: async (raw) => {
+      const plan = readPlan(input(raw).steps);
+      if ('error' in plan) return plan;
+      if (!(await d.anthropicKey())) return { error: 'Background plans need Claude (an API key).' };
+      const paused = ctx.usage.blocked('research');
+      if (paused) return { error: paused };
+      const made: BgTask[] = [];
+      for (const s of plan.steps) {
+        const sp = pickSpecialist(s.topic, s.specialist);
+        made.push(
+          bg.add(
+            s.topic,
+            'research',
+            undefined,
+            sp.id,
+            undefined,
+            s.after ? made[s.after - 1] : undefined,
+          ),
+        );
+      }
+      return {
+        started: plan.steps.length,
+        steps: made.map((t, i) => ({
+          step: i + 1,
+          id: t.id,
+          topic: t.goal,
+          ...(plan.steps[i]?.after ? { waitsForStep: plan.steps[i]?.after } : {}),
+        })),
+        note: 'The steps run in the background; each result is saved in Notes and announced.',
+      };
     },
     start_background_research: async (raw) => {
       const topic = String(input(raw).topic ?? '')
