@@ -92,6 +92,8 @@ export function riskyTool(name: string, input: unknown): string | null {
       return 'start paid background research';
     case 'remind_when_app_opens':
       return 'set a reminder';
+    case 'commitments':
+      return field(input, 'action') === 'add' ? 'save a promise to track' : null;
     case 'remember':
       return 'save something to memory';
     case 'forget':

@@ -30,9 +30,12 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **8.5, first part:** chat can start a plan of 2 to 5 research steps, some waiting for earlier
   ones; the others run side by side. Same approval and outside-content lock as other paid
   research. No automatic re-planning when a step fails yet.
+- **9.2, first part:** a `commitments` tool tracks promises with who and when; Alton mentions
+  overdue and due-tomorrow ones once a day. Finding memories by meaning needs a local model
+  download, so it waits for you.
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
   (first part) in 1.91.0, the small step in 1.91.1;
-  8.5 (first part) in 1.92.0.
+  8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version
