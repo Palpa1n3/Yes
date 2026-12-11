@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.90.0); don't edit by hand.
-522 source files, 110,837 lines, 252 test files.
+Written automatically by Alton from its own code (version 1.91.0); don't edit by hand.
+522 source files, 110,957 lines, 252 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -55,7 +55,7 @@ Written automatically by Alton from its own code (version 1.90.0); don't edit by
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1290 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1299 | 1 | 0 |
 | `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -69,7 +69,7 @@ Written automatically by Alton from its own code (version 1.90.0); don't edit by
 | `services/app-registry.ts` | App registry: userData/apps.json, seeded with defaults on first run. | 189 | 3 | 2 |
 | `services/app-volume.ts` | One app's own volume in the Windows volume mixer (not the whole PC's volume), through the Core Audio session interfaces. | 104 | 1 | 0 |
 | `services/atomic.ts` | Save one of Alton's own data files without ever leaving half of it: written to a temporary file first, then renamed over the old one. | 12 | 7 | 17 |
-| `services/bg-tasks.ts` | Runs background tasks (shared/bg-tasks.ts): a queue with up to MAX_RUNNING at once, saved in userData/bg-tasks.json so the list survives restarts, with pause, resume, edit and c… | 302 | 2 | 13 |
+| `services/bg-tasks.ts` | Runs background tasks (shared/bg-tasks.ts): a queue with up to MAX_RUNNING at once, saved in userData/bg-tasks.json so the list survives restarts, with pause, resume, edit and c… | 362 | 2 | 13 |
 | `services/calendar.ts` | Reads a calendar from its private iCal address (fetched in main; the address is a secret), expands repeating events into the coming fortnight, refreshes every 10 minutes and rai… | 225 | 2 | 1 |
 | `services/chat-store.ts` | Saved chats: userData/chats/index.json (titles, order, active chat) plus one messages file per chat. | 398 | 4 | 10 |
 | `services/clean-mods.ts` | Clean Mods (Stage J): scan a game folder, then move chosen mod files to quarantine and back. | 379 | 1 | 1 |
@@ -83,7 +83,7 @@ Written automatically by Alton from its own code (version 1.90.0); don't edit by
 | `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 4 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 29 |
-| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 702 | 1 | 29 |
+| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 707 | 1 | 29 |
 | `services/fish-tts.ts` | Text-to-speech with Fish Audio (POST https://api.fish.audio/v1/tts). | 102 | 2 | 1 |
 | `services/foreground-watch.ts` | The app in front (Windows): a long-lived PowerShell reads the foreground window's process, title and whether it fills the screen every 2 s, printing a JSON line on change. | 140 | 2 | 1 |
 | `services/game-library.ts` | The game library (Stage G): scans Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect and Battle.net, plus games added by hand, and remembers them between scans so moves, updates an… | 271 | 2 | 12 |
@@ -297,7 +297,7 @@ Written automatically by Alton from its own code (version 1.90.0); don't edit by
 | `components/tabs/SystemTab.tsx` | — | 275 | 1 | 0 |
 | `components/tabs/TasksTab.tsx` | — | 445 | 1 | 0 |
 | `components/tabs/TryTab.tsx` | New features: what to try, how, and whether it worked. | 81 | 1 | 1 |
-| `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 649 | 1 | 1 |
+| `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 661 | 1 | 1 |
 | `components/transcript/CommandCard.tsx` | Inline transcript card for an action ARC runs: "▸ LAUNCHING · Visual Studio Code". | 123 | 1 | 6 |
 | `components/transcript/ConsolePanel.tsx` | — | 69 | 1 | 3 |
 | `components/transcript/JourneyMapCard.tsx` | A small glowing route map for "how long to get to…": the route on a dark grid, home and destination marked, with the time to allow. | 103 | 1 | 6 |
@@ -383,7 +383,7 @@ Written automatically by Alton from its own code (version 1.90.0); don't edit by
 | `auto-restart.ts` | When the PC app may restart itself to put a downloaded update in. | 18 | 1 | 1 |
 | `backdrops.ts` | Backgrounds for the PC (and their ids, shared with the phone): space scenes painted by spaceArt.ts over CSS (src/shared/space-backdrops.css), and the phone's original CSS backgr… | 36 | 5 | 101 |
 | `basket.ts` | Picking several mods (Stage I): the basket works out what's needed, then everything is downloaded in one go. | 64 | 4 | 40 |
-| `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 203 | 7 | 47 |
+| `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 237 | 7 | 47 |
 | `big-project.ts` | A bigger project: one finished piece of work, split into steps done by specialists, checked by a reviewer who can send steps back once, then written up. | 155 | 4 | 46 |
 | `brain.ts` | The central engine for each message: one place that works out how to answer it, from everything Alton knows. | 50 | 2 | 31 |
 | `calendar.ts` | Calendar: read-only, from a calendar's private iCal address (Google Calendar's "Secret address in iCal format"). | 101 | 14 | 70 |

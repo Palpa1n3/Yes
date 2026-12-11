@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { phoneMessages } from '../services/phone-messages';
 import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
-import { MAX_RUNNING, describeTasks, isOpen } from '@shared/bg-tasks';
+import { MAX_RUNNING, describeTasks, findTask, isOpen, type BgTask } from '@shared/bg-tasks';
 import { Projects } from '../services/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
 import { noteTitle, pickSpecialist, type Specialist } from '@shared/specialists';
@@ -1267,15 +1267,24 @@ export function registerToolbox(
         topic,
         typeof input(raw).specialist === 'string' ? String(input(raw).specialist) : undefined,
       );
-      const task = bg.add(topic, 'research', undefined, sp.id);
+      const which = String(input(raw).after ?? '').trim();
+      let first: BgTask | undefined;
+      if (which) {
+        const found = findTask(bg.list(), which);
+        if ('error' in found) return found;
+        first = found.task;
+      }
+      const task = bg.add(topic, 'research', undefined, sp.id, undefined, first);
       const waiting = task.status === 'queued';
       return {
         started: topic,
         id: task.id,
         specialist: `${sp.label}: ${sp.about}`,
-        note: waiting
-          ? `${MAX_RUNNING} background tasks are already running, so this one waits its turn and starts by itself. The result will be saved in Notes and announced.`
-          : 'It runs in the background; the result will be saved in Notes and announced.',
+        note: task.after
+          ? `It starts when “${task.afterGoal}” is done, with that task's findings.`
+          : waiting
+            ? `${MAX_RUNNING} background tasks are already running, so this one waits its turn and starts by itself. The result will be saved in Notes and announced.`
+            : 'It runs in the background; the result will be saved in Notes and announced.',
       };
     },
     manage_background_task: (raw) => bg.tool(raw),

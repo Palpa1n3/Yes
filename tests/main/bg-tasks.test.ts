@@ -265,3 +265,53 @@ describe('finding the task the person means', () => {
     expect(findTask(list, '', 'paused')).toEqual({ error: 'No paused background task.' });
   });
 });
+
+describe('waiting on another task, and trying again', () => {
+  it('starts after the first one, with its findings; stops if that one fails', async () => {
+    const c = controllable();
+    const seen = new Map<string, string | undefined>();
+    const bg = new BackgroundTasks({
+      work: (t, p) => (seen.set(t.goal, t.context), c.work(t, p)),
+    });
+    const a = bg.add('prices');
+    bg.add('table', 'research', undefined, undefined, undefined, a);
+    await tick();
+    expect(c.pending.has('table')).toBe(false);
+    c.pending.get('prices')?.resolve('£300 at the shop.');
+    await tick();
+    await tick();
+    expect(seen.get('table')).toContain('£300 at the shop.');
+
+    const b = bg.add('broken');
+    const waiting = bg.add('never', 'research', undefined, undefined, undefined, b);
+    await tick();
+    bg.cancel(b);
+    expect(bg.get(waiting.id)).toMatchObject({ status: 'failed' });
+    expect(seen.has('never')).toBe(false);
+  });
+
+  it('tries once more after a temporary failure, but not after a real one', async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      const bg = new BackgroundTasks({
+        work: async (t) => {
+          calls++;
+          throw new Error(t.goal === 'busy' ? '529 overloaded' : 'No such page');
+        },
+      });
+      const busy = bg.add('busy');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(bg.get(busy.id)).toMatchObject({ status: 'queued', retries: 1 });
+      await vi.advanceTimersByTimeAsync(61_000);
+      expect(bg.get(busy.id)).toMatchObject({ status: 'failed' });
+      expect(calls).toBe(2);
+      const bad = bg.add('bad');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(bg.get(bad.id)).toMatchObject({ status: 'failed' });
+      expect(calls).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

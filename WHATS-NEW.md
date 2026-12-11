@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.91.0: background research can be chained (11 Dec 2026)
+
+**What changed**
+
+A background task can wait for another one and start with what it found. If the first one fails or
+you cancel it, the waiting one stops too. A task that fails because the service is busy or the
+connection drops is tried once more after a minute.
+
+**What to test**
+
+- Ask Alton to research something in the background, then "when that's done, make me a plan from it".
+
 ## 1.90.0: memories say where they came from (11 Dec 2026)
 
 **What changed**
