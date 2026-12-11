@@ -20,7 +20,19 @@ export interface Note {
 }
 
 /** A fact the user asked ARC to remember; given to Claude in every chat. */
+/** How a memory got here, so a wrong one can be traced. Older memories have none. */
+export type MemoryFrom = 'you' | 'chat' | 'noticed' | 'phone' | 'agent';
+
+export const MEMORY_FROM_LABEL: Record<MemoryFrom, string> = {
+  you: 'typed on this PC',
+  chat: 'saved in a chat',
+  noticed: 'noticed from a chat',
+  phone: 'from your phone',
+  agent: 'learned by Agent Mode',
+};
+
 export interface Memory {
+  from?: MemoryFrom;
   id: string;
   text: string;
   createdAt: number;

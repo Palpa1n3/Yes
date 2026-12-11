@@ -498,7 +498,12 @@ export function makePhoneRoutes(
       let memories = 0;
       const known = new Set(d.notes.memoryTexts());
       for (const m of (Array.isArray(data.memories) ? data.memories : []).slice(0, 100))
-        if (typeof m === 'string' && !known.has(m) && d.notes.remember(m, true)) memories++;
+        if (
+          typeof m === 'string' &&
+          !known.has(m) &&
+          d.notes.remember(m, true, undefined, undefined, 'phone')
+        )
+          memories++;
       let items = 0;
       for (const li of (Array.isArray(data.listItems) ? data.listItems : []).slice(0, 200))
         if (li && typeof li.text === 'string') {

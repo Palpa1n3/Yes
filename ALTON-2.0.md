@@ -20,7 +20,9 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 
 - **14.1:** which tools are used and which fail is recorded on the PC; self-diagnosis lists the
   ones that keep failing.
-- **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0.
+- **9.1, first part:** each new memory records where it came from, shown in Notes. Correcting or
+  forgetting by source is not built yet.
+- **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version
