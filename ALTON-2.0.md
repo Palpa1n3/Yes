@@ -22,7 +22,11 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   ones that keep failing.
 - **9.1, first part:** each new memory records where it came from, shown in Notes. Correcting or
   forgetting by source is not built yet.
-- **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0.
+- **8.4, first part:** a background research task can wait for another and use its findings, and
+  gets one more try after a temporary failure. One task record for projects, routines and Agent
+  Mode is not built.
+- **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
+  (first part) in 1.91.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

@@ -30,6 +30,13 @@ export interface BgTask {
   priority?: Priority;
   /** Which specialist does it (shared/specialists.ts); the researcher when not set. */
   specialist?: import('./specialists').SpecialistId;
+  /** The task this one waits for; its findings are handed on when it's done. */
+  after?: string;
+  /** That task's goal, to say what is being waited for. */
+  afterGoal?: string;
+  /** Tries again after a temporary failure, and not before this time. */
+  retries?: number;
+  notBefore?: number;
   /** Times it was carried on after Alton closed mid-task. */
   recoveries?: number;
   /** How the result checked out (shared/verify-result.ts). */
@@ -54,6 +61,28 @@ export function recoverTask(t: BgTask): BgTask {
       finishedAt: t.updatedAt,
     };
   return { ...t, status: 'queued', recoveries: n };
+}
+
+/** A temporary failure gets this many more tries, this long apart. */
+export const MAX_RETRIES = 1;
+export const RETRY_AFTER_MS = 60_000;
+
+/** Worth another go: busy or unreachable, not something wrong with the task itself. */
+export const isTemporary = (error: string): boolean =>
+  /\b(429|500|502|503|504|529)\b|rate.?limit|overloaded|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|fetch failed|connection error|timed out/i.test(
+    error,
+  );
+
+/** What happens to a task waiting on another: carry on waiting, start with its findings, or
+ *  stop because the other one didn't finish. */
+export function dependency(
+  t: BgTask,
+  other: BgTask | undefined,
+): { wait: true } | { ready: string } | { failed: string } {
+  if (other && isOpen(other)) return { wait: true };
+  if (other?.status === 'done')
+    return { ready: `Findings of the task “${other.goal}” done first:\n${other.result ?? ''}` };
+  return { failed: `Stopped: “${t.afterGoal ?? 'the task before it'}” didn't finish.` };
 }
 
 /** How many background tasks may run at the same time. */
@@ -108,7 +137,10 @@ export function nextToStart(
 ): BgTask[] {
   const running = tasks.filter((t) => t.status === 'running').length;
   return tasks
-    .filter((t) => t.status === 'queued' && !heldBack(t, budgetPct))
+    .filter(
+      (t) =>
+        t.status === 'queued' && !t.after && (t.notBefore ?? 0) <= now && !heldBack(t, budgetPct),
+    )
     .sort((a, b) => priorityScore(b, now) - priorityScore(a, now) || a.createdAt - b.createdAt)
     .slice(0, Math.max(0, max - running));
 }
@@ -190,6 +222,8 @@ export function describeTasks(tasks: BgTask[], now: number): Array<Record<string
     started: ago(t.startedAt ?? t.createdAt),
     steps: t.steps,
     cost: `$${t.costUsd.toFixed(2)}`,
+    ...(t.after ? { waitsFor: t.afterGoal } : {}),
+    ...(t.status === 'queued' && t.retries ? { tryingAgain: true } : {}),
     ...(t.result ? { result: t.result.slice(0, 300) } : {}),
     ...(t.error ? { error: t.error } : {}),
     ...(t.check

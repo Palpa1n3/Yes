@@ -326,6 +326,18 @@ function TaskDetail({ t, refresh }: { t: BgTask | null; refresh(): Promise<void>
         <p className="text-[13px] text-text-primary">{t.goal}</p>
       )}
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
+        {t.after ? (
+          <>
+            <dt className="text-text-muted">Waits for</dt>
+            <dd>{t.afterGoal}</dd>
+          </>
+        ) : null}
+        {t.status === 'queued' && t.retries ? (
+          <>
+            <dt className="text-text-muted">Trying again</dt>
+            <dd>shortly, after a temporary failure</dd>
+          </>
+        ) : null}
         <dt className="text-text-muted">Done by</dt>
         <dd>{SPECIALISTS[t.specialist ?? 'researcher'].label}</dd>
         <dt className="text-text-muted">Asked</dt>

@@ -13,6 +13,10 @@ import {
   isOpen,
   nextToStart,
   pruneTasks,
+  dependency,
+  isTemporary,
+  MAX_RETRIES,
+  RETRY_AFTER_MS,
   type BgTask,
 } from '@shared/bg-tasks';
 
@@ -132,6 +136,7 @@ export class BackgroundTasks {
     projectId?: string,
     specialist?: BgTask['specialist'],
     context?: string,
+    after?: BgTask,
   ): BgTask {
     const t = this.now();
     const task: BgTask = {
@@ -147,6 +152,7 @@ export class BackgroundTasks {
       ...(specialist ? { specialist } : {}),
       ...(context ? { context: context.slice(0, 40_000) } : {}),
       priority: guessPriority(goal),
+      ...(after ? { after: after.id, afterGoal: after.goal } : {}),
     };
     this.tasks.unshift(task);
     this.save();
@@ -156,6 +162,7 @@ export class BackgroundTasks {
 
   /** Start whatever can start. */
   pump(): void {
+    this.settleWaiting();
     for (const task of nextToStart(
       this.tasks,
       this.d.max ?? MAX_RUNNING,
@@ -163,6 +170,45 @@ export class BackgroundTasks {
       this.d.budgetPct?.() ?? 0,
     ))
       void this.run(task);
+    this.wakeForRetry();
+  }
+
+  /** Tasks waiting on another that has ended: hand its findings on, or stop them too. */
+  private settleWaiting(): void {
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const t of this.tasks) {
+        if (!t.after || !isOpen(t)) continue;
+        const next = dependency(t, this.get(t.after));
+        if ('wait' in next) continue;
+        delete t.after;
+        t.updatedAt = this.now();
+        changed = true;
+        if ('ready' in next) {
+          t.context = [t.context, next.ready].filter(Boolean).join('\n\n').slice(0, 40_000);
+          this.save();
+          continue;
+        }
+        t.status = 'failed';
+        t.error = next.failed;
+        t.finishedAt = this.now();
+        this.save();
+        this.d.onFinished?.(t);
+      }
+    }
+  }
+
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private wakeForRetry(): void {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    const times = this.tasks
+      .filter((t) => t.status === 'queued' && (t.notBefore ?? 0) > this.now())
+      .map((t) => t.notBefore as number);
+    if (!times.length) return;
+    this.retryTimer = setTimeout(() => this.pump(), Math.min(...times) - this.now());
+    this.retryTimer.unref?.();
   }
 
   private async run(task: BgTask): Promise<void> {
@@ -196,8 +242,19 @@ export class BackgroundTasks {
       delete task.context;
     } catch (err) {
       if (ctrl.signal.aborted) return;
+      const error = (err instanceof Error ? err.message : String(err)).slice(0, 300);
+      if (isTemporary(error) && (task.retries ?? 0) < MAX_RETRIES) {
+        // Back in the queue; it carries on from its saved progress.
+        task.retries = (task.retries ?? 0) + 1;
+        task.notBefore = this.now() + RETRY_AFTER_MS;
+        task.status = 'queued';
+        task.updatedAt = this.now();
+        this.save();
+        this.pump();
+        return;
+      }
       task.status = 'failed';
-      task.error = (err instanceof Error ? err.message : String(err)).slice(0, 300);
+      task.error = error;
     } finally {
       // Only this run's handle: an edited or resumed task may already have a new run.
       if (this.controllers.get(task.id) === ctrl) this.controllers.delete(task.id);
@@ -231,6 +288,7 @@ export class BackgroundTasks {
   resume(task: BgTask): string {
     if (task.status !== 'paused') return `“${task.goal}” isn't paused (it's ${task.status}).`;
     task.status = 'queued';
+    delete task.notBefore;
     task.updatedAt = this.now();
     this.save();
     this.pump();
@@ -274,6 +332,8 @@ export class BackgroundTasks {
     const old = task.goal;
     task.goal = g;
     task.steps = 0;
+    delete task.retries;
+    delete task.notBefore;
     task.status = wasPaused ? 'paused' : 'queued';
     task.updatedAt = this.now();
     this.save();

@@ -536,6 +536,11 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
           type: 'string',
           enum: ['researcher', 'shopper', 'planner', 'checker', 'writer'],
         },
+        after: {
+          type: 'string',
+          description:
+            'Only when this needs another open task’s findings first: that task’s id or words from its goal. It waits, then starts with those findings.',
+        },
       },
       required: ['topic'],
       additionalProperties: false,
