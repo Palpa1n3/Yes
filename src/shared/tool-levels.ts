@@ -23,6 +23,7 @@ export const TOOL_LEVELS: Readonly<Record<string, PermissionLevel>> = {
   create_routine: 'execute',
   cyberpunk_mods: 'approval',
   dev_sandbox: 'execute',
+  commitments: 'execute',
   diagnose_alton: 'observe',
   download_mode: 'approval',
   find_files: 'observe',

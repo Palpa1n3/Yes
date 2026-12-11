@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.92.0); don't edit by hand.
-523 source files, 111,066 lines, 253 test files.
+Written automatically by Alton from its own code (version 1.93.0); don't edit by hand.
+525 source files, 111,272 lines, 254 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -55,7 +55,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1335 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1347 | 1 | 0 |
 | `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -65,7 +65,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `services/agent-input-win.ts` | Windows mouse + keyboard for Agent Mode: one long-lived PowerShell process with a small C# helper (user32 SendInput / SetCursorPos). | 221 | 3 | 14 |
 | `services/agent-runner.ts` | Agent Mode: Claude operates the PC with the computer toolset (screenshots, mouse, keyboard) until the task is done, the step limit is reached, or the user stops it. | 823 | 2 | 14 |
 | `services/ai-provider.ts` | AI provider abstraction. | 630 | 3 | 33 |
-| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1553 | 3 | 29 |
+| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1554 | 3 | 29 |
 | `services/app-registry.ts` | App registry: userData/apps.json, seeded with defaults on first run. | 189 | 3 | 2 |
 | `services/app-volume.ts` | One app's own volume in the Windows volume mixer (not the whole PC's volume), through the Core Audio session interfaces. | 104 | 1 | 0 |
 | `services/atomic.ts` | Save one of Alton's own data files without ever leaving half of it: written to a temporary file first, then renamed over the old one. | 12 | 7 | 17 |
@@ -76,6 +76,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `services/cleanup.ts` | Sizes and clears a fixed set of cache/temp folders (contents only, never the folders themselves). | 264 | 1 | 1 |
 | `services/clipboard-history.ts` | Watches the clipboard (text only) and remembers recent copies, in memory only. | 97 | 1 | 1 |
 | `services/command-executor.ts` | Command executor (main process only). | 380 | 4 | 2 |
+| `services/commitments.ts` | userData/commitments.json (see shared/commitments.ts). | 75 | 1 | 1 |
 | `services/crash-reports.ts` | Crash investigation: recent app crashes / hangs and unexpected shutdowns from the Windows event logs (read-only), for Claude's get_recent_crashes tool. | 96 | 1 | 1 |
 | `services/cyberpunk-mods.ts` | Cyberpunk 2077 mods: reads what Vortex has installed, asks Nexus Mods (with the user's own API key, stored encrypted) which have newer versions, and hands updates to Vortex to d… | 2446 | 4 | 0 |
 | `services/data-backup.ts` | Automatic backup and recovery of Alton's own data: settings, notes and memories, routines, apps list, chats, shifts, habits, plugins and the mod tools' records. | 239 | 7 | 5 |
@@ -83,7 +84,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 4 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 29 |
-| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 741 | 1 | 29 |
+| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 758 | 1 | 29 |
 | `services/fish-tts.ts` | Text-to-speech with Fish Audio (POST https://api.fish.audio/v1/tts). | 102 | 2 | 1 |
 | `services/foreground-watch.ts` | The app in front (Windows): a long-lived PowerShell reads the foreground window's process, title and whether it fills the screen every 2 s, printing a JSON line on change. | 140 | 2 | 1 |
 | `services/game-library.ts` | The game library (Stage G): scans Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect and Battle.net, plus games added by hand, and remembers them between scans so moves, updates an… | 271 | 2 | 12 |
@@ -138,7 +139,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `services/rollback.ts` | Going back to the previous version when an update is broken. | 207 | 3 | 0 |
 | `services/rota-reader.ts` | Reading a rota from pictures on the PC (1.55): Claude looks at screenshots of the user's shift app and fills in a form of shifts. | 95 | 1 | 1 |
 | `services/routine-service.ts` | Saved routines (userData/routines.json) and the runner. | 226 | 1 | 2 |
-| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 12 | 30 |
+| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 13 | 31 |
 | `services/save-backups.ts` | Game-save backups: after a gaming session, files changed during it in the usual save folders are copied to userData/save-backups/<game>/<date-time>. | 86 | 1 | 1 |
 | `services/screen-watch.ts` | Screen awareness: keeps the latest picture of what the user is looking at (never ARC itself), in memory only, so Claude can look when a question needs it. | 83 | 3 | 30 |
 | `services/search-index.ts` | Search everything (Stage F): one index in main over notes, lists, goals, memories, Alton's work, chat titles, installed games and mods. | 65 | 3 | 12 |
@@ -394,6 +395,7 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `clipboard.ts` | Recent copied text (kept in memory only; cleared when ARC quits). | 72 | 5 | 42 |
 | `code-map.ts` | Source code analysis (Phase 3, item 2): a map of Alton's own code from its files, so it can answer "where is X done?", "what uses this?", "what would a change here affect?", "wh… | 186 | 2 | 17 |
 | `commands.ts` | Command pipeline contracts: AI raw intent -> canonIntent() -> CanonicalCommand -> executor -> CommandResult. | 276 | 16 | 101 |
+| `commitments.ts` | Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and when it's due, so Alton can say what's overdue or due soon and mention it once. | 98 | 1 | 1 |
 | `compat.ts` | Will this mod work with my game? | 378 | 9 | 46 |
 | `confidence.ts` | Knowing when an answer needs checking: questions about facts that change (prices, opening times, "latest", news, results, release dates, delays…) get a note to look them up firs… | 49 | 4 | 115 |
 | `context.ts` | Alton's one picture of what's going on right now, built from everything it already knows (the app in front, gaming, music, the next calendar event, unread email, timers, today's… | 78 | 1 | 1 |
@@ -491,8 +493,8 @@ Written automatically by Alton from its own code (version 1.92.0); don't edit by
 | `status.ts` | "Right now": what Alton is doing, why, and what it's waiting on you for, in plain words, put together from the parts that already know. | 69 | 2 | 41 |
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
-| `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 222 | 5 | 35 |
-| `tool-levels.ts` | Every tool Alton has, with its permission level. | 112 | 3 | 35 |
+| `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 224 | 5 | 35 |
+| `tool-levels.ts` | Every tool Alton has, with its permission level. | 113 | 3 | 35 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
 | `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 73 | 1 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 101 |

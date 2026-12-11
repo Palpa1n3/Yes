@@ -5,6 +5,7 @@ import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, findTask, isOpen, type BgTask } from '@shared/bg-tasks';
 import { readPlan } from '@shared/plan';
+import { Commitments } from '../services/commitments';
 import { Projects } from '../services/projects';
 import { describeProject } from '@shared/projects';
 import { fromResearch, researchHint } from '@shared/workflows';
@@ -112,6 +113,16 @@ export function registerToolbox(
       });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
+  // Promises the user has made: mentioned once a day when due or overdue.
+  const promises = new Commitments(join(userData, 'commitments.json'));
+  const mentionPromises = (): void => {
+    for (const line of promises.notices()) {
+      ctx.notify(line);
+      ctx.command({ type: 'notice', text: line });
+    }
+  };
+  setTimeout(mentionPromises, 3 * 60_000).unref?.();
+  setInterval(mentionPromises, 3600_000).unref?.();
   // Background tasks: several at once (shared/bg-tasks.ts); research for now.
   const bg = new BackgroundTasks({
     file: join(userData, 'bg-tasks.json'),
@@ -1256,6 +1267,7 @@ export function registerToolbox(
         p.on('error', (e) => resolve({ error: e.message }));
       });
     },
+    commitments: (raw) => promises.tool(raw),
     start_background_plan: async (raw) => {
       const plan = readPlan(input(raw).steps);
       if ('error' in plan) return plan;

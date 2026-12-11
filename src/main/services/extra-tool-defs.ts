@@ -525,6 +525,23 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     input_schema: none,
   },
   {
+    name: 'commitments',
+    description:
+      'Promises the user has made ("I told Sam I\'d send the invoice by Friday"), with who it is for and when it is due. action "add" (what, optional who, optional due as YYYY-MM-DD; work the date out from today), "list" (open ones, overdue marked), "done" or "drop" (which: words from it or its id). Alton also mentions overdue and due-tomorrow ones itself, once a day. Use when the user says they promised or must do something for someone by a time, or asks what they owe.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['add', 'list', 'done', 'drop'] },
+        what: { type: 'string' },
+        who: { type: 'string' },
+        due: { type: 'string', description: 'YYYY-MM-DD.' },
+        which: { type: 'string' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'start_background_plan',
     description:
       'Start a few background research steps as one plan (2 to 5). A step with no "after" starts at once, alongside the others (up to 3 at a time); a step with "after" (the number of an earlier step) waits for it and starts with its findings, and stops if that step fails. Use when the job has parts that depend on each other ("find the best three keyboards, then compare prices for them, then plan the order"), not for one job. Same specialists and limits as start_background_research.',

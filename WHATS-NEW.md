@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.93.0: Alton keeps track of your promises (11 Dec 2026)
+
+**What changed**
+
+Tell Alton what you've promised and to whom ("I told Sam I'd send the invoice by Friday") and it
+keeps the list. Once a day it mentions anything overdue or due tomorrow. Ask "what do I owe people?"
+to see the list, and say "that's done" to tick one off. Saving a promise after Alton has read an
+email or web page needs your approval, like saving a memory.
+
+**What to test**
+
+- Tell Alton a promise with a date, then ask what you owe.
+
 ## 1.92.0: Alton can plan a job in steps (11 Dec 2026)
 
 **What changed**
