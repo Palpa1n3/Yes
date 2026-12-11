@@ -43,6 +43,8 @@ import { applyGoalOps, type GoalOp } from '@shared/goal-ops';
 import { esc, md, plain } from './md';
 import { digestForAi, groupMessages, quickSummary, type PhoneMsg } from '@shared/messages';
 import { guardText, warningFor } from '@shared/injection';
+import { phoneOutside, phoneRisk } from '@shared/phone-guard';
+import { outsideApproval, DENIED_AFTER_OUTSIDE } from '@shared/tool-guard';
 import { checkFirstNote } from '@shared/confidence';
 import { humourNote } from '@shared/humour';
 import { decisionNote } from '@shared/disagree';
@@ -539,6 +541,8 @@ function spendNow(): {
   return { month: own, budget: S.budget, action: 'warn', shared: !!sb };
 }
 
+/** What Alton has read from outside lately (kept across messages, like on the PC). */
+const outside = phoneOutside();
 async function ask(chat: PhoneChat, images: string[]): Promise<void> {
   {
     const sp = spendNow();
@@ -587,6 +591,7 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
     .filter(Boolean)
     .join(' ');
   try {
+    outside.newTurn();
     for (let step = 0; step < 6; step++) {
       const stream = client.messages.stream(
         {
@@ -639,12 +644,29 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
           for (const c of b.citations)
             if ('url' in c && c.url && !reply.sources?.some((x) => x.url === c.url))
               reply.sources?.push({ url: c.url, title: ('title' in c && c.title) || c.url });
+      // Claude's own web search and page reading are outside content too.
+      for (const b of msg.content) if (b.type === 'server_tool_use') outside.saw(b.name);
       messages.push({ role: 'assistant', content: msg.content });
       const uses = msg.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
       if (msg.stop_reason === 'pause_turn') continue;
       if (!uses.length) break;
       const results: Anthropic.ToolResultBlockParam[] = [];
       for (const u of uses) {
+        // After outside content, saving, changing or sending needs the user's OK.
+        outside.saw(u.name);
+        const risk = outside.active ? phoneRisk(u.name, u.input, S.autoMessages && isApp) : null;
+        if (risk) {
+          const a = outsideApproval(risk, outside.sources());
+          if (!confirm(`${a.title}?\n\n${a.detail}`)) {
+            results.push({
+              type: 'tool_result',
+              tool_use_id: u.id,
+              is_error: true,
+              content: DENIED_AFTER_OUTSIDE,
+            });
+            continue;
+          }
+        }
         // Payslips, listings, spending check and price watching.
         const mon = await moneyTool(u.name, u.input);
         if (mon) {

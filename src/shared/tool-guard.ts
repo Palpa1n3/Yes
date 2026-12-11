@@ -8,6 +8,7 @@
  *    Install… needs the user's Approve unless they approved that step just before.
  *  The check runs in Alton's main process, not in the AI. Pure; tested in tests/tool-guard.test.ts. */
 import { OUTSIDE_TOOLS } from './injection';
+import { hasLevel } from './tool-levels';
 
 /** Tools (and Claude's own server tools) whose results come from outside. */
 export const UNTRUSTED_TOOLS: Record<string, string> = {
@@ -108,15 +109,40 @@ export function riskyTool(name: string, input: unknown): string | null {
         ? null
         : `change your ${name === 'cyberpunk_mods' ? 'Cyberpunk' : 'Minecraft'} mods`;
     }
+    case 'background_project':
+      return ['start', 'resume'].includes(field(input, 'action'))
+        ? 'start paid background work'
+        : null;
+    case 'manage_background_task':
+      // A changed or resumed task spends money on whatever its goal now says.
+      return ['edit', 'resume'].includes(field(input, 'action'))
+        ? 'change or restart paid background work'
+        : null;
+    case 'work_rota':
+      return 'change your work rota';
+    case 'smart_home':
+      // Unlocking and opening always ask in the tool itself.
+      return ['list', 'status', 'unlock', 'open'].includes(field(input, 'action'))
+        ? null
+        : 'control your smart home';
     default:
-      return null;
+      return hasLevel(name) ? null : `use “${name.slice(0, 60)}”, which has no permission level`;
   }
+}
+
+/** Must this call be put to the user? Always for a tool with no permission level; otherwise
+ *  when it is risky and outside content has been read. */
+export function needsApproval(name: string, input: unknown, afterOutside: boolean): string | null {
+  return afterOutside || !hasLevel(name) ? riskyTool(name, input) : null;
 }
 
 /** Has outside content been read recently in this conversation? */
 export class OutsideContent {
   private left = 0;
   private from = new Set<string>();
+
+  /** Which tools' results count as outside content (the phone has its own list). */
+  constructor(private readonly table: Record<string, string> = UNTRUSTED_TOOLS) {}
 
   /** A new user message. */
   newTurn(): void {
@@ -125,7 +151,7 @@ export class OutsideContent {
 
   /** A tool's result came from outside. */
   saw(tool: string): void {
-    const source = UNTRUSTED_TOOLS[tool];
+    const source = this.table[tool];
     if (!source) return;
     this.left = OUTSIDE_TURNS;
     this.from.add(source);

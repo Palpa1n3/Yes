@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.88.0: Alton 2.0 begins: tighter permissions (11 Dec 2026)
+
+**What changed**
+
+- Every tool on the PC now has a permission level, and one without a level asks first.
+- After reading outside content (emails, web pages, messages), Alton now asks before starting paid
+  background work, changing your rota or controlling most smart-home devices.
+- The phone has the same lock: after reading messages, your calendar, your shift app or the web, it
+  asks before saving, changing or automatically sending something.
+- Settings > Privacy history now shows every tool that acted in chat.
+
+**What to test**
+
+- Everyday requests should ask no more than before. Read an email in chat, then ask Alton to change
+  your rota: it should ask you first.
+
 ## 1.87.1: the phone app opens again (11 Dec 2026)
 
 **What changed**
