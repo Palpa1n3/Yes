@@ -10,6 +10,8 @@ describe('where a memory came from', () => {
     const store = new NotesStore({ file });
     store.tool('remember', { fact: 'Likes tea with no sugar' });
     store.remember('Works at the depot on Mondays', true, undefined, undefined, 'phone');
-    expect(new NotesStore({ file }).state().memories.map((m) => m.from)).toEqual(['chat', 'phone']);
+    const again = new NotesStore({ file });
+    again.load();
+    expect(again.state().memories.map((m) => m.from)).toEqual(['chat', 'phone']);
   });
 });
