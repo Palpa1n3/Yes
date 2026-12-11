@@ -30,6 +30,7 @@ export const TOOL_LEVELS: Readonly<Record<string, PermissionLevel>> = {
   find_mods: 'recommend',
   forget: 'approval',
   game_mods: 'observe',
+  guitar: 'execute',
   get_calendar: 'observe',
   get_clipboard_history: 'observe',
   get_emails: 'observe',
