@@ -12,8 +12,11 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **8.1, part 1 (done on the branch):** every PC tool has a level; an unlisted tool asks; paid
   projects, rota changes and smart-home changes now lock after outside content.
 - **8.2, first part (done on the branch):** the phone has the same lock. Not tried on a phone.
-- **Left in 8.1:** one approval service for all four styles; routines, Agent Mode and phone
-  requests through the same gate; a log entry for every action.
+- **8.1, part 2:** every chat tool that acts is written to the action history. PC approval
+  prompts already go through one service (`askApproval`), and requests from the phone to the PC use
+  the same gate. Routines are your own saved steps; making or running one from chat is locked after
+  outside content.
+- **Left:** Agent Mode and the phone still have their own prompt styles.
 
 ## 1. Short version
 

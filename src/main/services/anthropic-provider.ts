@@ -9,7 +9,7 @@ import {
   outsideApproval,
   needsApproval,
 } from '@shared/tool-guard';
-import { hasLevel } from '@shared/tool-levels';
+import { actsOnSomething, hasLevel } from '@shared/tool-levels';
 import { checkFirstNote } from '@shared/confidence';
 import { fmtTime, type CalEvent } from '@shared/calendar';
 import type { Source } from '@shared/chats';
@@ -882,6 +882,8 @@ export interface AnthropicDeps {
   /** The user's Approve / Deny (main's approval card). Without it, risky tools after outside
    *  content are refused. */
   approve?(title: string, detail: string): Promise<boolean>;
+  /** A tool that acts (permission level execute or approval) has finished, for the history. */
+  acted?(tool: string, ok: boolean): void;
   /** Injectable for tests. */
   createClient?(apiKey: string): Pick<Anthropic, 'beta' | 'models'>;
 }
@@ -1430,6 +1432,10 @@ export class AnthropicProvider implements AIProvider {
           const g = guardToolResult(name, r.content);
           r.content = g.content;
           if (g.flags.length) this.deps.onInjection?.(name, g.flags);
+        }
+        for (const r of results) {
+          const name = toolUses.find((t) => t.id === r.tool_use_id)?.name ?? '';
+          if (actsOnSomething(name)) this.deps.acted?.(name, r.is_error !== true);
         }
         this.transcript.push({ role: 'user', content: results });
       }

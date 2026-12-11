@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../../src/main/services/anthropic-provider';
-import { TOOL_LEVELS } from '../../src/shared/tool-levels';
+import { actsOnSomething, TOOL_LEVELS } from '../../src/shared/tool-levels';
 import { needsApproval, riskyTool } from '../../src/shared/tool-guard';
 
 describe('permission levels', () => {
@@ -21,6 +21,13 @@ describe('permission levels', () => {
     expect(needsApproval('toString', {}, false)).toMatch(/no permission level/);
     expect(needsApproval('post_to_discord', {}, false)).toBeNull();
     expect(needsApproval('post_to_discord', {}, true)).not.toBeNull();
+  });
+
+  it('records tools that act, not ones that only look', () => {
+    expect(actsOnSomething('set_volume')).toBe(true);
+    expect(actsOnSomething('post_to_discord')).toBe(true);
+    expect(actsOnSomething('get_weather')).toBe(false);
+    expect(actsOnSomething('not_a_tool')).toBe(false);
   });
 
   it('locks paid background work after outside content', () => {

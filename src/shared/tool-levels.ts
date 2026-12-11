@@ -104,3 +104,7 @@ export const TOOL_LEVELS: Readonly<Record<string, PermissionLevel>> = {
 };
 
 export const hasLevel = (tool: string): boolean => Object.hasOwn(TOOL_LEVELS, tool);
+
+/** Does this tool change something (so it belongs in the action history)? */
+export const actsOnSomething = (tool: string): boolean =>
+  hasLevel(tool) && (TOOL_LEVELS[tool] === 'execute' || TOOL_LEVELS[tool] === 'approval');

@@ -379,6 +379,13 @@ export function registerAssistantIpc(
       },
       // Risky tools after outside content: the user's Approve / Deny card (enforced here, in main).
       approve: (title, detail) => ctx.askApproval?.(title, detail) ?? Promise.resolve(false),
+      // Settings › Privacy › history: every tool that acted, and whether it worked.
+      acted: (tool, ok) =>
+        ctx.audit.add(
+          'action',
+          `Chat used ${tool.replace(/_/g, ' ')}${ok ? '' : ': not done'}`,
+          ok,
+        ),
       extra: {
         look_up: (input) => {
           const q = String((input as { name?: unknown } | null)?.name ?? '').slice(0, 80);
