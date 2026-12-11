@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.90.0: memories say where they came from (11 Dec 2026)
+
+**What changed**
+
+Each new memory records how it got there: typed on this PC, saved in a chat, noticed from a chat,
+from your phone, or learned by Agent Mode. Notes shows that and the date. Older memories show the
+date only.
+
+**What to test**
+
+- Ask Alton to remember something, then open Notes and check it says "saved in a chat".
+
 ## 1.89.0: Alton notices which of its tools keep failing (11 Dec 2026)
 
 **What changed**

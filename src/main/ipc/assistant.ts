@@ -217,7 +217,7 @@ export function registerAssistantIpc(
       getSettings().autoMemory && getSettings().provider === 'anthropic' && !getSettings().saver,
     memories: () => extra.notes.memoryTexts(),
     remember: (f, category) => {
-      extra.notes.remember(f, true, category);
+      extra.notes.remember(f, true, category, undefined, 'noticed');
       ctx.audit.add('memory', `Learned: ${f}`);
     },
     messages: (id) => extra.chats.messages(id),

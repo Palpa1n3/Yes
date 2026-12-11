@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.89.0); don't edit by hand.
-522 source files, 110,810 lines, 251 test files.
+Written automatically by Alton from its own code (version 1.90.0); don't edit by hand.
+522 source files, 110,837 lines, 252 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -44,7 +44,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `ipc/power.ts` | Minutes from now until "HH:MM" (today, or tomorrow if it's passed), or the given minutes. | 501 | 1 | 1 |
 | `ipc/previews.ts` | — | 28 | 1 | 0 |
 | `ipc/rdr2.ts` | Red Dead Redemption 2 mods screen channels (see services/rdr2-mods.ts). | 225 | 2 | 0 |
-| `ipc/remote-api.ts` | — | 663 | 1 | 7 |
+| `ipc/remote-api.ts` | — | 668 | 1 | 7 |
 | `ipc/remote.ts` | MAC addresses of the adapters with a home-network address (for Wake-on-LAN apps). | 469 | 1 | 0 |
 | `ipc/routines.ts` | — | 92 | 1 | 0 |
 | `ipc/screen.ts` | Picture of the display under the mouse pointer, longest side ≤ 1568 px. | 59 | 3 | 0 |
@@ -116,7 +116,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `services/music-duck.ts` | While a chosen game runs (Dead by Daylight by default), turn Spotify down in the Windows volume mixer, just that app, by a share you choose. | 144 | 1 | 1 |
 | `services/network-info.ts` | On-demand network details for the Network tab (only polled while it's open). | 64 | 1 | 1 |
 | `services/nexus-graphql.ts` | Nexus Mods' public GraphQL search (no key needed): find mods by name, or one by number. | 93 | 3 | 2 |
-| `services/notes-store.ts` | userData/notes.json: lists, quick notes and memories. | 542 | 6 | 10 |
+| `services/notes-store.ts` | userData/notes.json: lists, quick notes and memories. | 548 | 6 | 11 |
 | `services/offsite-backup.ts` | Encrypted backups to a separate place (safety gate 5): another drive, a USB stick or a synced folder the user chooses. | 310 | 1 | 1 |
 | `services/ollama-provider.ts` | Offline AI: a language model running on this PC through Ollama (ollama.com). | 95 | 1 | 1 |
 | `services/openrgb.ts` | PC lighting through OpenRGB's SDK server (OpenRGB › SDK Server › Start server; it listens on 127.0.0.1:6742). | 738 | 2 | 3 |
@@ -138,7 +138,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `services/rollback.ts` | Going back to the previous version when an update is broken. | 207 | 3 | 0 |
 | `services/rota-reader.ts` | Reading a rota from pictures on the PC (1.55): Claude looks at screenshots of the user's shift app and fills in a form of shifts. | 95 | 1 | 1 |
 | `services/routine-service.ts` | Saved routines (userData/routines.json) and the runner. | 226 | 1 | 2 |
-| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 12 | 29 |
+| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 12 | 30 |
 | `services/save-backups.ts` | Game-save backups: after a gaming session, files changed during it in the usual save folders are copied to userData/save-backups/<game>/<date-time>. | 86 | 1 | 1 |
 | `services/screen-watch.ts` | Screen awareness: keeps the latest picture of what the user is looking at (never ARC itself), in memory only, so Claude can look when a question needs it. | 83 | 3 | 30 |
 | `services/search-index.ts` | Search everything (Stage F): one index in main over notes, lists, goals, memories, Alton's work, chat titles, installed games and mods. | 65 | 3 | 12 |
@@ -283,7 +283,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `components/tabs/MinecraftTab.tsx` | Minecraft tab: Lunar Client / .minecraft mods, problems, Modrinth updates and fixes. | 316 | 1 | 1 |
 | `components/tabs/ModsTab.tsx` | Mods tab: Cyberpunk 2077 mods from Vortex, updates from Nexus Mods. | 1192 | 1 | 1 |
 | `components/tabs/NetworkTab.tsx` | — | 250 | 1 | 0 |
-| `components/tabs/NotesTab.tsx` | — | 428 | 1 | 0 |
+| `components/tabs/NotesTab.tsx` | — | 432 | 1 | 0 |
 | `components/tabs/OverviewTab.tsx` | Overview panels that can be hidden (Settings › Appearance › Dashboard). | 337 | 2 | 3 |
 | `components/tabs/Rdr2List.tsx` | "Set up a list" and "Check for updates" on the Red Dead page. | 332 | 3 | 1 |
 | `components/tabs/Rdr2Setup.tsx` | "Set up a mod" on the Red Dead page: get a mod (Nexus link, newest download, or a file), see exactly what goes where, then Install. | 323 | 1 | 0 |
@@ -423,7 +423,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `humour.ts` | Context-sensitive humour (Phase 5, item 2): Alton's humour setting is a ceiling, not a rule. | 54 | 4 | 44 |
 | `initiative.ts` | Independent initiative: small, rule-based suggestions Alton offers unprompted. | 373 | 6 | 43 |
 | `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 36 |
-| `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 15 |
+| `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 16 |
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
 | `ipc.ts` | Single source of truth for renderer <-> main communication. | 1983 | 58 | 39 |
 | `knowledge.ts` | Alton's personal knowledge graph: the people, places, projects, things and events the user has mentioned, and how they connect ("Will — shares shifts with — the user", "Alton — … | 171 | 3 | 33 |
@@ -436,7 +436,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `mail-servers.ts` | Which IMAP server goes with an email address, and how to sign in to it. | 242 | 3 | 4 |
 | `mcmods.ts` | Minecraft mods (Lunar Client and .minecraft, Fabric): what each mod jar says about itself (fabric.mod.json), Fabric version ranges, and the problems that stop a modded game: mod… | 226 | 4 | 43 |
 | `media.ts` | What's playing (from Windows' media controls: Spotify, browsers, media apps…). | 74 | 8 | 62 |
-| `memory-tidy.ts` | Keeping Alton's memories tidy: near-duplicates are merged (the newest wording wins, since it's usually the most up to date), and memories tied to a moment ("tomorrow", "today", … | 107 | 4 | 52 |
+| `memory-tidy.ts` | Keeping Alton's memories tidy: near-duplicates are merged (the newest wording wins, since it's usually the most up to date), and memories tied to a moment ("tomorrow", "today", … | 107 | 4 | 53 |
 | `messages.ts` | Phone messages (from the phone's notifications): how they're read out, grouped and summarised, on the phone and on the PC. | 149 | 7 | 11 |
 | `mod-checkup.ts` | "Check all my mods": each game's own checks, gathered into one plain-words report. | 150 | 7 | 42 |
 | `mod-downloads.ts` | Mod downloads (Stage H2): one list of downloads from the mod sites, with progress, retries and a hash check on every file. | 99 | 4 | 43 |
@@ -447,7 +447,7 @@ Written automatically by Alton from its own code (version 1.89.0); don't edit by
 | `model-pick.ts` | Picking the Claude model for each message: the cheap, fast one for everyday requests, a stronger one (up to the user's chosen ceiling) when the message needs more thought. | 53 | 1 | 32 |
 | `money.ts` | Money helpers for the phone app: payslip vs rota, a real take-home rate from past payslips, subscriptions and repeat payments, spending by category, and price watching. | 276 | 5 | 53 |
 | `names.ts` | The assistant's name as it reads in a sentence: "ALTON" → "Alton" (a short all-capitals name like "ARC" or "HAL" stays as it is). | 9 | 1 | 7 |
-| `notes.ts` | Lists (shopping, to-do…), quick notes, and things ARC has been asked to remember. | 154 | 12 | 65 |
+| `notes.ts` | Lists (shopping, to-do…), quick notes, and things ARC has been asked to remember. | 166 | 12 | 66 |
 | `pc-checkup.ts` | The PC check-up: what starts with Windows and whether it's worth it. | 156 | 2 | 2 |
 | `pc-modes.ts` | The four PC modes: what each one changes, said before it happens. | 43 | 4 | 40 |
 | `perf.ts` | Performance benchmarking (Phase 3, item 9): Alton records how fast it really is in use, per version (start-up time, time to the first word of a reply, full reply time, memory an… | 130 | 1 | 14 |

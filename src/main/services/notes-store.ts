@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
+  type MemoryFrom,
   MAX_ITEMS,
   MAX_MEMORIES,
   MEMORY_CATEGORIES,
@@ -173,6 +174,7 @@ export class NotesStore {
     learned = false,
     category?: MemoryCategory,
     project?: string,
+    from?: MemoryFrom,
   ): Memory | null {
     const t = str(text, 300);
     if (!t) return null;
@@ -186,6 +188,8 @@ export class NotesStore {
     if (same) {
       same.text = t;
       same.createdAt = this.now();
+      // The wording is now the newer one, so is where it came from.
+      if (from) same.from = from;
       this.changed();
       return same;
     }
@@ -194,6 +198,7 @@ export class NotesStore {
       text: t,
       createdAt: this.now(),
       ...(learned ? { learned: true } : {}),
+      ...(from ? { from } : {}),
       ...(category ? { category } : {}),
       ...(project ? { project: project.slice(0, 40) } : {}),
     };
@@ -389,7 +394,7 @@ export class NotesStore {
         this.removeNote(String(o.id));
         break;
       case 'remember':
-        this.remember(String(o.text));
+        this.remember(String(o.text), false, undefined, undefined, 'you');
         break;
       case 'forget':
         this.forget(String(o.id));
@@ -504,6 +509,7 @@ export class NotesStore {
             ? (cat as MemoryCategory)
             : undefined,
           typeof o['project'] === 'string' ? o['project'] : undefined,
+          'chat',
         );
         return m ? { remembered: m.text } : { error: 'Missing "fact".' };
       }

@@ -360,7 +360,7 @@ export function registerIpc(ctx: MainContext): void {
         .map((m) => m.text)
         .slice(-25),
     learn: (l) => {
-      notes.remember(l, true, 'apps');
+      notes.remember(l, true, 'apps', undefined, 'agent');
       ctx.audit.add('memory', `Learned about an app: ${l}`);
     },
   });

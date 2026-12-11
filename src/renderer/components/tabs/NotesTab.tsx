@@ -7,7 +7,7 @@ import { useSettingsStore } from '@renderer/stores/settingsStore';
 import { ClipboardPanel } from '@renderer/components/panels/ClipboardPanel';
 import { GoalsPanel } from '@renderer/components/panels/GoalsPanel';
 import { Columns } from './Columns';
-import { CATEGORY_LABEL, MEMORY_CATEGORIES, type Memory } from '@shared/notes';
+import { MEMORY_FROM_LABEL, CATEGORY_LABEL, MEMORY_CATEGORIES, type Memory } from '@shared/notes';
 
 const field =
   'h-8 min-w-0 flex-1 border border-line bg-panel-raised/80 px-2 text-[12px] text-text-primary placeholder:text-text-muted/70 focus:border-accent focus:outline-none';
@@ -91,6 +91,10 @@ function MemoryRow({ m }: { m: Memory }) {
       >
         {m.project && <span className="mr-1 font-mono text-[10px] text-accent">[{m.project}]</span>}
         {m.text}
+        <span className="ml-1.5 text-[10px] text-text-muted">
+          {m.from ? `${MEMORY_FROM_LABEL[m.from]}, ` : ''}
+          {new Date(m.createdAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}
+        </span>
         {m.learned && (
           <span
             className="ml-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent/70"
