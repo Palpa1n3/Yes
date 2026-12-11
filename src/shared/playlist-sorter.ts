@@ -46,6 +46,8 @@ export interface SorterSession {
   source: { id: string; name: string };
   /** Name of the playlist to make. */
   newName: string;
+  /** A second new playlist, made from the songs you skipped (when set). */
+  otherName?: string;
   /** Songs still to decide, first is the one on screen. */
   queue: SpTrack[];
   kept: SpTrack[];
@@ -210,6 +212,7 @@ export function readSession(raw: unknown): SorterSession | null {
   return {
     source: { id, name: str(src?.['name'], 100) || 'Playlist' },
     newName: cleanName(str(r['newName'])) || 'New playlist',
+    ...(cleanName(str(r['otherName'])) ? { otherName: cleanName(str(r['otherName'])) } : {}),
     queue,
     kept,
     skipped,

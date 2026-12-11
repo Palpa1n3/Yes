@@ -33,9 +33,11 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **9.2, first part:** a `commitments` tool tracks promises with who and when; Alton mentions
   overdue and due-tomorrow ones once a day. Finding memories by meaning needs a local model
   download, so it waits for you.
+- **Playlist sorter (your request):** at the end you can also make a second new playlist from the
+  songs you skipped, so an old playlist becomes two. The old one is never changed.
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
   (first part) in 1.91.0, the small step in 1.91.1;
-  8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0.
+  8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

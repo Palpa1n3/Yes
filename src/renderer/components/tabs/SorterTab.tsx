@@ -812,6 +812,35 @@ export function SorterTab() {
             aria-label="Playlist name"
             onChange={(e) => setSession({ ...session, newName: e.target.value })}
           />
+          {session.skipped.length > 0 && (
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-2 text-[12px] text-ice/80">
+                <input
+                  type="checkbox"
+                  checked={session.otherName !== undefined}
+                  onChange={(e) => {
+                    const { otherName: _o, ...rest } = session;
+                    void _o;
+                    setSession(
+                      e.target.checked
+                        ? { ...rest, otherName: `${session.source.name} (the rest)` }
+                        : rest,
+                    );
+                  }}
+                />
+                Also make a second playlist from the {session.skipped.length} songs I skipped
+              </label>
+              {session.otherName !== undefined && (
+                <input
+                  className={`${field} w-full`}
+                  value={session.otherName}
+                  maxLength={100}
+                  aria-label="Second playlist name"
+                  onChange={(e) => setSession({ ...session, otherName: e.target.value })}
+                />
+              )}
+            </div>
+          )}
           {many && (
             <label className="block text-[12px] text-ice/70">
               Make it in which Spotify account?
@@ -834,7 +863,7 @@ export function SorterTab() {
             <button
               type="button"
               className={pill}
-              disabled={busy || !session.newName.trim()}
+              disabled={busy || !session.newName.trim() || session.otherName === ''}
               onClick={() => void create()}
             >
               Make the playlist

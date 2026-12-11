@@ -219,8 +219,22 @@ export function registerSorterIpc(ctx: MainContext): void {
         s.kept.map((t) => t.id),
       );
       ctx.audit.add('action', `Made a Spotify playlist “${s.newName}” with ${r.added} songs`);
+      let message = `Made “${s.newName}” with ${r.added} songs.`;
+      // The skipped songs as a second new playlist, when asked for. If it fails the first one
+      // stands, and the session ends either way so nothing is made twice.
+      if (s.otherName && s.skipped.length)
+        try {
+          const o = await into.create(
+            s.otherName,
+            s.skipped.map((t) => t.id),
+          );
+          ctx.audit.add('action', `Made a Spotify playlist “${s.otherName}” with ${o.added} songs`);
+          message += ` And “${s.otherName}” with ${o.added} songs.`;
+        } catch (e) {
+          message += ` The second playlist, “${s.otherName}”, wasn’t made: ${msg(e)}`;
+        }
       rmSync(file, { force: true });
-      return { ok: true, message: `Made “${s.newName}” with ${r.added} songs.`, url: r.url };
+      return { ok: true, message, url: r.url };
     } catch (e) {
       return { ok: false, message: msg(e), url: '' };
     }
