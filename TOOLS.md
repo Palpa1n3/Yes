@@ -1,7 +1,7 @@
 # What Alton can do
 
-Written automatically by Alton from its own tool definitions (version 1.94.0); don't edit by hand.
-94 tools.
+Written automatically by Alton from its own tool definitions (version 1.95.0); don't edit by hand.
+95 tools.
 
 - **add_note**: Save a quick note for the user (shown in the Notes tab).
 - **add_to_list**: Add items to one of the user's lists (shopping, to-do, packing…). The list is created if needed. Use "To-do" for tasks.
@@ -36,6 +36,7 @@ Written automatically by Alton from its own tool definitions (version 1.94.0); d
 - **get_recent_crashes**: Windows' record of recent app crashes and hangs (with the faulting module and error code) and unexpected shutdowns or restarts. Use when the user says a game or app crashed, froze or the PC restarted by itself; explain the likely cause in plain words and suggest fixes (verify game files, update or roll back the graphics driver, disable overlays or recently added mods, check temperatures).
 - **get_system_status**: Read live system telemetry: CPU, memory, GPU, temperatures, disks, network, uptime, and (when available) top processes.
 - **get_weather**: Current weather and the forecast for the next few hours, today and tomorrow at the user's saved location, in their units. Use for questions about weather, rain, temperature, or whether to take a coat or umbrella.
+- **guitar**: Help the user learn guitar (standard tuning). action "chord" (chord: e.g. Am, G7; draws the fingering as text, show it in a code block, and gives a tip), "chords" (which ones are known), "plan" (level beginner / improving / comfortable, minutes: a practice session split into steps), "log" (minutes, optional focus: record a practice and get the streak), "progress" (streak and minutes this week). Use when the user asks how to play a chord, what to practise, or says they practised.
 - **improvement_ideas**: Your (Alton's) ideas for improving yourself, made from your own error log and code: fixes for recurring problems, tests for untested parts, unfinished TODOs, very large files. action "list" (open ideas), "refresh" (look again now), "accept" / "dismiss" / "done" with id. Suggestions only: nothing is changed. Use when the user asks what you'd improve, or whether anything about you needs fixing. Explain each idea simply and let the user pick; a dismissed idea isn't suggested again.
 - **journey_time**: How long it takes to get somewhere by car (default), on foot or by bike, from home (or "from"), using OpenStreetMap routes. There is no live traffic, so the answer already allows a margin for driving; say so. With arrive_by (HH:MM) it also gives the time to leave. For the user's calendar events with a location, Alton also gives "leave by" heads-ups by itself.
 - **launch_app**: Open an application on the user's computer. Pass the app's name or a phrase from the user's app list (e.g. 'spotify', 'vs code', 'play music'). Call list_apps first if unsure of the name.

@@ -525,6 +525,23 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
     input_schema: none,
   },
   {
+    name: 'guitar',
+    description:
+      'Help the user learn guitar (standard tuning). action "chord" (chord: e.g. Am, G7; draws the fingering as text, show it in a code block, and gives a tip), "chords" (which ones are known), "plan" (level beginner / improving / comfortable, minutes: a practice session split into steps), "log" (minutes, optional focus: record a practice and get the streak), "progress" (streak and minutes this week). Use when the user asks how to play a chord, what to practise, or says they practised.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['chord', 'chords', 'plan', 'log', 'progress'] },
+        chord: { type: 'string' },
+        level: { type: 'string', enum: ['beginner', 'improving', 'comfortable'] },
+        minutes: { type: 'number' },
+        focus: { type: 'string' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'commitments',
     description:
       'Promises the user has made ("I told Sam I\'d send the invoice by Friday"), with who it is for and when it is due. action "add" (what, optional who, optional due as YYYY-MM-DD; work the date out from today), "list" (open ones, overdue marked), "done" or "drop" (which: words from it or its id). Alton also mentions overdue and due-tomorrow ones itself, once a day. Use when the user says they promised or must do something for someone by a time, or asks what they owe.',

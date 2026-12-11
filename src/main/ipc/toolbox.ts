@@ -5,6 +5,7 @@ import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
 import { MAX_RUNNING, describeTasks, findTask, isOpen, type BgTask } from '@shared/bg-tasks';
 import { readPlan } from '@shared/plan';
+import { Guitar } from '../services/guitar';
 import { Commitments } from '../services/commitments';
 import { Projects } from '../services/projects';
 import { describeProject } from '@shared/projects';
@@ -113,6 +114,7 @@ export function registerToolbox(
       });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
+  const guitar = new Guitar(join(userData, 'guitar-log.json'));
   // Promises the user has made: mentioned once a day when due or overdue.
   const promises = new Commitments(join(userData, 'commitments.json'));
   const mentionPromises = (): void => {
@@ -1268,6 +1270,7 @@ export function registerToolbox(
       });
     },
     commitments: (raw) => promises.tool(raw),
+    guitar: (raw) => guitar.tool(raw),
     start_background_plan: async (raw) => {
       const plan = readPlan(input(raw).steps);
       if ('error' in plan) return plan;

@@ -82,6 +82,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   manage_background_task: 'Updating the task…',
   background_project: 'Setting up the project…',
   learned_workflows: 'Checking what I’ve learned…',
+  guitar: 'Getting the guitar lesson…',
   commitments: 'Checking your promises…',
   start_background_plan: 'Setting up the plan…',
   start_background_research: 'Starting background research…',

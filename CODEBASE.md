@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.94.0); don't edit by hand.
-525 source files, 111,318 lines, 254 test files.
+Written automatically by Alton from its own code (version 1.95.0); don't edit by hand.
+527 source files, 111,644 lines, 255 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -55,7 +55,7 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1347 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1350 | 1 | 0 |
 | `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -65,7 +65,7 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `services/agent-input-win.ts` | Windows mouse + keyboard for Agent Mode: one long-lived PowerShell process with a small C# helper (user32 SendInput / SetCursorPos). | 221 | 3 | 14 |
 | `services/agent-runner.ts` | Agent Mode: Claude operates the PC with the computer toolset (screenshots, mouse, keyboard) until the task is done, the step limit is reached, or the user stops it. | 823 | 2 | 14 |
 | `services/ai-provider.ts` | AI provider abstraction. | 630 | 3 | 33 |
-| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1554 | 3 | 29 |
+| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1555 | 3 | 29 |
 | `services/app-registry.ts` | App registry: userData/apps.json, seeded with defaults on first run. | 189 | 3 | 2 |
 | `services/app-volume.ts` | One app's own volume in the Windows volume mixer (not the whole PC's volume), through the Core Audio session interfaces. | 104 | 1 | 0 |
 | `services/atomic.ts` | Save one of Alton's own data files without ever leaving half of it: written to a temporary file first, then renamed over the old one. | 12 | 7 | 17 |
@@ -84,13 +84,14 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 4 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 29 |
-| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 758 | 1 | 29 |
+| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 775 | 1 | 29 |
 | `services/fish-tts.ts` | Text-to-speech with Fish Audio (POST https://api.fish.audio/v1/tts). | 102 | 2 | 1 |
 | `services/foreground-watch.ts` | The app in front (Windows): a long-lived PowerShell reads the foreground window's process, title and whether it fills the screen every 2 s, printing a JSON line on change. | 140 | 2 | 1 |
 | `services/game-library.ts` | The game library (Stage G): scans Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect and Battle.net, plus games added by hand, and remembers them between scans so moves, updates an… | 271 | 2 | 12 |
 | `services/gaming-sessions.ts` | Gaming performance: while gaming mode is on, sample CPU/GPU load and temperatures every 15 s; when it ends, keep a summary (last 30 sessions) for "how did my game run?". | 133 | 3 | 13 |
 | `services/gaming.ts` | Watches for games; while one runs: High performance power plan, close chosen apps (politely), quiet ARC. | 125 | 2 | 1 |
 | `services/gmail-imap.ts` | The real mail backend: any IMAP server (Gmail, Yahoo, iCloud, BT, your own domain…), with the INBOX opened read-only. | 83 | 1 | 0 |
+| `services/guitar.ts` | The `guitar` tool and the practice log (userData/guitar-log.json). | 61 | 1 | 0 |
 | `services/habits.ts` | Habits: when the user first opens each app each day (to spot a regular routine worth automating), plus "remind me when I open X" reminders. | 162 | 1 | 1 |
 | `services/hardware.ts` | Engine Room: performance modes, power plans and the graphics card's power limit, through powercfg and nvidia-smi only (see shared/hardware.ts for what's supported and why). | 140 | 1 | 1 |
 | `services/health-check.ts` | Runs the start-up health checks (shared/health.ts) against the real app. | 155 | 1 | 1 |
@@ -139,7 +140,7 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `services/rollback.ts` | Going back to the previous version when an update is broken. | 207 | 3 | 0 |
 | `services/rota-reader.ts` | Reading a rota from pictures on the PC (1.55): Claude looks at screenshots of the user's shift app and fills in a form of shifts. | 95 | 1 | 1 |
 | `services/routine-service.ts` | Saved routines (userData/routines.json) and the runner. | 226 | 1 | 2 |
-| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 13 | 31 |
+| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 14 | 31 |
 | `services/save-backups.ts` | Game-save backups: after a gaming session, files changed during it in the usual save folders are copied to userData/save-backups/<game>/<date-time>. | 86 | 1 | 1 |
 | `services/screen-watch.ts` | Screen awareness: keeps the latest picture of what the user is looking at (never ARC itself), in memory only, so Claude can look when a question needs it. | 83 | 3 | 30 |
 | `services/search-index.ts` | Search everything (Stage F): one index in main over notes, lists, goals, memories, Alton's work, chat titles, installed games and mods. | 65 | 3 | 12 |
@@ -419,6 +420,7 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `game-updates.ts` | Which updated games to warn about: any with mods, once per new version. | 23 | 1 | 2 |
 | `gaming.ts` | Gaming mode: spot a running game, then boost and quieten the PC until it closes. | 128 | 8 | 48 |
 | `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 53 |
+| `guitar.ts` | Help for learning guitar: chord shapes drawn as text, a practice plan for your level, and a practice log with a streak. | 243 | 1 | 1 |
 | `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 5 | 41 |
 | `headsups.ts` | Watch heads-ups: notifications the phone app schedules so a paired watch (e.g. | 331 | 1 | 3 |
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 40 |
@@ -494,7 +496,7 @@ Written automatically by Alton from its own code (version 1.94.0); don't edit by
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 224 | 5 | 35 |
-| `tool-levels.ts` | Every tool Alton has, with its permission level. | 113 | 3 | 35 |
+| `tool-levels.ts` | Every tool Alton has, with its permission level. | 114 | 3 | 35 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
 | `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 73 | 1 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 101 |
