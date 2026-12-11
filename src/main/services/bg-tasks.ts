@@ -243,7 +243,8 @@ export class BackgroundTasks {
     } catch (err) {
       if (ctrl.signal.aborted) return;
       const error = (err instanceof Error ? err.message : String(err)).slice(0, 300);
-      if (isTemporary(error) && (task.retries ?? 0) < MAX_RETRIES) {
+      // Not a project's step: those never retry by themselves, as that could keep spending.
+      if (!task.projectId && isTemporary(error) && (task.retries ?? 0) < MAX_RETRIES) {
         // Back in the queue; it carries on from its saved progress.
         task.retries = (task.retries ?? 0) + 1;
         task.notBefore = this.now() + RETRY_AFTER_MS;

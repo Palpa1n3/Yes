@@ -698,7 +698,8 @@ export const EXTRA_TOOL_DEFS: Anthropic.Beta.BetaTool[] = [
   },
   {
     name: 'list_background_tasks',
-    description: 'Background research jobs and their status.',
+    description:
+      'Everything you are working on in the background: research jobs and ongoing projects, with their status.',
     input_schema: none,
   },
 ];
