@@ -141,6 +141,9 @@ export class OutsideContent {
   private left = 0;
   private from = new Set<string>();
 
+  /** Which tools' results count as outside content (the phone has its own list). */
+  constructor(private readonly table: Record<string, string> = UNTRUSTED_TOOLS) {}
+
   /** A new user message. */
   newTurn(): void {
     if (this.left > 0 && --this.left === 0) this.from.clear();
@@ -148,7 +151,7 @@ export class OutsideContent {
 
   /** A tool's result came from outside. */
   saw(tool: string): void {
-    const source = UNTRUSTED_TOOLS[tool];
+    const source = this.table[tool];
     if (!source) return;
     this.left = OUTSIDE_TURNS;
     this.from.add(source);
