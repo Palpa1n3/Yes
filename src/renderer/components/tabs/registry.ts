@@ -22,6 +22,7 @@ import {
   PackageSearch,
   Eraser,
   ListMusic,
+  Mic,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
@@ -59,4 +60,5 @@ export const TABS: TabDef[] = [
   { id: 'clean', label: 'Clean Mods', code: 'SEC.22', icon: Eraser },
   { id: 'sorter', label: 'Playlist sorter', code: 'SEC.23', icon: ListMusic },
   { id: 'new', label: 'New features', code: 'SEC.24', icon: Sparkles },
+  { id: 'tuner', label: 'Guitar tuner', code: 'SEC.25', icon: Mic },
 ];

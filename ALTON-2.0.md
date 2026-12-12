@@ -37,11 +37,15 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   songs you skipped, so an old playlist becomes two. The old one is never changed.
 - **Guitar (your request), first part:** a `guitar` tool draws 18 chord shapes with tips, makes a
   practice session for your level and time, and keeps a practice log with a streak. A tuner and
-  listening to you play are not built (they need the microphone and are worth doing next).
+  listening to you play are not built.
+- **Guitar tuner:** a Guitar tuner section on the PC and a card on the phone listen through the
+  microphone while open, find the pitch (no downloads), and show which string it is and whether to
+  tighten or loosen it. Four tunings. The sound is never saved or sent. Listening to you play along
+  is still not built.
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
-  guitar help (first part) in 1.95.0.
+  guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

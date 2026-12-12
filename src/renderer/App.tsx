@@ -18,6 +18,7 @@ import { LibraryTab } from '@renderer/components/tabs/LibraryTab';
 import { BrowseTab } from '@renderer/components/tabs/BrowseTab';
 import { CleanTab } from '@renderer/components/tabs/CleanTab';
 import { SorterTab } from '@renderer/components/tabs/SorterTab';
+import { TunerTab } from '@renderer/components/tabs/TunerTab';
 import { InstalledTab } from '@renderer/components/tabs/InstalledTab';
 import { ModsTab } from '@renderer/components/tabs/ModsTab';
 import { MinecraftTab } from '@renderer/components/tabs/MinecraftTab';
@@ -106,6 +107,7 @@ const VIEWS: Record<TabId, ComponentType> = {
   installed: InstalledTab,
   clean: CleanTab,
   sorter: SorterTab,
+  tuner: TunerTab,
   new: TryTab,
 };
 
