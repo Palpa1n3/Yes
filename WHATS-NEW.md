@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.95.0: help learning guitar (11 Dec 2026)
+
+**What changed**
+
+Ask Alton how to play a chord ("how do I play Am?") and it draws the fingering with a tip. Ask for
+a practice session ("give me 20 minutes of practice, I'm a beginner") and it splits the time into
+steps. Tell it when you've practised and it keeps a streak. 18 common chords are included. It
+can't hear you play or tune your guitar yet.
+
+**What to test**
+
+- Ask for a chord diagram, then a 15-minute practice plan, then say "I practised 15 minutes".
+
 ## 1.94.0: split an old playlist into two (11 Dec 2026)
 
 **What changed**
