@@ -238,7 +238,9 @@ final class Vault {
             if (!wrote.equals(readBack) || !wrote.equals(again)) throw new IOException("The copy didn't match.");
             JSONArray index = index(key);
             for (int i = 0; i < index.length(); i++) {
-                if (wrote.equals(index.getJSONObject(i).optString("sha"))) return; // already safe
+                JSONObject old = index.getJSONObject(i);
+                // Already in the vault, as long as that copy still reads back exactly.
+                if (wrote.equals(old.optString("sha")) && readsBack(key, old.getString("key"), wrote)) return;
             }
             try {
                 Bitmap thumb = context.getContentResolver().loadThumbnail(source, new Size(200, 200), null);
@@ -259,6 +261,14 @@ final class Vault {
             kept = true;
         } finally {
             if (!kept && file.exists() && !file.delete()) file.deleteOnExit();
+        }
+    }
+
+    private boolean readsBack(SecretKey key, String id, String sha) {
+        try (InputStream in = new FileInputStream(new File(dir, id + ".bin"))) {
+            return sha.equals(VaultCrypto.decrypt(key, id, in, null));
+        } catch (IOException | GeneralSecurityException e) {
+            return false;
         }
     }
 

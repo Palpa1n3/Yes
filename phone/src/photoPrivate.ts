@@ -201,8 +201,9 @@ export function openPrivate(): void {
           const r = await scanWithProgress(page, { withTrashed: true, sizes });
           matches = findCopies(usable, r.items);
           picks.clear();
-          // Favourites start unticked.
-          for (const m of matches) if (!m.item.favourite) picks.add(m.item.id);
+          // Favourites start unticked, and so do videos that are only the same size.
+          for (const m of matches)
+            if (!m.item.favourite && (m.exact || !m.item.video)) picks.add(m.item.id);
           if (r.cancelled) toast('Stopped early: there may be more copies.');
           results();
         });
