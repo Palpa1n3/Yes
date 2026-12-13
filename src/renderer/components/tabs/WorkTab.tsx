@@ -444,6 +444,9 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
   const [build, setBuild] = useState(false);
   const [r, setR] = useState<WorkResult | null>(null);
   const open = list.filter((p) => p.status === 'active' || p.status === 'paused');
+  const finished = list.filter((p) => p.status === 'done' && p.big?.folder).slice(0, 3);
+  const openFolder = (p: Project): void =>
+    void window.arc.work.openFolder(p.id).then((res) => setR(res.ok ? null : res));
   const act = async (p: Project, a: 'pause' | 'resume' | 'cancel'): Promise<void> => {
     if (
       a === 'cancel' &&
@@ -488,6 +491,15 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
                 )}
               </p>
               <div className="mt-1 flex gap-2">
+                {p.big?.folder && (
+                  <Button
+                    size="sm"
+                    aria-label={`Open the folder for: ${p.goal}`}
+                    onClick={() => openFolder(p)}
+                  >
+                    Open folder
+                  </Button>
+                )}
                 {projectActions(p).map((a) => (
                   <Button
                     key={a}
@@ -507,6 +519,29 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
         <p className="text-[12px] text-text-muted">
           A project repeats a task over days, e.g. “check PS5 prices every day for a week”.
         </p>
+      )}
+      {finished.length > 0 && (
+        <ul className="mt-3 space-y-2 border-t border-line/50 pt-3" aria-label="Finished projects">
+          {finished.map((p) => (
+            <li key={p.id} className="text-[12px]">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-text-primary">{p.goal}</span>
+                <Chip tone={p.big?.checks?.length ? 'amber' : 'ok'}>done</Chip>
+              </div>
+              {p.big?.checks?.length ? (
+                <p className="mt-0.5 text-amber">Worth a look: {p.big.checks.join(' ')}</p>
+              ) : null}
+              <Button
+                size="sm"
+                className="mt-1"
+                aria-label={`Open the folder for: ${p.goal}`}
+                onClick={() => openFolder(p)}
+              >
+                Open folder
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
       <form
         className="mt-3 space-y-2 border-t border-line/50 pt-3"

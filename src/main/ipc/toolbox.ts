@@ -1,5 +1,5 @@
-import { writeFileSync } from 'node:fs';
-import { mkdirSync } from 'node:fs';
+import { writeProjectFiles } from '../services/project-folder';
+import { safeName } from '@shared/project-files';
 import { phoneMessages } from '../services/phone-messages';
 import { digestForAi, groupMessages, quickSummary } from '@shared/messages';
 import { BackgroundTasks, type TaskProgress } from '../services/bg-tasks';
@@ -150,33 +150,26 @@ export function registerToolbox(
         });
     },
   });
+  const projectsDir = (): string => join(app.getPath('documents'), 'Alton projects');
   // Projects that run over several days, each run a background task.
   const projects = new Projects({
     file: join(userData, 'projects.json'),
     startTask: (goal, projectId, extra) =>
       bg.add(goal, 'research', projectId, extra?.specialist, extra?.context).id,
+    keep: (p, files) => writeProjectFiles(projectsDir(), p, files),
     deliver: (p, text) => {
-      try {
-        const dir = join(app.getPath('documents'), 'Alton projects');
-        mkdirSync(dir, { recursive: true });
-        const name = p.goal
-          .replace(/[^\p{L}\p{N} _-]+/gu, ' ')
-          .trim()
-          .slice(0, 60);
-        const file = join(dir, `${name || 'Project'} (${p.id}).md`);
-        writeFileSync(file, `# ${p.goal}\n\n${text}\n`);
-        return file;
-      } catch {
-        return undefined;
-      }
+      const name = `${safeName(p.goal)}.md`;
+      const dir = writeProjectFiles(projectsDir(), p, [{ name, text: `# ${p.goal}\n\n${text}\n` }]);
+      return dir ? join(dir, name) : undefined;
     },
     taskOpen: (id) => {
       const t = bg.get(id);
       return !!t && isOpen(t);
     },
     onFinished: (p) => {
+      const look = p.big?.checks?.length ? ` Worth a look: ${p.big.checks.join(' ')}` : '';
       const line = p.big?.file
-        ? `Your project “${p.goal}” is finished. It’s saved at ${p.big.file}.`
+        ? `Your project “${p.goal}” is finished. It’s saved at ${p.big.file}.${look}`
         : `Your project “${p.goal}” has finished after ${p.runs.length} runs. The final summary is in Notes.`;
       ctx.notify(line);
       ctx.command({ type: 'notice', text: line });

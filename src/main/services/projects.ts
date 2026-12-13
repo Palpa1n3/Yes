@@ -12,6 +12,7 @@ import {
   type Project,
 } from '@shared/projects';
 import { advanceBig, bigBrief, newBig } from '@shared/big-project';
+import { checkPiece, projectFiles, type ProjectFile } from '@shared/project-files';
 
 export class Projects {
   private list: Project[] = [];
@@ -27,6 +28,8 @@ export class Projects {
       ): string;
       /** Save a bigger project's finished piece; returns where. */
       deliver?(p: Project, text: string): string | undefined;
+      /** Write the plan and step results to the project's folder; returns it. */
+      keep?(p: Project, files: ProjectFile[]): string | undefined;
       /** Is that task still going? (After a restart it may not be.) */
       taskOpen(id: string): boolean;
       now?: () => number;
@@ -142,6 +145,12 @@ export class Projects {
     if (final && task.status === 'done') this.d.onFinished?.(this.list[i] ?? p);
   }
 
+  private keepFiles(p: Project): void {
+    if (!p.big) return;
+    const folder = this.d.keep?.(p, projectFiles(p.goal, p.big, p.status));
+    if (folder) p.big.folder = folder;
+  }
+
   private stepFinished(p: Project, task: BgTask): void {
     const b = p.big;
     if (!b) return;
@@ -151,6 +160,7 @@ export class Projects {
       // Never retried on its own: that could keep spending.
       p.big = { ...b, spentUsd: spent, why: `Stopped: ${task.error ?? 'the step was cancelled'}` };
       if (p.status === 'active') p.status = 'paused';
+      this.keepFiles(p);
       this.save();
       return;
     }
@@ -164,6 +174,8 @@ export class Projects {
       const file = this.d.deliver?.(p, done);
       if (file) p.big.file = file;
       if (p.status !== 'cancelled') p.status = 'done';
+      p.big.checks = checkPiece(done);
+      this.keepFiles(p);
       this.save();
       this.d.onFinished?.(p);
       return;
@@ -172,6 +184,7 @@ export class Projects {
       p.status = 'paused';
       p.big.why = 'Spending limit reached. Resume to allow as much again.';
     }
+    this.keepFiles(p);
     this.save();
     this.tick();
   }

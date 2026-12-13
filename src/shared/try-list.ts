@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'project-folder',
+    title: 'A project with its own folder',
+    how: 'On Alton’s work, tick “One finished piece” and start a small project (it can cost up to $0.50), then press Open folder.',
+    to: '',
+  },
+  {
     id: 'chord-check',
     title: 'Check a chord on your guitar',
     how: 'Life › Guitar tuner on the PC, or the Guitar tuner card on the phone: pick a chord, listen, strum once.',
