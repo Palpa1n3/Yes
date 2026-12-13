@@ -59,6 +59,9 @@ export function openCleanup(): void {
       binned += r.done;
       binnedBytes += batch.filter((i) => gone.has(i.id)).reduce((n, i) => n + i.size, 0);
     }
+    // Which copy is "the one kept" may have changed, so the copy groups start ticking afresh.
+    ticked.delete('duplicates');
+    ticked.delete('bursts');
     draw();
   };
 

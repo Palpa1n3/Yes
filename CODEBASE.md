@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.98.0); don't edit by hand.
-531 source files, 112,249 lines, 258 test files.
+Written automatically by Alton from its own code (version 1.99.0); don't edit by hand.
+536 source files, 113,515 lines, 260 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -464,6 +464,7 @@ Written automatically by Alton from its own code (version 1.98.0); don't edit by
 | `phone-sorter.ts` | The playlist sorter as the phone sees it: the song on screen and the counts, never the whole deck. | 39 | 2 | 8 |
 | `phone-update.ts` | Which version the Android app should update to. | 38 | 1 | 1 |
 | `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 526 | 10 | 53 |
+| `photos.ts` | Rules for the phone's photo tools: which group a picture belongs in, which ones are copies of each other, and which match a photo you picked. | 336 | 4 | 2 |
 | `plan.ts` | A plan Alton makes from a chat request: a few background tasks, some waiting for earlier ones (shared/bg-tasks.ts). | 34 | 1 | 1 |
 | `playlist-sorter.ts` | Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then make a new playlist from what you kept, with suggested songs mixed in. | 452 | 8 | 45 |
 | `preview.ts` | Picture cards for the pages and products a research answer links to. | 44 | 5 | 112 |
@@ -500,7 +501,7 @@ Written automatically by Alton from its own code (version 1.98.0); don't edit by
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 224 | 5 | 35 |
 | `tool-levels.ts` | Every tool Alton has, with its permission level. | 114 | 3 | 35 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
-| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 79 | 1 | 1 |
+| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 85 | 1 | 1 |
 | `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 3 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 111 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 113 |
@@ -534,16 +535,20 @@ Written automatically by Alton from its own code (version 1.98.0); don't edit by
 | `backup.ts` | Backup: everything on this phone (except the Claude key) to a file, and back. | 84 | 1 | 0 |
 | `camera.ts` | Live camera: point it at something and ask straight away. | 58 | 1 | 0 |
 | `contacts.ts` | Android app: search your contacts and tap one to save it. | 64 | 1 | 0 |
-| `dom.ts` | Small page helpers every phone screen uses. | 28 | 14 | 0 |
+| `dom.ts` | Small page helpers every phone screen uses. | 28 | 17 | 1 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
-| `health.ts` | Phone health check (Android app). | 42 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7711 | 0 | 0 |
+| `health.ts` | Phone health check (Android app). | 48 | 1 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7716 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
 | `native.ts` | The Android app's native features, with the browser's own as the fallback, so the same phone app works both as a web page and inside the app (Capacitor). | 514 | 8 | 0 |
 | `opentrades.ts` | Open shifts and trades (the shift app’s Shift Trade tab). | 38 | 1 | 0 |
 | `pc.ts` | Talking to the PC's Alton straight from the phone app (over Tailscale HTTPS). | 154 | 5 | 1 |
+| `photoClean.ts` | "Clean up my phone" (Settings › Phone health): scan, show groups, and move what you tick to Android's recycle bin. | 285 | 1 | 1 |
+| `photoKit.ts` | Shared pieces of the two photo screens: the full-screen panel, previews loaded as they come into view, the permission step and the scan with its progress bar. | 188 | 2 | 1 |
+| `photoNative.ts` | The bridge to the phone's photo tools (Android app only). | 72 | 3 | 1 |
+| `photoPrivate.ts` | "Private photo cleanup" (Settings › Privacy & backup): find every copy of chosen photos, delete them for good or move them into the encrypted vault, and tick off the cloud places. | 368 | 1 | 1 |
 | `project.ts` | Update the Alton project from the phone (the PC unpacks, commits and pushes). | 50 | 1 | 0 |
 | `reminders.ts` | Reminders: listed here, and pinged by the app if it’s open at the time. | 57 | 1 | 0 |
 | `remote.ts` | Remote control on the phone: the PC's screen live, tap to click, swipe to scroll, type. | 236 | 1 | 0 |

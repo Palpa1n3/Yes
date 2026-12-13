@@ -109,6 +109,20 @@ describe('clean up my phone', () => {
 });
 
 describe('private photo cleanup', () => {
+  it('leaves a video that only has the same size unticked', async () => {
+    P.pick.mockResolvedValue({ picked: [{ sha: 'v', video: true, size: 9 }] });
+    P.scan.mockResolvedValue({
+      items: [item(7, { video: true, sha: 'other', size: 9 })],
+      cancelled: false,
+      kept: [],
+    });
+    openPrivate();
+    await settle();
+    press('Pick photos');
+    await settle();
+    expect(document.body.textContent).toContain('Delete everywhere (0)');
+  });
+
   const found = [
     item(1, { sha: 'z', folder: 'Download/' }),
     item(2, { sha: 'z', trashed: true }),

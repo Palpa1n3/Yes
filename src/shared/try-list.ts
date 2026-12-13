@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'photos',
+    title: 'Photo clean-up on the phone',
+    how: 'In the phone app: Settings › Phone health › Clean up my phone, and Privacy & backup › Private photo cleanup. Try on pictures you don’t mind losing first.',
+    to: '',
+  },
+  {
     id: 'tuner',
     title: 'The guitar tuner',
     how: 'Press Start on the PC, or Tune my guitar on the phone, play one string at a time and see if it says in tune.',
