@@ -48,7 +48,12 @@ jobs:
           }
 
       - name: Run on a virtual phone
+        timeout-minutes: 25
+        env:
+          # avdmanager and the emulator otherwise look in different places on these machines.
+          ANDROID_AVD_HOME: /home/runner/avd
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -58,13 +63,19 @@ jobs:
           yes | sdkmanager "platform-tools" "emulator" "$IMAGE" > /dev/null
           echo no | avdmanager create avd -n check -k "$IMAGE" --force > /dev/null
           emulator -avd check -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emulator.log 2>&1 &
-          adb wait-for-device
-          for i in $(seq 1 90); do
-            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+          booted=
+          for i in $(seq 1 96); do
+            [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
             sleep 5
           done
+          if [ -z "$booted" ]; then
+            msg=$(grep -iE "error|fatal|panic|warn" emulator.log | head -20 | cut -c1-200)
+            msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+            echo "::error::The virtual phone did not start.%0A$msg"
+            exit 1
+          fi
           cd android
-          ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
+          timeout 600 ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
             grep -E "FAIL|Exception|Error|expected|What went wrong" ../device.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
             grep -rhE "<failure|Exception|Error:|at com\.alton" app/build/outputs/androidTest-results 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
