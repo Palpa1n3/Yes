@@ -8,6 +8,10 @@ import {
   DEFAULT_ROUTINES,
   MAX_ROUTINES,
   MAX_WAIT_S,
+  addVersion,
+  routineDiffers,
+  sanitizeVersions,
+  type RoutineVersion,
   describeStep,
   isToday,
   scheduleMatches,
@@ -38,6 +42,7 @@ const defaultSleep = (ms: number, signal: AbortSignal): Promise<void> =>
 
 export class RoutineService {
   private routines: Routine[] = [];
+  private versions: RoutineVersion[] = [];
   private running: { id: string; abort: AbortController } | null = null;
   private readonly now: () => number;
 
@@ -56,6 +61,46 @@ export class RoutineService {
     // First run (or an unreadable file): start with the examples.
     this.routines = raw === null ? structuredClone(DEFAULT_ROUTINES) : sanitizeRoutines(raw);
     if (raw === null) this.save();
+    this.versions = [];
+    try {
+      const file = this.historyFile();
+      if (file && existsSync(file))
+        this.versions = sanitizeVersions(JSON.parse(readFileSync(file, 'utf8')));
+    } catch {
+      /* no history to offer */
+    }
+  }
+
+  private historyFile(): string | undefined {
+    return this.d.file?.replace(/(\.json)?$/, '-history.json');
+  }
+
+  /** Earlier and deleted versions, newest first. */
+  history(): RoutineVersion[] {
+    return structuredClone(this.versions);
+  }
+
+  private remember(r: Routine, why: RoutineVersion['why']): void {
+    this.versions = addVersion(this.versions, r, why, this.now());
+  }
+
+  /** Put a version back (what it replaces is kept too, so this can be undone). */
+  restore(key: number): Routine[] {
+    const v = this.versions.find((x) => x.key === key);
+    if (!v) throw new Error('That version isn’t kept any more.');
+    const back = structuredClone(v.routine);
+    const i = this.routines.findIndex((r) => r.id === back.id);
+    const now = this.routines[i];
+    if (!now && this.routines.length >= MAX_ROUTINES)
+      throw new Error(`You can have up to ${MAX_ROUTINES} routines.`);
+    this.versions = this.versions.filter((x) => x.key !== key);
+    if (now) {
+      if (routineDiffers(now, back)) this.remember(now, 'changed');
+      if (now.lastRun) back.lastRun = now.lastRun;
+      this.routines[i] = back;
+    } else this.routines.push(back);
+    this.changed();
+    return this.list();
   }
 
   list(): Routine[] {
@@ -75,6 +120,7 @@ export class RoutineService {
     if (old) {
       r.id = old.id;
       if (old.lastRun && !r.lastRun) r.lastRun = old.lastRun;
+      if (routineDiffers(old, r)) this.remember(old, 'changed');
       this.routines[i] = r;
     } else {
       if (this.routines.length >= MAX_ROUTINES)
@@ -88,6 +134,8 @@ export class RoutineService {
   }
 
   remove(id: string): Routine[] {
+    const gone = this.routines.find((r) => r.id === id);
+    if (gone) this.remember(gone, 'deleted');
     this.routines = this.routines.filter((r) => r.id !== id);
     this.changed();
     return this.list();
@@ -208,7 +256,20 @@ export class RoutineService {
 
   private changed(): void {
     this.save();
+    this.saveHistory();
     this.d.onChange(this.list());
+  }
+
+  private saveHistory(): void {
+    const file = this.historyFile();
+    if (!file) return;
+    try {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(`${file}.tmp`, JSON.stringify(this.versions));
+      renameSync(`${file}.tmp`, file);
+    } catch {
+      // Not fatal: the routine itself is saved.
+    }
   }
 
   private save(): void {

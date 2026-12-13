@@ -25,6 +25,7 @@ import {
   stepProblem,
   type Routine,
   type RoutineStep,
+  type RoutineVersion,
   type StepKind,
 } from '@shared/routines';
 import { Chip } from '@renderer/components/panels/Chip';
@@ -245,6 +246,55 @@ function RunLog() {
           )}
         </>
       )}
+    </Panel>
+  );
+}
+
+/** Routines as they were before a change or a delete, with a button to put them back. */
+function Earlier({ onRestored }: { onRestored(r: Routine): void }) {
+  const routines = useRoutinesStore((s) => s.routines);
+  const [versions, setVersions] = useState<RoutineVersion[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    void window.arc.routines.history().then(setVersions);
+  }, [routines]);
+  if (!versions.length) return null;
+  return (
+    <Panel code="RTN.05" title="Earlier versions" className="shrink-0">
+      <ul className="max-h-48 space-y-1.5 overflow-y-auto" aria-label="Earlier versions">
+        {versions.map((v) => (
+          <li key={v.key} className="flex items-center gap-2 text-[12px]">
+            <span
+              className="min-w-0 flex-1"
+              title={v.routine.steps.map((s) => describeStep(s)).join(' → ')}
+            >
+              <span className="block truncate text-text-primary">{v.routine.name}</span>
+              <span className="block truncate text-[11px] text-text-muted">
+                {v.why === 'deleted' ? 'Deleted' : 'Before a change'} ·{' '}
+                {new Date(v.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}{' '}
+                · {v.routine.steps.length} step{v.routine.steps.length === 1 ? '' : 's'}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="hud-button shrink-0"
+              onClick={() => {
+                setError('');
+                void window.arc.routines
+                  .restore(v.key)
+                  .then((list) => {
+                    const back = list.find((r) => r.id === v.routine.id);
+                    if (back) onRestored(back);
+                  })
+                  .catch(() => setError('Couldn’t put that back.'));
+              }}
+            >
+              Restore
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="text-[11px] text-alert">{error}</p>}
     </Panel>
   );
 }
@@ -666,6 +716,15 @@ export function RoutinesTab() {
       right={
         <>
           <RunLog />
+          <Earlier
+            onRestored={(r) => {
+              setSelectedId(r.id);
+              setDraft(structuredClone(r));
+              setPhrases(r.phrases.join(', '));
+              setError('');
+              setConfirmDelete(false);
+            }}
+          />
           <Tips />
         </>
       }

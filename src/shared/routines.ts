@@ -235,6 +235,66 @@ export function sanitizeRoutine(raw: unknown): Routine | null {
   };
 }
 
+/** A routine as it was before it was changed or deleted, so it can be put back. */
+export interface RoutineVersion {
+  /** Which entry this is (newer is larger). */
+  key: number;
+  at: number;
+  why: 'changed' | 'deleted';
+  routine: Routine;
+}
+
+export const VERSIONS_PER_ROUTINE = 5;
+const MAX_VERSIONS = 40;
+
+/** Whether two routines differ in anything you set (not just when they last ran). */
+export function routineDiffers(a: Routine, b: Routine): boolean {
+  return JSON.stringify({ ...a, lastRun: 0 }) !== JSON.stringify({ ...b, lastRun: 0 });
+}
+
+/** Newest first, at most five of each routine. */
+export function addVersion(
+  list: RoutineVersion[],
+  routine: Routine,
+  why: RoutineVersion['why'],
+  at: number,
+): RoutineVersion[] {
+  const entry: RoutineVersion = {
+    key: list.reduce((n, v) => Math.max(n, v.key), 0) + 1,
+    at,
+    why,
+    routine: structuredClone(routine),
+  };
+  const count = new Map<string, number>();
+  return [entry, ...list]
+    .filter((v) => {
+      const n = (count.get(v.routine.id) ?? 0) + 1;
+      count.set(v.routine.id, n);
+      return n <= VERSIONS_PER_ROUTINE;
+    })
+    .slice(0, MAX_VERSIONS);
+}
+
+export function sanitizeVersions(raw: unknown): RoutineVersion[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .flatMap((v): RoutineVersion[] => {
+      const o = (v ?? {}) as Partial<RoutineVersion>;
+      const routine = sanitizeRoutine(o.routine);
+      return routine && Number(o.key) > 0
+        ? [
+            {
+              key: Number(o.key),
+              at: Number(o.at) || 0,
+              why: o.why === 'deleted' ? 'deleted' : 'changed',
+              routine,
+            },
+          ]
+        : [];
+    })
+    .slice(0, MAX_VERSIONS);
+}
+
 export function sanitizeRoutines(raw: unknown): Routine[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
