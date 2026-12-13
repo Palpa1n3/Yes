@@ -257,7 +257,22 @@ export class NotesStore {
     };
   }
 
-  /** Put back what the last tidy-up took out. Returns how many came back. */
+  /** Forget everything that came from one source (kept so it can be undone). */
+  forgetFrom(from: MemoryFrom): number {
+    const gone = this.s.memories.filter((m) => m.from === from);
+    if (!gone.length) return 0;
+    const removedAt = this.now();
+    const batch = `f${removedAt.toString(36)}`;
+    this.s.memories = this.s.memories.filter((m) => m.from !== from);
+    this.s.memoryArchive = [
+      ...(this.s.memoryArchive ?? []),
+      ...gone.map((m) => ({ ...m, removedAt, why: 'forgotten' as const, batch })),
+    ].slice(-200);
+    this.changed();
+    return gone.length;
+  }
+
+  /** Put back what the last tidy-up or forget-by-source took out. Returns how many came back. */
   undoMemoryTidy(): number {
     const arch = this.s.memoryArchive ?? [];
     const last = arch[arch.length - 1]?.batch;
@@ -269,6 +284,7 @@ export class NotesStore {
         text: a.text,
         createdAt: a.createdAt,
         ...(a.learned ? { learned: true } : {}),
+        ...(a.from ? { from: a.from } : {}),
         ...(a.category ? { category: a.category } : {}),
         ...(a.project ? { project: a.project } : {}),
       };
@@ -401,6 +417,9 @@ export class NotesStore {
         break;
       case 'tidyMemories':
         this.tidyMemories();
+        break;
+      case 'forgetFrom':
+        this.forgetFrom(o.from);
         break;
       case 'undoMemoryTidy':
         this.undoMemoryTidy();

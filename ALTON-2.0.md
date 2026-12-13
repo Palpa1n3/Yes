@@ -22,6 +22,9 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   ones that keep failing.
 - **9.1, first part:** each new memory records where it came from, shown in Notes. Correcting or
   forgetting by source is not built yet.
+- **9.1, second part:** Notes can show memories from one source and forget them all at once, with
+  undo. Undo now keeps where each memory came from. Automatic memory now reads only your own
+  words, so an email or web page quoted in a reply can't become a "fact" about you.
 - **8.4, first part:** a background research task can wait for another and use its findings, and
   gets one more try after a temporary failure. One task record for projects, routines and Agent
   Mode is not built.
@@ -45,7 +48,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
-  guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0.
+  guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

@@ -86,11 +86,12 @@ export interface NotesState {
   memoryArchive?: ArchivedMemory[];
 }
 
-/** A memory taken out by a tidy-up: merged into another, or about a moment that has passed. */
+/** A memory taken out by a tidy-up (merged, or about a moment that has passed) or forgotten
+ *  together with everything else from the same source. */
 export interface ArchivedMemory extends Memory {
   removedAt: number;
-  why: 'merged' | 'out of date';
-  /** Which tidy-up (undo puts back a whole batch). */
+  why: 'merged' | 'out of date' | 'forgotten';
+  /** Which removal (undo puts back a whole batch). */
   batch: string;
 }
 
@@ -157,6 +158,7 @@ export type NotesOp =
   | { op: 'removeNote'; id: string }
   | { op: 'remember'; text: string }
   | { op: 'forget'; id: string }
+  | { op: 'forgetFrom'; from: MemoryFrom }
   | { op: 'editMemory'; id: string; text: string }
   | { op: 'tidyMemories' }
   | { op: 'undoMemoryTidy' }
