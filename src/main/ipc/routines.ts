@@ -64,6 +64,8 @@ export function registerRoutinesIpc(
   handle(IPC.routines.list, () => service.list());
   handle(IPC.routines.save, (r) => service.upsert(r));
   handle(IPC.routines.remove, (id) => service.remove(String(id)));
+  handle(IPC.routines.history, () => service.history());
+  handle(IPC.routines.restore, (key) => service.restore(Number(key)));
   handle(IPC.routines.startup, () => {
     if (startupServed) return [];
     startupServed = true;

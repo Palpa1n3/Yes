@@ -267,6 +267,8 @@ export const IPC = {
     list: 'routines:list',
     save: 'routines:save',
     remove: 'routines:remove',
+    history: 'routines:history',
+    restore: 'routines:restore',
     stop: 'routines:stop',
     startup: 'routines:startup',
     onChange: 'routines:changed',
@@ -767,6 +769,7 @@ export interface InvokeMap {
     result: LightsResult;
   };
   [IPC.routines.list]: { args: []; result: Routine[] };
+  [IPC.routines.history]: { args: []; result: import('./routines').RoutineVersion[] };
   [IPC.voice.status]: { args: []; result: VoiceStatus };
   [IPC.tasks.list]: { args: []; result: TaskList };
   [IPC.calendar.get]: { args: []; result: CalendarState };
@@ -898,6 +901,7 @@ export interface InvokeMap {
   };
   [IPC.routines.save]: { args: [routine: Routine]; result: Routine[] };
   [IPC.routines.remove]: { args: [id: string]; result: Routine[] };
+  [IPC.routines.restore]: { args: [key: number]; result: Routine[] };
   [IPC.routines.startup]: { args: []; result: Routine[] };
   [IPC.weather.get]: { args: []; result: WeatherState };
   [IPC.weather.refresh]: { args: []; result: WeatherState };
@@ -1323,6 +1327,9 @@ export interface ArcAPI {
     /** Create (unknown id) or update a routine. */
     save(routine: Routine): Promise<Routine[]>;
     remove(id: string): Promise<Routine[]>;
+    /** Earlier and deleted versions of routines, newest first. */
+    history(): Promise<import('./routines').RoutineVersion[]>;
+    restore(key: number): Promise<Routine[]>;
     /** Stop the running routine after its current step. */
     stop(): void;
     /** Routines due to run now that ARC has started (marked as run once started). */
