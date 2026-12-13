@@ -28,6 +28,7 @@
     "phone/src/workmap.ts",
     "phone/src/work.ts",
     "phone/src/sorter.ts",
+    "phone/src/tuner.ts",
     "phone/src/mods.ts",
     "phone/src/search.ts",
     "phone/src/pc.ts"

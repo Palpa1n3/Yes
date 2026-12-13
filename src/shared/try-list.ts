@@ -5,7 +5,7 @@ export interface TryItem {
   title: string;
   how: string;
   /** The section it is in, or 'keys' for Settings › Keys; empty when there is nowhere to go. */
-  to: 'chat' | 'hardware' | 'agents' | 'sorter' | 'keys' | '';
+  to: 'chat' | 'hardware' | 'agents' | 'sorter' | 'tuner' | 'keys' | '';
 }
 
 export const TRY_ITEMS: TryItem[] = [
@@ -50,6 +50,12 @@ export const TRY_ITEMS: TryItem[] = [
     title: 'Playlist sorting from your phone',
     how: 'Sort a small playlist from the phone with your Spotify account.',
     to: 'sorter',
+  },
+  {
+    id: 'tuner',
+    title: 'The guitar tuner',
+    how: 'Press Start on the PC, or Tune my guitar on the phone, play one string at a time and see if it says in tune.',
+    to: 'tuner',
   },
   {
     id: 'power',

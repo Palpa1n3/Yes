@@ -25,6 +25,7 @@ export const TAB_IDS = [
   'clean',
   'sorter',
   'new',
+  'tuner',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
