@@ -68,6 +68,12 @@ const SHAPES: Record<string, { frets: Shape; tip: string }> = {
 };
 
 const NAMES = Object.keys(SHAPES);
+export const CHORD_NAMES: readonly string[] = NAMES;
+
+/** Frets low E to high e for a chord we know. */
+export function shapeFrets(name: string): Array<number | null> | undefined {
+  return Object.hasOwn(SHAPES, name) ? SHAPES[name]?.frets : undefined;
+}
 const STRINGS = ['E', 'A', 'D', 'G', 'B', 'e'];
 
 /** "am", "A minor", "a-min" and so on → "Am". */
