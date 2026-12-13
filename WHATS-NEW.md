@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.98.0: chat names and pins match on PC and phone (13 Dec 2026)
+
+**What changed**
+
+Rename or pin a chat on your phone and the PC gets it, and the same the other way. If both
+changed it, the newer change wins. Chats you pinned on the PC before now show as pinned on the
+phone too.
+
+**What to test**
+
+- With both updated and connected, rename a chat on the phone and look at it on the PC.
+- Pin a chat on the PC and check the star on the phone.
+
 ## 1.97.1: the Android app for 1.97 (13 Dec 2026)
 
 **What changed**

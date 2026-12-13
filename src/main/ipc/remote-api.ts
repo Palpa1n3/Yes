@@ -383,6 +383,7 @@ export function makePhoneRoutes(
         memories: d.notes.memoryTexts(),
         drops: true,
         deletedChats: d.chats.deletions(),
+        chatEdits: d.chats.edits(),
         lists: d.notes.state().lists.map((l) => ({
           name: l.name,
           items: l.items.map((i) => ({ text: i.text, done: i.done })),
@@ -495,6 +496,8 @@ export function makePhoneRoutes(
           dropped++;
         }
       }
+      for (const e of (Array.isArray(data.chatEdits) ? data.chatEdits : []).slice(0, 200))
+        if (e && typeof e.id === 'string') d.chats.applyEdit(e);
       let memories = 0;
       const known = new Set(d.notes.memoryTexts());
       for (const m of (Array.isArray(data.memories) ? data.memories : []).slice(0, 100))

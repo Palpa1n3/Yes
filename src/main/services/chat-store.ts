@@ -4,8 +4,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from 'node:path';
 import {
   MAX_CHAT_MESSAGES,
+  applyChatEdit,
   NEW_CHAT_TITLE,
   titleFrom,
+  type ChatEdit,
   type ChatMeta,
   type ChatsState,
 } from '@shared/chats';
@@ -61,6 +63,8 @@ export class ChatStore {
           createdAt: Number(c.createdAt) || this.now(),
           updatedAt: Number(c.updatedAt) || this.now(),
           pinned: c.pinned === true,
+          ...(Number(c.titleAt) > 0 ? { titleAt: Number(c.titleAt) } : {}),
+          ...(Number(c.pinnedAt) > 0 ? { pinnedAt: Number(c.pinnedAt) } : {}),
           research: c.research === true,
           ...(typeof c.phoneId === 'string' ? { phoneId: c.phoneId.slice(0, 40) } : {}),
         }));
@@ -246,6 +250,7 @@ export class ChatStore {
     const t = title.replace(/\s+/g, ' ').trim().slice(0, 80);
     if (!meta || !t) return;
     meta.title = t;
+    meta.titleAt = this.now();
     this.changed();
   }
 
@@ -253,7 +258,26 @@ export class ChatStore {
     const meta = this.get(id);
     if (!meta) return;
     meta.pinned = pinned;
+    meta.pinnedAt = this.now();
     this.changed();
+  }
+
+  /** Renames and pins made here, for the phone. A pin from before times were kept counts as
+   *  the oldest change. */
+  edits(): ChatEdit[] {
+    return this.chats
+      .filter((c) => c.titleAt || c.pinnedAt || c.pinned)
+      .map((c) => ({
+        id: c.phoneId ?? c.id,
+        ...(c.titleAt ? { title: c.title, titleAt: c.titleAt } : {}),
+        ...(c.pinnedAt || c.pinned ? { pinned: c.pinned, pinnedAt: c.pinnedAt ?? 1 } : {}),
+      }));
+  }
+
+  /** A rename or pin from the phone; taken only where it is newer than ours. */
+  applyEdit(edit: ChatEdit): void {
+    const meta = this.get(edit.id) ?? this.chats.find((c) => c.phoneId === edit.id);
+    if (meta && applyChatEdit(meta, edit, this.now())) this.changed();
   }
 
   setResearch(id: string, research: boolean): void {
