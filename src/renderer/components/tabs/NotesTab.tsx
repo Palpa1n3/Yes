@@ -7,7 +7,13 @@ import { useSettingsStore } from '@renderer/stores/settingsStore';
 import { ClipboardPanel } from '@renderer/components/panels/ClipboardPanel';
 import { GoalsPanel } from '@renderer/components/panels/GoalsPanel';
 import { Columns } from './Columns';
-import { MEMORY_FROM_LABEL, CATEGORY_LABEL, MEMORY_CATEGORIES, type Memory } from '@shared/notes';
+import {
+  MEMORY_FROM_LABEL,
+  CATEGORY_LABEL,
+  MEMORY_CATEGORIES,
+  type Memory,
+  type MemoryFrom,
+} from '@shared/notes';
 
 const field =
   'h-8 min-w-0 flex-1 border border-line bg-panel-raised/80 px-2 text-[12px] text-text-primary placeholder:text-text-muted/70 focus:border-accent focus:outline-none';
@@ -132,6 +138,12 @@ function memoryGroups(memories: Memory[]): Array<[string, Memory[]]> {
 export function NotesTab() {
   const { lists, notes, memories, apply, memoryArchive } = useNotesStore();
   const archive = memoryArchive ?? [];
+  const lastRemoval = archive.filter((a) => a.batch === archive[archive.length - 1]?.batch);
+  const [source, setSource] = useState<MemoryFrom | ''>('');
+  const sources = (Object.keys(MEMORY_FROM_LABEL) as MemoryFrom[]).filter((f) =>
+    memories.some((m) => m.from === f),
+  );
+  const shown = source ? memories.filter((m) => m.from === source) : memories;
   const name = useSettingsStore((s) => s.settings.assistantName);
   const [selected, setSelected] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -393,19 +405,47 @@ export function NotesTab() {
                 <button
                   type="button"
                   className="hud-button"
-                  title={`Last tidy-up took out: ${archive
-                    .filter((a) => a.batch === archive[archive.length - 1]?.batch)
+                  title={`Last removal took out: ${lastRemoval
                     .map((a) => `${a.text} (${a.why})`)
                     .join(' · ')}`}
                   onClick={() => void apply({ op: 'undoMemoryTidy' })}
                 >
-                  Undo last tidy-up
+                  Undo last removal
+                </button>
+              )}
+              {!!sources.length && (
+                <select
+                  className="rounded-[8px] border border-line/70 bg-void/50 px-2 py-1 text-[11px] text-ice outline-none focus:border-accent"
+                  aria-label="Show memories from"
+                  value={source}
+                  onChange={(e) => setSource(e.target.value as MemoryFrom | '')}
+                >
+                  <option value="">From anywhere</option>
+                  {sources.map((f) => (
+                    <option key={f} value={f}>
+                      {MEMORY_FROM_LABEL[f]}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {!!source && !!shown.length && (
+                <button
+                  type="button"
+                  className="hud-button"
+                  title="Forget every memory from this source (you can undo it)"
+                  onClick={() => {
+                    if (!window.confirm(`Forget these ${shown.length} memories?`)) return;
+                    void apply({ op: 'forgetFrom', from: source });
+                    setSource('');
+                  }}
+                >
+                  Forget these {shown.length}
                 </button>
               )}
               <span>Tidies itself once a day.</span>
             </div>
             <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label="Memories">
-              {memoryGroups(memories).map(([group, list]) => (
+              {memoryGroups(shown).map(([group, list]) => (
                 <li key={group}>
                   <div className="micro-label pb-0.5 pt-1">{group}</div>
                   <ul className="space-y-1">

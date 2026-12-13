@@ -112,8 +112,11 @@ export class MemoryLearner {
     if (!client) return [];
     this.busy = true;
     try {
+      // Only your own words. Alton's replies can quote emails and web pages, and those must not
+      // be able to put "facts" about you into memory.
       const transcript = fresh
-        .map((m) => `${m.role === 'user' ? 'USER' : 'ASSISTANT'}: ${m.text.slice(0, 1500)}`)
+        .filter((m) => m.role === 'user')
+        .map((m) => `USER: ${m.text.slice(0, 1500)}`)
         .join('\n')
         .slice(-8000);
       const existing = this.d.memories();
