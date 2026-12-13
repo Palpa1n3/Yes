@@ -39,7 +39,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --no-daemon > ../build.log 2>&1 || {
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon > ../build.log 2>&1 || {
             # One note carrying the lines that say what broke (GitHub shows only a few notes).
             msg=$({ grep -A3 -E "error:|\.java:[0-9]+:|FAILED|Test.*FAIL" ../build.log; grep -A8 "What went wrong" ../build.log; } | head -60 | cut -c1-220)
             msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
@@ -64,7 +64,7 @@ jobs:
             sleep 5
           done
           cd android
-          ./gradlew connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
+          ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
             grep -E "FAIL|Exception|Error|expected|What went wrong" ../device.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
             grep -rhE "<failure|Exception|Error:|at com\.alton" app/build/outputs/androidTest-results 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
