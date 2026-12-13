@@ -7664,7 +7664,12 @@ function wire(): void {
     renderSettings();
   };
   $('wipe').onclick = () => {
-    if (!confirm('Remove your key, chats, people and memories from this phone?')) return;
+    if (
+      !confirm(
+        'Remove your key, chats, people and memories from this phone? (Photos in the private vault are not removed.)',
+      )
+    )
+      return;
     ls.del('alton-key');
     ls.del('alton-st');
     ls.del(KEY);

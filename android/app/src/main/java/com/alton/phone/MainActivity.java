@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IntentLinksPlugin.class);
         registerPlugin(AltonNativePlugin.class);
+        registerPlugin(PhotoPlugin.class);
         super.onCreate(savedInstanceState);
         String mode = modeFor(getIntent());
         if (mode != null) {

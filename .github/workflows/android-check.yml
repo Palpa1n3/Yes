@@ -1,0 +1,83 @@
+# Compiles the Android app and runs it on a virtual phone, without releasing anything.
+# Push to the `android-check` branch to run it.
+name: Android check
+
+on:
+  push:
+    branches: [android-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci || { sleep 60; npm ci; }
+
+      - name: Build the phone app and copy it into the Android project
+        run: |
+          npm run build:phone
+          npx cap sync android
+
+      - name: Compile and unit tests
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon > ../build.log 2>&1 || {
+            # One note carrying the lines that say what broke (GitHub shows only a few notes).
+            msg=$({ grep -A3 -E "error:|\.java:[0-9]+:|FAILED|Test.*FAIL" ../build.log; grep -A8 "What went wrong" ../build.log; } | head -60 | cut -c1-220)
+            msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+            echo "::error::$msg"
+            exit 1
+          }
+
+      - name: Run on a virtual phone
+        timeout-minutes: 25
+        env:
+          # avdmanager and the emulator otherwise look in different places on these machines.
+          ANDROID_AVD_HOME: /home/runner/avd
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME"
+          PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          IMAGE="system-images;android-34;google_apis;x86_64"
+          yes | sdkmanager "platform-tools" "emulator" "$IMAGE" > /dev/null
+          echo no | avdmanager create avd -n check -k "$IMAGE" --force > /dev/null
+          emulator -avd check -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emulator.log 2>&1 &
+          booted=
+          for i in $(seq 1 96); do
+            [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && { booted=1; break; }
+            sleep 5
+          done
+          if [ -z "$booted" ]; then
+            msg=$(grep -iE "error|fatal|panic|warn" emulator.log | head -20 | cut -c1-200)
+            msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+            echo "::error::The virtual phone did not start.%0A$msg"
+            exit 1
+          fi
+          cd android
+          timeout 600 ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
+            grep -E "FAIL|Exception|Error|expected|What went wrong" ../device.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
+            grep -rhE "<failure|Exception|Error:|at com\.alton" app/build/outputs/androidTest-results 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
+          echo "::notice::Device tests passed"

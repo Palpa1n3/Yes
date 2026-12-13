@@ -3,6 +3,32 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.0: photo clean-up on your phone (13 Dec 2026)
+
+**What changed** (Android 11 or newer; everything is worked out on the phone)
+
+- **Clean up my phone** (Settings › Phone health): scans photos and videos and groups saved TikToks
+  and Reels, screenshots by month, duplicates, near-duplicates and bursts, blurry and dark shots,
+  WhatsApp media, large videos, and anything older than a date you pick. Tick items, delete a whole
+  group, or swipe (left delete, right keep, undo). Deleting goes to Android's recycle bin and
+  Android asks you first. Favourites are left alone, and ones you keep aren't suggested again.
+- **Private photo cleanup** (Settings › Privacy & backup): pick photos and find every copy Alton can
+  see, delete them for good, or move them into an encrypted vault with its own PIN. There's a
+  checklist for the cloud places it can't reach. Screenshots are blocked while it's open.
+- Photos are never sent to Claude, the PC, sync, backups or logs, and chat can't see them.
+
+**Good to know**
+
+- Removing Alton, or clearing its data, deletes the vault for good. A forgotten PIN can't be reset.
+- It can't find WhatsApp Sent copies, heavily cropped edits or files inside other apps, and
+  Samsung's Gallery has its own bin: the checklist covers these.
+- Meme and receipt spotting (the optional ML Kit part) is not included.
+
+**What to test**
+
+- Start with a few pictures you don't mind losing: scan, delete one, and get it back from the bin.
+- Try the vault with a copy of a photo: move it, view it, export it.
+
 ## 1.98.0: chat names and pins match on PC and phone (13 Dec 2026)
 
 **What changed**
