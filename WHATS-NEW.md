@@ -3,6 +3,33 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.97.1: the Android app for 1.97 (13 Dec 2026)
+
+**What changed**
+
+The 1.97.0 Android build failed while downloading its parts, so there was no new phone app. The
+build now tries that download a second time. Nothing else changed.
+
+**What to test**
+
+- Check the phone app updates to 1.97.1.
+
+## 1.97.0: clean up memories by where they came from (13 Dec 2026)
+
+**What changed**
+
+In Notes, under what Alton remembers, you can now show memories from one place (typed, saved in a
+chat, noticed from a chat, your phone or Agent Mode) and forget them all at once. "Undo last
+removal" puts them back. Older memories that never recorded a source are not in these groups.
+
+Undo now keeps where each memory came from. Automatic memory now reads only what you typed, not
+Alton's replies, so something from an email or web page can't end up saved as a fact about you. It
+may notice a bit less when you only answer "yes" to a question.
+
+**What to test**
+
+- In Notes, pick a source, forget those memories, then press Undo last removal.
+
 ## 1.96.0: a guitar tuner (12 Dec 2026)
 
 **What changed**
