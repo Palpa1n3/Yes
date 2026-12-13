@@ -40,7 +40,10 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --no-daemon > ../build.log 2>&1 || {
-            grep -E "error:|FAILED|Test.*FAIL|What went wrong|^> " ../build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+            # One note carrying the lines that say what broke (GitHub shows only a few notes).
+            msg=$({ grep -A3 -E "error:|\.java:[0-9]+:|FAILED|Test.*FAIL" ../build.log; grep -A8 "What went wrong" ../build.log; } | head -60 | cut -c1-220)
+            msg=${msg//'%'/'%25'}; msg=${msg//$'\n'/'%0A'}
+            echo "::error::$msg"
             exit 1
           }
 
