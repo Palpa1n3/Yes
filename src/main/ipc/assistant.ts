@@ -1,4 +1,6 @@
 import { registerPower } from './power';
+import { outline } from '@shared/app-controls';
+import { readFrontApp } from '../services/app-reader-win';
 import { actsOnSomething } from '@shared/tool-levels';
 import { ToolOutcomes } from '../services/tool-outcomes';
 import { messageBrief } from '@shared/brain';
@@ -499,6 +501,24 @@ export function registerAssistantIpc(
             return { error: 'Screen awareness is off (Settings › Privacy).' };
           const shots = await grabAll();
           return shots.length ? { images: shots } : { error: 'Could not capture the screens.' };
+        },
+        read_app_controls: async () => {
+          if (!getSettings().screenAware)
+            return { error: 'Screen awareness is off (Settings › Privacy).' };
+          const reading = await readFrontApp([
+            process.pid,
+            ...app.getAppMetrics().map((m) => m.pid),
+          ]);
+          if (!reading) return { error: 'There is no other app window open to read.' };
+          const { text, cut } = outline(reading);
+          return {
+            window: reading.title,
+            app: reading.app,
+            controls:
+              text ||
+              'Nothing readable: games and some apps draw their own screen. Use look_at_screen.',
+            ...(cut ? { note: 'Only the first part of this window was read.' } : {}),
+          };
         },
         get_gaming_sessions: () => {
           const list = ctx.gamingSessions?.() ?? [];

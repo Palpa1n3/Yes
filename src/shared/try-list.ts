@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'app-controls',
+    title: 'Ask what’s ticked in an app',
+    how: 'Open a settings window in any app, then ask Alton “what’s turned on in this window?”. Needs screen awareness on.',
+    to: '',
+  },
+  {
     id: 'photos',
     title: 'Photo clean-up on the phone',
     how: 'In the phone app: Settings › Phone health › Clean up my phone, and Privacy & backup › Private photo cleanup. Try on pictures you don’t mind losing first.',

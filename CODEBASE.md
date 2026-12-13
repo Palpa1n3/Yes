@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.1); don't edit by hand.
-536 source files, 113,706 lines, 261 test files.
+Written automatically by Alton from its own code (version 1.99.2); don't edit by hand.
+538 source files, 113,998 lines, 262 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -18,7 +18,7 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | `ipc/agent.ts` | — | 561 | 1 | 0 |
 | `ipc/app.ts` | — | 97 | 1 | 0 |
 | `ipc/approval.ts` | A generic Approve / Deny card for risky steps that aren't ordinary actions (moving files, posting to Discord…). | 33 | 1 | 0 |
-| `ipc/assistant.ts` | — | 748 | 1 | 0 |
+| `ipc/assistant.ts` | — | 768 | 1 | 0 |
 | `ipc/awareness.ts` | The app in front, first-opens per day (habits) and app-triggered reminders. | 112 | 1 | 0 |
 | `ipc/browse.ts` | Games › Browse mods (Stage H1/H2): browse Nexus Mods, Modrinth and the Steam Workshop for your installed games, and download a chosen file (hash-checked). | 631 | 1 | 0 |
 | `ipc/calendar.ts` | — | 68 | 1 | 0 |
@@ -65,7 +65,8 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | `services/agent-input-win.ts` | Windows mouse + keyboard for Agent Mode: one long-lived PowerShell process with a small C# helper (user32 SendInput / SetCursorPos). | 221 | 3 | 14 |
 | `services/agent-runner.ts` | Agent Mode: Claude operates the PC with the computer toolset (screenshots, mouse, keyboard) until the task is done, the step limit is reached, or the user stops it. | 823 | 2 | 14 |
 | `services/ai-provider.ts` | AI provider abstraction. | 630 | 3 | 33 |
-| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1555 | 3 | 29 |
+| `services/anthropic-provider.ts` | Claude via the Anthropic Messages API, with ARC's actions as tools. | 1556 | 3 | 29 |
+| `services/app-reader-win.ts` | Reads the controls of the app you're using (the front window that isn't Alton) through Windows UI Automation. | 167 | 1 | 1 |
 | `services/app-registry.ts` | App registry: userData/apps.json, seeded with defaults on first run. | 189 | 3 | 2 |
 | `services/app-volume.ts` | One app's own volume in the Windows volume mixer (not the whole PC's volume), through the Core Audio session interfaces. | 104 | 1 | 0 |
 | `services/atomic.ts` | Save one of Alton's own data files without ever leaving half of it: written to a temporary file first, then renamed over the old one. | 12 | 7 | 17 |
@@ -84,7 +85,7 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | `services/diagnostics.ts` | Self-debugging: an error/warning log (main + renderer) and read-only access to ARC's own source folder, so Claude can explain problems and draft fixes. | 374 | 4 | 15 |
 | `services/download-mode.ts` | Download mode: give Steam the connection. | 136 | 2 | 13 |
 | `services/email.ts` | Any email provider over IMAP (Gmail, Yahoo, iCloud, BT, your own domain…; see shared/mail-servers.ts). | 182 | 5 | 29 |
-| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 775 | 1 | 29 |
+| `services/extra-tool-defs.ts` | Descriptions of the local tools added in batch 6 (handled by the `extra` map in main). | 781 | 1 | 29 |
 | `services/fish-tts.ts` | Text-to-speech with Fish Audio (POST https://api.fish.audio/v1/tts). | 102 | 2 | 1 |
 | `services/foreground-watch.ts` | The app in front (Windows): a long-lived PowerShell reads the foreground window's process, title and whether it fills the screen every 2 s, printing a JSON line on change. | 140 | 2 | 1 |
 | `services/game-library.ts` | The game library (Stage G): scans Steam, Epic, GOG, Xbox, EA app, Ubisoft Connect and Battle.net, plus games added by hand, and remembers them between scans so moves, updates an… | 271 | 2 | 12 |
@@ -380,6 +381,7 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | --- | --- | ---: | ---: | ---: |
 | `agent.ts` | Agent Mode: Alton operates the PC (screen, mouse, keyboard) to finish a task. | 319 | 10 | 46 |
 | `ambient.ts` | The HUD's ambient look: weather you can see, colours that follow the time of day, and seasonal touches. | 53 | 2 | 1 |
+| `app-controls.ts` | Reading an app's buttons, boxes and text (Windows UI Automation) as a short outline, so Alton can tell what's ticked, selected or greyed out instead of guessing from a picture. | 90 | 2 | 1 |
 | `arcCommands.ts` | Commands that control ARC itself ("new chat", "open notes", "start gaming mode"…). | 219 | 3 | 42 |
 | `attachments.ts` | Files and pictures added to a chat message. | 57 | 6 | 112 |
 | `audit.ts` | One entry in Alton's action history (Settings › Privacy). | 9 | 4 | 44 |
@@ -428,7 +430,7 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 40 |
 | `humour.ts` | Context-sensitive humour (Phase 5, item 2): Alton's humour setting is a ceiling, not a rule. | 54 | 4 | 44 |
 | `initiative.ts` | Independent initiative: small, rule-based suggestions Alton offers unprompted. | 373 | 6 | 43 |
-| `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 36 |
+| `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 37 |
 | `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 17 |
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
 | `ipc.ts` | Single source of truth for renderer <-> main communication. | 1990 | 58 | 39 |
@@ -498,10 +500,10 @@ Written automatically by Alton from its own code (version 1.99.1); don't edit by
 | `status.ts` | "Right now": what Alton is doing, why, and what it's waiting on you for, in plain words, put together from the parts that already know. | 69 | 2 | 41 |
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 44 |
-| `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 224 | 5 | 35 |
-| `tool-levels.ts` | Every tool Alton has, with its permission level. | 114 | 3 | 35 |
+| `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 225 | 5 | 36 |
+| `tool-levels.ts` | Every tool Alton has, with its permission level. | 115 | 3 | 36 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
-| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 85 | 1 | 1 |
+| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 91 | 1 | 1 |
 | `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 3 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 112 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 114 |

@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.2: Alton can read what's ticked in an app (13 Dec 2026)
+
+**What changed**
+
+With screen awareness on, you can ask things like "what's turned on in this window?" and Alton
+reads the window's buttons, tick boxes, lists and text, instead of guessing from a picture. It only
+reads; it can't click anything with this. Password boxes are skipped. Like emails and web pages,
+what it reads is treated as outside content, so risky actions ask you first for a while afterwards.
+
+Games and some apps draw their own screen, so there is nothing to read; Alton uses a screenshot
+there as before. PC only.
+
+**What to test**
+
+- Open a settings window in any app and ask what is ticked or selected.
+
 ## 1.99.1: put a routine back how it was (13 Dec 2026)
 
 **What changed**

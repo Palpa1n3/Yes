@@ -87,6 +87,7 @@ const ACTIVITY_TEXT: Record<string, string> = {
   start_background_plan: 'Setting up the plan…',
   start_background_research: 'Starting background research…',
   look_at_all_screens: 'Looking at all your screens…',
+  read_app_controls: 'Reading the app’s controls…',
 };
 
 /** Thrown when the network is unreachable, so the caller can fall back to the mock. */
