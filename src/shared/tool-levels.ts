@@ -57,6 +57,7 @@ export const TOOL_LEVELS: Readonly<Record<string, PermissionLevel>> = {
   lock_screen: 'execute',
   look_at_all_screens: 'observe',
   look_at_screen: 'observe',
+  read_app_controls: 'observe',
   look_up: 'observe',
   manage_background_task: 'execute',
   manage_goal: 'execute',

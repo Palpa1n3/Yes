@@ -17,6 +17,7 @@ export const UNTRUSTED_TOOLS: Record<string, string> = {
   web_fetch: 'web page',
   look_at_screen: 'screen',
   look_at_all_screens: 'screen',
+  read_app_controls: 'app window',
 };
 
 /** How many turns outside content keeps risky tools locked: the turn it was read, and two more. */

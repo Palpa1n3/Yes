@@ -28,6 +28,9 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **10.1, first part:** renaming or pinning a chat now carries between PC and phone; the newest
   change wins. The phone already saw and controlled PC background tasks. One shared rule for
   every other kind of data is not done.
+- **12.1, first part:** a `read_app_controls` tool reads the buttons, tick boxes and text of the
+  app you're using, with what's ticked or greyed out; password boxes are skipped, and reading it
+  locks risky actions like other outside content. Tried on a test window, not on your apps. PC only.
 - **13.1, first part:** routines keep up to five earlier versions, including deleted ones, and
   can be put back (also undoes a chat replacing one by name). Skill packages you can share and
   test are not built.
@@ -54,7 +57,8 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **Published:** 8.1, 8.2 (first part) in 1.88.0; 14.1 in 1.89.0; 9.1 (first part) in 1.90.0; 8.4
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
-  guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1.
+  guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
+  12.1 (first part) in 1.99.2.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version
