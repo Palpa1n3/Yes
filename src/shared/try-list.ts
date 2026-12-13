@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'chord-check',
+    title: 'Check a chord on your guitar',
+    how: 'Life › Guitar tuner on the PC, or the Guitar tuner card on the phone: pick a chord, listen, strum once.',
+    to: '',
+  },
+  {
     id: 'app-controls',
     title: 'Ask what’s ticked in an app',
     how: 'Open a settings window in any app, then ask Alton “what’s turned on in this window?”. Needs screen awareness on.',

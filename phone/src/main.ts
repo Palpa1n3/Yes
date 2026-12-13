@@ -2,7 +2,7 @@
  *  phone. Chats, people and lists live in this browser; memories and chats sync with the PC
  *  through links (nothing goes through any other server). */
 import { openSorter } from './sorter';
-import { openTuner } from './tuner';
+import { openChordCheck, openTuner } from './tuner';
 import { backup, renderBackupNudge, restore } from './backup';
 import { wireHealth } from './health';
 import { projectState, wireProject } from './project';
@@ -6630,20 +6630,22 @@ async function refreshPcStatus(): Promise<void> {
     void checkPc();
   }
 }
-/** The guitar tuner: works on the phone alone, using its own microphone. */
+/** The guitar tuner and chord check: both work on the phone alone, using its own microphone,
+ *  and share one box so only one listens at a time. */
 function setupTuner(): void {
-  $('tunerOpen').onclick = () => {
-    $('tunerOpen').hidden = true;
-    const stop = openTuner($('tunerBox'), toast);
-    const back = (): void => {
-      if ($('tunerBox').childElementCount === 0) {
-        $('tunerOpen').hidden = false;
-        window.clearInterval(watch);
-        stop();
-      }
-    };
-    const watch = window.setInterval(back, 500);
+  const buttons = [$('tunerOpen'), $('chordOpen')];
+  const show = (open: typeof openTuner): void => {
+    for (const b of buttons) b.hidden = true;
+    const stop = open($('tunerBox'), toast);
+    const watch = window.setInterval(() => {
+      if ($('tunerBox').childElementCount) return;
+      for (const b of buttons) b.hidden = false;
+      window.clearInterval(watch);
+      stop();
+    }, 500);
   };
+  $('tunerOpen').onclick = () => show(openTuner);
+  $('chordOpen').onclick = () => show(openChordCheck);
 }
 setupTuner();
 /** The playlist sorter, run by the PC; offered once the PC says it has one. */

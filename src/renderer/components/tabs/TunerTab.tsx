@@ -3,10 +3,102 @@
 import { Mic, MicOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TUNINGS, read, tuningById, type Reading } from '@shared/tuner';
-import { listenForPitch, type TunerListener } from '@renderer/lib/tunerMic';
+import { listenForPitch, listenForStrums, type TunerListener } from '@renderer/lib/tunerMic';
+import { checkChord, type ChordCheck } from '@shared/chord-check';
+import { CHORD_NAMES, drawChord } from '@shared/guitar';
 
 const pill =
   'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-void/40 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:opacity-40';
+
+/** Strum a chord and hear which of its notes came through. */
+function ChordListen({ busy, onStart }: { busy: boolean; onStart(): void }) {
+  const [chord, setChord] = useState('Em');
+  const [on, setOn] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<ChordCheck | null>(null);
+  const listener = useRef<TunerListener | null>(null);
+  const wanted = useRef(chord);
+  wanted.current = chord;
+
+  const stop = () => {
+    listener.current?.stop();
+    listener.current = null;
+    setOn(false);
+  };
+  const start = async () => {
+    setError('');
+    setResult(null);
+    onStart();
+    try {
+      listener.current = await listenForStrums((sound, rate) =>
+        setResult(checkChord(wanted.current, sound, rate)),
+      );
+      setOn(true);
+    } catch {
+      setError('Alton could not use the microphone. Allow it and try again.');
+    }
+  };
+  // The tuner and the chord check don't listen at once.
+  useEffect(() => {
+    if (busy) stop();
+  }, [busy]);
+  useEffect(() => () => listener.current?.stop(), []);
+
+  return (
+    <div className="flex flex-col gap-3 rounded-[12px] border border-line/70 bg-void/40 p-5">
+      <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+        Check a chord
+      </h2>
+      <p className="text-[13px] text-ice/70">
+        Pick a chord, press listen, strum once and let it ring. It’s an estimate: a quiet room
+        helps.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          className="rounded-[8px] border border-line/70 bg-void/50 px-2.5 py-1.5 text-[13px] text-ice outline-none focus:border-accent"
+          value={chord}
+          onChange={(e) => {
+            setChord(e.target.value);
+            setResult(null);
+          }}
+          aria-label="Chord to check"
+        >
+          {CHORD_NAMES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <button className={pill} onClick={on ? stop : () => void start()}>
+          {on ? <MicOff size={14} /> : <Mic size={14} />}
+          {on ? 'Stop listening' : 'Listen'}
+        </button>
+      </div>
+      <pre className="font-mono text-[12px] leading-tight text-ice/80">
+        {drawChord(chord)?.diagram}
+      </pre>
+      {error && <p className="text-[13px] text-amber-300">{error}</p>}
+      <div className="min-h-[2.5rem] text-[13px]" aria-live="polite">
+        {result ? (
+          <>
+            <p className={result.ok ? 'text-emerald-300' : 'text-amber-300'}>
+              Heard: {result.heard.join(' ') || 'none of its notes'}
+              {result.missing.length ? ` · missing ${result.missing.join(' ')}` : ''}
+              {result.extra.length ? ` · also ${result.extra.join(' ')}` : ''}
+            </p>
+            {result.advice.map((a) => (
+              <p key={a} className="text-ice/80">
+                {a}
+              </p>
+            ))}
+          </>
+        ) : (
+          <p className="text-ice/60">{on ? 'Listening… strum the chord' : 'Not listening'}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function TunerTab() {
   const [tuningId, setTuningId] = useState('standard');
@@ -98,6 +190,7 @@ export function TunerTab() {
           </span>
         ))}
       </div>
+      <ChordListen busy={on} onStart={stop} />
     </div>
   );
 }
