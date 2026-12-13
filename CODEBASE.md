@@ -1,6 +1,6 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.97.0); don't edit by hand.
+Written automatically by Alton from its own code (version 1.97.1); don't edit by hand.
 531 source files, 112,146 lines, 257 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)

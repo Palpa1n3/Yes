@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.97.1: the Android app for 1.97 (13 Dec 2026)
+
+**What changed**
+
+The 1.97.0 Android build failed while downloading its parts, so there was no new phone app. The
+build now tries that download a second time. Nothing else changed.
+
+**What to test**
+
+- Check the phone app updates to 1.97.1.
+
 ## 1.97.0: clean up memories by where they came from (13 Dec 2026)
 
 **What changed**

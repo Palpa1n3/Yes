@@ -84,7 +84,8 @@ jobs:
           cache: gradle
 
       - name: Install
-        run: npm ci
+        # A dropped download fails the whole build: wait and try once more.
+        run: npm ci || { sleep 60; npm ci; }
 
       - name: Build the phone app and copy it into the Android project
         run: |
