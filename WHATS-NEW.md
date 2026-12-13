@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.3: check a guitar chord by strumming it (13 Dec 2026)
+
+**What changed**
+
+Next to the guitar tuner there is now **Check a chord** (Life › Guitar tuner on the PC, and the
+Guitar tuner card on the phone). Pick a chord, strum once and let it ring: Alton shows which of its
+notes it heard, which are missing and where they should be, and anything extra that rang. The sound
+is never saved or sent.
+
+It is an estimate. It was tested on computer-made sound, not a real guitar, and a few notes hide
+inside lower strings' overtones, so trust your ears too.
+
+**What to test**
+
+- Tune up, pick Em, strum slowly in a quiet room.
+- Deliberately mute one string and see whether it notices.
+
 ## 1.99.2: Alton can read what's ticked in an app (13 Dec 2026)
 
 **What changed**

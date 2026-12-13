@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.2); don't edit by hand.
-538 source files, 113,998 lines, 262 test files.
+Written automatically by Alton from its own code (version 1.99.3); don't edit by hand.
+539 source files, 114,411 lines, 263 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -300,7 +300,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `components/tabs/SystemTab.tsx` | — | 275 | 1 | 0 |
 | `components/tabs/TasksTab.tsx` | — | 445 | 1 | 0 |
 | `components/tabs/TryTab.tsx` | New features: what to try, how, and whether it worked. | 81 | 1 | 1 |
-| `components/tabs/TunerTab.tsx` | Life › Guitar tuner: listens through the microphone while this page is open and shows which string you played and whether to tighten or loosen it. | 104 | 1 | 0 |
+| `components/tabs/TunerTab.tsx` | Life › Guitar tuner: listens through the microphone while this page is open and shows which string you played and whether to tighten or loosen it. | 197 | 1 | 0 |
 | `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 661 | 1 | 1 |
 | `components/transcript/CommandCard.tsx` | Inline transcript card for an action ARC runs: "▸ LAUNCHING · Visual Studio Code". | 123 | 1 | 6 |
 | `components/transcript/ConsolePanel.tsx` | — | 69 | 1 | 3 |
@@ -336,7 +336,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `lib/frame.ts` | One shared frame clock for the decorative animations, at most 30 a second. | 36 | 8 | 6 |
 | `lib/name.ts` | The assistant's name for interface text ("Alton"), from Settings › General. | 7 | 11 | 6 |
 | `lib/navigation.ts` | Alton's navigation (EXPANSION-PLAN.md, Stage C): sidebar groups for every section, settings pages grouped under headings, and the Ctrl+K search over sections, settings and quick… | 110 | 4 | 4 |
-| `lib/tunerMic.ts` | Listens to the microphone for the tuner and reports a steady pitch about ten times a second. | 34 | 1 | 0 |
+| `lib/tunerMic.ts` | Listens to the microphone for the tuner and reports a steady pitch about ten times a second. | 65 | 1 | 0 |
 | `main.tsx` | — | 34 | 0 | 0 |
 | `mocks/dashboard.ts` | Sample data for panels whose real sources need an online service or account access (calendar) or haven't been built yet (routine execution). | 106 | 0 | 0 |
 | `mocks/telemetry.ts` | Mock telemetry (SystemStats-shaped). | 87 | 0 | 1 |
@@ -395,6 +395,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `calendar.ts` | Calendar: read-only, from a calendar's private iCal address (Google Calendar's "Secret address in iCal format"). | 101 | 14 | 71 |
 | `catchup.ts` | "While you were away": a short catch-up when the PC starts, wakes or is unlocked (and on the phone after 30+ minutes). | 38 | 1 | 1 |
 | `chats.ts` | Saved conversations ("chats"), like ChatGPT's sidebar. | 115 | 12 | 112 |
+| `chord-check.ts` | Listening to a strummed chord: which of its notes ring, which are missing and what else is sounding. | 204 | 3 | 1 |
 | `clean-mods.ts` | Clean Mods (Stage J): sort a game folder's files into mod / likely mod / unknown / game file / your data, so mod leftovers can be moved into quarantine (never deleted). | 220 | 4 | 41 |
 | `cleanup.ts` | "Free up space": known-safe places to clear, sized first, cleared only when the user ticks them and confirms. | 69 | 4 | 40 |
 | `clipboard.ts` | Recent copied text (kept in memory only; cleared when ARC quits). | 72 | 5 | 42 |
@@ -424,7 +425,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `game-updates.ts` | Which updated games to warn about: any with mods, once per new version. | 23 | 1 | 2 |
 | `gaming.ts` | Gaming mode: spot a running game, then boost and quieten the PC until it closes. | 128 | 8 | 48 |
 | `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 54 |
-| `guitar.ts` | Help for learning guitar: chord shapes drawn as text, a practice plan for your level, and a practice log with a streak. | 243 | 1 | 1 |
+| `guitar.ts` | Help for learning guitar: chord shapes drawn as text, a practice plan for your level, and a practice log with a streak. | 249 | 4 | 2 |
 | `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 5 | 41 |
 | `headsups.ts` | Watch heads-ups: notifications the phone app schedules so a paired watch (e.g. | 331 | 1 | 3 |
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 40 |
@@ -503,8 +504,8 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 225 | 5 | 36 |
 | `tool-levels.ts` | Every tool Alton has, with its permission level. | 115 | 3 | 36 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
-| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 91 | 1 | 1 |
-| `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 3 | 1 |
+| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 97 | 1 | 1 |
+| `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 4 | 2 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 112 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 114 |
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
@@ -540,7 +541,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `dom.ts` | Small page helpers every phone screen uses. | 28 | 17 | 1 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 48 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7716 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7718 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
@@ -561,7 +562,7 @@ Written automatically by Alton from its own code (version 1.99.2); don't edit by
 | `sorter.ts` | The playlist sorter on the phone: swipe or tap through the songs of an old playlist, and make a new private one from the ones you keep. | 224 | 1 | 1 |
 | `state.ts` | The phone app's saved state (S) and its defaults. | 439 | 9 | 0 |
 | `tools.ts` | Phone tools for Claude. | 911 | 1 | 4 |
-| `tuner.ts` | The guitar tuner on the phone: uses the phone's microphone while the card is open, shows the string you played and whether to tighten or loosen it. | 90 | 1 | 0 |
+| `tuner.ts` | The guitar tuner on the phone: uses the phone's microphone while the card is open, shows the string you played and whether to tighten or loosen it. | 161 | 1 | 0 |
 | `work.ts` | "Alton's work" on the phone's PC screen (Stage E): what Alton is doing in the background on the PC, with Pause / Carry on / Stop for each task and project, and a box to ask for … | 154 | 1 | 1 |
 | `workmap.ts` | A small street map (OpenStreetMap tiles, no library): drag to move, + / − to zoom, tap to put the pin, and the circle Alton watches drawn to scale. | 217 | 1 | 1 |
 
