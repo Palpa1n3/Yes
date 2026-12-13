@@ -7,10 +7,45 @@ export interface ChatMeta {
   createdAt: number;
   updatedAt: number;
   pinned: boolean;
+  /** When you last renamed it or changed its pin, so the newest change wins across devices. */
+  titleAt?: number;
+  pinnedAt?: number;
   /** Research mode: web search, a smarter model, fuller answers with sources. */
   research: boolean;
   /** Started in the phone app (its id there), so later syncs add to the same chat. */
   phoneId?: string;
+}
+
+/** A rename or pin made on one device, for the other. */
+export interface ChatEdit {
+  id: string;
+  title?: string;
+  titleAt?: number;
+  pinned?: boolean;
+  pinnedAt?: number;
+}
+
+/** Apply one edit to a chat where it is newer than what the chat has. True if anything changed. */
+export function applyChatEdit(
+  chat: { title: string; titleAt?: number; pinned?: boolean; pinnedAt?: number },
+  edit: ChatEdit,
+  now = Date.now(),
+): boolean {
+  let changed = false;
+  const title = typeof edit.title === 'string' ? edit.title.replace(/\s+/g, ' ').trim() : '';
+  const titleAt = Math.min(Number(edit.titleAt) || 0, now);
+  if (title && titleAt > (chat.titleAt ?? 0)) {
+    chat.title = title.slice(0, 80);
+    chat.titleAt = titleAt;
+    changed = true;
+  }
+  const pinnedAt = Math.min(Number(edit.pinnedAt) || 0, now);
+  if (typeof edit.pinned === 'boolean' && pinnedAt > (chat.pinnedAt ?? 0)) {
+    chat.pinned = edit.pinned;
+    chat.pinnedAt = pinnedAt;
+    changed = true;
+  }
+  return changed;
 }
 
 export interface ChatsState {

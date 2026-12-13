@@ -3,6 +3,8 @@
  *  Maps, Calendar, Clock). Nothing here sends anything by itself: every action becomes a
  *  button the user taps, and then confirms in the app that opens. */
 
+import { applyChatEdit, type ChatEdit } from './chats';
+
 export interface PhoneMessage {
   role: 'user' | 'assistant';
   text: string;
@@ -50,6 +52,8 @@ export interface PhoneChat {
   title: string;
   research: boolean;
   pinned?: boolean;
+  titleAt?: number;
+  pinnedAt?: number;
   updatedAt: number;
   messages: PhoneMessage[];
 }
@@ -92,6 +96,8 @@ export function snapNames(text: string): string[] {
 
 /** PC → phone (#sync=…): who Alton is and what it knows, plus recent chats. */
 export interface SyncFromPc {
+  /** Chats renamed or pinned on the PC. */
+  chatEdits?: import('./chats').ChatEdit[];
   v: 1;
   name: string;
   userName: string;
@@ -156,6 +162,8 @@ export interface SyncToPc {
   profile?: import('./profile-sync').ProfileChanges;
   /** Ids of chats deleted on the phone. */
   chatDrops?: string[];
+  /** Chats renamed or pinned on the phone since the last sync. */
+  chatEdits?: import('./chats').ChatEdit[];
   /** Items ticked off or deleted on the phone. */
   listOps?: Array<{ list: string; text: string; op: 'done' | 'remove' }>;
   /** Goals added or moved on the phone (stage E). */
@@ -226,6 +234,28 @@ export function mergeChatHistory(mine: PhoneChat[], theirs: PhoneChat[]): PhoneC
     });
   }
   return [...by.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** The PC's renames and pins put onto this phone's chats (the newest change wins). */
+export function applyChatEdits(chats: PhoneChat[], edits: ChatEdit[]): PhoneChat[] {
+  return chats.map((c) => {
+    const edit = edits.find((e) => e.id === c.id);
+    if (!edit) return c;
+    const copy = { ...c };
+    return applyChatEdit(copy, edit) ? copy : c;
+  });
+}
+
+/** Renames and pins made on the phone since the last sync. */
+export function chatEditsToSend(chats: PhoneChat[], since: number): ChatEdit[] {
+  return chats
+    .filter((c) => (c.titleAt ?? 0) > since || (c.pinnedAt ?? 0) > since)
+    .map((c) => ({
+      id: c.id,
+      ...(c.titleAt ? { title: c.title, titleAt: c.titleAt } : {}),
+      ...(c.pinnedAt ? { pinned: c.pinned === true, pinnedAt: c.pinnedAt } : {}),
+    }))
+    .slice(0, 200);
 }
 
 /** Chats changed since the last sync, minus messages the PC already has. */

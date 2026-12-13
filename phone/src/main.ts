@@ -29,6 +29,8 @@ import {
   needsPc,
   applyMemoryOps,
   dropChats,
+  applyChatEdits,
+  chatEditsToSend,
   snapNames,
   type RouteMap,
   type Person,
@@ -239,6 +241,7 @@ const changeMark = (): string =>
     S.newMemories,
     S.memoryOps,
     S.chatDrops,
+    S.chats.map((c) => [c.titleAt, c.pinnedAt]),
     S.userName,
     S.name,
     S.personality,
@@ -375,12 +378,15 @@ function applyFromPc(d: SyncFromPc): void {
     pcDrops: d.drops === true,
     // Keep the phone's not-yet-sent additions, ticks and deletions on top of the PC's lists.
     lists: mergeLists(d.lists, S.newListItems, S.listOps),
-    chats: dropChats(
-      mergeChatHistory(
-        S.chats,
-        d.chats.filter((c) => !S.chatDrops.includes(c.id)),
+    chats: applyChatEdits(
+      dropChats(
+        mergeChatHistory(
+          S.chats,
+          d.chats.filter((c) => !S.chatDrops.includes(c.id)),
+        ),
+        d.deletedChats ?? [],
       ),
-      d.deletedChats ?? [],
+      d.chatEdits ?? [],
     ),
     pcUrl: d.pcUrl || S.pcUrl,
     macs: d.macs?.length ? d.macs : S.macs,
@@ -1525,6 +1531,7 @@ async function syncWithPc(manual = false): Promise<void> {
       g: (S.goalOps ?? []).length,
     };
     const chats = chatsToSend(S.chats, S.lastExport);
+    const chatEdits = chatEditsToSend(S.chats, S.lastExport);
     const shifts = upcomingShifts(S.shifts);
     const sk = JSON.stringify(shifts);
     const sendShifts = sk !== S.shiftsSent && shifts.length > 0;
@@ -1552,6 +1559,7 @@ async function syncWithPc(manual = false): Promise<void> {
     const sendLife = life.records.some((r) => r.updatedAt > S.lifeSentAt) || !S.lifeSentAt;
     if (
       chats.length ||
+      chatEdits.length ||
       n.m ||
       n.mo ||
       n.cd ||
@@ -1571,6 +1579,7 @@ async function syncWithPc(manual = false): Promise<void> {
         memories: S.newMemories.slice(0, n.m),
         ...(n.mo ? { memoryOps: S.memoryOps.slice(0, n.mo) } : {}),
         ...(n.cd ? { chatDrops: S.chatDrops.slice(0, n.cd) } : {}),
+        ...(chatEdits.length ? { chatEdits } : {}),
         ...(profile ? { profile } : {}),
         listItems: S.newListItems.slice(0, n.i),
         listOps: S.listOps.slice(0, n.o),
@@ -5108,6 +5117,7 @@ function renderChatList(q = ''): void {
       pin.setAttribute('aria-label', c.pinned ? 'Unpin' : 'Pin');
       pin.onclick = () => {
         c.pinned = !c.pinned;
+        c.pinnedAt = Date.now();
         save();
         renderChatList(q);
       };
@@ -5117,6 +5127,7 @@ function renderChatList(q = ''): void {
         const v = prompt('Rename chat', cleanTitle(c.title))?.trim();
         if (!v) return;
         c.title = v.slice(0, 80);
+        c.titleAt = Date.now();
         c.updatedAt = Date.now();
         save();
         renderChatList(q);
