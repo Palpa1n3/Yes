@@ -374,6 +374,7 @@ export function installArcMock(): ArcAPI {
       task: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       project: vi.fn(async () => ({ ok: true, message: 'Done.' })),
       startProject: vi.fn(async () => ({ ok: true, message: 'Done.' })),
+      openFolder: vi.fn(async () => ({ ok: true, message: 'Done.' })),
     },
     hardware: {
       status: vi.fn(async () => ({ gpu: null, plans: [], mode: null, unsupported: [] })),

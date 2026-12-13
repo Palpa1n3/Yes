@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.4: each bigger project gets its own folder (13 Dec 2026)
+
+**What changed**
+
+A "one finished piece" project now has its own folder in Documents/Alton projects, holding the plan
+with how far it has got, what each step found, and the finished piece. On Alton's work screen there
+is an **Open folder** button, and recently finished projects stay listed there.
+
+When it finishes, Alton also does some free checks and tells you if it looks short, links no
+sources, has no headings or still has gaps to fill in. Passing them doesn't make it correct, so
+still read it.
+
+**What to test**
+
+- Start a small "one finished piece" project (it can spend up to $0.50) and open its folder.
+
 ## 1.99.3: check a guitar chord by strumming it (13 Dec 2026)
 
 **What changed**

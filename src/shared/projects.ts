@@ -120,6 +120,8 @@ export function describeProject(p: Project, now: number): Record<string, unknown
       status: p.status,
       progress: bigProgress(p.big),
       ...(p.big.file ? { file: p.big.file } : {}),
+      ...(p.big.folder ? { folder: p.big.folder } : {}),
+      ...(p.big.checks?.length ? { worthChecking: p.big.checks } : {}),
     };
   return {
     id: p.id,

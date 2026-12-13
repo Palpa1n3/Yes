@@ -413,6 +413,7 @@ export const IPC = {
     task: 'work:task',
     project: 'work:project',
     startProject: 'work:start-project',
+    openFolder: 'work:open-folder',
   },
   hardware: {
     status: 'hardware:status',
@@ -747,6 +748,7 @@ export interface InvokeMap {
   };
   [IPC.work.task]: { args: [id: string, action: TaskAction, value?: string]; result: WorkResult };
   [IPC.work.project]: { args: [id: string, action: ProjectAction]; result: WorkResult };
+  [IPC.work.openFolder]: { args: [id: string]; result: WorkResult };
   [IPC.work.startProject]: {
     args: [goal: string, everyHours: number, days: number, build?: boolean];
     result: WorkResult;
@@ -1625,6 +1627,7 @@ export interface ArcAPI {
     add(goal: string, specialist?: import('./specialists').SpecialistId): Promise<WorkResult>;
     task(id: string, action: TaskAction, value?: string): Promise<WorkResult>;
     project(id: string, action: ProjectAction): Promise<WorkResult>;
+    openFolder(id: string): Promise<WorkResult>;
     startProject(
       goal: string,
       everyHours: number,

@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.3); don't edit by hand.
-539 source files, 114,411 lines, 263 test files.
+Written automatically by Alton from its own code (version 1.99.4); don't edit by hand.
+541 source files, 114,573 lines, 264 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -55,12 +55,12 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1350 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1343 | 1 | 0 |
 | `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
 | `ipc/window.ts` | — | 31 | 1 | 0 |
-| `ipc/work.ts` | The Alton's work screen's channels (EXPANSION-PLAN.md, Stage D1), also used by the phone (remote-api.ts). | 101 | 2 | 7 |
+| `ipc/work.ts` | The Alton's work screen's channels (EXPANSION-PLAN.md, Stage D1), also used by the phone (remote-api.ts). | 116 | 2 | 7 |
 | `raw.d.ts` | — | 5 | 0 | 0 |
 | `services/agent-input-win.ts` | Windows mouse + keyboard for Agent Mode: one long-lived PowerShell process with a small C# helper (user32 SendInput / SetCursorPos). | 221 | 3 | 14 |
 | `services/agent-runner.ts` | Agent Mode: Claude operates the PC with the computer toolset (screenshots, mouse, keyboard) until the task is done, the step limit is reached, or the user stops it. | 823 | 2 | 14 |
@@ -129,8 +129,9 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `services/phone-messages.ts` | Phone messages on the PC: the phone sends each new message here (POST /api/phone-messages). | 170 | 5 | 9 |
 | `services/phone-status.ts` | The phone's latest status (battery, unread messages, next payday), from its sync. | 38 | 4 | 9 |
 | `services/plugins.ts` | Plugins: JSON files in userData/plugins. | 98 | 1 | 1 |
+| `services/project-folder.ts` | Writes a bigger project's files into its own folder under Documents/Alton projects. | 30 | 2 | 8 |
 | `services/project-update.ts` | "Update Alton from my phone": unpack an Alton zip over the project folder, then git add, commit and push. | 208 | 3 | 4 |
-| `services/projects.ts` | Keeps Alton's multi-day projects (userData/projects.json; shared/projects.ts) and starts their runs as background tasks when they're due. | 246 | 2 | 14 |
+| `services/projects.ts` | Keeps Alton's multi-day projects (userData/projects.json; shared/projects.ts) and starts their runs as background tasks when they're due. | 259 | 2 | 15 |
 | `services/proposals.ts` | Alton's improvement ideas for itself (userData/proposals.json): made weekly from its own diagnosis and code map, then accepted, dismissed or marked done by the person. | 105 | 1 | 0 |
 | `services/rdr2-batch.ts` | Set up a whole list of RDR2 mods, and keep them up to date (owner's requests). | 518 | 1 | 1 |
 | `services/rdr2-installer.ts` | Setting up RDR2 mods for the owner: get the archive (Nexus, a file, or the newest download), unpack it into Alton's own staging folder with Windows' tar, plan where everything g… | 760 | 3 | 3 |
@@ -301,7 +302,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `components/tabs/TasksTab.tsx` | — | 445 | 1 | 0 |
 | `components/tabs/TryTab.tsx` | New features: what to try, how, and whether it worked. | 81 | 1 | 1 |
 | `components/tabs/TunerTab.tsx` | Life › Guitar tuner: listens through the microphone while this page is open and shows which string you played and whether to tighten or loosen it. | 197 | 1 | 0 |
-| `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 661 | 1 | 1 |
+| `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 696 | 1 | 1 |
 | `components/transcript/CommandCard.tsx` | Inline transcript card for an action ARC runs: "▸ LAUNCHING · Visual Studio Code". | 123 | 1 | 6 |
 | `components/transcript/ConsolePanel.tsx` | — | 69 | 1 | 3 |
 | `components/transcript/JourneyMapCard.tsx` | A small glowing route map for "how long to get to…": the route on a dark grid, home and destination marked, with the time to allow. | 103 | 1 | 6 |
@@ -389,8 +390,8 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `auto-restart.ts` | When the PC app may restart itself to put a downloaded update in. | 18 | 1 | 1 |
 | `backdrops.ts` | Backgrounds for the PC (and their ids, shared with the phone): space scenes painted by spaceArt.ts over CSS (src/shared/space-backdrops.css), and the phone's original CSS backgr… | 36 | 5 | 112 |
 | `basket.ts` | Picking several mods (Stage I): the basket works out what's needed, then everything is downloaded in one go. | 64 | 4 | 40 |
-| `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 237 | 7 | 47 |
-| `big-project.ts` | A bigger project: one finished piece of work, split into steps done by specialists, checked by a reviewer who can send steps back once, then written up. | 155 | 4 | 46 |
+| `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 237 | 7 | 48 |
+| `big-project.ts` | A bigger project: one finished piece of work, split into steps done by specialists, checked by a reviewer who can send steps back once, then written up. | 159 | 5 | 47 |
 | `brain.ts` | The central engine for each message: one place that works out how to answer it, from everything Alton knows. | 50 | 2 | 31 |
 | `calendar.ts` | Calendar: read-only, from a calendar's private iCal address (Google Calendar's "Secret address in iCal format"). | 101 | 14 | 71 |
 | `catchup.ts` | "While you were away": a short catch-up when the PC starts, wakes or is unlocked (and on the phone after 30+ minutes). | 38 | 1 | 1 |
@@ -434,7 +435,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `injection.ts` | Spotting instructions hidden in outside content (emails, web pages, documents, files, the clipboard, messages, calendar invites) before it reaches the AI: invisible characters a… | 105 | 3 | 37 |
 | `intended.ts` | Intended against actual changes for Alton's own automated jobs (safety gate 2). | 128 | 3 | 17 |
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
-| `ipc.ts` | Single source of truth for renderer <-> main communication. | 1990 | 58 | 39 |
+| `ipc.ts` | Single source of truth for renderer <-> main communication. | 1993 | 58 | 39 |
 | `knowledge.ts` | Alton's personal knowledge graph: the people, places, projects, things and events the user has mentioned, and how they connect ("Will — shares shifts with — the user", "Alton — … | 171 | 3 | 33 |
 | `life-edit.ts` | Editing Life data on the PC (EXPANSION-PLAN.md, Stage D2b). | 210 | 4 | 45 |
 | `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 292 | 9 | 53 |
@@ -472,7 +473,8 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `playlist-sorter.ts` | Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then make a new playlist from what you kept, with suggested songs mixed in. | 452 | 8 | 45 |
 | `preview.ts` | Picture cards for the pages and products a research answer links to. | 44 | 5 | 113 |
 | `profile-sync.ts` | Your name, the assistant's name and its personality, kept the same on PC and phone. | 73 | 4 | 54 |
-| `projects.ts` | Long-running projects (Phase 4, item 3): a goal Alton keeps working on over several days, e.g. | 137 | 5 | 46 |
+| `project-files.ts` | A bigger project's folder: the plan with where it has got to, each step's result, and simple checks on the finished piece. | 60 | 3 | 15 |
+| `projects.ts` | Long-running projects (Phase 4, item 3): a goal Alton keeps working on over several days, e.g. | 139 | 6 | 47 |
 | `prompts.ts` | Saved prompts: the user's own slash commands ("/fix", "/summarize"...). | 94 | 6 | 112 |
 | `proposals.ts` | Improvement proposals (Phase 3, item 3): Alton suggests changes to itself from what it finds: problems in its own log (shared/self-diagnosis.ts), and the shape of its code (shar… | 119 | 2 | 1 |
 | `rdr2-install.ts` | Setting RDR2 mods up from a downloaded archive (owner's request): work out where every file goes, from the archive's layout alone. | 516 | 7 | 51 |
@@ -496,7 +498,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `sleep.ts` | Sleep planner for shift work: when to wind down and be in bed before a shift's alarm, a nap before night shifts, and short gaps between shifts (UK rules give 11 hours' rest). | 134 | 3 | 3 |
 | `smartthings.ts` | Smart home through Samsung SmartThings (api.smartthings.com, a personal access token). | 287 | 4 | 30 |
 | `sotf.ts` | Sons of the Forest mods, the way RedLoader (the game's mod loader) lays them out: - The loader itself is `_RedLoader/` plus `version.dll` and `doorstop_config.ini` next to the g… | 249 | 6 | 44 |
-| `specialists.ts` | Specialised agents (Phase 4, item 7): each background task is done by a specialist suited to it, chosen from what was asked (or named). | 111 | 6 | 49 |
+| `specialists.ts` | Specialised agents (Phase 4, item 7): each background task is done by a specialist suited to it, chosen from what was asked (or named). | 111 | 6 | 50 |
 | `spending.ts` | Spending from bank-app notifications ("You spent £4.20 at Tesco"). | 132 | 5 | 55 |
 | `status.ts` | "Right now": what Alton is doing, why, and what it's waiting on you for, in plain words, put together from the parts that already know. | 69 | 2 | 41 |
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
@@ -504,7 +506,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 225 | 5 | 36 |
 | `tool-levels.ts` | Every tool Alton has, with its permission level. | 115 | 3 | 36 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
-| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 97 | 1 | 1 |
+| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 103 | 1 | 1 |
 | `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 4 | 2 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 112 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 114 |
@@ -512,7 +514,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 | `updates.ts` | Automatic updates from the GitHub Releases of the ARC repo. | 24 | 3 | 39 |
 | `usage.ts` | Claude spending: what each request cost, from the token counts Anthropic returns. | 210 | 12 | 78 |
 | `usual-use.ts` | What each app normally uses on this PC, learnt from samples, so Alton can say when one is well past its own normal (rather than past a fixed number). | 77 | 2 | 13 |
-| `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 109 | 3 | 48 |
+| `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 109 | 3 | 49 |
 | `verify.ts` | Checking a change after making it: what was asked for against what the PC reports now. | 36 | 2 | 3 |
 | `vocab.ts` | Helping speech recognition with your voice: a vocabulary hint for Whisper (your words and app names), corrections learnt from voice training ("necklion" → "Lunar Client"), and a… | 163 | 6 | 112 |
 | `voice-style.ts` | Dynamic voice expression (Phase 5, item 3): how Alton's voice sounds for each reply. | 77 | 2 | 13 |
@@ -528,7 +530,7 @@ Written automatically by Alton from its own code (version 1.99.3); don't edit by
 
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
-| `index.ts` | — | 475 | 0 | 0 |
+| `index.ts` | — | 476 | 0 | 0 |
 
 ## phone/src: Phone app
 

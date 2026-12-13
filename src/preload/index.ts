@@ -391,6 +391,7 @@ const api: ArcAPI = {
     task: (id, a, v) => invoke(IPC.work.task, id, a, v),
     project: (id, a) => invoke(IPC.work.project, id, a),
     startProject: (g, h, d, b) => invoke(IPC.work.startProject, g, h, d, b),
+    openFolder: (id) => invoke(IPC.work.openFolder, id),
   },
   hardware: {
     status: () => invoke(IPC.hardware.status),

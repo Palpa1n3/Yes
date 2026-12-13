@@ -28,6 +28,10 @@ export interface BigState {
   why?: string;
   /** Where the finished piece was saved. */
   file?: string;
+  /** The project's own folder. */
+  folder?: string;
+  /** What to look at again in the finished piece. */
+  checks?: string[];
 }
 
 export function newBig(limitUsd?: number): BigState {
