@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.1: put a routine back how it was (13 Dec 2026)
+
+**What changed**
+
+On the Routines page there is now an **Earlier versions** list. When a routine is changed or
+deleted (by you or by asking Alton in chat), the old one is kept there with a Restore button. Up to
+five per routine. Restoring keeps what it replaces, so you can switch back again.
+
+**What to test**
+
+- Change a routine and save it, then restore the earlier version.
+- Delete a routine you don't mind losing, then restore it.
+
 ## 1.99.0: photo clean-up on your phone (13 Dec 2026)
 
 **What changed** (Android 11 or newer; everything is worked out on the phone)

@@ -1,6 +1,6 @@
 # What Alton can do
 
-Written automatically by Alton from its own tool definitions (version 1.99.0); don't edit by hand.
+Written automatically by Alton from its own tool definitions (version 1.99.1); don't edit by hand.
 95 tools.
 
 - **add_note**: Save a quick note for the user (shown in the Notes tab).
