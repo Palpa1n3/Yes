@@ -184,6 +184,14 @@
 
     <!-- Permissions -->
 
+    <!-- Photo clean-up and private photo clean-up: read the pictures and videos to scan them on the
+         phone (Android asks first). Location access is only so vault copies stay exactly the same. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The background updater waits for a connection: without this, Android 14+ closes the app -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
