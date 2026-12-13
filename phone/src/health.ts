@@ -2,6 +2,8 @@
 import { app } from './app';
 import { $, el } from './dom';
 import { Native, isApp } from './native';
+import { openCleanup } from './photoClean';
+import { openPrivate } from './photoPrivate';
 import { healthReport } from '@shared/diagnostics';
 /* ── Phone health check (Android app) ── */
 export async function runHealth(): Promise<void> {
@@ -30,6 +32,10 @@ export async function runHealth(): Promise<void> {
 export function wireHealth(): void {
   $('healthGrp').hidden = !isApp;
   if (!isApp) return;
+  // Photo tools: their own screens, separate from chat.
+  $('privPhotos').hidden = false;
+  $('cleanOpen').onclick = () => openCleanup();
+  $('privOpen').onclick = () => openPrivate();
   $('healthRun').onclick = () => void runHealth();
   $('healthAsk').onclick = () => {
     app.setView('chat');
