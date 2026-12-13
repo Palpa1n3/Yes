@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.96.0: a guitar tuner (12 Dec 2026)
+
+**What changed**
+
+There is a new Guitar tuner section (Life group) on the PC and a Guitar tuner card on the phone.
+Press start and play one string at a time. It listens through the microphone while it is open,
+tells you which string it heard and whether to tighten or loosen it, and shows a needle that turns
+green when it is in tune. It has Standard, Drop D, half step down and DADGAD tunings. The sound is
+only used to find the note: it is never saved or sent, and nothing was downloaded.
+
+**What to test**
+
+- Open the tuner on the phone and on the PC, allow the microphone, and play each string.
+- Check it says "in tune" once a string is right, and that quiet rooms show a dash.
+
 ## 1.95.0: help learning guitar (11 Dec 2026)
 
 **What changed**

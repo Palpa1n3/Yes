@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.95.0); don't edit by hand.
-527 source files, 111,644 lines, 255 test files.
+Written automatically by Alton from its own code (version 1.96.0); don't edit by hand.
+531 source files, 112,082 lines, 256 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -183,7 +183,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
-| `App.tsx` | — | 322 | 1 | 0 |
+| `App.tsx` | — | 324 | 1 | 0 |
 | `components/core/avatarKit.ts` | Shared bits for the avatars: moods (pleased / confused), the user's motion setting, and colour helpers. | 80 | 10 | 14 |
 | `components/core/bgMotion.ts` | Moving backgrounds: a light canvas layer over the painted (still) background. | 354 | 2 | 4 |
 | `components/core/BootSequence.tsx` | Should the boot sequence play? | 154 | 2 | 1 |
@@ -290,7 +290,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `components/tabs/Rdr2List.tsx` | "Set up a list" and "Check for updates" on the Red Dead page. | 332 | 3 | 1 |
 | `components/tabs/Rdr2Setup.tsx` | "Set up a mod" on the Red Dead page: get a mod (Nexus link, newest download, or a file), see exactly what goes where, then Install. | 323 | 1 | 0 |
 | `components/tabs/Rdr2Tab.tsx` | Red Dead Redemption 2 mods (Games › Red Dead mods), in the orbit look. | 332 | 1 | 0 |
-| `components/tabs/registry.ts` | — | 63 | 7 | 5 |
+| `components/tabs/registry.ts` | — | 65 | 7 | 5 |
 | `components/tabs/RoutinesTab.tsx` | — | 675 | 1 | 0 |
 | `components/tabs/SkyrimTab.tsx` | Skyrim Special Edition mods (Games › Skyrim mods), in the orbit look. | 323 | 1 | 0 |
 | `components/tabs/SorterTab.tsx` | Life › Playlist sorter: go through an old Spotify playlist one song at a time, keep or skip each (swipe, arrow keys or buttons), let Alton suggest more songs in the same style, … | 880 | 1 | 1 |
@@ -299,6 +299,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `components/tabs/SystemTab.tsx` | — | 275 | 1 | 0 |
 | `components/tabs/TasksTab.tsx` | — | 445 | 1 | 0 |
 | `components/tabs/TryTab.tsx` | New features: what to try, how, and whether it worked. | 81 | 1 | 1 |
+| `components/tabs/TunerTab.tsx` | Life › Guitar tuner: listens through the microphone while this page is open and shows which string you played and whether to tighten or loosen it. | 104 | 1 | 0 |
 | `components/tabs/WorkTab.tsx` | Alton's work (EXPANSION-PLAN.md, Stage D1): background tasks and projects (the same ones the chat tools manage), Agent Mode, and approvals, in one place. | 661 | 1 | 1 |
 | `components/transcript/CommandCard.tsx` | Inline transcript card for an action ARC runs: "▸ LAUNCHING · Visual Studio Code". | 123 | 1 | 6 |
 | `components/transcript/ConsolePanel.tsx` | — | 69 | 1 | 3 |
@@ -333,7 +334,8 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `lib/format.ts` | Threshold tone for a 0–100 load/usage value. | 42 | 13 | 13 |
 | `lib/frame.ts` | One shared frame clock for the decorative animations, at most 30 a second. | 36 | 8 | 6 |
 | `lib/name.ts` | The assistant's name for interface text ("Alton"), from Settings › General. | 7 | 11 | 6 |
-| `lib/navigation.ts` | Alton's navigation (EXPANSION-PLAN.md, Stage C): sidebar groups for every section, settings pages grouped under headings, and the Ctrl+K search over sections, settings and quick… | 109 | 4 | 4 |
+| `lib/navigation.ts` | Alton's navigation (EXPANSION-PLAN.md, Stage C): sidebar groups for every section, settings pages grouped under headings, and the Ctrl+K search over sections, settings and quick… | 110 | 4 | 4 |
+| `lib/tunerMic.ts` | Listens to the microphone for the tuner and reports a steady pitch about ten times a second. | 34 | 1 | 0 |
 | `main.tsx` | — | 34 | 0 | 0 |
 | `mocks/dashboard.ts` | Sample data for panels whose real sources need an online service or account access (calendar) or haven't been built yet (routine execution). | 106 | 0 | 0 |
 | `mocks/telemetry.ts` | Mock telemetry (SystemStats-shaped). | 87 | 0 | 1 |
@@ -354,7 +356,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `stores/settingsStore.ts` | Keep in sync with changes made elsewhere (tray menu, main process). | 29 | 52 | 23 |
 | `stores/systemStore.ts` | — | 45 | 12 | 13 |
 | `stores/timersStore.ts` | Mirror of main's TimerService (main owns the clock and persistence). | 50 | 5 | 6 |
-| `stores/uiStore.ts` | — | 89 | 33 | 21 |
+| `stores/uiStore.ts` | — | 90 | 33 | 21 |
 | `stores/updatesStore.ts` | — | 17 | 3 | 5 |
 | `stores/voiceStore.ts` | — | 23 | 8 | 12 |
 | `stores/weatherStore.ts` | Mirror of main's WeatherService (main fetches, caches and refreshes every 15 min). | 28 | 7 | 5 |
@@ -498,7 +500,8 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `tool-guard.ts` | Prompt-injection protection at the tool and permission level (safety gate 4). | 224 | 5 | 35 |
 | `tool-levels.ts` | Every tool Alton has, with its permission level. | 114 | 3 | 35 |
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
-| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 73 | 1 | 1 |
+| `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 79 | 1 | 1 |
+| `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 3 | 1 |
 | `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 101 |
 | `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 103 |
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
@@ -534,7 +537,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `dom.ts` | Small page helpers every phone screen uses. | 28 | 14 | 0 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 42 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7683 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7700 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
@@ -551,6 +554,7 @@ Written automatically by Alton from its own code (version 1.95.0); don't edit by
 | `sorter.ts` | The playlist sorter on the phone: swipe or tap through the songs of an old playlist, and make a new private one from the ones you keep. | 224 | 1 | 1 |
 | `state.ts` | The phone app's saved state (S) and its defaults. | 439 | 9 | 0 |
 | `tools.ts` | Phone tools for Claude. | 911 | 1 | 4 |
+| `tuner.ts` | The guitar tuner on the phone: uses the phone's microphone while the card is open, shows the string you played and whether to tighten or loosen it. | 90 | 1 | 0 |
 | `work.ts` | "Alton's work" on the phone's PC screen (Stage E): what Alton is doing in the background on the PC, with Pause / Carry on / Stop for each task and project, and a box to ask for … | 154 | 1 | 1 |
 | `workmap.ts` | A small street map (OpenStreetMap tiles, no library): drag to move, + / − to zoom, tap to put the pin, and the circle Alton watches drawn to scale. | 217 | 1 | 1 |
 
