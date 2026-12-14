@@ -41,6 +41,9 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **13.1, first part:** routines keep up to five earlier versions, including deleted ones, and
   can be put back (also undoes a chat replacing one by name). Skill packages you can share and
   test are not built.
+- **13.1, second part:** a routine can be saved as a file and added from one. Every step is shown
+  before anything is added, it never brings a schedule or start-up run, and it can't take the name
+  or phrases of one you have. PC only; the two file windows have not been clicked through.
 - **8.4, first part:** a background research task can wait for another and use its findings, and
   gets one more try after a temporary failure. One task record for projects, routines and Agent
   Mode is not built.
@@ -65,7 +68,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
   guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
-  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4.
+  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

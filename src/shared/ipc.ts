@@ -269,6 +269,8 @@ export const IPC = {
     remove: 'routines:remove',
     history: 'routines:history',
     restore: 'routines:restore',
+    share: 'routines:share',
+    openShared: 'routines:open-shared',
     stop: 'routines:stop',
     startup: 'routines:startup',
     onChange: 'routines:changed',
@@ -904,6 +906,11 @@ export interface InvokeMap {
   [IPC.routines.save]: { args: [routine: Routine]; result: Routine[] };
   [IPC.routines.remove]: { args: [id: string]; result: Routine[] };
   [IPC.routines.restore]: { args: [key: number]; result: Routine[] };
+  [IPC.routines.share]: { args: [id: string]; result: string };
+  [IPC.routines.openShared]: {
+    args: [];
+    result: { preview: import('./routine-share').RoutinePreview } | { error: string } | null;
+  };
   [IPC.routines.startup]: { args: []; result: Routine[] };
   [IPC.weather.get]: { args: []; result: WeatherState };
   [IPC.weather.refresh]: { args: []; result: WeatherState };
@@ -1332,6 +1339,12 @@ export interface ArcAPI {
     /** Earlier and deleted versions of routines, newest first. */
     history(): Promise<import('./routines').RoutineVersion[]>;
     restore(key: number): Promise<Routine[]>;
+    /** Save one routine to a file you choose. Returns what happened, or '' if you cancelled. */
+    share(id: string): Promise<string>;
+    /** Pick a routine file and see what's in it. Adds nothing; null if you cancelled. */
+    openShared(): Promise<
+      { preview: import('./routine-share').RoutinePreview } | { error: string } | null
+    >;
     /** Stop the running routine after its current step. */
     stop(): void;
     /** Routines due to run now that ARC has started (marked as run once started). */

@@ -1,10 +1,12 @@
 import { phoneMessages } from '../services/phone-messages';
 import { groupMessages, quickSummary } from '@shared/messages';
-import { app } from 'electron';
+import { app, dialog } from 'electron';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CanonicalCommand, CommandResult } from '@shared/commands';
 import { IPC } from '@shared/ipc';
 import { buildBriefing, findRoutine } from '@shared/routines';
+import { PACKAGE_MAX_BYTES, packRoutine, readPackage } from '@shared/routine-share';
 import type { MainContext } from '../context';
 import { RoutineService } from '../services/routine-service';
 import type { WeatherService } from '../services/weather';
@@ -66,6 +68,39 @@ export function registerRoutinesIpc(
   handle(IPC.routines.remove, (id) => service.remove(String(id)));
   handle(IPC.routines.history, () => service.history());
   handle(IPC.routines.restore, (key) => service.restore(Number(key)));
+  const filters = [{ name: 'Alton routine', extensions: ['json'] }];
+  handle(IPC.routines.share, async (id) => {
+    const r = service.list().find((x) => x.id === id);
+    if (!r) return 'That routine doesn’t exist any more.';
+    const win = ctx.getWindow();
+    const opts = {
+      title: 'Save this routine to a file',
+      defaultPath: join(app.getPath('documents'), `${r.id}.alton-routine.json`),
+      filters,
+    };
+    const res = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
+    if (res.canceled || !res.filePath) return '';
+    try {
+      writeFileSync(res.filePath, packRoutine(r));
+    } catch {
+      return 'Couldn’t save the file there.';
+    }
+    return 'Saved. Anyone with the file can read the steps and phrases in it.';
+  });
+  handle(IPC.routines.openShared, async () => {
+    const win = ctx.getWindow();
+    const opts = { title: 'Choose a routine file', filters, properties: ['openFile' as const] };
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+    const file = res.canceled ? undefined : res.filePaths[0];
+    if (!file) return null;
+    try {
+      if (statSync(file).size > PACKAGE_MAX_BYTES)
+        return { error: 'That file is too big to be a routine.' };
+      return { preview: readPackage(readFileSync(file, 'utf8'), service.list()) };
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Couldn’t read that file.' };
+    }
+  });
   handle(IPC.routines.startup, () => {
     if (startupServed) return [];
     startupServed = true;
