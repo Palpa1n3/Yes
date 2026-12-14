@@ -30,6 +30,8 @@ export interface CommandsIpc {
   execute(cmd: CanonicalCommand): Promise<CommandResult>;
   /** Wire run_routine to the routine runner (created after this). */
   setRoutineRunner(run: (cmd: CanonicalCommand) => Promise<CommandResult>): void;
+  /** Why opening an app by this name would fail, without opening it. */
+  appProblem(name: string): Promise<string | null>;
 }
 
 export function registerCommandsIpc(
@@ -116,6 +118,10 @@ export function registerCommandsIpc(
   );
   return {
     execute: executeAny,
+    appProblem: (name: string) => {
+      registry.load();
+      return execute.appProblem(name);
+    },
     setRoutineRunner: (run) => {
       runRoutine = run;
     },

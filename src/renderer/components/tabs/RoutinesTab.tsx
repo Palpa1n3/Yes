@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   Save,
+  ListChecks,
   Share2,
   Square,
   Trash2,
@@ -30,6 +31,7 @@ import {
   type RoutineVersion,
   type StepKind,
 } from '@shared/routines';
+import type { RoutineCheck } from '@shared/routine-check';
 import type { RoutinePreview } from '@shared/routine-share';
 import { Chip } from '@renderer/components/panels/Chip';
 import { Icon } from '@renderer/components/panels/Icon';
@@ -387,6 +389,7 @@ export function RoutinesTab() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [shared, setShared] = useState<RoutinePreview | null>(null);
   const [fileNote, setFileNote] = useState('');
+  const [check, setCheck] = useState<(RoutineCheck & { id: string }) | null>(null);
 
   const saved = routines.find((r) => r.id === selectedId) ?? null;
   // Pick the first routine once they load; reset the draft when the selection changes.
@@ -821,6 +824,21 @@ export function RoutinesTab() {
                     <button
                       type="button"
                       className="hud-button px-3 py-2"
+                      title="See whether each step can run, without running anything"
+                      onClick={() => {
+                        const id = current.id;
+                        void window.arc.routines
+                          .check(id)
+                          .then((r) => setCheck(r ? { ...r, id } : null));
+                      }}
+                    >
+                      <ListChecks size={12} strokeWidth={1.5} /> Check it
+                    </button>
+                  )}
+                  {selectedId !== NEW_ID && !dirty && (
+                    <button
+                      type="button"
+                      className="hud-button px-3 py-2"
                       title="Save this routine as a file you can send to someone"
                       onClick={() => {
                         setFileNote('');
@@ -832,6 +850,26 @@ export function RoutinesTab() {
                   )}
                   {error && <span className="text-[12px] text-alert">{error}</span>}
                 </div>
+                {check && check.id === current.id && !dirty && (
+                  <div role="status" className="text-[12px]">
+                    <p className={check.problems ? 'text-amber' : 'text-ok'}>
+                      {!check.steps.length
+                        ? 'It has no steps yet.'
+                        : check.problems
+                          ? `${check.problems} step${check.problems === 1 ? ' needs' : 's need'} a look:`
+                          : 'Every step looks ready. Nothing was run.'}
+                    </p>
+                    <ul>
+                      {check.steps.map((s, i) =>
+                        s.problem ? (
+                          <li key={i} className="break-words text-text-muted">
+                            {i + 1}. {s.text}: <span className="text-amber">{s.problem}</span>
+                          </li>
+                        ) : null,
+                      )}
+                    </ul>
+                  </div>
+                )}
               </>
             )}
           </Panel>

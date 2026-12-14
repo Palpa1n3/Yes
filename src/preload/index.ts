@@ -247,6 +247,7 @@ const api: ArcAPI = {
     remove: (id) => invoke(IPC.routines.remove, id),
     history: () => invoke(IPC.routines.history),
     restore: (key) => invoke(IPC.routines.restore, key),
+    check: (id) => invoke(IPC.routines.check, id),
     share: (id) => invoke(IPC.routines.share, id),
     openShared: () => invoke(IPC.routines.openShared),
     stop: () => send(IPC.routines.stop),

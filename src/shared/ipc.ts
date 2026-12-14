@@ -269,6 +269,7 @@ export const IPC = {
     remove: 'routines:remove',
     history: 'routines:history',
     restore: 'routines:restore',
+    check: 'routines:check',
     share: 'routines:share',
     openShared: 'routines:open-shared',
     stop: 'routines:stop',
@@ -915,6 +916,10 @@ export interface InvokeMap {
   [IPC.routines.save]: { args: [routine: Routine]; result: Routine[] };
   [IPC.routines.remove]: { args: [id: string]; result: Routine[] };
   [IPC.routines.restore]: { args: [key: number]; result: Routine[] };
+  [IPC.routines.check]: {
+    args: [id: string];
+    result: import('./routine-check').RoutineCheck | null;
+  };
   [IPC.routines.share]: { args: [id: string]; result: string };
   [IPC.routines.openShared]: {
     args: [];
@@ -1349,6 +1354,7 @@ export interface ArcAPI {
     history(): Promise<import('./routines').RoutineVersion[]>;
     restore(key: number): Promise<Routine[]>;
     /** Save one routine to a file you choose. Returns what happened, or '' if you cancelled. */
+    check(id: string): Promise<import('./routine-check').RoutineCheck | null>;
     share(id: string): Promise<string>;
     /** Pick a routine file and see what's in it. Adds nothing; null if you cancelled. */
     openShared(): Promise<

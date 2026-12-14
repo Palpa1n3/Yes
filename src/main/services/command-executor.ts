@@ -148,9 +148,12 @@ export function toWebUrl(target: string): string | null {
   }
 }
 
-export function createExecutor(
-  deps: ExecutorDeps,
-): (cmd: CanonicalCommand) => Promise<CommandResult> {
+export type Executor = ((cmd: CanonicalCommand) => Promise<CommandResult>) & {
+  /** Why “open <name>” would fail, found out without opening anything (null = it should work). */
+  appProblem(name: string): Promise<string | null>;
+};
+
+export function createExecutor(deps: ExecutorDeps): Executor {
   const startAppsCache = { at: 0, apps: [] as StartApp[] };
   const startApps = async (): Promise<StartApp[]> => {
     if (Date.now() - startAppsCache.at < 5 * 60_000 && startAppsCache.apps.length)
@@ -317,7 +320,25 @@ export function createExecutor(
     }
   };
 
-  return async (cmd) => {
+  const appProblem = async (name: string): Promise<string | null> => {
+    // macOS opens apps by name itself; there is nothing to look them up in.
+    if (deps.platform === 'darwin') return null;
+    const missing = `Couldn’t find “${name}” installed. Check the name, or add it to apps.json.`;
+    const entry = deps.registry.find(name);
+    if (entry) {
+      const p = entry.path ? expandPath(entry.path, deps.env) : '';
+      if (p && (!/[\\/]/.test(p) || deps.fileExists(p))) return null;
+      if (matchStartApp(await startApps(), entry.startMenu ?? entry.name)) return null;
+      const scheme = entry.uri?.match(/^([a-z][a-z0-9+.-]*):/i)?.[1];
+      return scheme && (await deps.uriHandlerExists(scheme)) ? null : missing;
+    }
+    const found = deps.platform === 'win32' ? findStartApp(await startApps(), name) : null;
+    if (found && 'ambiguous' in found)
+      return `More than one app matches “${name}”: ${found.ambiguous.join(', ')}.`;
+    return found ? null : missing;
+  };
+
+  const execute = async (cmd: CanonicalCommand): Promise<CommandResult> => {
     const done = (status: CommandResult['status'], message: string): CommandResult => ({
       commandId: cmd.id,
       status,
@@ -376,4 +397,5 @@ export function createExecutor(
       return done('failed', err instanceof Error ? err.message : 'That command failed.');
     }
   };
+  return Object.assign(execute, { appProblem });
 }

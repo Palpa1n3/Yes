@@ -3,6 +3,19 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.12: check a routine without running it (14 Dec 2026)
+
+**What changed**
+
+On the PC, each saved routine has a **Check it** button. It goes through the steps and says which
+would fail, such as an app that isn't installed or a web address that's wrong. Nothing is opened,
+closed or changed. It can't promise that an app which is installed will start properly.
+
+**What to test**
+
+- Open Routines, pick one and press **Check it**. Add a step opening a made-up app, save, and check
+  again: that step should be listed.
+
 ## 1.99.11: your phone reminds you about promises (14 Dec 2026)
 
 **What changed**

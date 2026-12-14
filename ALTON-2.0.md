@@ -49,6 +49,8 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **13.1, second part:** a routine can be saved as a file and added from one. Every step is shown
   before anything is added, it never brings a schedule or start-up run, and it can't take the name
   or phrases of one you have. PC only; the two file windows have not been clicked through.
+- **13.1, test:** **Check it** on a routine says which steps would fail (missing app, bad
+  address or value) without running anything. It can't tell whether an app will actually start.
 - **8.4, first part:** a background research task can wait for another and use its findings, and
   gets one more try after a temporary failure. One task record for projects, routines and Agent
   Mode is not built.
@@ -84,7 +86,8 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
   12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6; your own project files in 1.99.7; Try again in 1.99.8;
   release checks in 1.99.9; promises on both devices in 1.99.10; promise
-  notifications on the phone in 1.99.11.
+  notifications on the phone in 1.99.11; checking a
+  routine in 1.99.12.
 - **Waiting for you:** 8.3's manual publish button, anything needing keys or new downloads.
 
 ## 1. Short version

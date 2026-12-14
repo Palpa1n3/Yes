@@ -5,9 +5,11 @@ import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CanonicalCommand, CommandResult } from '@shared/commands';
 import { IPC } from '@shared/ipc';
+import { checkRoutine } from '@shared/routine-check';
 import { buildBriefing, findRoutine } from '@shared/routines';
 import { PACKAGE_MAX_BYTES, packRoutine, readPackage } from '@shared/routine-share';
 import type { MainContext } from '../context';
+import { toWebUrl } from '../services/command-executor';
 import { RoutineService } from '../services/routine-service';
 import type { WeatherService } from '../services/weather';
 import type { CalendarService } from '../services/calendar';
@@ -22,6 +24,7 @@ export function registerRoutinesIpc(
   calendar: CalendarService,
   notes: NotesStore,
   emailLine: () => string | null = () => null,
+  appProblem: (name: string) => Promise<string | null> = async () => null,
 ): { service: RoutineService; run(cmd: CanonicalCommand): Promise<CommandResult> } {
   const service = new RoutineService({
     file: join(app.getPath('userData'), 'routines.json'),
@@ -68,6 +71,10 @@ export function registerRoutinesIpc(
   handle(IPC.routines.remove, (id) => service.remove(String(id)));
   handle(IPC.routines.history, () => service.history());
   handle(IPC.routines.restore, (key) => service.restore(Number(key)));
+  handle(IPC.routines.check, async (id) => {
+    const r = service.list().find((x) => x.id === id);
+    return r ? checkRoutine(r, appProblem, (t) => toWebUrl(t) !== null) : null;
+  });
   const filters = [{ name: 'Alton routine', extensions: ['json'] }];
   handle(IPC.routines.share, async (id) => {
     const r = service.list().find((x) => x.id === id);

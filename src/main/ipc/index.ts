@@ -143,8 +143,14 @@ export function registerIpc(ctx: MainContext): void {
   const media = registerMediaIpc(ctx);
   registerCleanupIpc(ctx);
   registerPreviewsIpc();
-  const routines = registerRoutinesIpc(ctx, commands.execute, weather, calendar, notes, () =>
-    emailRef.current ? emailSentence(emailRef.current.get()) : null,
+  const routines = registerRoutinesIpc(
+    ctx,
+    commands.execute,
+    weather,
+    calendar,
+    notes,
+    () => (emailRef.current ? emailSentence(emailRef.current.get()) : null),
+    commands.appProblem,
   );
   commands.setRoutineRunner(routines.run);
   const gaming = registerGamingIpc(ctx, commands.execute);
