@@ -7711,7 +7711,6 @@ window.addEventListener('resize', () => {
   clearTimeout(spaceResize);
   spaceResize = setTimeout(() => isSpaceArt(S.bg) && paintSpace(document.body, S.bg), 400);
 });
-throw new Error('broken on purpose: the release check must catch this');
 takeHash();
 wire();
 start();
