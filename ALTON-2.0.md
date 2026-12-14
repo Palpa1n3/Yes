@@ -34,7 +34,10 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   not built.
 - **Guitar chord check:** pick a chord, strum, and see which of its notes rang, which are missing
   and what else sounded (on both devices, nothing saved or sent). Tested on made-up sound only,
-  not a real guitar. Playing along in time is not built.
+  not a real guitar.
+- **Guitar play in time:** a count-in, then one strum on each beat through three chord sets at five
+  speeds, with how many landed on, early, late or missed. Timing only. The beat is shown, not
+  clicked. Tested with made-up timings, not a real guitar or microphone.
 - **12.1, first part:** a `read_app_controls` tool reads the buttons, tick boxes and text of the
   app you're using, with what's ticked or greyed out; password boxes are skipped, and reading it
   locks risky actions like other outside content. Tried on a test window, not on your apps. PC only.
@@ -68,7 +71,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
   guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
-  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5.
+  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

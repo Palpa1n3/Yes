@@ -6,6 +6,7 @@ import { TUNINGS, read, tuningById, type Reading } from '@shared/tuner';
 import { listenForPitch, listenForStrums, type TunerListener } from '@renderer/lib/tunerMic';
 import { checkChord, type ChordCheck } from '@shared/chord-check';
 import { CHORD_NAMES, drawChord } from '@shared/guitar';
+import { PlayInTime } from './PlayInTime';
 
 const pill =
   'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-void/40 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-accent transition hover:border-accent hover:bg-accent/15 disabled:opacity-40';
@@ -191,6 +192,7 @@ export function TunerTab() {
         ))}
       </div>
       <ChordListen busy={on} onStart={stop} />
+      <PlayInTime busy={on} onStart={stop} />
     </div>
   );
 }
