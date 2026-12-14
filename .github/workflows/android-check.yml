@@ -1,11 +1,13 @@
 # Compiles the Android app and runs it on a virtual phone, without releasing anything.
-# Push to the `android-check` branch to run it.
+# A release runs this first and stops if it fails. To run it alone, push to the
+# `android-check` branch.
 name: Android check
 
 on:
   push:
     branches: [android-check]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -75,7 +77,9 @@ jobs:
             exit 1
           fi
           cd android
-          timeout 600 ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1 || {
+          device_tests() { timeout 600 ./gradlew :app:connectedDebugAndroidTest --no-daemon > ../device.log 2>&1; }
+          # One retry, so a virtual phone hiccup doesn't block a release: a real fault fails twice.
+          device_tests || { echo "::warning::The device tests failed once; trying again."; sleep 20; device_tests; } || {
             grep -E "FAIL|Exception|Error|expected|What went wrong" ../device.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
             grep -rhE "<failure|Exception|Error:|at com\.alton" app/build/outputs/androidTest-results 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1

@@ -1,5 +1,6 @@
 # Builds the Windows installer and publishes it as a GitHub Release whenever the version
-# in package.json changes on main. Installed copies of ARC update themselves from there.
+# in package.json changes on main. Installed copies of ARC update themselves from there, so
+# nothing is published unless the Android app opens on a virtual phone and every test passes.
 name: Build and release
 
 on:
@@ -16,7 +17,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    uses: ./.github/workflows/android-check.yml
+
   release:
+    needs: check
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,10 +34,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      # A failing test stops the release. One retry, so a slow machine timing out once doesn't.
       - name: Test
-        run: npx vitest run
-        # The suite is developed on Linux; don't let a Windows-only quirk block a release.
-        continue-on-error: true
+        run: npx vitest run --retry=1
 
       - name: Build
         run: npm run build

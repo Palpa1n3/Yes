@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.9: releases are checked before they go out (14 Dec 2026)
+
+**What changed**
+
+Your devices install new versions by themselves, so a release now stops unless:
+
+- every test passes, and
+- the Android app opens on a virtual phone and shows its screen.
+
+If either fails, no installer or Android app is published and your devices keep the version they
+have. Publishing is otherwise unchanged. The phone's **web page** is not covered: it still updates
+as soon as the code is pushed.
+
+**What to test**
+
+- Nothing new on screen. Your PC and phone should update to 1.99.9 as usual.
+
 ## 1.99.8: try a stopped background task again (14 Dec 2026)
 
 **What changed**
