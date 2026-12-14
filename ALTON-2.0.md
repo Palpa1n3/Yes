@@ -78,8 +78,8 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **Fixes from a review (1.99.14):** a release now builds and signs the Android app before anything
   is published. Promise notifications are planned one at a time (a ticked one could still go off),
   ticks on the phone reach the PC within seconds, too many reminders drop the furthest rather than
-  tonight's, and a change still counts if the two clocks differ. Left: the phone's web page is
-  published before the checks, which needs a GitHub Pages setting changed.
+  tonight's, and a change still counts if the two clocks differ. The phone's web page is
+  now held back too: changes reach main through a script that runs the Android check first.
 - **Guitar tuner:** a Guitar tuner section on the PC and a card on the phone listen through the
   microphone while open, find the pitch (no downloads), and show which string it is and whether to
   tighten or loosen it. Four tunings. The sound is never saved or sent. Listening to you play along

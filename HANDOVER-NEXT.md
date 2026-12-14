@@ -20,6 +20,9 @@ are in `WHATS-NEW.md`.
 
 ## Release recipe (works; follow exactly)
 
+**Never `git push` to main directly.** Commit, then run `node scripts/publish-after-check.cjs`:
+it runs the Android check on GitHub first, so the phone web page only goes live if it passes.
+
 1. Run the checks:
 
    ```sh

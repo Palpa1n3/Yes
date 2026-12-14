@@ -1,11 +1,11 @@
 # Compiles the Android app and runs it on a virtual phone, without releasing anything.
-# A release runs this first and stops if it fails. To run it alone, push to the
-# `android-check` branch.
+# A release runs this first and stops if it fails. scripts/publish-after-check.cjs runs it on a
+# check/** branch before anything reaches main. To run it alone, push to `android-check`.
 name: Android check
 
 on:
   push:
-    branches: [android-check]
+    branches: [android-check, 'check/**']
   workflow_dispatch:
   workflow_call:
 
