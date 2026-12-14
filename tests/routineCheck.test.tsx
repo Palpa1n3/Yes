@@ -33,10 +33,13 @@ describe('the Check it button', () => {
   afterEach(cleanup);
 
   it('shows what needs a look', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
     render(<RoutinesTab />);
     fireEvent.click(await screen.findByRole('button', { name: /Check it/ }));
     expect(await screen.findByText(/1 step needs a look/)).toBeTruthy();
     expect(screen.getByText('Couldn’t find it.')).toBeTruthy();
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
     expect(window.arc.routines.check).toHaveBeenCalledWith('r');
   });
 });

@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.12); don't edit by hand.
-547 source files, 116,074 lines, 273 test files.
+Written automatically by Alton from its own code (version 1.99.13); don't edit by hand.
+547 source files, 116,080 lines, 273 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -294,7 +294,7 @@ Written automatically by Alton from its own code (version 1.99.12); don't edit b
 | `components/tabs/Rdr2Setup.tsx` | "Set up a mod" on the Red Dead page: get a mod (Nexus link, newest download, or a file), see exactly what goes where, then Install. | 323 | 1 | 0 |
 | `components/tabs/Rdr2Tab.tsx` | Red Dead Redemption 2 mods (Games › Red Dead mods), in the orbit look. | 332 | 1 | 0 |
 | `components/tabs/registry.ts` | — | 65 | 7 | 5 |
-| `components/tabs/RoutinesTab.tsx` | — | 896 | 1 | 2 |
+| `components/tabs/RoutinesTab.tsx` | — | 902 | 1 | 2 |
 | `components/tabs/SkyrimTab.tsx` | Skyrim Special Edition mods (Games › Skyrim mods), in the orbit look. | 323 | 1 | 0 |
 | `components/tabs/SorterTab.tsx` | Life › Playlist sorter: go through an old Spotify playlist one song at a time, keep or skip each (swipe, arrow keys or buttons), let Alton suggest more songs in the same style, … | 880 | 1 | 1 |
 | `components/tabs/SotfTab.tsx` | Sons of the Forest mods (Games › Sons of the Forest), in the orbit look. | 223 | 1 | 0 |

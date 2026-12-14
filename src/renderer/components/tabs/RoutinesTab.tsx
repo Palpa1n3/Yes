@@ -15,7 +15,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MAX_STEPS,
   ROUTINE_ICONS,
@@ -390,6 +390,12 @@ export function RoutinesTab() {
   const [shared, setShared] = useState<RoutinePreview | null>(null);
   const [fileNote, setFileNote] = useState('');
   const [check, setCheck] = useState<(RoutineCheck & { id: string }) | null>(null);
+  const checkRef = useRef<HTMLDivElement>(null);
+
+  // The result sits under the buttons, so bring it into view.
+  useEffect(() => {
+    checkRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [check]);
 
   const saved = routines.find((r) => r.id === selectedId) ?? null;
   // Pick the first routine once they load; reset the draft when the selection changes.
@@ -851,7 +857,7 @@ export function RoutinesTab() {
                   {error && <span className="text-[12px] text-alert">{error}</span>}
                 </div>
                 {check && check.id === current.id && !dirty && (
-                  <div role="status" className="text-[12px]">
+                  <div ref={checkRef} role="status" className="text-[12px]">
                     <p className={check.problems ? 'text-amber' : 'text-ok'}>
                       {!check.steps.length
                         ? 'It has no steps yet.'

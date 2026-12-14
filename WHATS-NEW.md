@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.13: the routine check shows its answer (14 Dec 2026)
+
+**What changed**
+
+On the PC, the answer from **Check it** appears under the buttons, where it could be partly out of
+sight. The panel now scrolls to it.
+
+**What to test**
+
+- Open Routines, pick one and press **Check it**. You should see the answer without scrolling.
+
 ## 1.99.12: check a routine without running it (14 Dec 2026)
 
 **What changed**
