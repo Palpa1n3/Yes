@@ -56,7 +56,8 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   step no longer gets the automatic retry (1.91.0 gave it one, against the projects' spending rule).
 - **8.5, first part:** chat can start a plan of 2 to 5 research steps, some waiting for earlier
   ones; the others run side by side. Same approval and outside-content lock as other paid
-  research. No automatic re-planning when a step fails yet.
+  research. No automatic re-planning when a step fails yet. Since 1.99.8 the work screen has a
+  **Try again** button that redoes a stopped task and the ones that waited for it.
 - **9.2, first part:** a `commitments` tool tracks promises with who and when; Alton mentions
   overdue and due-tomorrow ones once a day. Finding memories by meaning needs a local model
   download, so it waits for you.
@@ -73,7 +74,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   (first part) in 1.91.0, the small step in 1.91.1;
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
   guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
-  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6; your own project files in 1.99.7.
+  12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6; your own project files in 1.99.7; Try again in 1.99.8.
 - **Waiting for you:** 8.3 (release settings), anything needing keys or new downloads.
 
 ## 1. Short version

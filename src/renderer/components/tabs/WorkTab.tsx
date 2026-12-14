@@ -392,6 +392,16 @@ function TaskDetail({ t, refresh }: { t: BgTask | null; refresh(): Promise<void>
               Pause
             </Button>
           )}
+          {actions.includes('retry') && (
+            <Button
+              size="sm"
+              icon={<Play className="h-3.5 w-3.5" aria-hidden />}
+              title="Starts it again. It costs about what it did the first time."
+              onClick={() => void act('retry')}
+            >
+              Try again
+            </Button>
+          )}
           {actions.includes('resume') && (
             <Button
               size="sm"

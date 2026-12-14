@@ -179,7 +179,8 @@ export class BackgroundTasks {
       changed = false;
       for (const t of this.tasks) {
         if (!t.after || !isOpen(t)) continue;
-        const next = dependency(t, this.get(t.after));
+        const before = t.after;
+        const next = dependency(t, this.get(before));
         if ('wait' in next) continue;
         delete t.after;
         t.updatedAt = this.now();
@@ -190,6 +191,7 @@ export class BackgroundTasks {
           continue;
         }
         t.status = 'failed';
+        t.waitedOn = before;
         t.error = next.failed;
         t.finishedAt = this.now();
         this.save();
@@ -319,6 +321,56 @@ export class BackgroundTasks {
     this.save();
     this.pump();
     return `Cancelled “${task.goal}”.`;
+  }
+
+  /** Start a failed or cancelled task again, with whatever it needed first and whatever
+   *  stopped because of it. Only from the screen: it spends money. */
+  retry(task: BgTask): { ok: boolean; message: string } {
+    const stopped = (t: BgTask): boolean => t.status === 'failed' || t.status === 'cancelled';
+    const no = (message: string) => ({ ok: false, message });
+    if (!stopped(task)) return no(`“${task.goal}” hasn’t stopped, so there’s nothing to redo.`);
+    if (task.projectId) return no('Resume the project to carry this on.');
+    // Back to the first one that didn't finish.
+    let first = task;
+    for (let id = first.after ?? first.waitedOn; id; id = first.after ?? first.waitedOn) {
+      const before = this.get(id);
+      if (!before) return no(`The task “${first.afterGoal}” it needed is no longer kept.`);
+      if (!stopped(before)) break;
+      first = before;
+    }
+    const again = [first];
+    for (let i = 0; i < again.length; i++) {
+      const done = again[i] as BgTask;
+      again.push(
+        ...this.tasks.filter(
+          (t) => stopped(t) && !again.includes(t) && (t.waitedOn ?? t.after) === done.id,
+        ),
+      );
+    }
+    for (const t of again) {
+      const before = t.after ?? t.waitedOn;
+      if (before) t.after = before;
+      delete t.waitedOn;
+      delete t.error;
+      delete t.result;
+      delete t.check;
+      delete t.retries;
+      delete t.recoveries;
+      delete t.notBefore;
+      delete t.startedAt;
+      delete t.finishedAt;
+      t.status = 'queued';
+      t.updatedAt = this.now();
+    }
+    this.save();
+    this.pump();
+    return {
+      ok: true,
+      message:
+        again.length === 1
+          ? `Trying “${first.goal}” again.`
+          : `Trying “${first.goal}” again, and the ${again.length - 1} that waited for it.`,
+    };
   }
 
   /** Change what a task should do; it starts again with the new goal. */
