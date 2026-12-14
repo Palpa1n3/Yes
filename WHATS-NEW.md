@@ -3,6 +3,22 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.6: strum along in time (14 Dec 2026)
+
+**What changed**
+
+Under the guitar tuner there is now **Play in time**, on the PC and the phone. Pick a set of chords
+and a speed, press start, and after four counts strum once on every beat. The beat shows as dots on
+screen (no clicking sound, so the microphone only hears your guitar). At the end it tells you how
+many strums landed on the beat, early, late or missed.
+
+It checks timing only, not whether the chord was right. Nothing is recorded or sent. A microphone
+adds a little delay, especially a Bluetooth one, so read small "late" amounts loosely.
+
+**What to test**
+
+- Play one round at 60 beats a minute and see whether the result matches how it felt.
+
 ## 1.99.5: share a routine as a file (14 Dec 2026)
 
 **What changed**
