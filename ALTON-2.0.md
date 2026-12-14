@@ -80,6 +80,9 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   ticks on the phone reach the PC within seconds, too many reminders drop the furthest rather than
   tonight's, and a change still counts if the two clocks differ. The phone's web page is
   now held back too: changes reach main through a script that runs the Android check first.
+- **Guitar tools without the PC (1.99.15):** the phone hid the tuner, chord check, timing practice
+  and practice card whenever the PC was off or out of reach. They only need the phone, so they now
+  stay.
 - **Guitar tuner:** a Guitar tuner section on the PC and a card on the phone listen through the
   microphone while open, find the pitch (no downloads), and show which string it is and whether to
   tighten or loosen it. Four tunings. The sound is never saved or sent. Listening to you play along

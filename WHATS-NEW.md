@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.15: guitar tools work without your PC (14 Dec 2026)
+
+**What changed**
+
+On the phone, the tuner, chord check, timing practice and Guitar practice card were hidden whenever
+your PC was off or out of reach. They only need the phone, so they now stay on the PC tab.
+
+**What to test**
+
+- Turn your PC off (or leave the house), open the phone's PC tab and scroll down: the guitar cards
+  should be there.
+
 ## 1.99.14: guitar practice on your phone, and promise fixes (14 Dec 2026)
 
 **What changed**

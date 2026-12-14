@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.14); don't edit by hand.
-548 source files, 116,257 lines, 276 test files.
+Written automatically by Alton from its own code (version 1.99.15); don't edit by hand.
+549 source files, 116,319 lines, 278 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -580,3 +580,4 @@ Written automatically by Alton from its own code (version 1.99.14); don't edit b
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
 | `ensure-electron.cjs` | Ensures Electron's binary is downloaded. | 26 | 0 | 0 |
+| `publish-after-check.cjs` | Publish to main only once the Android app has opened on a virtual phone. | 62 | 0 | 0 |
