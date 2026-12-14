@@ -24,7 +24,7 @@ export interface WorkResult {
   message: string;
 }
 
-export type TaskAction = 'pause' | 'resume' | 'cancel' | 'prioritise' | 'edit';
+export type TaskAction = 'pause' | 'resume' | 'cancel' | 'prioritise' | 'edit' | 'retry';
 export type ProjectAction = 'pause' | 'resume' | 'cancel';
 
 const ACTIVE: BgStatus[] = ['running', 'paused'];
@@ -78,6 +78,8 @@ export function taskActions(t: BgTask): TaskAction[] {
   if (t.status === 'running') return ['pause', 'cancel', 'prioritise'];
   if (t.status === 'paused') return ['resume', 'cancel', 'prioritise'];
   if (t.status === 'queued') return ['edit', 'prioritise', 'cancel'];
+  // A project's step is carried on from the project, which keeps to its spending limit.
+  if ((t.status === 'failed' || t.status === 'cancelled') && !t.projectId) return ['retry'];
   return [];
 }
 

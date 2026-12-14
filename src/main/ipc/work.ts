@@ -77,6 +77,13 @@ export function workCommands(ctx: MainContext, from: 'PC' | 'phone') {
     },
     task(id: unknown, action: unknown, value?: unknown): WorkResult {
       if (!ctx.work) return notReady;
+      if (action === 'retry') {
+        const t = ctx.work.tasks.get(String(id));
+        const done = t ? ctx.work.tasks.retry(t) : { ok: false, message: 'That task has gone.' };
+        if (done.ok)
+          ctx.audit.add('action', `Background task tried again (${from}): ${done.message}`);
+        return done;
+      }
       const r = workResult(
         ctx.work.tasks.tool({
           action,

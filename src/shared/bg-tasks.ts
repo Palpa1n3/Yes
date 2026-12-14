@@ -34,6 +34,8 @@ export interface BgTask {
   after?: string;
   /** That task's goal, to say what is being waited for. */
   afterGoal?: string;
+  /** It stopped because this task didn't finish. */
+  waitedOn?: string;
   /** Tries again after a temporary failure, and not before this time. */
   retries?: number;
   notBefore?: number;
