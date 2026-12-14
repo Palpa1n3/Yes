@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'project-files',
+    title: 'Give a project your own notes',
+    how: 'On Alton’s work, tick “One finished piece”, press Add your own notes and pick a text file, then start it (it can cost up to $0.50).',
+    to: '',
+  },
+  {
     id: 'play-in-time',
     title: 'Strum along in time',
     how: 'Life › Guitar tuner on the PC, or the Guitar tuner card on the phone: press Play in time and strum once on each beat.',

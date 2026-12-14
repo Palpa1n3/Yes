@@ -12,6 +12,7 @@ import {
   type Project,
 } from '@shared/projects';
 import { advanceBig, bigBrief, newBig } from '@shared/big-project';
+import type { ProjectSource } from '@shared/project-sources';
 import { checkPiece, projectFiles, type ProjectFile } from '@shared/project-files';
 
 export class Projects {
@@ -81,11 +82,11 @@ export class Projects {
   }
 
   /** A bigger project: planned, done in steps, reviewed and written up, within a limit. */
-  startBig(goal: string, limitUsd?: number): Project {
+  startBig(goal: string, limitUsd?: number, sources?: ProjectSource[]): Project {
     const now = this.now();
     const p: Project = {
       ...newProject({ id: `pr-${now.toString(36)}`, goal, days: 30, now }),
-      big: newBig(limitUsd),
+      big: { ...newBig(limitUsd), ...(sources?.length ? { sources } : {}) },
     };
     this.list.unshift(p);
     this.save();

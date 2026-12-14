@@ -441,6 +441,7 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
   const [goal, setGoal] = useState('');
   const [every, setEvery] = useState('24');
   const [days, setDays] = useState('7');
+  const [files, setFiles] = useState<Awaited<ReturnType<typeof window.arc.work.pickFiles>>>(null);
   const [build, setBuild] = useState(false);
   const [r, setR] = useState<WorkResult | null>(null);
   const open = list.filter((p) => p.status === 'active' || p.status === 'paused');
@@ -547,9 +548,18 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
         className="mt-3 space-y-2 border-t border-line/50 pt-3"
         onSubmit={async (e) => {
           e.preventDefault();
-          const res = await window.arc.work.startProject(goal, Number(every), Number(days), build);
+          const res = await window.arc.work.startProject(
+            goal,
+            Number(every),
+            Number(days),
+            build,
+            build ? files?.id : undefined,
+          );
           setR(res);
-          if (res.ok) setGoal('');
+          if (res.ok) {
+            setGoal('');
+            if (build) setFiles(null);
+          }
           await refresh();
         }}
       >
@@ -566,6 +576,38 @@ function Projects({ list, refresh }: { list: Project[]; refresh(): Promise<void>
           <input type="checkbox" checked={build} onChange={(e) => setBuild(e.target.checked)} />
           One finished piece, done in reviewed steps (stops at $0.50)
         </label>
+        {build && (
+          <div className="text-[12px] text-text-muted">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                type="button"
+                onClick={() => void window.arc.work.pickFiles().then((f) => f && setFiles(f))}
+              >
+                Add your own notes
+              </Button>
+              {files && (
+                <Button size="sm" type="button" onClick={() => setFiles(null)}>
+                  Remove them
+                </Button>
+              )}
+            </div>
+            {files && (
+              <>
+                <ul className="mt-1" aria-label="Files for this project">
+                  {files.files.map((f) => (
+                    <li key={f.name} className="text-text-primary">
+                      {f.name}
+                      {f.cut ? ' (only the first part fits)' : ''}
+                    </li>
+                  ))}
+                </ul>
+                {files.left.length > 0 && <p>Not used: {files.left.join(', ')}.</p>}
+                <p>Their text is sent to Claude as part of the project.</p>
+              </>
+            )}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-text-muted">
           <label className={build ? 'hidden' : undefined}>
             Every{' '}

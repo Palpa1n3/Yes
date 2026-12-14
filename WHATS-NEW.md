@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.7: give a project your own notes (14 Dec 2026)
+
+**What changed**
+
+On Alton's work (PC), tick **One finished piece** and you'll see **Add your own notes**. Pick up to
+three text files (.txt, .md or .csv) and each step of the project works from them as well as the
+web.
+
+Their text is sent to Claude as part of the project, so don't pick anything private you wouldn't
+paste into chat. Only about the first 12,000 characters across all the files are used, to keep the
+cost down; it tells you if a file didn't fit. The spending limit is the same as before.
+
+**What to test**
+
+- Start a small project with a short notes file and check the finished piece uses it (it can cost
+  up to $0.50).
+
 ## 1.99.6: strum along in time (14 Dec 2026)
 
 **What changed**

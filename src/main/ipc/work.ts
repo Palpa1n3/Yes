@@ -2,11 +2,18 @@
  *  (remote-api.ts). Everything goes through the same background-task and project services,
  *  and their own commands, as the chat tools, so limits, budget hold-back and recovery behave
  *  identically. */
-import { app, shell } from 'electron';
-import { join } from 'node:path';
+import { app, dialog, shell } from 'electron';
+import { readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { MAX_RUNNING } from '@shared/bg-tasks';
 import { IPC } from '@shared/ipc';
 import { SPECIALISTS, type SpecialistId } from '@shared/specialists';
+import {
+  SOURCE_TYPES,
+  takeSources,
+  type PickedSource,
+  type ProjectSource,
+} from '@shared/project-sources';
 import { nowLines } from '@shared/status';
 import { workResult, type WorkResult, type WorkState } from '@shared/work';
 import type { MainContext } from '../context';
@@ -27,8 +34,20 @@ export function workCommands(ctx: MainContext, from: 'PC' | 'phone') {
       const projects = ctx.work?.projects.all() ?? [];
       const budgetPct = b > 0 ? Math.round((ctx.usage.summary().month / b) * 100) : 0;
       return {
-        tasks,
-        projects,
+        // What you attached to a project stays here: the screens only need the names.
+        tasks: tasks.map((t) => {
+          const shown = { ...t };
+          delete shown.context;
+          return shown;
+        }),
+        projects: projects.map((p) =>
+          p.big?.sources
+            ? {
+                ...p,
+                big: { ...p.big, sources: p.big.sources.map((s) => ({ ...s, text: '' })) },
+              }
+            : p,
+        ),
         maxRunning: MAX_RUNNING,
         budgetPct,
         now: nowLines({
@@ -98,8 +117,52 @@ export function registerWorkIpc(ctx: MainContext): void {
       : { ok: true, message: 'Folder opened.' };
   });
 
-  handle(IPC.work.startProject, (goal, everyHours, days, build): WorkResult => {
+  // Files chosen for the next bigger project. The screen holds only their names.
+  let chosen: { id: string; sources: ProjectSource[] } | undefined;
+  handle(IPC.work.pickFiles, async () => {
+    const win = ctx.getWindow();
+    const opts = {
+      title: 'Choose up to three text files for the project',
+      filters: [{ name: 'Text files', extensions: SOURCE_TYPES }],
+      properties: ['openFile' as const, 'multiSelections' as const],
+    };
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
+    if (res.canceled || !res.filePaths.length) return null;
+    const unread: string[] = [];
+    const files = res.filePaths.slice(0, 10).flatMap((path): ProjectSource[] => {
+      try {
+        if (statSync(path).size > 2_000_000) throw new Error('too big');
+        return [{ name: basename(path), text: readFileSync(path, 'utf8') }];
+      } catch {
+        unread.push(basename(path));
+        return [];
+      }
+    });
+    const { sources, picked, left } = takeSources(files);
+    chosen = { id: `f-${Date.now().toString(36)}`, sources };
+    const result: { id: string; files: PickedSource[]; left: string[] } = {
+      id: chosen.id,
+      files: picked,
+      left: [...unread, ...left],
+    };
+    return result;
+  });
+
+  handle(IPC.work.startProject, (goal, everyHours, days, build, filesId): WorkResult => {
     if (!ctx.work) return notReady;
+    if (build && filesId) {
+      const g = String(goal ?? '').trim();
+      if (!g) return { ok: false, message: 'Say what the project should do.' };
+      if (chosen?.id !== filesId)
+        return { ok: false, message: 'Choose the files again, then start the project.' };
+      ctx.work.projects.startBig(g, undefined, chosen.sources);
+      ctx.audit.add(
+        'action',
+        `Project started from the PC with ${chosen.sources.length} of your files: ${g}`,
+      );
+      chosen = undefined;
+      return { ok: true, message: `Started “${g}” with your files.` };
+    }
     const r = workResult(
       ctx.work.projects.tool({
         action: 'start',
