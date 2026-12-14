@@ -705,6 +705,8 @@ export function installArcMock(): ArcAPI {
       remove: vi.fn(async () => []),
       history: vi.fn(async () => []),
       restore: vi.fn(async () => []),
+      share: vi.fn(async () => ''),
+      openShared: vi.fn(async () => null),
       stop: vi.fn(),
       startup: vi.fn(async () => []),
       onChange: vi.fn(() => () => undefined),

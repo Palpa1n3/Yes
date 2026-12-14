@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'routine-file',
+    title: 'Share a routine as a file',
+    how: 'In Routines, press Save as a file, then Add from a file and pick it: check every step is listed before you add it.',
+    to: '',
+  },
+  {
     id: 'project-folder',
     title: 'A project with its own folder',
     how: 'On Alton’s work, tick “One finished piece” and start a small project (it can cost up to $0.50), then press Open folder.',
