@@ -169,5 +169,40 @@ export function describeCommitments(
     }));
 }
 
+/** Phone notifications for dated promises: 6pm the evening before, then 9am on the day. Once
+ *  that has passed, the next 9am (the phone re-plans as it goes, so it comes back daily). */
+export function promiseNotes(
+  all: Commitment[],
+  now: number,
+): Array<{ key: string; title: string; body: string; at: number }> {
+  return openCommitments(all)
+    .filter((c) => c.due !== undefined)
+    .slice(0, 15)
+    .flatMap((c) => {
+      const due = c.due as number;
+      const at = (from: number, days: number, hour: number): number => {
+        const d = new Date(from);
+        d.setDate(d.getDate() + days);
+        d.setHours(hour, 0, 0, 0);
+        return d.getTime();
+      };
+      const note = (kind: string, title: string, when: number) => ({
+        key: `promise:${c.id}:${kind}`,
+        title: `${title}: ${c.what}`,
+        body: c.who ? `You promised ${c.who}.` : 'Something you promised.',
+        at: when,
+      });
+      const eve = at(due, -1, 18);
+      const morning = at(due, 0, 9);
+      const next = at(now, 0, 9) > now ? at(now, 0, 9) : at(now, 1, 9);
+      return [
+        ...(eve > now ? [note('eve', 'Due tomorrow', eve)] : []),
+        morning > now
+          ? note('day', 'Due today', morning)
+          : note('late', next > due ? 'Overdue' : 'Due today', next),
+      ];
+    });
+}
+
 export const noticeLine = (c: Commitment, now: number): string =>
   `${c.due !== undefined && c.due < now ? 'Overdue' : 'Due soon'}: ${c.what}${c.who ? ` (for ${c.who})` : ''}.`;

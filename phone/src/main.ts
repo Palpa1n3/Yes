@@ -95,7 +95,7 @@ import { gbp, paymentsFrom, spendSummary, type Payment } from '@shared/spending'
 import { takeHomeRate } from '@shared/money';
 import { SMART_HOME_TOOL } from '@shared/smartthings';
 import { fitReport } from '@shared/shiftFit';
-import { cleanCommitment } from '@shared/commitments';
+import { cleanCommitment, promiseNotes } from '@shared/commitments';
 import { findFeatures } from '@shared/features';
 import { mergeHits, pcEntries, phoneEntries, renderHits, type PhoneHit } from './search';
 import { CapacitorHttp } from '@capacitor/core';
@@ -749,6 +749,7 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
           S.commitments = out.commitments;
           save();
           renderPromises();
+          void scheduleWatch();
         }
         if (out.action) reply.actions?.push(out.action);
         if (out.actions) reply.actions?.push(...out.actions);
@@ -1455,6 +1456,7 @@ function takeLife(records: LifeRecord[] | undefined): void {
   S.priceWatches = r.data.priceWatches;
   S.reminders = r.data.reminders;
   S.commitments = r.data.commitments.flatMap((c) => cleanCommitment(c) ?? []);
+  void scheduleWatch();
   const pay = r.data.pay[0];
   if (pay) {
     S.payRate = pay.payRate;
@@ -2235,6 +2237,8 @@ async function scheduleWatch(): Promise<void> {
       body: 'Reminder',
       at: r.at,
     }));
+  for (const p of promiseNotes(S.commitments, Date.now()))
+    notes.push({ id: noteId(p.key), title: `Alton · ${p.title}`, body: p.body, at: p.at });
   const extras = S.watchMorning || S.watchLeaveWx ? await morningExtras() : undefined;
   const pay = payInfo();
   const items = workItems(S.lists, S.workLists);

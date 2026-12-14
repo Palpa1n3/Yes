@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LifeTab } from '@renderer/components/tabs/LifeTab';
-import { runCommitments, type Commitment } from '@shared/commitments';
+import { promiseNotes, runCommitments, type Commitment } from '@shared/commitments';
 import { editRecords } from '@shared/life-edit';
 import { applyRecords, detectChanges, mergeRecords, type LifeData } from '@shared/life-sync';
 import { phoneRisk } from '@shared/phone-guard';
@@ -57,6 +57,21 @@ describe('promises on both devices', () => {
     expect(phoneRisk('commitments', { action: 'list' }, false)).toBeNull();
     for (const action of ['add', 'done', 'drop'])
       expect(phoneRisk('commitments', { action }, false)).toBe('change your promises');
+  });
+
+  it('plans phone notifications the evening before, on the day, then daily when late', () => {
+    const due = new Date(2026, 11, 20, 23, 59).getTime();
+    const one = [{ ...promise, due }];
+    const at = (d: number, h: number): number => new Date(2026, 11, d, h).getTime();
+    const plan = (now: number) => promiseNotes(one, now).map((n) => [n.title.split(':')[0], n.at]);
+    expect(plan(at(15, 12))).toEqual([
+      ['Due tomorrow', at(19, 18)],
+      ['Due today', at(20, 9)],
+    ]);
+    expect(plan(at(20, 12))).toEqual([['Overdue', at(21, 9)]]);
+    expect(plan(at(23, 8))).toEqual([['Overdue', at(23, 9)]]);
+    expect(promiseNotes([{ ...promise }], at(15, 12))).toEqual([]);
+    expect(promiseNotes([{ ...promise, due, doneAt: 5 }], at(15, 12))).toEqual([]);
   });
 
   it('refuses a promise with no words', () => {

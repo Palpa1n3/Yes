@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.11: your phone reminds you about promises (14 Dec 2026)
+
+**What changed**
+
+In the Android app, a promise with a date now sends a notification at 6pm the evening before and at
+9am on the day. Once it's late it comes back at 9am until you tick it off.
+
+The phone plans these when you open Alton or it syncs. So if you tick one off on the PC, open Alton
+on your phone so it drops the reminder.
+
+**What to test**
+
+- Add a promise on the phone dated tomorrow and check a notification arrives this evening at 6, or
+  tomorrow at 9.
+
 ## 1.99.10: your promises, on the PC and phone (14 Dec 2026)
 
 **What changed**

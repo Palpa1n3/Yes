@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.10); don't edit by hand.
-546 source files, 115,916 lines, 271 test files.
+Written automatically by Alton from its own code (version 1.99.11); don't edit by hand.
+546 source files, 115,959 lines, 271 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -403,7 +403,7 @@ Written automatically by Alton from its own code (version 1.99.10); don't edit b
 | `clipboard.ts` | Recent copied text (kept in memory only; cleared when ARC quits). | 72 | 5 | 45 |
 | `code-map.ts` | Source code analysis (Phase 3, item 2): a map of Alton's own code from its files, so it can answer "where is X done?", "what uses this?", "what would a change here affect?", "wh… | 186 | 2 | 17 |
 | `commands.ts` | Command pipeline contracts: AI raw intent -> canonIntent() -> CanonicalCommand -> executor -> CommandResult. | 276 | 16 | 117 |
-| `commitments.ts` | Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and when it's due, so Alton can say what's overdue or due soon and mention it once. | 174 | 8 | 57 |
+| `commitments.ts` | Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and when it's due, so Alton can say what's overdue or due soon and mention it once. | 209 | 8 | 57 |
 | `compat.ts` | Will this mod work with my game? | 378 | 9 | 49 |
 | `confidence.ts` | Knowing when an answer needs checking: questions about facts that change (prices, opening times, "latest", news, results, release dates, delays…) get a note to look them up firs… | 49 | 4 | 122 |
 | `context.ts` | Alton's one picture of what's going on right now, built from everything it already knows (the app in front, gaming, music, the next calendar event, unread email, timers, today's… | 78 | 1 | 1 |
@@ -547,7 +547,7 @@ Written automatically by Alton from its own code (version 1.99.10); don't edit b
 | `dom.ts` | Small page helpers every phone screen uses. | 28 | 18 | 1 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 48 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7736 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7740 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
@@ -559,7 +559,7 @@ Written automatically by Alton from its own code (version 1.99.10); don't edit b
 | `photoNative.ts` | The bridge to the phone's photo tools (Android app only). | 72 | 3 | 1 |
 | `photoPrivate.ts` | "Private photo cleanup" (Settings › Privacy & backup): find every copy of chosen photos, delete them for good or move them into the encrypted vault, and tick off the cloud places. | 368 | 1 | 1 |
 | `project.ts` | Update the Alton project from the phone (the PC unpacks, commits and pushes). | 50 | 1 | 0 |
-| `promises.ts` | Promises on the phone: the same list as the PC's (shared/commitments.ts), kept in step by sync. | 64 | 1 | 0 |
+| `promises.ts` | Promises on the phone: the same list as the PC's (shared/commitments.ts), kept in step by sync. | 68 | 1 | 0 |
 | `reminders.ts` | Reminders: listed here, and pinged by the app if it’s open at the time. | 57 | 1 | 0 |
 | `remote.ts` | Remote control on the phone: the PC's screen live, tap to click, swipe to scroll, type. | 236 | 1 | 0 |
 | `routes.ts` | Routes: a little map in the chat, and Google Maps buttons. | 180 | 1 | 0 |

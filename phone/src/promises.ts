@@ -4,6 +4,13 @@ import { app } from './app';
 import { $, el, toast } from './dom';
 import { S } from './state';
 
+/** After a change: keep it, show it and re-plan the notifications. */
+function changed(): void {
+  app.save();
+  renderPromises();
+  void app.scheduleWatch();
+}
+
 export function renderPromises(): void {
   const box = $('promiseList');
   box.textContent = '';
@@ -25,8 +32,7 @@ export function renderPromises(): void {
     done.setAttribute('aria-label', `Done: ${c.what}`);
     done.onclick = () => {
       S.commitments = S.commitments.map((x) => (x.id === c.id ? { ...x, doneAt: Date.now() } : x));
-      app.save();
-      renderPromises();
+      changed();
     };
     const drop = el('button', 'x', '✕');
     drop.setAttribute('aria-label', `Remove: ${c.what}`);
@@ -34,8 +40,7 @@ export function renderPromises(): void {
       if (!confirm(`Remove “${c.what}”? It’s removed from your PC too, next time they sync.`))
         return;
       S.commitments = S.commitments.filter((x) => x.id !== c.id);
-      app.save();
-      renderPromises();
+      changed();
     };
     row.append(t, done, drop);
     box.appendChild(row);
@@ -56,8 +61,7 @@ export function wirePromises(): void {
     );
     if (r.all === S.commitments) return toast('Say what you promised.');
     S.commitments = r.all;
-    app.save();
     what.value = who.value = due.value = '';
-    renderPromises();
+    changed();
   };
 }
