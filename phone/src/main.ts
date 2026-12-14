@@ -8,6 +8,7 @@ import { wireHealth } from './health';
 import { projectState, wireProject } from './project';
 import { routeCard, routeTool } from './routes';
 import { openContactSheet } from './contacts';
+import { renderPractice, wirePractice } from './practice';
 import { renderPromises, wirePromises } from './promises';
 import { renderReminders, scheduleReminderPings } from './reminders';
 import { closeCamera, openCamera, shootAndAsk } from './camera';
@@ -96,6 +97,7 @@ import { takeHomeRate } from '@shared/money';
 import { SMART_HOME_TOOL } from '@shared/smartthings';
 import { fitReport } from '@shared/shiftFit';
 import { cleanCommitment, promiseNotes } from '@shared/commitments';
+import { cleanPractice } from '@shared/guitar';
 import { findFeatures } from '@shared/features';
 import { mergeHits, pcEntries, phoneEntries, renderHits, type PhoneHit } from './search';
 import { CapacitorHttp } from '@capacitor/core';
@@ -253,6 +255,8 @@ const changeMark = (): string =>
     S.newNotes,
     S.shifts,
     S.reminders,
+    S.commitments,
+    S.practice,
     S.people,
     S.chats.reduce((n, c) => n + c.messages.length, 0),
   ]);
@@ -409,10 +413,12 @@ function applyFromPc(d: SyncFromPc): void {
     shifts: shiftsFromPc(S.shifts, d.shifts, !!d.lifeKinds?.includes('shifts'), S.pcWork),
     pcWork: !!d.lifeKinds?.includes('shifts'),
     pcPromises: !!d.lifeKinds?.includes('commitments'),
-    // Just found out the PC understands work records or promises: send everything next time.
+    pcPractice: !!d.lifeKinds?.includes('practice'),
+    // Just found out the PC understands a new kind of record: send everything next time.
     lifeSentAt:
       (d.lifeKinds?.includes('shifts') && !S.pcWork) ||
-      (d.lifeKinds?.includes('commitments') && !S.pcPromises)
+      (d.lifeKinds?.includes('commitments') && !S.pcPromises) ||
+      (d.lifeKinds?.includes('practice') && !S.pcPractice)
         ? 0
         : S.lifeSentAt,
     notes: [...S.newNotes, ...(d.notes ?? S.notes)],
@@ -709,6 +715,7 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
           people: S.people,
           memories: S.memories,
           commitments: S.commitments,
+          practice: S.practice,
           lists: S.lists,
           country: S.country,
           android,
@@ -750,6 +757,11 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
           save();
           renderPromises();
           void scheduleWatch();
+        }
+        if (out.practice) {
+          S.practice = out.practice;
+          save();
+          renderPractice();
         }
         if (out.action) reply.actions?.push(out.action);
         if (out.actions) reply.actions?.push(...out.actions);
@@ -1394,6 +1406,7 @@ function lifeData(): LifeData {
     priceWatches: S.priceWatches ?? [],
     reminders: S.reminders,
     commitments: S.commitments,
+    practice: S.practice,
     pay: [
       {
         payRate: S.payRate,
@@ -1456,7 +1469,7 @@ function takeLife(records: LifeRecord[] | undefined): void {
   S.priceWatches = r.data.priceWatches;
   S.reminders = r.data.reminders;
   S.commitments = r.data.commitments.flatMap((c) => cleanCommitment(c) ?? []);
-  void scheduleWatch();
+  S.practice = r.data.practice.flatMap((p) => cleanPractice(p) ?? []);
   const pay = r.data.pay[0];
   if (pay) {
     S.payRate = pay.payRate;
@@ -1475,6 +1488,7 @@ function takeLife(records: LifeRecord[] | undefined): void {
   }
   if (S.pcWork) takeWork(r.data);
   save();
+  void scheduleWatch();
 }
 
 /** Shift, at-work note and work-setting changes made on the PC. */
@@ -2227,7 +2241,13 @@ async function morningExtras(): Promise<NonNullable<typeof watchExtras>> {
   watchExtras = { at: Date.now(), forecast, events, hourly };
   return watchExtras;
 }
-async function scheduleWatch(): Promise<void> {
+/** One at a time: two plans running together could leave a ticked-off promise still scheduled. */
+let watchPlan: Promise<void> = Promise.resolve();
+function scheduleWatch(): Promise<void> {
+  watchPlan = watchPlan.then(planWatch).catch(() => undefined);
+  return watchPlan;
+}
+async function planWatch(): Promise<void> {
   if (!isApp) return;
   const notes = S.reminders
     .filter((r) => r.at > Date.now())
@@ -6161,6 +6181,7 @@ function renderPeople(): void {
   renderShifts();
   renderReminders();
   renderPromises();
+  renderPractice();
   const box = $('peopleList');
   box.textContent = '';
   S.people.forEach((p) => {
@@ -7200,6 +7221,7 @@ async function takeLaunchParams(): Promise<void> {
 
 function wire(): void {
   wirePromises();
+  wirePractice();
   $('shareBtn').onclick = shareChat;
   $('camBtn').onclick = () => void openCamera();
   $('camClose').onclick = closeCamera;

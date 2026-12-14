@@ -72,6 +72,14 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **Guitar (your request), first part:** a `guitar` tool draws 18 chord shapes with tips, makes a
   practice session for your level and time, and keeps a practice log with a streak. A tuner and
   listening to you play are not built.
+- **Guitar practice on the phone (1.99.14):** chord shapes, a practice session for your level and
+  time, and the practice log with its streak, on a phone card and through the phone's Alton. The log
+  is shared with the PC and each device's minutes add up. Not tried on a real phone.
+- **Fixes from a review (1.99.14):** a release now builds and signs the Android app before anything
+  is published. Promise notifications are planned one at a time (a ticked one could still go off),
+  ticks on the phone reach the PC within seconds, too many reminders drop the furthest rather than
+  tonight's, and a change still counts if the two clocks differ. Left: the phone's web page is
+  published before the checks, which needs a GitHub Pages setting changed.
 - **Guitar tuner:** a Guitar tuner section on the PC and a card on the phone listen through the
   microphone while open, find the pitch (no downloads), and show which string it is and whether to
   tighten or loosen it. Four tunings. The sound is never saved or sent. Listening to you play along
@@ -87,7 +95,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6; your own project files in 1.99.7; Try again in 1.99.8;
   release checks in 1.99.9; promises on both devices in 1.99.10; promise
   notifications on the phone in 1.99.11; checking a
-  routine in 1.99.12.
+  routine in 1.99.12; guitar practice on the phone in 1.99.14.
 - **Waiting for you:** 8.3's manual publish button, anything needing keys or new downloads.
 
 ## 1. Short version

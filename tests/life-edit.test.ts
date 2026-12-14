@@ -11,7 +11,7 @@ const empty: LifeData = {
   sleep: [],
   payday: [],
   shifts: [],
-  commitments: [],
+  commitments: [], practice: [],
   workNotes: [],
   work: [],
 };

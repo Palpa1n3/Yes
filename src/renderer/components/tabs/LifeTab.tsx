@@ -48,6 +48,7 @@ const EMPTY: LifeState = {
   workNotes: [],
   work: [],
   commitments: [],
+  practice: [],
   shiftSync: false,
 };
 

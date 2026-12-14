@@ -2,6 +2,7 @@
 import { type ThemeMode } from '@shared/design-tokens';
 import { type GoalOp } from '@shared/goal-ops';
 import type { Commitment } from '@shared/commitments';
+import type { Practice } from '@shared/guitar';
 import { type LifeMeta } from '@shared/life-sync';
 import { type PhoneAvatar } from '@shared/looks';
 import { type Payslip, type PriceWatch } from '@shared/money';
@@ -234,6 +235,10 @@ export interface State {
   commitments: Commitment[];
   /** The PC has said it takes promises, so they have all been sent once. */
   pcPromises: boolean;
+  /** Guitar practice, shared with the PC (shared/guitar.ts). */
+  practice: Practice[];
+  /** The PC has said it takes practice logs, so they have all been sent once. */
+  pcPractice: boolean;
   /** Sync v2: what each Life record looked like when last seen (shared/life-sync.ts). */
   lifeMeta: LifeMeta;
   /** When Life records were last sent to the PC. */
@@ -396,6 +401,8 @@ export const DEFAULTS: State = {
   payWeekOff: true,
   commitments: [],
   pcPromises: false,
+  practice: [],
+  pcPractice: false,
   lifeMeta: {},
   lifeSentAt: 0,
   paydaysAdded: [],

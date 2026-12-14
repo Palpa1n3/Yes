@@ -31,13 +31,13 @@ describe('guitar help', () => {
   it('counts days in a row, allowing that today is not practised yet', () => {
     const day = 86_400_000;
     const now = new Date(2026, 11, 11, 20).getTime();
-    let log = logPractice([], 20, 'chords', now - 2 * day);
-    log = logPractice(log, 15, undefined, now - day);
+    let log = logPractice([], 20, 'chords', now - 2 * day, 'pc');
+    log = logPractice(log, 15, undefined, now - day, 'pc');
     expect(streak(log, now)).toBe(2);
-    log = logPractice(log, 10, undefined, now);
-    log = logPractice(log, 5, undefined, now);
+    log = logPractice(log, 10, undefined, now, 'pc');
+    log = logPractice(log, 5, undefined, now, 'pc');
     expect(streak(log, now)).toBe(3);
     expect(log.find((p) => p.day === dayOf(now))?.minutes).toBe(15);
-    expect(streak(logPractice([], 10, undefined, now - 3 * day), now)).toBe(0);
+    expect(streak(logPractice([], 10, undefined, now - 3 * day, 'pc'), now)).toBe(0);
   });
 });

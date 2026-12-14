@@ -20,7 +20,7 @@ const NOTHING: LifeData = {
   shifts: [],
   workNotes: [],
   work: [],
-  commitments: [],
+  commitments: [], practice: [],
 };
 const promise: Commitment = { id: 'c-1', what: 'Send the invoice', who: 'Sam', createdAt: 1 };
 

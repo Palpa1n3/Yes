@@ -2,6 +2,7 @@
  *  the app that opens): Alton never sends a message or makes a call by itself. */
 import type Anthropic from '@anthropic-ai/sdk';
 import { runCommitments, type Commitment } from '@shared/commitments';
+import { runGuitar, type Practice } from '@shared/guitar';
 import { featuresText } from '@shared/features';
 import {
   buildIcs,
@@ -37,6 +38,8 @@ export interface ToolState {
   memories: string[];
   /** Promises, shared with the PC. */
   commitments?: Commitment[];
+  /** Guitar practice, shared with the PC. */
+  practice?: Practice[];
   lists: Array<{ name: string; items: Array<{ text: string; done: boolean }> }>;
   country: string;
   android: boolean;
@@ -68,6 +71,8 @@ export interface ToolOutcome {
   person?: Person;
   /** Promises after adding, ticking off or dropping one. */
   commitments?: Commitment[];
+  /** The practice log after logging a practice. */
+  practice?: Practice[];
 }
 
 const obj = (
@@ -182,6 +187,21 @@ export const PHONE_TOOLS: Anthropic.Tool[] = [
         },
       },
       ['what', 'when'],
+    ),
+  },
+  {
+    name: 'guitar',
+    description:
+      'Help the user learn guitar (standard tuning); the practice log is the same as on their PC. action "chord" (chord: e.g. Am, G7; draws the fingering as text, show it in a code block, and gives a tip), "chords" (which ones are known), "plan" (level beginner / improving / comfortable, minutes: a practice session split into steps), "log" (minutes, optional focus: record a practice and get the streak), "progress" (streak and minutes this week). Use when they ask how to play a chord, what to practise, or say they practised.',
+    input_schema: obj(
+      {
+        action: { type: 'string', enum: ['chord', 'chords', 'plan', 'log', 'progress'] },
+        chord: { type: 'string' },
+        level: { type: 'string', enum: ['beginner', 'improving', 'comfortable'] },
+        minutes: { type: 'number' },
+        focus: { type: 'string' },
+      },
+      ['action'],
     ),
   },
   {
@@ -835,6 +855,14 @@ export function runPhoneTool(name: string, input: unknown, st: ToolState): ToolO
     case 'remember': {
       const fact = s(o.fact, 300);
       return fact ? { result: `Remembered: ${fact}`, remember: fact } : { result: 'Missing fact.' };
+    }
+    case 'guitar': {
+      const before = st.practice ?? [];
+      const r = runGuitar(before, input, Date.now(), 'phone');
+      return {
+        result: JSON.stringify(r.result),
+        ...(r.log === before ? {} : { practice: r.log }),
+      };
     }
     case 'commitments': {
       const before = st.commitments ?? [];

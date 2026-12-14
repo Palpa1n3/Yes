@@ -3,6 +3,24 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.14: guitar practice on your phone, and promise fixes (14 Dec 2026)
+
+**What changed**
+
+- **Guitar practice** on the phone (PC tab, under the tuner): chord shapes, a practice session for
+  your level and time, and your practice streak. You can also ask the phone's Alton. PC and phone
+  now share one practice log.
+- A promise you ticked off could still notify you. Fixed.
+- Ticking or adding a promise on the phone now reaches the PC within seconds.
+- With lots of reminders, the ones dropped are now the furthest away, not tonight's.
+- A release now builds the Android app before publishing anything.
+
+**What to test**
+
+- On the phone, open the PC tab, pick a chord under Guitar practice, then press **I practised this
+  long**. Sync, and ask the PC's Alton how your practice is going.
+- Tick off a promise on the phone and watch it disappear from Life > Promises on the PC.
+
 ## 1.99.13: the routine check shows its answer (14 Dec 2026)
 
 **What changed**

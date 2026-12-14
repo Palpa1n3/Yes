@@ -7,6 +7,7 @@
  *  at sync time it compares each item with what it last saw (`detectChanges`). Pure; tested in
  *  tests/life-sync.test.ts. */
 import type { Commitment } from './commitments';
+import type { Practice } from './guitar';
 import type { Payslip, PriceWatch } from './money';
 import type { Person } from './phone';
 import type { Shift } from './shifts';
@@ -80,6 +81,8 @@ export interface LifeData {
   work: WorkSettings[];
   /** Promises (1.99.10). An older app on the other side just ignores them. */
   commitments: Commitment[];
+  /** Guitar practice (1.99.14). */
+  practice: Practice[];
 }
 export type Collection = keyof LifeData;
 /** The work collections (see LifeData). */
@@ -94,6 +97,7 @@ export const COLLECTIONS: Collection[] = [
   'payday',
   ...WORK_COLLECTIONS,
   'commitments',
+  'practice',
 ];
 
 export interface LifeRecord {
@@ -134,6 +138,7 @@ export function itemKey(c: Collection, item: unknown): string {
     case 'work':
       return 'settings';
     case 'commitments':
+    case 'practice':
       return String(o.id ?? '');
   }
 }
@@ -177,16 +182,22 @@ export function detectChanges(
       seen.add(id);
       const h = fingerprint(item);
       const m = next[id];
-      if (!m || m.deleted || m.h !== h) next[id] = { h, at: now };
+      if (!m || m.deleted || m.h !== h) next[id] = { h, at: Math.max(now, (m?.at ?? 0) + 1) };
       records.push({ id, updatedAt: next[id]?.at ?? now, data: item });
     }
   for (const [id, m] of Object.entries(next)) {
     if (seen.has(id)) continue;
     if (tooOld(id, now)) continue;
-    if (!m.deleted) next[id] = { h: '', at: now, deleted: true };
+    if (!m.deleted) next[id] = { h: '', at: Math.max(now, m.at + 1), deleted: true };
     records.push({ id, updatedAt: next[id]?.at ?? now, deleted: true });
   }
   return { records, meta: next };
+}
+
+/** Changes made here, stamped later than what they replace: the phone's clock may be ahead. */
+export function newer(changes: LifeRecord[], current: LifeRecord[]): LifeRecord[] {
+  const at = new Map(current.map((r) => [r.id, r.updatedAt]));
+  return changes.map((r) => ({ ...r, updatedAt: Math.max(r.updatedAt, (at.get(r.id) ?? 0) + 1) }));
 }
 
 /** Merge records into a store: per record, the later change wins (ties keep what's there). */
@@ -259,7 +270,7 @@ function isRecord(r: unknown): r is LifeRecord {
   return (
     !!o &&
     typeof o.id === 'string' &&
-    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work|commitments):.{1,200}$/.test(
+    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work|commitments|practice):.{1,200}$/.test(
       o.id,
     ) &&
     typeof o.updatedAt === 'number' &&

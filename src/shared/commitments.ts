@@ -175,9 +175,8 @@ export function promiseNotes(
   all: Commitment[],
   now: number,
 ): Array<{ key: string; title: string; body: string; at: number }> {
-  return openCommitments(all)
+  const notes = openCommitments(all)
     .filter((c) => c.due !== undefined)
-    .slice(0, 15)
     .flatMap((c) => {
       const due = c.due as number;
       const at = (from: number, days: number, hour: number): number => {
@@ -202,6 +201,11 @@ export function promiseNotes(
           : note('late', next > due ? 'Overdue' : 'Due today', next),
       ];
     });
+  // A pile of old promises mustn't crowd out the coming ones: at most 5 late reminders (the
+  // most recently due), then the soonest others.
+  const late = notes.filter((n) => n.key.endsWith(':late'));
+  const coming = notes.filter((n) => !n.key.endsWith(':late')).sort((a, b) => a.at - b.at);
+  return [...late.slice(-5), ...coming.slice(0, 25)];
 }
 
 export const noticeLine = (c: Commitment, now: number): string =>

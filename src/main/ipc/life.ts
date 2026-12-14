@@ -19,7 +19,7 @@ import {
   type LifeState,
   type RotaRead,
 } from '@shared/life-edit';
-import { COLLECTIONS, type Collection } from '@shared/life-sync';
+import { COLLECTIONS, type Collection, newer } from '@shared/life-sync';
 import type { MainContext } from '../context';
 import { readRota, type RotaImage } from '../services/rota-reader';
 import { SecretStore } from '../services/secret-store';
@@ -56,7 +56,7 @@ export function registerLifeIpc(ctx: MainContext): void {
     const prev = typeof previousKey === 'string' ? previousKey.slice(0, 200) : undefined;
     const r = editRecords(collection, item, prev, Date.now());
     if ('error' in r) return { ok: false, message: r.error };
-    ctx.life.merge(r.records);
+    ctx.life.merge(newer(r.records, ctx.life.records()));
     ctx.audit.add('action', `Life (${collection}) changed on the PC`);
     return { ok: true, message: 'Saved. Your phone gets it next time it syncs.' };
   });
@@ -66,7 +66,7 @@ export function registerLifeIpc(ctx: MainContext): void {
       return { ok: false, message: 'That can’t be removed here.' };
     if (NEEDS_SHIFT_SYNC.includes(collection) && !ctx.shifts.synced())
       return { ok: false, message: OLD_PHONE };
-    ctx.life.merge([removeRecord(collection, key, Date.now())]);
+    ctx.life.merge(newer([removeRecord(collection, key, Date.now())], ctx.life.records()));
     ctx.audit.add('action', `Life (${collection}) item removed on the PC`);
     return { ok: true, message: 'Removed. Your phone removes it too next time it syncs.' };
   });

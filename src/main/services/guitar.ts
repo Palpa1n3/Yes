@@ -1,60 +1,51 @@
-/** The `guitar` tool and the practice log (userData/guitar-log.json). See shared/guitar.ts. */
-import { writeFileSync } from 'node:fs';
-import {
-  chordName,
-  chordNames,
-  drawChord,
-  logPractice,
-  practicePlan,
-  progress,
-  type Level,
-  type Practice,
-} from '@shared/guitar';
+/** The PC's `guitar` tool. The practice log is shared with the phone (life.json), so a streak
+ *  counts whichever device was used. See shared/guitar.ts. */
+import { cleanPractice, runGuitar, type Practice } from '@shared/guitar';
+import { putRecord } from '@shared/life-edit';
+import type { LifeStore } from './life-store';
 import { readJsonSafe } from './safe-json';
 
-export class Guitar {
-  private log: Practice[];
+type Store = Pick<LifeStore, 'items' | 'merge' | 'has' | 'records'>;
 
+export class Guitar {
   constructor(
-    private readonly file: string,
+    private readonly life: Store,
     private readonly now: () => number = Date.now,
-  ) {
-    const saved = readJsonSafe(file);
-    this.log = Array.isArray(saved) ? (saved as Practice[]) : [];
+  ) {}
+
+  /** Bring over the log kept before it was shared (only once). The old file is left where it is. */
+  adopt(oldFile: string): void {
+    if (this.life.has('practice')) return;
+    const old = readJsonSafe(oldFile);
+    if (!Array.isArray(old)) return;
+    this.life.merge(
+      old.flatMap((raw) => {
+        const p = cleanPractice(raw);
+        return p ? [putRecord('practice', p, this.now())] : [];
+      }),
+    );
+  }
+
+  log(): Practice[] {
+    return this.life
+      .items('practice')
+      .flatMap((x) => cleanPractice(x) ?? [])
+      .sort((a, b) => a.day.localeCompare(b.day));
   }
 
   tool(raw: unknown): unknown {
-    const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-    const action = typeof o.action === 'string' ? o.action : '';
-    if (action === 'chords') return { chords: chordNames() };
-    if (action === 'chord') {
-      const name = chordName(typeof o.chord === 'string' ? o.chord : '');
-      const c = name ? drawChord(name) : undefined;
-      return c ?? { error: `I only have these chords: ${chordNames().join(', ')}.` };
-    }
-    if (action === 'plan') {
-      const level = (['beginner', 'improving', 'comfortable'] as const).includes(o.level as Level)
-        ? (o.level as Level)
-        : 'beginner';
-      return { level, session: practicePlan(level, Number(o.minutes) || 20) };
-    }
-    if (action === 'log') {
-      const minutes = Number(o.minutes);
-      if (!Number.isFinite(minutes) || minutes <= 0) return { error: 'How many minutes?' };
-      this.log = logPractice(
-        this.log,
-        minutes,
-        typeof o.focus === 'string' ? o.focus : undefined,
-        this.now(),
+    const before = this.log();
+    const r = runGuitar(before, raw, this.now(), 'pc');
+    if (r.log !== before) {
+      const last = new Map(this.life.records().map((x) => [x.id, x.updatedAt]));
+      this.life.merge(
+        r.log
+          .filter((p) => !before.includes(p))
+          .map((p) =>
+            putRecord('practice', p, Math.max(this.now(), (last.get(`practice:${p.id}`) ?? 0) + 1)),
+          ),
       );
-      try {
-        writeFileSync(this.file, JSON.stringify(this.log));
-      } catch {
-        /* the next log saves again */
-      }
-      return { logged: Math.round(minutes), ...progress(this.log, this.now()) };
     }
-    if (action === 'progress') return progress(this.log, this.now());
-    return { error: 'action must be chord, chords, plan, log or progress.' };
+    return r.result;
   }
 }

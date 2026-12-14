@@ -3091,6 +3091,24 @@
               <button class="btn full" id="chordOpen">Check a chord</button>
               <button class="btn full" id="timingOpen">Play in time</button>
             </div>
+            <div class="card" id="practiceCard">
+              <div class="lbl"><span class="dot"></span>Guitar practice</div>
+              <p class="muted" id="practiceStreak"></p>
+              <select class="input" id="practiceChord" aria-label="Chord shape"></select>
+              <pre id="practiceShape" style="margin: 8px 0; line-height: 1.25"></pre>
+              <p class="muted" id="practiceTip"></p>
+              <div class="row" style="margin-top: 8px">
+                <select class="input" id="practiceLevel" aria-label="Your level" style="flex: 1; min-width: 0">
+                  <option value="beginner">Beginner</option>
+                  <option value="improving">Improving</option>
+                  <option value="comfortable">Comfortable</option>
+                </select>
+                <input class="input" id="practiceMinutes" aria-label="Minutes" type="number" min="1" max="600" value="20" style="width: 84px" />
+              </div>
+              <button class="btn full" id="practicePlanGo">Plan a session</button>
+              <div id="practicePlanBox"></div>
+              <button class="btn full" id="practiceLog">I practised this long</button>
+            </div>
             <div class="card" id="sorterCard" hidden>
               <div class="lbl"><span class="dot"></span>Playlist sorter</div>
               <div id="sorterBox"></div>

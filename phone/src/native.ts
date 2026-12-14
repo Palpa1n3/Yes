@@ -255,7 +255,10 @@ export async function scheduleNotes(
       await LocalNotifications.cancel({
         notifications: pending.notifications.map((n) => ({ id: n.id })),
       });
-    const future = list.filter((r) => r.at > Date.now() + 5000).slice(0, 60);
+    const future = list
+      .filter((r) => r.at > Date.now() + 5000)
+      .sort((a, b) => a.at - b.at)
+      .slice(0, 60);
     if (!future.length) return;
     await LocalNotifications.schedule({
       notifications: future.map((r) => ({

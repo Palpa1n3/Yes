@@ -114,7 +114,8 @@ export function registerToolbox(
       });
       return { status: r.status, json: await r.json().catch(() => null) };
     };
-  const guitar = new Guitar(join(userData, 'guitar-log.json'));
+  const guitar = new Guitar(ctx.life);
+  guitar.adopt(join(userData, 'guitar-log.json'));
   // Promises the user has made: mentioned once a day when due or overdue.
   const promises = new Commitments(ctx.life, join(userData, 'commitments-mentioned.json'));
   promises.adopt(join(userData, 'commitments.json'));

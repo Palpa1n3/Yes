@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.13); don't edit by hand.
-547 source files, 116,080 lines, 273 test files.
+Written automatically by Alton from its own code (version 1.99.14); don't edit by hand.
+548 source files, 116,257 lines, 276 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -55,7 +55,7 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `ipc/sotf.ts` | Sons of the Forest mods screen channels (see services/sotf-mods.ts). | 108 | 2 | 0 |
 | `ipc/system.ts` | — | 11 | 1 | 0 |
 | `ipc/timers.ts` | — | 26 | 1 | 0 |
-| `ipc/toolbox.ts` | — | 1344 | 1 | 0 |
+| `ipc/toolbox.ts` | — | 1345 | 1 | 0 |
 | `ipc/updates.ts` | True once after Alton restarted itself while it was in the tray, so it stays there. | 146 | 2 | 0 |
 | `ipc/voice.ts` | — | 137 | 1 | 0 |
 | `ipc/weather.ts` | — | 40 | 1 | 0 |
@@ -92,7 +92,7 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `services/gaming-sessions.ts` | Gaming performance: while gaming mode is on, sample CPU/GPU load and temperatures every 15 s; when it ends, keep a summary (last 30 sessions) for "how did my game run?". | 133 | 3 | 13 |
 | `services/gaming.ts` | Watches for games; while one runs: High performance power plan, close chosen apps (politely), quiet ARC. | 125 | 2 | 1 |
 | `services/gmail-imap.ts` | The real mail backend: any IMAP server (Gmail, Yahoo, iCloud, BT, your own domain…), with the INBOX opened read-only. | 83 | 1 | 0 |
-| `services/guitar.ts` | The `guitar` tool and the practice log (userData/guitar-log.json). | 61 | 1 | 0 |
+| `services/guitar.ts` | The PC's `guitar` tool. | 52 | 1 | 1 |
 | `services/habits.ts` | Habits: when the user first opens each app each day (to spot a regular routine worth automating), plus "remind me when I open X" reminders. | 162 | 1 | 1 |
 | `services/hardware.ts` | Engine Room: performance modes, power plans and the graphics card's power limit, through powercfg and nvidia-smi only (see shared/hardware.ts for what's supported and why). | 140 | 1 | 1 |
 | `services/health-check.ts` | Runs the start-up health checks (shared/health.ts) against the real app. | 155 | 1 | 1 |
@@ -104,7 +104,7 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `services/knowledge.ts` | Builds the personal knowledge graph (shared/knowledge.ts) from Alton's memories with a small, cheap model, only when the memories have changed, and keeps it in userData/knowledg… | 137 | 1 | 1 |
 | `services/led-counter.ts` | "Count my LEDs": the fans and strips on a motherboard's light headers can't report how many LEDs they have (the data only goes one way), so Alton lights them one at a time and t… | 123 | 1 | 1 |
 | `services/life-info.ts` | The life_info tool (EXPANSION-PLAN.md, Stage D2a): the phone's Life data on the PC, read-only. | 85 | 1 | 1 |
-| `services/life-store.ts` | The PC's copy of the phone's Life data (EXPANSION-PLAN.md, Stage D2a): people, payslips, price watches, reminders, and pay and sleep settings, kept in step with the phone by syn… | 65 | 3 | 14 |
+| `services/life-store.ts` | The PC's copy of the phone's Life data (EXPANSION-PLAN.md, Stage D2a): people, payslips, price watches, reminders, and pay and sleep settings, kept in step with the phone by syn… | 65 | 4 | 15 |
 | `services/light-priority.ts` | Alton's priority over the PC lights. | 190 | 3 | 3 |
 | `services/link-preview.ts` | Fetches a page's preview data (title, picture, site, price) for research answers. | 216 | 1 | 1 |
 | `services/media-watch.ts` | Windows only: a long-lived PowerShell process reads the system media session (GlobalSystemMediaTransportControls) every 1.5 s and prints a JSON line when the song or play state … | 138 | 1 | 1 |
@@ -142,7 +142,7 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `services/rollback.ts` | Going back to the previous version when an update is broken. | 207 | 3 | 0 |
 | `services/rota-reader.ts` | Reading a rota from pictures on the PC (1.55): Claude looks at screenshots of the user's shift app and fills in a form of shifts. | 95 | 1 | 1 |
 | `services/routine-service.ts` | Saved routines (userData/routines.json) and the runner. | 287 | 1 | 3 |
-| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 14 | 33 |
+| `services/safe-json.ts` | Loading Alton's data files safely. | 75 | 14 | 34 |
 | `services/save-backups.ts` | Game-save backups: after a gaming session, files changed during it in the usual save folders are copied to userData/save-backups/<game>/<date-time>. | 86 | 1 | 1 |
 | `services/screen-watch.ts` | Screen awareness: keeps the latest picture of what the user is looking at (never ARC itself), in memory only, so Claude can look when a question needs it. | 83 | 3 | 30 |
 | `services/search-index.ts` | Search everything (Stage F): one index in main over notes, lists, goals, memories, Alton's work, chat titles, installed games and mods. | 65 | 3 | 12 |
@@ -282,7 +282,7 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `components/tabs/InstalledGames.tsx` | Games › Installed mods: the Cyberpunk (Vortex) and Minecraft lists, folded in from their own screens. | 281 | 1 | 1 |
 | `components/tabs/InstalledTab.tsx` | Games › Installed mods (Stage H3): the mods Alton installed through Browse mods (its own records: update, switch off and on, take out), the ones the Red Dead tool set up, and th… | 416 | 1 | 1 |
 | `components/tabs/LibraryTab.tsx` | Games › Library (Stage G): every installed game from every store, in the orbit look. | 219 | 1 | 1 |
-| `components/tabs/LifeTab.tsx` | Life on the PC (EXPANSION-PLAN.md, Stage D2b), in the orbit look: no boxes, big glances at the top (payday, next shift, sleep), then one area at a time. | 1250 | 1 | 2 |
+| `components/tabs/LifeTab.tsx` | Life on the PC (EXPANSION-PLAN.md, Stage D2b), in the orbit look: no boxes, big glances at the top (payday, next shift, sleep), then one area at a time. | 1251 | 1 | 2 |
 | `components/tabs/LightsTab.tsx` | — | 528 | 1 | 0 |
 | `components/tabs/MinecraftTab.tsx` | Minecraft tab: Lunar Client / .minecraft mods, problems, Modrinth updates and fixes. | 316 | 1 | 1 |
 | `components/tabs/ModsTab.tsx` | Mods tab: Cyberpunk 2077 mods from Vortex, updates from Nexus Mods. | 1192 | 1 | 1 |
@@ -385,27 +385,27 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `ambient.ts` | The HUD's ambient look: weather you can see, colours that follow the time of day, and seasonal touches. | 53 | 2 | 1 |
 | `app-controls.ts` | Reading an app's buttons, boxes and text (Windows UI Automation) as a short outline, so Alton can tell what's ticked, selected or greyed out instead of guessing from a picture. | 90 | 2 | 1 |
 | `arcCommands.ts` | Commands that control ARC itself ("new chat", "open notes", "start gaming mode"…). | 219 | 3 | 45 |
-| `attachments.ts` | Files and pictures added to a chat message. | 57 | 6 | 119 |
+| `attachments.ts` | Files and pictures added to a chat message. | 57 | 6 | 122 |
 | `audit.ts` | One entry in Alton's action history (Settings › Privacy). | 9 | 4 | 48 |
 | `auto-docs.ts` | Automatic documentation (Phase 3, item 8): Alton writes its own docs from its code, so they never drift. | 105 | 1 | 2 |
 | `auto-restart.ts` | When the PC app may restart itself to put a downloaded update in. | 18 | 1 | 1 |
-| `backdrops.ts` | Backgrounds for the PC (and their ids, shared with the phone): space scenes painted by spaceArt.ts over CSS (src/shared/space-backdrops.css), and the phone's original CSS backgr… | 36 | 5 | 119 |
+| `backdrops.ts` | Backgrounds for the PC (and their ids, shared with the phone): space scenes painted by spaceArt.ts over CSS (src/shared/space-backdrops.css), and the phone's original CSS backgr… | 36 | 5 | 122 |
 | `basket.ts` | Picking several mods (Stage I): the basket works out what's needed, then everything is downloaded in one go. | 64 | 4 | 44 |
 | `bg-tasks.ts` | Background tasks (Phase 4): work Alton does on its own while you carry on: research now, and longer projects later. | 239 | 7 | 53 |
 | `big-project.ts` | A bigger project: one finished piece of work, split into steps done by specialists, checked by a reviewer who can send steps back once, then written up. | 162 | 5 | 53 |
 | `brain.ts` | The central engine for each message: one place that works out how to answer it, from everything Alton knows. | 50 | 2 | 31 |
 | `calendar.ts` | Calendar: read-only, from a calendar's private iCal address (Google Calendar's "Secret address in iCal format"). | 101 | 14 | 77 |
 | `catchup.ts` | "While you were away": a short catch-up when the PC starts, wakes or is unlocked (and on the phone after 30+ minutes). | 38 | 1 | 1 |
-| `chats.ts` | Saved conversations ("chats"), like ChatGPT's sidebar. | 115 | 12 | 119 |
+| `chats.ts` | Saved conversations ("chats"), like ChatGPT's sidebar. | 115 | 12 | 122 |
 | `chord-check.ts` | Listening to a strummed chord: which of its notes ring, which are missing and what else is sounding. | 204 | 3 | 1 |
 | `clean-mods.ts` | Clean Mods (Stage J): sort a game folder's files into mod / likely mod / unknown / game file / your data, so mod leftovers can be moved into quarantine (never deleted). | 220 | 4 | 45 |
 | `cleanup.ts` | "Free up space": known-safe places to clear, sized first, cleared only when the user ticks them and confirms. | 69 | 4 | 44 |
 | `clipboard.ts` | Recent copied text (kept in memory only; cleared when ARC quits). | 72 | 5 | 46 |
 | `code-map.ts` | Source code analysis (Phase 3, item 2): a map of Alton's own code from its files, so it can answer "where is X done?", "what uses this?", "what would a change here affect?", "wh… | 186 | 2 | 17 |
-| `commands.ts` | Command pipeline contracts: AI raw intent -> canonIntent() -> CanonicalCommand -> executor -> CommandResult. | 276 | 16 | 119 |
-| `commitments.ts` | Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and when it's due, so Alton can say what's overdue or due soon and mention it once. | 209 | 8 | 58 |
+| `commands.ts` | Command pipeline contracts: AI raw intent -> canonIntent() -> CanonicalCommand -> executor -> CommandResult. | 276 | 16 | 122 |
+| `commitments.ts` | Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and when it's due, so Alton can say what's overdue or due soon and mention it once. | 213 | 8 | 61 |
 | `compat.ts` | Will this mod work with my game? | 378 | 9 | 50 |
-| `confidence.ts` | Knowing when an answer needs checking: questions about facts that change (prices, opening times, "latest", news, results, release dates, delays…) get a note to look them up firs… | 49 | 4 | 124 |
+| `confidence.ts` | Knowing when an answer needs checking: questions about facts that change (prices, opening times, "latest", news, results, release dates, delays…) get a note to look them up firs… | 49 | 4 | 127 |
 | `context.ts` | Alton's one picture of what's going on right now, built from everything it already knows (the app in front, gaming, music, the next calendar event, unread email, timers, today's… | 78 | 1 | 1 |
 | `cpcrash.ts` | Cyberpunk crashes while playing: reads the crash reports AppearanceRuntimePlugin writes (red4ext\plugins\AppearanceRuntimePlugin\Logs\crash-*.txt: where it crashed and which mod… | 268 | 2 | 46 |
 | `cpdeps.ts` | Cyberpunk mod dependencies: what each installed mod needs (Nexus Mods' own "Requirements" list, the one Vortex's health check reads) and which of those aren't installed. | 179 | 5 | 48 |
@@ -414,20 +414,20 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `cpmods.ts` | Cyberpunk 2077 mods: what Vortex has installed (from its mod folder names), what Nexus Mods says is newest, and which ones have updates. | 207 | 4 | 46 |
 | `cpoutdated.ts` | "Remove outdated mods": Vortex mods with real evidence they don't work on the current game version (not just "old"): RED4ext plugins older than the update, REDmods whose scripts… | 144 | 3 | 44 |
 | `cprecommend.ts` | Cyberpunk mod recommendations: Nexus Mods' trending, newly updated and newly added mods, plus the user's tracked mods, minus what's installed, ranked for this user. | 123 | 2 | 44 |
-| `design-tokens.ts` | Alton's design tokens, shared by the PC app and the phone companion (EXPANSION-PLAN.md, Stage B): the theme palettes (11 colour roles each), light variants derived from them, sp… | 316 | 4 | 119 |
-| `desk.ts` | Desktop widget and taskbar: settings, the data the windows show (one snapshot pushed from main), and the pure decisions (layout, snapping, overlay badge, taskbar progress, tray … | 379 | 9 | 122 |
+| `design-tokens.ts` | Alton's design tokens, shared by the PC app and the phone companion (EXPANSION-PLAN.md, Stage B): the theme palettes (11 colour roles each), light variants derived from them, sp… | 316 | 4 | 122 |
+| `desk.ts` | Desktop widget and taskbar: settings, the data the windows show (one snapshot pushed from main), and the pure decisions (layout, snapping, overlay badge, taskbar progress, tray … | 379 | 9 | 125 |
 | `dev-roadmap.ts` | Development roadmap management (Phase 3, item 7): Alton reads its own plan (ROADMAP.md in the project: phases with ✅ done / 🔶 part-done / ⬜ to-do items), knows where it's up to… | 99 | 1 | 1 |
 | `diagnostics.ts` | Phone health check: the readings from the Android app, turned into plain words and the things worth fixing (with how). | 123 | 3 | 1 |
-| `disagree.ts` | Constructive disagreement (Phase 5, item 5): Alton isn't a yes-man. | 24 | 3 | 123 |
+| `disagree.ts` | Constructive disagreement (Phase 5, item 5): Alton isn't a yes-man. | 24 | 3 | 126 |
 | `drift.ts` | Noticing changes nobody asked for: a sudden big drop or jump in what's installed in the game folder (e.g. | 51 | 1 | 1 |
 | `email.ts` | Email (any provider over IMAP, read-only). | 47 | 10 | 70 |
-| `features.ts` | What Alton on the phone can do and where each thing lives, for the Settings search box and for "what can you do?" (the alton_features tool). | 325 | 2 | 6 |
+| `features.ts` | What Alton on the phone can do and where each thing lives, for the Settings search box and for "what can you do?" (the alton_features tool). | 325 | 2 | 7 |
 | `game-library.ts` | The game library (EXPANSION-PLAN.md §3.1, Stage G): every installed game from every store, kept between scans so moves, updates and uninstalls can be noticed. | 285 | 8 | 48 |
 | `game-mix.ts` | Turning the music down while a chosen game runs (so small game sounds can be heard). | 24 | 1 | 1 |
 | `game-updates.ts` | Which updated games to warn about: any with mods, once per new version. | 23 | 1 | 2 |
 | `gaming.ts` | Gaming mode: spot a running game, then boost and quieten the PC until it closes. | 128 | 8 | 53 |
-| `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 59 |
-| `guitar.ts` | Help for learning guitar: chord shapes drawn as text, a practice plan for your level, and a practice log with a streak. | 249 | 4 | 2 |
+| `goal-ops.ts` | Goals editable on the phone too (EXPANSION-PLAN.md, stage E). | 46 | 4 | 62 |
+| `guitar.ts` | Help for learning guitar: chord shapes drawn as text, a practice plan for your level, and a practice log with a streak. | 307 | 9 | 63 |
 | `hardware.ts` | Engine Room: Alton's own hardware page. | 166 | 5 | 45 |
 | `headsups.ts` | Watch heads-ups: notifications the phone app schedules so a paired watch (e.g. | 331 | 1 | 3 |
 | `health.ts` | PC health alerts: things worth a heads-up, with cool-downs so they don't nag. | 115 | 2 | 44 |
@@ -438,12 +438,12 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `ipc-trust.ts` | Which pages may use Alton's IPC: only Alton's own interface (the built renderer file, or the dev server in a development copy). | 21 | 2 | 11 |
 | `ipc.ts` | Single source of truth for renderer <-> main communication. | 2028 | 58 | 43 |
 | `knowledge.ts` | Alton's personal knowledge graph: the people, places, projects, things and events the user has mentioned, and how they connect ("Will — shares shifts with — the user", "Alton — … | 171 | 3 | 33 |
-| `life-edit.ts` | Editing Life data on the PC (EXPANSION-PLAN.md, Stage D2b). | 223 | 5 | 50 |
-| `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 298 | 10 | 58 |
-| `lights.ts` | PC lighting (RGB): colour names, brightness, and picking devices by name. | 406 | 11 | 126 |
+| `life-edit.ts` | Editing Life data on the PC (EXPANSION-PLAN.md, Stage D2b). | 223 | 6 | 51 |
+| `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 309 | 10 | 61 |
+| `lights.ts` | PC lighting (RGB): colour names, brightness, and picking devices by name. | 406 | 11 | 129 |
 | `loadorder.ts` | Cyberpunk 2077 archive load order. | 172 | 2 | 44 |
 | `log-dedupe.ts` | Interface messages repeat (one deprecation warning filled 90% of the owner's log, and the log keeps only the last 500 lines, so real errors were pushed out). | 19 | 1 | 1 |
-| `looks.ts` | Theme accent colours (kept in step with src/renderer/themes/themes.ts), so the PC can tell the phone app how to look. | 71 | 4 | 12 |
+| `looks.ts` | Theme accent colours (kept in step with src/renderer/themes/themes.ts), so the PC can tell the phone app how to look. | 71 | 4 | 13 |
 | `mail-servers.ts` | Which IMAP server goes with an email address, and how to sign in to it. | 242 | 3 | 4 |
 | `mcmods.ts` | Minecraft mods (Lunar Client and .minecraft, Fabric): what each mod jar says about itself (fabric.mod.json), Fabric version ranges, and the problems that stop a modded game: mod… | 226 | 4 | 47 |
 | `media.ts` | What's playing (from Windows' media controls: Spotify, browsers, media apps…). | 74 | 8 | 66 |
@@ -456,29 +456,29 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `mod-keys.ts` | The CurseForge and mod.io keys: what a valid one looks like. | 30 | 3 | 44 |
 | `mod-sources.ts` | Mod sources (EXPANSION-PLAN.md §3.2, Stage H1): one shape for browsing mods on Nexus Mods, Modrinth and the Steam Workshop. | 201 | 15 | 56 |
 | `model-pick.ts` | Picking the Claude model for each message: the cheap, fast one for everyday requests, a stronger one (up to the user's chosen ceiling) when the message needs more thought. | 53 | 1 | 32 |
-| `money.ts` | Money helpers for the phone app: payslip vs rota, a real take-home rate from past payslips, subscriptions and repeat payments, spending by category, and price watching. | 276 | 5 | 59 |
+| `money.ts` | Money helpers for the phone app: payslip vs rota, a real take-home rate from past payslips, subscriptions and repeat payments, spending by category, and price watching. | 276 | 5 | 62 |
 | `names.ts` | The assistant's name as it reads in a sentence: "ALTON" → "Alton" (a short all-capitals name like "ARC" or "HAL" stays as it is). | 9 | 1 | 9 |
 | `notes.ts` | Lists (shopping, to-do…), quick notes, and things ARC has been asked to remember. | 168 | 12 | 71 |
 | `pc-checkup.ts` | The PC check-up: what starts with Windows and whether it's worth it. | 156 | 2 | 2 |
 | `pc-modes.ts` | The four PC modes: what each one changes, said before it happens. | 43 | 4 | 44 |
 | `perf.ts` | Performance benchmarking (Phase 3, item 9): Alton records how fast it really is in use, per version (start-up time, time to the first word of a reply, full reply time, memory an… | 130 | 1 | 14 |
 | `personal-touch.ts` | Personalised interactions (Phase 5, item 7): Alton follows up on things the person told it about. | 84 | 1 | 1 |
-| `personalities.ts` | Personality is data, not code. | 283 | 17 | 123 |
+| `personalities.ts` | Personality is data, not code. | 283 | 17 | 126 |
 | `phone-guard.ts` | The phone's side of the outside-content lock (shared/tool-guard.ts): once Alton has read messages, a calendar, a shift app or the web, actions that save, change or send somethin… | 50 | 1 | 2 |
 | `phone-mods.ts` | An install plan as the phone sees it (Stage K): what would be copied, what would be moved aside, what is skipped, and whether it can go ahead. | 77 | 4 | 14 |
 | `phone-sorter.ts` | The playlist sorter as the phone sees it: the song on screen and the counts, never the whole deck. | 39 | 2 | 8 |
 | `phone-update.ts` | Which version the Android app should update to. | 38 | 1 | 1 |
-| `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 526 | 10 | 58 |
+| `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 526 | 10 | 61 |
 | `photos.ts` | Rules for the phone's photo tools: which group a picture belongs in, which ones are copies of each other, and which match a photo you picked. | 336 | 4 | 2 |
 | `plan.ts` | A plan Alton makes from a chat request: a few background tasks, some waiting for earlier ones (shared/bg-tasks.ts). | 34 | 1 | 1 |
 | `play-along.ts` | Play along in time: a count-in, then one strum on each beat while the chords change, and a plain account of how close each strum landed. | 134 | 3 | 1 |
 | `playlist-sorter.ts` | Playlist sorter (Tinder for songs): go through an old playlist, keep or skip each song, then make a new playlist from what you kept, with suggested songs mixed in. | 452 | 8 | 49 |
-| `preview.ts` | Picture cards for the pages and products a research answer links to. | 44 | 5 | 120 |
-| `profile-sync.ts` | Your name, the assistant's name and its personality, kept the same on PC and phone. | 73 | 4 | 59 |
+| `preview.ts` | Picture cards for the pages and products a research answer links to. | 44 | 5 | 123 |
+| `profile-sync.ts` | Your name, the assistant's name and its personality, kept the same on PC and phone. | 73 | 4 | 62 |
 | `project-files.ts` | A bigger project's folder: the plan with where it has got to, each step's result, and simple checks on the finished piece. | 63 | 3 | 16 |
 | `project-sources.ts` | Text files you attach to a bigger project, for its steps to work from. | 65 | 4 | 53 |
 | `projects.ts` | Long-running projects (Phase 4, item 3): a goal Alton keeps working on over several days, e.g. | 139 | 6 | 52 |
-| `prompts.ts` | Saved prompts: the user's own slash commands ("/fix", "/summarize"...). | 94 | 6 | 119 |
+| `prompts.ts` | Saved prompts: the user's own slash commands ("/fix", "/summarize"...). | 94 | 6 | 122 |
 | `proposals.ts` | Improvement proposals (Phase 3, item 3): Alton suggests changes to itself from what it finds: problems in its own log (shared/self-diagnosis.ts), and the shape of its code (shar… | 119 | 2 | 1 |
 | `rdr2-install.ts` | Setting RDR2 mods up from a downloaded archive (owner's request): work out where every file goes, from the archive's layout alone. | 516 | 7 | 55 |
 | `rdr2.ts` | Red Dead Redemption 2 modding (owner's request). | 258 | 18 | 53 |
@@ -497,14 +497,14 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `settings.ts` | Pure validation for stored settings: unknown keys dropped, wrong types replaced by defaults, so a hand-edited or corrupted settings.json can't break the app. | 325 | 1 | 30 |
 | `shiftChart.ts` | Shift charts as SVG markup (shared by the PC and the phone app): a week timeline with each shift as a bar, and hours (and pay) per week. | 147 | 2 | 4 |
 | `shiftFit.ts` | Open shifts and trades (e.g. | 120 | 2 | 1 |
-| `shifts.ts` | Work shifts read from a screenshot of the user's rota/shift app, turned into calendar entries: one .ics file with every shift (one tap imports them all), plus a Google Calendar … | 642 | 23 | 65 |
+| `shifts.ts` | Work shifts read from a screenshot of the user's rota/shift app, turned into calendar entries: one .ics file with every shift (one tap imports them all), plus a Google Calendar … | 642 | 23 | 68 |
 | `skills.ts` | Plugin / skill contract. | 29 | 1 | 1 |
 | `skyrim.ts` | Skyrim Special Edition modding (owner: "I don't know how to mod it, I'd love Alton to"). | 326 | 5 | 48 |
 | `sleep.ts` | Sleep planner for shift work: when to wind down and be in bed before a shift's alarm, a nap before night shifts, and short gaps between shifts (UK rules give 11 hours' rest). | 134 | 3 | 3 |
 | `smartthings.ts` | Smart home through Samsung SmartThings (api.smartthings.com, a personal access token). | 287 | 4 | 30 |
 | `sotf.ts` | Sons of the Forest mods, the way RedLoader (the game's mod loader) lays them out: - The loader itself is `_RedLoader/` plus `version.dll` and `doorstop_config.ini` next to the g… | 249 | 6 | 48 |
 | `specialists.ts` | Specialised agents (Phase 4, item 7): each background task is done by a specialist suited to it, chosen from what was asked (or named). | 111 | 6 | 56 |
-| `spending.ts` | Spending from bank-app notifications ("You spent £4.20 at Tesco"). | 132 | 5 | 60 |
+| `spending.ts` | Spending from bank-app notifications ("You spent £4.20 at Tesco"). | 132 | 5 | 63 |
 | `status.ts` | "Right now": what Alton is doing, why, and what it's waiting on you for, in plain words, put together from the parts that already know. | 69 | 2 | 46 |
 | `sync-stamp.ts` | A short fingerprint of what the phone copies from the PC. | 9 | 1 | 1 |
 | `tasks.ts` | The built-in Task Manager: processes grouped by app, like Windows Task Manager. | 277 | 7 | 48 |
@@ -513,20 +513,20 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `tool-outcomes.ts` | How Alton's tools have been going: uses and failures of each, kept on this PC, so "which of your tools keep failing?" has an answer. | 38 | 1 | 1 |
 | `try-list.ts` | "New features": the things added lately that nobody has tried for real yet. | 121 | 1 | 1 |
 | `tuner.ts` | A guitar tuner: finds the pitch in a short piece of microphone sound and says which string it is closest to and how far off. | 181 | 5 | 3 |
-| `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 119 |
-| `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 121 |
+| `types.ts` | Shared domain types used by main, preload and renderer. | 769 | 73 | 122 |
+| `ui-style.ts` | Interface customisation shared by the PC and the phone app: font, glass panels, chat look, tab bar, spacing and motion. | 461 | 7 | 124 |
 | `update-health.ts` | Health checks after each start (safety gate 3): not just "it opened", but the key parts working: saved data readable, settings loaded, the app's internal links (IPC) in place, t… | 77 | 2 | 2 |
 | `updates.ts` | Automatic updates from the GitHub Releases of the ARC repo. | 24 | 3 | 43 |
-| `usage.ts` | Claude spending: what each request cost, from the token counts Anthropic returns. | 210 | 12 | 83 |
+| `usage.ts` | Claude spending: what each request cost, from the token counts Anthropic returns. | 210 | 12 | 86 |
 | `usual-use.ts` | What each app normally uses on this PC, learnt from samples, so Alton can say when one is well past its own normal (rather than past a fixed number). | 77 | 2 | 13 |
 | `verify-result.ts` | Automatic result verification (Phase 4, item 5): every finished background result is checked before it's saved: simple rules first (not empty, not a refusal, sources listed, lin… | 109 | 3 | 54 |
 | `verify.ts` | Checking a change after making it: what was asked for against what the PC reports now. | 36 | 2 | 4 |
-| `vocab.ts` | Helping speech recognition with your voice: a vocabulary hint for Whisper (your words and app names), corrections learnt from voice training ("necklion" → "Lunar Client"), and a… | 163 | 6 | 119 |
+| `vocab.ts` | Helping speech recognition with your voice: a vocabulary hint for Whisper (your words and app names), corrections learnt from voice training ("necklion" → "Lunar Client"), and a… | 163 | 6 | 122 |
 | `voice-style.ts` | Dynamic voice expression (Phase 5, item 3): how Alton's voice sounds for each reply. | 77 | 2 | 16 |
-| `voice.ts` | Voice: speech-to-text with a local Whisper model (runs on this PC, free) and text-to-speech with Fish Audio (the user's chosen voice) or the Windows voices. | 103 | 12 | 120 |
+| `voice.ts` | Voice: speech-to-text with a local Whisper model (runs on this PC, free) and text-to-speech with Fish Audio (the user's chosen voice) or the Windows voices. | 103 | 12 | 123 |
 | `vortex.ts` | Talking to Vortex through its own command line (Vortex.exe --get / --set, used only while Vortex is closed): escaping state paths, reading --get output, and working out file con… | 176 | 2 | 3 |
 | `wallpapers.ts` | Windows desktop wallpapers: the ones the user had before (Windows keeps the last few in the registry) and Windows' own. | 50 | 3 | 44 |
-| `weather.ts` | Weather types and pure helpers shared by main (fetch/parse) and renderer (display). | 136 | 21 | 122 |
+| `weather.ts` | Weather types and pure helpers shared by main (fetch/parse) and renderer (display). | 136 | 21 | 125 |
 | `window-layout.ts` | Window layouts: remember where your windows are and put them back, or tile a few side by side. | 143 | 3 | 2 |
 | `work.ts` | "Alton's work" (EXPANSION-PLAN.md, Stage D1): what the PC screen shows of Alton's own background work: research tasks (shared/bg-tasks.ts) and multi-day projects (shared/project… | 201 | 8 | 45 |
 | `workflows.ts` | Learning from successful workflows (Phase 4, item 6): Alton remembers how it did things. | 140 | 3 | 13 |
@@ -541,24 +541,25 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 
 | File | What it does | Lines | Used by | Tests |
 | --- | --- | ---: | ---: | ---: |
-| `app.ts` | The phone app's core actions, for the screen modules. | 64 | 13 | 0 |
+| `app.ts` | The phone app's core actions, for the screen modules. | 64 | 14 | 1 |
 | `backup.ts` | Backup: everything on this phone (except the Claude key) to a file, and back. | 84 | 1 | 0 |
 | `camera.ts` | Live camera: point it at something and ask straight away. | 58 | 1 | 0 |
 | `contacts.ts` | Android app: search your contacts and tap one to save it. | 64 | 1 | 0 |
-| `dom.ts` | Small page helpers every phone screen uses. | 28 | 18 | 1 |
+| `dom.ts` | Small page helpers every phone screen uses. | 28 | 19 | 2 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 48 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7740 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7762 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |
-| `native.ts` | The Android app's native features, with the browser's own as the fallback, so the same phone app works both as a web page and inside the app (Capacitor). | 514 | 8 | 0 |
+| `native.ts` | The Android app's native features, with the browser's own as the fallback, so the same phone app works both as a web page and inside the app (Capacitor). | 517 | 8 | 0 |
 | `opentrades.ts` | Open shifts and trades (the shift app’s Shift Trade tab). | 38 | 1 | 0 |
-| `pc.ts` | Talking to the PC's Alton straight from the phone app (over Tailscale HTTPS). | 154 | 5 | 1 |
+| `pc.ts` | Talking to the PC's Alton straight from the phone app (over Tailscale HTTPS). | 154 | 5 | 2 |
 | `photoClean.ts` | "Clean up my phone" (Settings › Phone health): scan, show groups, and move what you tick to Android's recycle bin. | 285 | 1 | 1 |
 | `photoKit.ts` | Shared pieces of the two photo screens: the full-screen panel, previews loaded as they come into view, the permission step and the scan with its progress bar. | 188 | 2 | 1 |
 | `photoNative.ts` | The bridge to the phone's photo tools (Android app only). | 72 | 3 | 1 |
 | `photoPrivate.ts` | "Private photo cleanup" (Settings › Privacy & backup): find every copy of chosen photos, delete them for good or move them into the encrypted vault, and tick off the cloud places. | 368 | 1 | 1 |
+| `practice.ts` | Guitar practice on the phone: chord shapes, a session to follow and the practice log, which is the same one the PC has (shared/guitar.ts; it syncs with the Life records). | 51 | 1 | 1 |
 | `project.ts` | Update the Alton project from the phone (the PC unpacks, commits and pushes). | 50 | 1 | 0 |
 | `promises.ts` | Promises on the phone: the same list as the PC's (shared/commitments.ts), kept in step by sync. | 68 | 1 | 0 |
 | `reminders.ts` | Reminders: listed here, and pinged by the app if it’s open at the time. | 57 | 1 | 0 |
@@ -568,8 +569,8 @@ Written automatically by Alton from its own code (version 1.99.13); don't edit b
 | `sleep.ts` | Sleep planner (Work › Sleep, Today, bedtime notifications). | 61 | 1 | 0 |
 | `smarthome.ts` | Smart home on the phone: SmartThings, with a token kept on this phone only. | 90 | 1 | 0 |
 | `sorter.ts` | The playlist sorter on the phone: swipe or tap through the songs of an old playlist, and make a new private one from the ones you keep. | 224 | 1 | 1 |
-| `state.ts` | The phone app's saved state (S) and its defaults. | 446 | 10 | 0 |
-| `tools.ts` | Phone tools for Claude. | 939 | 1 | 5 |
+| `state.ts` | The phone app's saved state (S) and its defaults. | 453 | 11 | 1 |
+| `tools.ts` | Phone tools for Claude. | 967 | 1 | 6 |
 | `tuner.ts` | The guitar tuner on the phone: uses the phone's microphone while the card is open, shows the string you played and whether to tighten or loosen it. | 274 | 1 | 0 |
 | `work.ts` | "Alton's work" on the phone's PC screen (Stage E): what Alton is doing in the background on the PC, with Pause / Carry on / Stop for each task and project, and a box to ask for … | 154 | 1 | 1 |
 | `workmap.ts` | A small street map (OpenStreetMap tiles, no library): drag to move, + / − to zoom, tap to put the pin, and the circle Alton watches drawn to scale. | 217 | 1 | 1 |

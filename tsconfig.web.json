@@ -36,7 +36,10 @@
     "phone/src/dom.ts",
     "phone/src/mods.ts",
     "phone/src/search.ts",
-    "phone/src/pc.ts"
+    "phone/src/pc.ts",
+    "phone/src/practice.ts",
+    "phone/src/app.ts",
+    "phone/src/state.ts"
   ],
   "exclude": ["tests/main/**/*"]
 }

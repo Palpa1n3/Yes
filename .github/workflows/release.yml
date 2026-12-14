@@ -20,56 +20,11 @@ jobs:
   check:
     uses: ./.github/workflows/android-check.yml
 
-  release:
-    needs: check
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install
-        run: npm ci
-
-      # A failing test stops the release. One retry, so a slow machine timing out once doesn't.
-      - name: Test
-        run: npx vitest run --retry=1
-
-      - name: Build
-        run: npm run build
-
-      # Build the installer and its update files (latest.yml) without publishing...
-      - name: Package
-        run: npx electron-builder --win nsis --publish never
-
-      # ...then upload them ourselves, checking every file is there (the build fails loudly
-      # instead of publishing a release that installed copies can't update from).
-      - name: Publish the release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          V=$(node -p "require('./package.json').version")
-          ls -la dist
-          files=("dist/ARC-Setup-$V.exe" "dist/ARC-Setup-$V.exe.blockmap" "dist/latest.yml")
-          for f in "${files[@]}"; do
-            test -f "$f" || { echo "Missing $f"; exit 1; }
-          done
-          if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" "${files[@]}" --clobber
-            gh release edit "v$V" --draft=false --latest
-          else
-            gh release create "v$V" "${files[@]}" --target "$GITHUB_SHA" --title "Alton $V" --notes "Automatic build of version $V." --latest
-          fi
-          gh release view "v$V" --json assets --jq '.assets[].name'
-
-  # The Android app: the phone app inside a native shell, added to the same release as
-  # Alton.apk (the phone app's "Update ready" downloads it from there).
+  # The Android app: the phone app inside a native shell. It is built and signed before anything
+  # is published, so a release never goes out without Alton.apk (the phone app's "Update ready"
+  # downloads it from there).
   android:
-    needs: release
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -122,14 +77,68 @@ jobs:
             ./gradlew assembleRelease --no-daemon -PappVersion="$V" -PappCode="$CODE"
           }
 
-      - name: Add it to the release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep it for the release
         run: |
           V=$(node -p "require('./package.json').version")
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -f "$APK" || { ls -R android/app/build/outputs; echo "No signed APK"; exit 1; }
-          cp "$APK" Alton.apk
-          cp "$APK" "Alton-$V.apk"
-          gh release upload "v$V" Alton.apk "Alton-$V.apk" --clobber
+          mkdir apk
+          cp "$APK" apk/Alton.apk
+          cp "$APK" "apk/Alton-$V.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+          if-no-files-found: error
+
+  release:
+    needs: [check, android]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # A failing test stops the release. One retry, so a slow machine timing out once doesn't.
+      - name: Test
+        run: npx vitest run --retry=1
+
+      - name: Build
+        run: npm run build
+
+      # Build the installer and its update files (latest.yml) without publishing...
+      - name: Package
+        run: npx electron-builder --win nsis --publish never
+
+      # ...then upload them ourselves, checking every file is there (the build fails loudly
+      # instead of publishing a release that installed copies can't update from).
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          ls -la dist
+          files=("dist/ARC-Setup-$V.exe" "dist/ARC-Setup-$V.exe.blockmap" "dist/latest.yml" "apk/Alton.apk" "apk/Alton-$V.apk")
+          for f in "${files[@]}"; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "${files[@]}" --clobber
+            gh release edit "v$V" --draft=false --latest
+          else
+            gh release create "v$V" "${files[@]}" --target "$GITHUB_SHA" --title "Alton $V" --notes "Automatic build of version $V." --latest
+          fi
           gh release view "v$V" --json assets --jq '.assets[].name'

@@ -358,7 +358,7 @@ export function installArcMock(): ArcAPI {
         sleep: [],
         payday: [],
         shifts: [],
-        commitments: [],
+        commitments: [], practice: [],
         workNotes: [],
         work: [],
         shiftSync: false,

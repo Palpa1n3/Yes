@@ -103,6 +103,44 @@ export function chordNames(): string[] {
   return [...NAMES];
 }
 
+export interface GuitarResult {
+  log: Practice[];
+  result: unknown;
+}
+
+/** The `guitar` tool on either device. `log` is returned unchanged unless a practice was added. */
+export function runGuitar(
+  log: Practice[],
+  raw: unknown,
+  now: number,
+  device: Device,
+): GuitarResult {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const action = typeof o.action === 'string' ? o.action : '';
+  const same = (result: unknown): GuitarResult => ({ log, result });
+  if (action === 'chords') return same({ chords: chordNames() });
+  if (action === 'chord') {
+    const name = chordName(typeof o.chord === 'string' ? o.chord : '');
+    const c = name ? drawChord(name) : undefined;
+    return same(c ?? { error: `I only have these chords: ${chordNames().join(', ')}.` });
+  }
+  if (action === 'plan') {
+    const level = (['beginner', 'improving', 'comfortable'] as const).includes(o.level as Level)
+      ? (o.level as Level)
+      : 'beginner';
+    return same({ level, session: practicePlan(level, Number(o.minutes) || 20) });
+  }
+  if (action === 'log') {
+    const minutes = Number(o.minutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) return same({ error: 'How many minutes?' });
+    const focus = typeof o.focus === 'string' ? o.focus : undefined;
+    const next = logPractice(log, minutes, focus, now, device);
+    return { log: next, result: { logged: Math.round(minutes), ...progress(next, now) } };
+  }
+  if (action === 'progress') return same(progress(log, now));
+  return same({ error: 'action must be chord, chords, plan, log or progress.' });
+}
+
 /** The chord as a text picture, lowest string first: x = don't play, 0 = open. */
 export function drawChord(
   name: string,
@@ -190,6 +228,9 @@ export function practicePlan(level: Level, minutes: number): PlanItem[] {
 }
 
 export interface Practice {
+  /** "<day>-pc" or "<day>-phone": each device keeps its own total for a day, so syncing never
+   *  overwrites the other's minutes. */
+  id: string;
   /** Local date, YYYY-MM-DD. */
   day: string;
   minutes: number;
@@ -201,27 +242,43 @@ export const dayOf = (t: number): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** Add a practice, merging into the same day. At most a year is kept. */
+export type Device = 'pc' | 'phone';
+
+/** A stored or synced entry, checked; entries kept before 1.99.14 have no id and were the PC's. */
+export function cleanPractice(raw: unknown): Practice | undefined {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const day = typeof o.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.day) ? o.day : '';
+  const minutes = Math.round(Number(o.minutes));
+  if (!day || !(minutes > 0)) return undefined;
+  const focus = typeof o.focus === 'string' ? o.focus.trim().slice(0, 80) : '';
+  return {
+    id: typeof o.id === 'string' && o.id ? o.id.slice(0, 40) : `${day}-pc`,
+    day,
+    minutes: Math.min(1440, minutes),
+    ...(focus ? { focus } : {}),
+  };
+}
+
+/** Add a practice, merging into this device's entry for the day. About a year is kept. */
 export function logPractice(
   all: Practice[],
   minutes: number,
   focus: string | undefined,
   now: number,
+  device: Device,
 ): Practice[] {
   const m = Math.min(600, Math.max(1, Math.round(minutes)));
   const day = dayOf(now);
-  const same = all.find((p) => p.day === day);
-  const rest = all.filter((p) => p.day !== day);
+  const id = `${day}-${device}`;
+  const same = all.find((p) => p.id === id);
+  const said = focus?.trim().slice(0, 80) || same?.focus;
   const entry: Practice = {
+    id,
     day,
     minutes: (same?.minutes ?? 0) + m,
-    ...(focus?.trim()
-      ? { focus: focus.trim().slice(0, 80) }
-      : same?.focus
-        ? { focus: same.focus }
-        : {}),
+    ...(said ? { focus: said } : {}),
   };
-  return [...rest, entry].slice(-365);
+  return [...all.filter((p) => p.id !== id), entry].slice(-730);
 }
 
 /** Days in a row up to today (or yesterday: today may not be practised yet). */
@@ -239,10 +296,11 @@ export function streak(all: Practice[], now: number): number {
 
 export function progress(all: Practice[], now: number): Record<string, unknown> {
   const week = all.filter((p) => now - new Date(`${p.day}T12:00:00`).getTime() < 7 * 86_400_000);
+  const days = (list: Practice[]): number => new Set(list.map((p) => p.day)).size;
   return {
     streakDays: streak(all, now),
     minutesThisWeek: week.reduce((n, p) => n + p.minutes, 0),
-    daysThisWeek: week.length,
-    totalDays: all.length,
+    daysThisWeek: days(week),
+    totalDays: days(all),
   };
 }
