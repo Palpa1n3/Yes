@@ -30,7 +30,7 @@ const empty = (): LifeData => ({
   sleep: [],
   payday: [],
   shifts: [],
-  workNotes: [],
+  commitments: [], workNotes: [],
   work: [],
 });
 

@@ -1,6 +1,7 @@
 /** The phone app's saved state (S) and its defaults. Screens read S; only main.ts replaces it, through setState(). */
 import { type ThemeMode } from '@shared/design-tokens';
 import { type GoalOp } from '@shared/goal-ops';
+import type { Commitment } from '@shared/commitments';
 import { type LifeMeta } from '@shared/life-sync';
 import { type PhoneAvatar } from '@shared/looks';
 import { type Payslip, type PriceWatch } from '@shared/money';
@@ -229,6 +230,10 @@ export interface State {
   payLag: number;
   /** The payday's own week isn't paid (the period ends the Sunday before payday). */
   payWeekOff: boolean;
+  /** Promises, shared with the PC (shared/commitments.ts). */
+  commitments: Commitment[];
+  /** The PC has said it takes promises, so they have all been sent once. */
+  pcPromises: boolean;
   /** Sync v2: what each Life record looked like when last seen (shared/life-sync.ts). */
   lifeMeta: LifeMeta;
   /** When Life records were last sent to the PC. */
@@ -389,6 +394,8 @@ export const DEFAULTS: State = {
   payCycle: 28,
   payLag: 0,
   payWeekOff: true,
+  commitments: [],
+  pcPromises: false,
   lifeMeta: {},
   lifeSentAt: 0,
   paydaysAdded: [],

@@ -1,6 +1,7 @@
 /** Phone tools for Claude. Each action becomes a button the user taps (and then confirms in
  *  the app that opens): Alton never sends a message or makes a call by itself. */
 import type Anthropic from '@anthropic-ai/sdk';
+import { runCommitments, type Commitment } from '@shared/commitments';
 import { featuresText } from '@shared/features';
 import {
   buildIcs,
@@ -34,6 +35,8 @@ import {
 export interface ToolState {
   people: Person[];
   memories: string[];
+  /** Promises, shared with the PC. */
+  commitments?: Commitment[];
   lists: Array<{ name: string; items: Array<{ text: string; done: boolean }> }>;
   country: string;
   android: boolean;
@@ -63,6 +66,8 @@ export interface ToolOutcome {
   remember?: string;
   listItems?: Array<{ list: string; text: string }>;
   person?: Person;
+  /** Promises after adding, ticking off or dropping one. */
+  commitments?: Commitment[];
 }
 
 const obj = (
@@ -177,6 +182,21 @@ export const PHONE_TOOLS: Anthropic.Tool[] = [
         },
       },
       ['what', 'when'],
+    ),
+  },
+  {
+    name: 'commitments',
+    description:
+      'Promises the user has made ("I told Sam I\'d send the invoice by Friday"), with who it is for and when it is due; the same list as on their PC. action "add" (what, optional who, optional due as YYYY-MM-DD; work the date out from today), "list" (open ones, overdue marked), "done" or "drop" (which: words from it or its id). Use when they say they promised or must do something for someone by a time, or ask what they owe. For "remind me" use set_reminder instead.',
+    input_schema: obj(
+      {
+        action: { type: 'string', enum: ['add', 'list', 'done', 'drop'] },
+        what: { type: 'string' },
+        who: { type: 'string' },
+        due: { type: 'string', description: 'YYYY-MM-DD.' },
+        which: { type: 'string' },
+      },
+      ['action'],
     ),
   },
   {
@@ -815,6 +835,14 @@ export function runPhoneTool(name: string, input: unknown, st: ToolState): ToolO
     case 'remember': {
       const fact = s(o.fact, 300);
       return fact ? { result: `Remembered: ${fact}`, remember: fact } : { result: 'Missing fact.' };
+    }
+    case 'commitments': {
+      const before = st.commitments ?? [];
+      const r = runCommitments(before, input, Date.now());
+      return {
+        result: JSON.stringify(r.result),
+        ...(r.all === before ? {} : { commitments: r.all }),
+      };
     }
     case 'save_contact': {
       const n = s(o.name, 60);

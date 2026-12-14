@@ -37,6 +37,10 @@ const SENDS: Record<string, string> = {
 };
 
 export function phoneRisk(name: string, input: unknown, autoSend: boolean): string | null {
+  if (name === 'commitments') {
+    const action = (input as { action?: unknown } | null)?.action;
+    return action === 'list' ? null : 'change your promises';
+  }
   if (name === 'smart_home') {
     const action = (input as { action?: unknown } | null)?.action;
     if (action === 'list' || action === 'status') return null;

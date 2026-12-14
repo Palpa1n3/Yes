@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { askConfirm } from '@renderer/components/ui/ConfirmDialog';
 import { useClock } from '@renderer/hooks/useClock';
+import { openCommitments, parseDue, type Commitment } from '@shared/commitments';
 import { itemKey } from '@shared/life-sync';
 import { shiftFrom, type LifeResult, type LifeState } from '@shared/life-edit';
 import type { Collection } from '@shared/life-sync';
@@ -46,15 +47,17 @@ const EMPTY: LifeState = {
   shifts: [],
   workNotes: [],
   work: [],
+  commitments: [],
   shiftSync: false,
 };
 
-type Area = 'work' | 'payslips' | 'people' | 'reminders' | 'money' | 'sleep';
+type Area = 'work' | 'payslips' | 'people' | 'reminders' | 'promises' | 'money' | 'sleep';
 const AREAS: Array<{ id: Area; label: string }> = [
   { id: 'work', label: 'Shifts & pay' },
   { id: 'payslips', label: 'Payslips' },
   { id: 'people', label: 'People' },
   { id: 'reminders', label: 'Reminders' },
+  { id: 'promises', label: 'Promises' },
   { id: 'money', label: 'Price watches' },
   { id: 'sleep', label: 'Sleep' },
 ];
@@ -1036,6 +1039,98 @@ function SleepArea({ s, done }: AreaProps) {
   );
 }
 
+function PromisesArea({ s, done }: AreaProps) {
+  const now = useClock(60_000).getTime();
+  const [what, setWhat] = useState('');
+  const [who, setWho] = useState('');
+  const [day, setDay] = useState('');
+  const list = openCommitments(s.commitments);
+  const tick = (c: Commitment): void =>
+    void window.arc.life.save('commitments', { ...c, doneAt: Date.now() }, c.id).then(done);
+  return (
+    <div className="grid gap-10 md:grid-cols-[1fr_320px]">
+      <div>
+        <Label>Promises</Label>
+        {!list.length && <Empty>Nothing promised. Add one here, or just tell Alton.</Empty>}
+        <ul className="mt-2">
+          {list.map((c) => (
+            <Row
+              key={c.id}
+              label={c.what}
+              onRemove={() => void remove('commitments', c.id, `“${c.what}”`, done)}
+            >
+              <div className="text-[15px] text-ice">{c.what}</div>
+              <div className="flex items-center gap-3 text-[12px] text-ice/60">
+                <span className={c.due !== undefined && c.due < now ? 'text-amber' : ''}>
+                  {[
+                    c.who ? `For ${c.who}` : '',
+                    c.due === undefined
+                      ? 'No date'
+                      : `${c.due < now ? 'Overdue since' : 'By'} ${new Date(c.due).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <button type="button" className={pill} onClick={() => tick(c)}>
+                  Done
+                  <span className="sr-only">: {c.what}</span>
+                </button>
+              </div>
+            </Row>
+          ))}
+        </ul>
+      </div>
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const due = parseDue(day);
+          void window.arc.life
+            .save('commitments', { what, who, ...(due === undefined ? {} : { due }) })
+            .then((r) => {
+              done(r);
+              if (!r.ok) return;
+              setWhat('');
+              setWho('');
+              setDay('');
+            });
+        }}
+      >
+        <Label>Add a promise</Label>
+        <input
+          className={field}
+          aria-label="Promise"
+          placeholder="What you said you’d do"
+          value={what}
+          onChange={(e) => setWhat(e.target.value)}
+        />
+        <input
+          className={field}
+          aria-label="Who it’s for"
+          placeholder="Who it’s for (optional)"
+          value={who}
+          onChange={(e) => setWho(e.target.value)}
+        />
+        <input
+          className={field}
+          aria-label="Due"
+          type="date"
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+        />
+        <p className="text-[12px] text-ice/50">
+          Alton mentions overdue and due-tomorrow ones once a day on this PC.
+        </p>
+        <div>
+          <button type="submit" className={pill}>
+            <Plus size={12} /> Add
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 async function remove(
   c: Collection,
   key: string,
@@ -1145,6 +1240,7 @@ export function LifeTab() {
         {area === 'payslips' && <PayslipsArea {...props} />}
         {area === 'people' && <PeopleArea {...props} />}
         {area === 'reminders' && <RemindersArea {...props} />}
+        {area === 'promises' && <PromisesArea {...props} />}
         {area === 'money' && <MoneyArea {...props} />}
         {area === 'sleep' && <SleepArea {...props} />}
       </div>

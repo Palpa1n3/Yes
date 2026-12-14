@@ -8,6 +8,7 @@ import { wireHealth } from './health';
 import { projectState, wireProject } from './project';
 import { routeCard, routeTool } from './routes';
 import { openContactSheet } from './contacts';
+import { renderPromises, wirePromises } from './promises';
 import { renderReminders, scheduleReminderPings } from './reminders';
 import { closeCamera, openCamera, shootAndAsk } from './camera';
 import { fitOpts, readTrades } from './opentrades';
@@ -94,6 +95,7 @@ import { gbp, paymentsFrom, spendSummary, type Payment } from '@shared/spending'
 import { takeHomeRate } from '@shared/money';
 import { SMART_HOME_TOOL } from '@shared/smartthings';
 import { fitReport } from '@shared/shiftFit';
+import { cleanCommitment } from '@shared/commitments';
 import { findFeatures } from '@shared/features';
 import { mergeHits, pcEntries, phoneEntries, renderHits, type PhoneHit } from './search';
 import { CapacitorHttp } from '@capacitor/core';
@@ -406,8 +408,13 @@ function applyFromPc(d: SyncFromPc): void {
     // A 1.55+ PC sends the rota as Life records (takeLife) once this phone sends its own.
     shifts: shiftsFromPc(S.shifts, d.shifts, !!d.lifeKinds?.includes('shifts'), S.pcWork),
     pcWork: !!d.lifeKinds?.includes('shifts'),
-    // Just found out the PC understands work records: send everything next time.
-    lifeSentAt: d.lifeKinds?.includes('shifts') && !S.pcWork ? 0 : S.lifeSentAt,
+    pcPromises: !!d.lifeKinds?.includes('commitments'),
+    // Just found out the PC understands work records or promises: send everything next time.
+    lifeSentAt:
+      (d.lifeKinds?.includes('shifts') && !S.pcWork) ||
+      (d.lifeKinds?.includes('commitments') && !S.pcPromises)
+        ? 0
+        : S.lifeSentAt,
     notes: [...S.newNotes, ...(d.notes ?? S.notes)],
     prompts: d.prompts && !S.promptsMine ? sanitizePrompts(d.prompts) : S.prompts,
     voiceFixes: (d.voiceFixes ?? []).reduce((acc, f) => addFix(acc, f), S.voiceFixes),
@@ -701,6 +708,7 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
         const out = runPhoneTool(u.name, u.input, {
           people: S.people,
           memories: S.memories,
+          commitments: S.commitments,
           lists: S.lists,
           country: S.country,
           android,
@@ -736,6 +744,11 @@ async function ask(chat: PhoneChat, images: string[]): Promise<void> {
             .sort((a, b) => a.at - b.at)
             .slice(0, 50);
           scheduleReminderPings();
+        }
+        if (out.commitments) {
+          S.commitments = out.commitments;
+          save();
+          renderPromises();
         }
         if (out.action) reply.actions?.push(out.action);
         if (out.actions) reply.actions?.push(...out.actions);
@@ -1379,6 +1392,7 @@ function lifeData(): LifeData {
     payslips: S.payslips ?? [],
     priceWatches: S.priceWatches ?? [],
     reminders: S.reminders,
+    commitments: S.commitments,
     pay: [
       {
         payRate: S.payRate,
@@ -1440,6 +1454,7 @@ function takeLife(records: LifeRecord[] | undefined): void {
   S.payslips = r.data.payslips;
   S.priceWatches = r.data.priceWatches;
   S.reminders = r.data.reminders;
+  S.commitments = r.data.commitments.flatMap((c) => cleanCommitment(c) ?? []);
   const pay = r.data.pay[0];
   if (pay) {
     S.payRate = pay.payRate;
@@ -6141,6 +6156,7 @@ function renderPeople(): void {
   renderSnap();
   renderShifts();
   renderReminders();
+  renderPromises();
   const box = $('peopleList');
   box.textContent = '';
   S.people.forEach((p) => {
@@ -7179,6 +7195,7 @@ async function takeLaunchParams(): Promise<void> {
 }
 
 function wire(): void {
+  wirePromises();
   $('shareBtn').onclick = shareChat;
   $('camBtn').onclick = () => void openCamera();
   $('camClose').onclick = closeCamera;

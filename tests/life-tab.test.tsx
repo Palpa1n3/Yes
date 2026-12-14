@@ -39,7 +39,7 @@ beforeEach(() => {
       },
     ],
     shifts: [],
-    workNotes: [],
+    commitments: [], workNotes: [],
     work: [],
     shiftSync: false,
   });
@@ -98,7 +98,7 @@ describe('Life screen', () => {
       vi.mocked(arc.life.state).mockResolvedValue({
         ...base,
         shifts: [shift],
-        workNotes: [{ text: 'Ask about holiday', at: 5 }],
+        commitments: [], workNotes: [{ text: 'Ask about holiday', at: 5 }],
         work: [{ workName: 'Tesco', workSet: true, shiftLead: 90, workLists: ['Shopping'] }],
         shiftSync: true,
       });

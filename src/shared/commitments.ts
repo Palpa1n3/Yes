@@ -1,6 +1,7 @@
 /** Things you've promised ("I'll send Sam the invoice by Friday"): kept with who it's for and
- *  when it's due, so Alton can say what's overdue or due soon and mention it once. Pure; tests in
- *  tests/commitments.test.ts. */
+ *  when it's due, so Alton can say what's overdue or due soon and mention it once. Kept in step
+ *  between the PC and phone (shared/life-sync.ts). Pure; tests in tests/commitments.test.ts and
+ *  tests/promises.test.ts. */
 
 export interface Commitment {
   id: string;
@@ -60,6 +61,81 @@ export function findCommitment(all: Commitment[], which: string): Commitment | u
     words.some((x) => `${c.what} ${c.who ?? ''}`.toLowerCase().includes(x)),
   );
   return hits.length === 1 ? hits[0] : undefined;
+}
+
+export const newId = (now: number): string =>
+  `c-${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+/** A checked copy of a stored or synced promise (without the PC's "last mentioned" time). */
+export function cleanCommitment(raw: unknown): Commitment | null {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const text = (v: unknown, max: number): string =>
+    typeof v === 'string' ? v.trim().slice(0, max) : '';
+  const time = (v: unknown): number | undefined =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 8.64e15 ? v : undefined;
+  const id = text(o.id, 60);
+  const what = text(o.what, 200);
+  if (!id || !what) return null;
+  const who = text(o.who, 60);
+  const due = time(o.due);
+  const doneAt = time(o.doneAt);
+  return {
+    id,
+    what,
+    createdAt: time(o.createdAt) ?? 0,
+    ...(who ? { who } : {}),
+    ...(due !== undefined ? { due } : {}),
+    ...(doneAt !== undefined ? { doneAt } : {}),
+  };
+}
+
+/** Open ones for a list on screen: soonest deadline first, undated ones after, oldest first. */
+export function openCommitments(all: Commitment[]): Commitment[] {
+  return all
+    .filter(isOpen)
+    .sort((a, b) => (a.due ?? Infinity) - (b.due ?? Infinity) || a.createdAt - b.createdAt);
+}
+
+/** The `commitments` tool on either device: add, list, done or drop. `all` is returned
+ *  unchanged (the same array) when there is nothing to save. */
+export function runCommitments(
+  all: Commitment[],
+  raw: unknown,
+  now: number,
+): { all: Commitment[]; result: Record<string, unknown> } {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const action = typeof o.action === 'string' ? o.action : 'list';
+  const no = (error: string) => ({ all, result: { error } });
+  if (action === 'list') return { all, result: { commitments: describeCommitments(all, now) } };
+  if (action === 'add') {
+    const what = typeof o.what === 'string' ? o.what : '';
+    if (!what.trim()) return no('Missing "what".');
+    const due = parseDue(o.due);
+    if (o.due !== undefined && due === undefined)
+      return no('The due date must look like 2026-12-18.');
+    return {
+      all: addCommitment(all, {
+        id: newId(now),
+        what,
+        ...(typeof o.who === 'string' ? { who: o.who } : {}),
+        ...(due !== undefined ? { due } : {}),
+        now,
+      }),
+      result: { noted: what.trim() },
+    };
+  }
+  if (action === 'done' || action === 'drop') {
+    const c = findCommitment(all, typeof o.which === 'string' ? o.which : '');
+    if (!c) return no('Which one? Say words from it, or its id from the list.');
+    return {
+      all:
+        action === 'done'
+          ? all.map((x) => (x === c ? { ...c, doneAt: now } : x))
+          : all.filter((x) => x !== c),
+      result: { result: `${action === 'done' ? 'Ticked off' : 'Dropped'}: ${c.what}` },
+    };
+  }
+  return no('action must be add, list, done or drop.');
 }
 
 /** Open commitments that are overdue or due within a day, not mentioned in the last day. */

@@ -6,6 +6,7 @@
  *  never makes duplicates or loses the later change. The phone doesn't have to note every edit:
  *  at sync time it compares each item with what it last saw (`detectChanges`). Pure; tested in
  *  tests/life-sync.test.ts. */
+import type { Commitment } from './commitments';
 import type { Payslip, PriceWatch } from './money';
 import type { Person } from './phone';
 import type { Shift } from './shifts';
@@ -77,6 +78,8 @@ export interface LifeData {
   shifts: Shift[];
   workNotes: WorkNote[];
   work: WorkSettings[];
+  /** Promises (1.99.10). An older app on the other side just ignores them. */
+  commitments: Commitment[];
 }
 export type Collection = keyof LifeData;
 /** The work collections (see LifeData). */
@@ -90,6 +93,7 @@ export const COLLECTIONS: Collection[] = [
   'sleep',
   'payday',
   ...WORK_COLLECTIONS,
+  'commitments',
 ];
 
 export interface LifeRecord {
@@ -129,6 +133,8 @@ export function itemKey(c: Collection, item: unknown): string {
       return norm(String(o.text ?? ''));
     case 'work':
       return 'settings';
+    case 'commitments':
+      return String(o.id ?? '');
   }
 }
 
@@ -162,7 +168,7 @@ export function detectChanges(
   const seen = new Set<string>();
   const records: LifeRecord[] = [];
   for (const c of COLLECTIONS)
-    for (const item of data[c] as unknown[]) {
+    for (const item of (data[c] ?? []) as unknown[]) {
       const k = itemKey(c, item);
       if (!k) continue;
       const id = `${c}:${k}`;
@@ -215,7 +221,7 @@ export function applyRecords(
   let changed = 0;
   const out = { ...data } as Record<Collection, unknown[]>;
   for (const c of COLLECTIONS) {
-    const list = [...(data[c] as unknown[])];
+    const list = [...((data[c] ?? []) as unknown[])];
     const index = new Map(list.map((it, i) => [`${c}:${itemKey(c, it)}`, i]));
     for (const r of byId.values()) {
       if (!r.id.startsWith(`${c}:`)) continue;
@@ -253,7 +259,7 @@ function isRecord(r: unknown): r is LifeRecord {
   return (
     !!o &&
     typeof o.id === 'string' &&
-    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work):.{1,200}$/.test(
+    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work|commitments):.{1,200}$/.test(
       o.id,
     ) &&
     typeof o.updatedAt === 'number' &&

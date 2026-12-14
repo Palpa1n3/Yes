@@ -61,6 +61,10 @@ run for this audit, so "exists" means the code is there, not that it was re-test
 - **9.2, first part:** a `commitments` tool tracks promises with who and when; Alton mentions
   overdue and due-tomorrow ones once a day. Finding memories by meaning needs a local model
   download, so it waits for you.
+- **9.2, second part:** promises now have a screen (Life > Promises on the PC, under Lists on the
+  phone), can be added by telling the phone's Alton, and stay the same on both. Changing them after
+  outside content needs your OK. Due ones are mentioned once a day on the PC only. Not tried on a
+  real phone.
 - **Playlist sorter (your request):** at the end you can also make a second new playlist from the
   songs you skipped, so an old playlist becomes two. The old one is never changed.
 - **Guitar (your request), first part:** a `guitar` tool draws 18 chord shapes with tips, makes a
@@ -79,7 +83,7 @@ run for this audit, so "exists" means the code is there, not that it was re-test
   8.5 (first part) in 1.92.0; 9.2 (first part) in 1.93.0; the playlist split in 1.94.0;
   guitar help (first part) in 1.95.0; the guitar tuner in 1.96.0; 9.1 (second part) in 1.97.0; 10.1 (first part) in 1.98.0; the phone photo tools in 1.99.0; 13.1 (first part) in 1.99.1;
   12.1 (first part) in 1.99.2; the chord check in 1.99.3; 11.1 (first part) in 1.99.4; routine files in 1.99.5; guitar play in time in 1.99.6; your own project files in 1.99.7; Try again in 1.99.8;
-  release checks in 1.99.9.
+  release checks in 1.99.9; promises on both devices in 1.99.10.
 - **Waiting for you:** 8.3's manual publish button, anything needing keys or new downloads.
 
 ## 1. Short version

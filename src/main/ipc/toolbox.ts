@@ -116,7 +116,8 @@ export function registerToolbox(
     };
   const guitar = new Guitar(join(userData, 'guitar-log.json'));
   // Promises the user has made: mentioned once a day when due or overdue.
-  const promises = new Commitments(join(userData, 'commitments.json'));
+  const promises = new Commitments(ctx.life, join(userData, 'commitments-mentioned.json'));
+  promises.adopt(join(userData, 'commitments.json'));
   const mentionPromises = (): void => {
     for (const line of promises.notices()) {
       ctx.notify(line);

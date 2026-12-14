@@ -3,6 +3,25 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.10: your promises, on the PC and phone (14 Dec 2026)
+
+**What changed**
+
+Alton already kept track of things you said you'd do for someone, but only from chat on the PC and
+with nowhere to see them. Now:
+
+- **PC:** Life > **Promises** lists them, soonest first. Add one, tick it **Done**, or remove it.
+- **Phone:** under Lists there's a **Promises** card that does the same.
+- **Phone chat:** say "I told Sam I'd send the invoice by Friday" and it goes on the list.
+
+The two stay in step when your phone syncs with the PC. Ones you already had are carried over. The
+once-a-day mention of due and overdue ones is still on the PC only.
+
+**What to test**
+
+- Add one on the PC, open Alton on your phone and check it appears under Lists. Tick it there, and
+  after the next sync it should be gone from the PC.
+
 ## 1.99.9: releases are checked before they go out (14 Dec 2026)
 
 **What changed**

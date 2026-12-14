@@ -2,13 +2,14 @@
  *  changes is checked here and turned into sync v2 records, so the phone only ever receives
  *  well-formed items (it puts them straight into its own lists). Pure; tested in
  *  tests/life-edit.test.ts. */
+import { cleanCommitment, newId } from './commitments';
 import { itemKey, type Collection, type LifeData, type LifeRecord } from './life-sync';
 import { cleanShifts, type Shift } from './shifts';
 
 /** What the Life screen can add or change (payslips, price watches and the payday working-out
  *  come from the phone; the PC can only remove those). */
 export type EditableCollection =
-  'people' | 'reminders' | 'pay' | 'sleep' | 'shifts' | 'workNotes' | 'work';
+  'people' | 'reminders' | 'pay' | 'sleep' | 'shifts' | 'workNotes' | 'work' | 'commitments';
 export const EDITABLE: EditableCollection[] = [
   'people',
   'reminders',
@@ -17,6 +18,7 @@ export const EDITABLE: EditableCollection[] = [
   'shifts',
   'workNotes',
   'work',
+  'commitments',
 ];
 export const REMOVABLE: Collection[] = [
   'people',
@@ -24,6 +26,7 @@ export const REMOVABLE: Collection[] = [
   'payslips',
   'priceWatches',
   'shifts',
+  'commitments',
 ];
 /** Only once the phone keeps its rota in the Life records (LifeState.shiftSync). At-work notes
  *  can't be removed from the PC yet: the phone holds them in Android and has no way to take one
@@ -116,6 +119,16 @@ export function cleanItem(
           travel,
         },
       };
+    }
+    case 'commitments': {
+      const c = cleanCommitment({
+        ...o,
+        id: str(o.id, 60) || newId(Date.now()),
+        what: str(o.what, 200),
+        who: str(o.who, 60),
+        createdAt: typeof o.createdAt === 'number' ? o.createdAt : Date.now(),
+      });
+      return c ? { item: c } : { error: 'Say what you promised.' };
     }
     case 'sleep': {
       const hours = num(o.sleepHours, 4, 12);
