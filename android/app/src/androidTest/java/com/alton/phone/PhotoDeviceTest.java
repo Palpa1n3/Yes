@@ -7,6 +7,7 @@ import static org.junit.Assert.fail;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -16,6 +17,7 @@ import android.provider.MediaStore;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -54,11 +56,27 @@ public class PhotoDeviceTest {
         v.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
         v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/AltonTest");
         Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.PNG, 100, png);
         try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
-            b.compress(Bitmap.CompressFormat.PNG, 100, out);
+            out.write(png.toByteArray());
         }
         made.add(uri);
+        waitForSize(uri, png.size());
         return uri;
+    }
+
+    /** Android records a new file's size a moment after it is written: scanning before then
+     *  would miss that two copies are the same size. */
+    private void waitForSize(Uri uri, long size) throws InterruptedException {
+        for (int i = 0; i < 100; i++) {
+            try (Cursor c = context.getContentResolver().query(
+                    uri, new String[] { MediaStore.MediaColumns.SIZE }, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getLong(0) == size) return;
+            }
+            Thread.sleep(100);
+        }
+        fail("Android never recorded the size of " + uri);
     }
 
     @Test
