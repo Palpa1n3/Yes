@@ -3,6 +3,21 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.8: try a stopped background task again (14 Dec 2026)
+
+**What changed**
+
+On Alton's work (PC), a background task that failed or was cancelled now has a **Try again** button.
+If it was part of a plan, Alton goes back to the first step that didn't finish and redoes the steps
+that were waiting for it too, so you don't have to ask for the whole thing again.
+
+It costs about what it did the first time, and only happens when you press it. A bigger project's
+steps are still carried on with the project's own Resume button.
+
+**What to test**
+
+- Next time a task says "Didn't work", pick it under Finished and press Try again.
+
 ## 1.99.7: give a project your own notes (14 Dec 2026)
 
 **What changed**
