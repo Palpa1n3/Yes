@@ -36,6 +36,9 @@ export function projectFiles(goal: string, big: BigState, status: string): Proje
     '',
     `Status: ${status}. $${big.spentUsd.toFixed(2)} of $${big.limitUsd.toFixed(2)} spent.`,
     ...(big.why ? [big.why] : []),
+    ...(big.sources?.length
+      ? [`Your files used: ${big.sources.map((s) => s.name).join(', ')}.`]
+      : []),
     '',
   ];
   const files: ProjectFile[] = [];

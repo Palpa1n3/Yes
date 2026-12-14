@@ -1,6 +1,7 @@
 /** A bigger project: one finished piece of work, split into steps done by specialists, checked
  *  by a reviewer who can send steps back once, then written up. Every step is an ordinary
  *  background task, so it only reads and writes. Pure; tested in tests/main/big-project.test.ts. */
+import { sourcesBlock, type ProjectSource } from './project-sources';
 import { SPECIALISTS, type SpecialistId } from './specialists';
 
 export const MAX_BIG_STEPS = 5;
@@ -28,6 +29,8 @@ export interface BigState {
   why?: string;
   /** Where the finished piece was saved. */
   file?: string;
+  /** Text files you attached, for the steps to work from. */
+  sources?: ProjectSource[];
   /** The project's own folder. */
   folder?: string;
   /** What to look at again in the finished piece. */
@@ -78,7 +81,7 @@ export function bigBrief(
   goal: string,
   b: BigState,
 ): { goal: string; specialist: SpecialistId; context: string } {
-  const whole = `This is part of a bigger project: ${goal}`;
+  const whole = `This is part of a bigger project: ${goal}${sourcesBlock(b.sources)}`;
   if (b.stage === 'plan')
     return {
       goal: `Plan the work: ${goal}`,
@@ -95,7 +98,7 @@ export function bigBrief(
     return {
       goal: `Write up: ${goal}`,
       specialist: 'writer',
-      context: `${whole}\nWrite the finished piece from the work below, in full, as a clear document with headings. Keep the sources. Add nothing the work does not support, and say what is still uncertain.${results(b, 6000)}`,
+      context: `${whole}\nWrite the finished piece from the work below, in full, as a clear document with headings. Keep the sources. Add nothing the work does not support, and say what is still uncertain.${results(b, b.sources ? 4800 : 6000)}`,
     };
   const step = b.steps[b.at] as BigStep;
   return {

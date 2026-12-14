@@ -415,6 +415,7 @@ export const IPC = {
     task: 'work:task',
     project: 'work:project',
     startProject: 'work:start-project',
+    pickFiles: 'work:pick-files',
     openFolder: 'work:open-folder',
   },
   hardware: {
@@ -752,8 +753,16 @@ export interface InvokeMap {
   [IPC.work.project]: { args: [id: string, action: ProjectAction]; result: WorkResult };
   [IPC.work.openFolder]: { args: [id: string]; result: WorkResult };
   [IPC.work.startProject]: {
-    args: [goal: string, everyHours: number, days: number, build?: boolean];
+    args: [goal: string, everyHours: number, days: number, build?: boolean, filesId?: string];
     result: WorkResult;
+  };
+  [IPC.work.pickFiles]: {
+    args: [];
+    result: {
+      id: string;
+      files: import('./project-sources').PickedSource[];
+      left: string[];
+    } | null;
   };
   [IPC.hardware.mode]: { args: [mode: PerfMode]; result: LightsResult };
   [IPC.hardware.plan]: { args: [guid: string]; result: LightsResult };
@@ -1646,7 +1655,14 @@ export interface ArcAPI {
       everyHours: number,
       days: number,
       build?: boolean,
+      filesId?: string,
     ): Promise<WorkResult>;
+    /** Choose text files for a bigger project; only their names come back. */
+    pickFiles(): Promise<{
+      id: string;
+      files: import('./project-sources').PickedSource[];
+      left: string[];
+    } | null>;
   };
   hardware: {
     /** Graphics card figures, power plans, the current mode and what this PC can't do. */
