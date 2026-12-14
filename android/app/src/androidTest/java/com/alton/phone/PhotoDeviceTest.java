@@ -20,6 +20,9 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -61,7 +64,24 @@ public class PhotoDeviceTest {
     @Test
     public void theAppOpens() throws Exception {
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
-            Thread.sleep(5000);
+            // The page shows its setup or main screen only once its own code has started, so
+            // a blank or broken page fails here even though the app itself stays open.
+            String shown = "";
+            for (int i = 0; i < 60 && !"true".equals(shown); i++) {
+                Thread.sleep(500);
+                CountDownLatch answered = new CountDownLatch(1);
+                AtomicReference<String> answer = new AtomicReference<>("");
+                app.onActivity(a -> a.getBridge().getWebView().evaluateJavascript(
+                    "(function(){var s=document.getElementById('setup'),m=document.getElementById('app');"
+                        + "return !!(s&&m&&(!s.hidden||!m.hidden))})()",
+                    value -> {
+                        answer.set(value);
+                        answered.countDown();
+                    }));
+                answered.await(5, TimeUnit.SECONDS);
+                shown = answer.get();
+            }
+            assertEquals("Alton's screen never appeared", "true", shown);
             app.onActivity(a -> assertFalse(a.isFinishing()));
         }
     }

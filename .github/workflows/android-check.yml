@@ -1,11 +1,13 @@
 # Compiles the Android app and runs it on a virtual phone, without releasing anything.
-# Push to the `android-check` branch to run it.
+# A release runs this first and stops if it fails. To run it alone, push to the
+# `android-check` branch.
 name: Android check
 
 on:
   push:
     branches: [android-check]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
