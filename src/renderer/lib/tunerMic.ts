@@ -2,6 +2,7 @@
  *  The sound is analysed in memory only. Works in the PC app and in the phone app. */
 import { Steady, detectPitch } from '@shared/tuner';
 import { CHECK_SIZE, StrumWaiter, loudness } from '@shared/chord-check';
+import { Onsets } from '@shared/play-along';
 
 export interface TunerListener {
   stop(): void;
@@ -53,6 +54,34 @@ export async function listenForStrums(
     if (waiter.push(loudness(buf.subarray(CHECK_SIZE - 4096)), Date.now()))
       onStrum(buf, ctx.sampleRate);
   }, 80);
+  return {
+    stop() {
+      window.clearInterval(timer);
+      source.disconnect();
+      stream.getTracks().forEach((t) => t.stop());
+      void ctx.close();
+    },
+  };
+}
+
+/** Listen for the moment of each strum (milliseconds on the `performance.now()` clock). */
+export async function listenForOnsets(onStrum: (at: number) => void): Promise<TunerListener> {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  const ctx = new AudioContext();
+  const source = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  source.connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const onsets = new Onsets();
+  const timer = window.setInterval(() => {
+    analyser.getFloatTimeDomainData(buf);
+    const now = performance.now();
+    // Noticed about 20 ms after it happened: half of the slice, on average.
+    if (onsets.push(loudness(buf), now)) onStrum(now - 20);
+  }, 20);
   return {
     stop() {
       window.clearInterval(timer);

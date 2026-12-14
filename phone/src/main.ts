@@ -2,7 +2,7 @@
  *  phone. Chats, people and lists live in this browser; memories and chats sync with the PC
  *  through links (nothing goes through any other server). */
 import { openSorter } from './sorter';
-import { openChordCheck, openTuner } from './tuner';
+import { openChordCheck, openPlayInTime, openTuner } from './tuner';
 import { backup, renderBackupNudge, restore } from './backup';
 import { wireHealth } from './health';
 import { projectState, wireProject } from './project';
@@ -6633,7 +6633,7 @@ async function refreshPcStatus(): Promise<void> {
 /** The guitar tuner and chord check: both work on the phone alone, using its own microphone,
  *  and share one box so only one listens at a time. */
 function setupTuner(): void {
-  const buttons = [$('tunerOpen'), $('chordOpen')];
+  const buttons = [$('tunerOpen'), $('chordOpen'), $('timingOpen')];
   const show = (open: typeof openTuner): void => {
     for (const b of buttons) b.hidden = true;
     const stop = open($('tunerBox'), toast);
@@ -6646,6 +6646,7 @@ function setupTuner(): void {
   };
   $('tunerOpen').onclick = () => show(openTuner);
   $('chordOpen').onclick = () => show(openChordCheck);
+  $('timingOpen').onclick = () => show(openPlayInTime);
 }
 setupTuner();
 /** The playlist sorter, run by the PC; offered once the PC says it has one. */

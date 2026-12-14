@@ -52,6 +52,12 @@ export const TRY_ITEMS: TryItem[] = [
     to: 'sorter',
   },
   {
+    id: 'play-in-time',
+    title: 'Strum along in time',
+    how: 'Life › Guitar tuner on the PC, or the Guitar tuner card on the phone: press Play in time and strum once on each beat.',
+    to: '',
+  },
+  {
     id: 'routine-file',
     title: 'Share a routine as a file',
     how: 'In Routines, press Save as a file, then Add from a file and pick it: check every step is listed before you add it.',

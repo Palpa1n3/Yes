@@ -3,6 +3,7 @@
 import { TUNINGS, Steady, detectPitch, read, tuningById } from '@shared/tuner';
 import { CHECK_SIZE, StrumWaiter, checkChord, loudness } from '@shared/chord-check';
 import { CHORD_NAMES, drawChord } from '@shared/guitar';
+import { Onsets, PROGRESSIONS, PlayAlong, SPEEDS } from '@shared/play-along';
 
 function make<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -156,5 +157,117 @@ export function openChordCheck(box: HTMLElement, toast: (text: string) => void):
       stop();
     }
   })();
+  return stop;
+}
+
+/** Strum along to a beat on screen and see how close you were. Returns a function that stops. */
+export function openPlayInTime(box: HTMLElement, toast: (text: string) => void): () => void {
+  box.textContent = '';
+  const set = make('select', 'inp');
+  for (const p of PROGRESSIONS) {
+    const o = make('option', undefined, p.label);
+    o.value = p.id;
+    set.append(o);
+  }
+  const speed = make('select', 'inp');
+  for (const s of SPEEDS) {
+    const o = make('option', undefined, `${s} beats a minute`);
+    o.value = String(s);
+    speed.append(o);
+  }
+  speed.value = '60';
+  const big = make('div', undefined, '');
+  big.style.cssText = 'font-size:48px;text-align:center;margin:8px 0 0';
+  const sub = make('div', 'muted', 'Four counts, then one strum on every beat.');
+  sub.style.textAlign = 'center';
+  const dots = make('div');
+  dots.style.cssText = 'display:flex;justify-content:center;gap:12px;margin:12px 0';
+  const dot = [1, 2, 3, 4].map(() => {
+    const d = make('span');
+    d.style.cssText = 'width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15)';
+    dots.append(d);
+    return d;
+  });
+  const results = make('div');
+  const go = make('button', 'btn full', 'Start playing');
+  go.type = 'button';
+  const close = make('button', 'btn full', 'Close');
+  close.type = 'button';
+  box.append(set, speed, big, sub, dots, results, go, close);
+
+  let stream: MediaStream | null = null;
+  let ctx: AudioContext | null = null;
+  let listening = 0;
+  let showing = 0;
+  let run = 0;
+  const hush = (): void => {
+    run++;
+    window.clearInterval(listening);
+    window.clearInterval(showing);
+    stream?.getTracks().forEach((t) => t.stop());
+    void ctx?.close();
+    stream = null;
+    ctx = null;
+    big.textContent = '';
+    dot.forEach((d) => (d.style.background = 'rgba(255,255,255,.15)'));
+    set.disabled = speed.disabled = false;
+    go.textContent = 'Start playing';
+  };
+  const stop = (): void => {
+    hush();
+    box.textContent = '';
+  };
+  close.onclick = stop;
+
+  const start = async (): Promise<void> => {
+    hush();
+    const mine = run;
+    results.textContent = '';
+    set.disabled = speed.disabled = true;
+    go.textContent = 'Stop';
+    const chords = (PROGRESSIONS.find((p) => p.id === set.value) ?? PROGRESSIONS[0]).chords;
+    try {
+      const got = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      // Stopped or closed while the microphone was still opening.
+      if (mine !== run) return got.getTracks().forEach((t) => t.stop());
+      stream = got;
+      ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const buf = new Float32Array(analyser.fftSize);
+      const onsets = new Onsets();
+      const play = new PlayAlong(chords, Number(speed.value), performance.now());
+      listening = window.setInterval(() => {
+        analyser.getFloatTimeDomainData(buf);
+        const now = performance.now();
+        if (onsets.push(loudness(buf), now)) play.strum(now - 20);
+      }, 20);
+      showing = window.setInterval(() => {
+        const v = play.view(performance.now());
+        if (v.done) {
+          const { lines } = play.result();
+          hush();
+          sub.textContent = '';
+          for (const l of lines) results.append(make('p', undefined, l));
+          return;
+        }
+        big.textContent = v.countIn ? String(v.countIn) : v.chord;
+        sub.textContent = v.countIn ? `Get ready for ${v.chord}` : v.next ? `next ${v.next}` : '';
+        dot.forEach(
+          (d, i) => (d.style.background = v.beat === i + 1 ? '#34d399' : 'rgba(255,255,255,.15)'),
+        );
+      }, 30);
+    } catch {
+      toast('Allow the microphone to play in time.');
+      hush();
+    }
+  };
+  go.onclick = () => {
+    if (go.textContent === 'Stop') hush();
+    else void start();
+  };
   return stop;
 }
