@@ -3,6 +3,23 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.5: share a routine as a file (14 Dec 2026)
+
+**What changed**
+
+In Routines on the PC you can now **Save as a file** to send a routine to someone, and **Add from a
+file** to take one in. Before anything is added you see every step written out, with a note on the
+ones that open web pages, close programs, lock the PC or make Alton say something.
+
+A routine from a file never runs at start-up or on a schedule, never replaces one of yours, and
+can't take a name or phrase you already use. Nothing about your PC goes into the file, only the
+name, icon, phrases and steps, so check you're happy for someone to read those.
+
+**What to test**
+
+- Save one of your routines as a file, then add it back with **Add from a file** (it gets a new
+  name ending in "(2)").
+
 ## 1.99.4: each bigger project gets its own folder (13 Dec 2026)
 
 **What changed**
