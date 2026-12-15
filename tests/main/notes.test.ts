@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { listName, matches, splitItems, todoSentence } from '@shared/notes';
+import { listName, matches, MAX_ITEMS, splitItems, todoSentence } from '@shared/notes';
 import type { ProviderChunk } from '@shared/types';
 import { MockProvider } from '../../src/main/services/ai-provider';
 import { toIntent } from '../../src/main/services/anthropic-provider';
@@ -182,5 +182,18 @@ describe('memory clean-up', () => {
     expect(r.stopped).toMatch(/more than it's allowed to at once\. Nothing was changed\./);
     expect(n.state().memories).toHaveLength(before);
     expect(n.state().memoryArchive ?? []).toHaveLength(0);
+  });
+});
+
+describe('a full list', () => {
+  it('drops the oldest ticked item to take a new one', () => {
+    const store = new NotesStore({});
+    const many = Array.from({ length: MAX_ITEMS }, (_, i) => `item ${i}`);
+    const first = store.addItems('Shopping', many);
+    store.toggle(first.id, first.items[7]?.id ?? '');
+    const l = store.addItems('Shopping', ['bread']);
+    expect(l.items).toHaveLength(MAX_ITEMS);
+    expect(l.items.at(-1)?.text).toBe('bread');
+    expect(l.items.some((i) => i.done)).toBe(false);
   });
 });

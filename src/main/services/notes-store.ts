@@ -102,8 +102,17 @@ export class NotesStore {
       const text = str(raw, 200);
       if (!text) continue;
       const existing = l.items.find((i) => i.text.toLowerCase() === text.toLowerCase());
-      if (existing) existing.done = false;
-      else if (l.items.length < MAX_ITEMS)
+      if (existing) {
+        existing.done = false;
+        continue;
+      }
+      // A full list makes room by forgetting its oldest ticked item: a shopping list that's
+      // never cleared would otherwise stop taking anything, without saying so.
+      if (l.items.length >= MAX_ITEMS) {
+        const old = l.items.findIndex((i) => i.done);
+        if (old >= 0) l.items.splice(old, 1);
+      }
+      if (l.items.length < MAX_ITEMS)
         l.items.push({ id: this.id('i'), text, done: false, createdAt: this.now() });
     }
     this.changed();

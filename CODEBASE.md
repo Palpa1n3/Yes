@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.18); don't edit by hand.
-549 source files, 116,373 lines, 278 test files.
+Written automatically by Alton from its own code (version 1.99.19); don't edit by hand.
+549 source files, 116,382 lines, 278 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -119,7 +119,7 @@ Written automatically by Alton from its own code (version 1.99.18); don't edit b
 | `services/music-duck.ts` | While a chosen game runs (Dead by Daylight by default), turn Spotify down in the Windows volume mixer, just that app, by a share you choose. | 144 | 1 | 1 |
 | `services/network-info.ts` | On-demand network details for the Network tab (only polled while it's open). | 64 | 1 | 1 |
 | `services/nexus-graphql.ts` | Nexus Mods' public GraphQL search (no key needed): find mods by name, or one by number. | 93 | 3 | 2 |
-| `services/notes-store.ts` | userData/notes.json: lists, quick notes and memories. | 567 | 6 | 12 |
+| `services/notes-store.ts` | userData/notes.json: lists, quick notes and memories. | 576 | 6 | 12 |
 | `services/offsite-backup.ts` | Encrypted backups to a separate place (safety gate 5): another drive, a USB stick or a synced folder the user chooses. | 310 | 1 | 1 |
 | `services/ollama-provider.ts` | Offline AI: a language model running on this PC through Ollama (ollama.com). | 95 | 1 | 1 |
 | `services/openrgb.ts` | PC lighting through OpenRGB's SDK server (OpenRGB › SDK Server › Start server; it listens on 127.0.0.1:6742). | 738 | 2 | 3 |

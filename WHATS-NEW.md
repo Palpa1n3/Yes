@@ -3,6 +3,17 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.19: a full list still takes new items (15 Dec 2026)
+
+**What changed**
+
+A list on the PC holds 200 items, ticked ones included. Once full, anything new was ignored without
+a word. It now makes room by dropping the oldest ticked item.
+
+**What to test**
+
+Nothing to do: add to your lists as usual.
+
 ## 1.99.18: nothing gets lost when your phone has a lot to send (15 Dec 2026)
 
 **What changed**
