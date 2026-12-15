@@ -17,7 +17,7 @@ import type { ChatStore } from '../services/chat-store';
 import type { NotesStore } from '../services/notes-store';
 import type { RouteResult } from '../services/remote-server';
 import { buildSystemPrompt } from '@shared/personalities';
-import type { PhoneChat, SyncFromPc, SyncToPc } from '@shared/phone';
+import { SYNC_MAX, type PhoneChat, type SyncFromPc, type SyncToPc } from '@shared/phone';
 import { phoneWork } from '@shared/work';
 import { phoneDeck } from '@shared/phone-sorter';
 import { decide, undo, weaveSuggestions } from '@shared/playlist-sorter';
@@ -467,7 +467,7 @@ export function makePhoneRoutes(
       const data = body.data as SyncToPc | undefined;
       if (!data || data.v !== 1) return bad('Not a phone sync');
       let messages = 0;
-      for (const c of (Array.isArray(data.chats) ? data.chats : []).slice(0, 50))
+      for (const c of (Array.isArray(data.chats) ? data.chats : []).slice(0, SYNC_MAX.chats))
         if (c && typeof c.id === 'string' && Array.isArray(c.messages))
           messages += d.chats.importPhoneChat({
             ...c,
@@ -500,7 +500,10 @@ export function makePhoneRoutes(
         if (e && typeof e.id === 'string') d.chats.applyEdit(e);
       let memories = 0;
       const known = new Set(d.notes.memoryTexts());
-      for (const m of (Array.isArray(data.memories) ? data.memories : []).slice(0, 100))
+      for (const m of (Array.isArray(data.memories) ? data.memories : []).slice(
+        0,
+        SYNC_MAX.memories,
+      ))
         if (
           typeof m === 'string' &&
           !known.has(m) &&
@@ -508,18 +511,24 @@ export function makePhoneRoutes(
         )
           memories++;
       let items = 0;
-      for (const li of (Array.isArray(data.listItems) ? data.listItems : []).slice(0, 200))
+      for (const li of (Array.isArray(data.listItems) ? data.listItems : []).slice(
+        0,
+        SYNC_MAX.listItems,
+      ))
         if (li && typeof li.text === 'string') {
           d.notes.addItems(str(li.list, 60) || 'To-do', [str(li.text, 200)]);
           items++;
         }
       let ops = 0;
-      for (const o of (Array.isArray(data.listOps) ? data.listOps : []).slice(0, 300))
+      for (const o of (Array.isArray(data.listOps) ? data.listOps : []).slice(0, SYNC_MAX.listOps))
         if (o && typeof o.text === 'string' && (o.op === 'done' || o.op === 'remove'))
           ops += d.notes.updateItems(str(o.list, 60) || null, str(o.text, 200), o.op).length;
       // Goals added or moved on the phone (stage E).
       let goals = 0;
-      for (const raw of (Array.isArray(data.goalOps) ? data.goalOps : []).slice(0, 100)) {
+      for (const raw of (Array.isArray(data.goalOps) ? data.goalOps : []).slice(
+        0,
+        SYNC_MAX.goalOps,
+      )) {
         const o = cleanGoalOp(raw);
         if (!o) continue;
         if (o.op === 'add') {
@@ -530,7 +539,7 @@ export function makePhoneRoutes(
         }
       }
       let notes = 0;
-      for (const n of (Array.isArray(data.notes) ? data.notes : []).slice(0, 50))
+      for (const n of (Array.isArray(data.notes) ? data.notes : []).slice(0, SYNC_MAX.notes))
         if (typeof n === 'string' && n.trim() && d.notes.addNote(n)) notes++;
       // A phone that sends its rota as Life records (1.55+) owns it there: the old list it also
       // sends for older PCs would only bring back shifts removed since.

@@ -7,6 +7,7 @@ import {
   emailLink,
   encodeSync,
   chatsToSend,
+  SYNC_MAX,
   mergeChatHistory,
   mergeChats,
   resolvePerson,
@@ -269,5 +270,21 @@ describe('auto-send links', () => {
     );
     expect(wa?.[1]).toBe('447700900123');
     expect(decodeURIComponent(wa?.[2] ?? '')).toBe('Hi? 10 mins');
+  });
+});
+
+describe('more chats than one sync takes', () => {
+  it('sends the oldest changes first, so the rest follow next time', () => {
+    const chats = Array.from({ length: SYNC_MAX.chats + 5 }, (_, i) => ({
+      id: `c${i}`,
+      title: 't',
+      research: false,
+      updatedAt: 1000 - i,
+      messages: [{ role: 'user' as const, text: 'hi', at: 1000 - i }],
+    }));
+    const first = chatsToSend(chats, 0);
+    expect(first).toHaveLength(SYNC_MAX.chats);
+    const rest = chatsToSend(chats, first.at(-1)?.updatedAt ?? 0);
+    expect(first.length + rest.length).toBe(chats.length);
   });
 });

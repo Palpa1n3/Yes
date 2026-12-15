@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.17); don't edit by hand.
-549 source files, 116,344 lines, 278 test files.
+Written automatically by Alton from its own code (version 1.99.18); don't edit by hand.
+549 source files, 116,373 lines, 278 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -44,7 +44,7 @@ Written automatically by Alton from its own code (version 1.99.17); don't edit b
 | `ipc/power.ts` | Minutes from now until "HH:MM" (today, or tomorrow if it's passed), or the given minutes. | 501 | 1 | 1 |
 | `ipc/previews.ts` | — | 28 | 1 | 0 |
 | `ipc/rdr2.ts` | Red Dead Redemption 2 mods screen channels (see services/rdr2-mods.ts). | 225 | 2 | 0 |
-| `ipc/remote-api.ts` | — | 671 | 1 | 7 |
+| `ipc/remote-api.ts` | — | 680 | 1 | 7 |
 | `ipc/remote.ts` | MAC addresses of the adapters with a home-network address (for Wake-on-LAN apps). | 469 | 1 | 0 |
 | `ipc/routines.ts` | — | 136 | 1 | 0 |
 | `ipc/screen.ts` | Picture of the display under the mouse pointer, longest side ≤ 1568 px. | 59 | 3 | 0 |
@@ -468,7 +468,7 @@ Written automatically by Alton from its own code (version 1.99.17); don't edit b
 | `phone-mods.ts` | An install plan as the phone sees it (Stage K): what would be copied, what would be moved aside, what is skipped, and whether it can go ahead. | 77 | 4 | 14 |
 | `phone-sorter.ts` | The playlist sorter as the phone sees it: the song on screen and the counts, never the whole deck. | 39 | 2 | 8 |
 | `phone-update.ts` | Which version the Android app should update to. | 38 | 1 | 1 |
-| `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 526 | 10 | 61 |
+| `phone.ts` | The phone-only app (works with the PC off): the sync format shared with the PC, and the links that hand an action to the phone's own apps (Messages, WhatsApp, Phone, Mail, Maps,… | 540 | 10 | 61 |
 | `photos.ts` | Rules for the phone's photo tools: which group a picture belongs in, which ones are copies of each other, and which match a photo you picked. | 336 | 4 | 2 |
 | `plan.ts` | A plan Alton makes from a chat request: a few background tasks, some waiting for earlier ones (shared/bg-tasks.ts). | 34 | 1 | 1 |
 | `play-along.ts` | Play along in time: a count-in, then one strum on each beat while the chords change, and a plain account of how close each strum landed. | 134 | 3 | 1 |
@@ -548,7 +548,7 @@ Written automatically by Alton from its own code (version 1.99.17); don't edit b
 | `dom.ts` | Small page helpers every phone screen uses. | 28 | 19 | 2 |
 | `env.d.ts` | Set by the build from package.json. | 9 | 0 | 0 |
 | `health.ts` | Phone health check (Android app). | 48 | 1 | 0 |
-| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7762 | 0 | 0 |
+| `main.ts` | Alton on the phone, without the PC: talks to Claude directly with the key saved on this phone. | 7768 | 0 | 0 |
 | `md.ts` | Tiny, safe Markdown → HTML: everything is escaped first and only known tags are added. | 107 | 1 | 1 |
 | `mods.ts` | Mods on the phone (Stage K): pick a game, see what's installed, ask for suggestions, search, check a mod will work, and start a hash-checked download on the PC. | 310 | 1 | 1 |
 | `money.ts` | Money on the phone (Life › Work › Money): payslip check, selling, spending check and price watching. | 336 | 1 | 0 |

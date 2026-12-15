@@ -258,12 +258,26 @@ export function chatEditsToSend(chats: PhoneChat[], since: number): ChatEdit[] {
     .slice(0, 200);
 }
 
-/** Chats changed since the last sync, minus messages the PC already has. */
+/** The most the PC takes of each thing in one sync. The phone sends no more than this and keeps
+ *  the rest for the next one, so nothing is forgotten before the PC has had it. */
+export const SYNC_MAX = {
+  chats: 50,
+  memories: 100,
+  listItems: 200,
+  listOps: 300,
+  goalOps: 100,
+  notes: 50,
+};
+
+/** Chats changed since the last sync, minus messages the PC already has: oldest change first, so
+ *  that the next sync can carry on from the last one sent. */
 export function chatsToSend(chats: PhoneChat[], since: number): PhoneChat[] {
   return chats
     .filter((c) => c.updatedAt > since)
     .map((c) => ({ ...c, messages: c.messages.filter((m) => !m.pc) }))
-    .filter((c) => c.messages.length > 0);
+    .filter((c) => c.messages.length > 0)
+    .sort((a, b) => a.updatedAt - b.updatedAt)
+    .slice(0, SYNC_MAX.chats);
 }
 
 /* ── People ───────────────────────────────────────────────────────────────── */

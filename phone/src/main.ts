@@ -24,6 +24,7 @@ import {
   androidAlarmLink,
   decodeSync,
   chatsToSend,
+  SYNC_MAX,
   mergeChatHistory,
   needsPhone,
   mergeLists,
@@ -1553,13 +1554,17 @@ async function syncWithPc(manual = false): Promise<void> {
     await resumeReplies();
     const since = Date.now();
     const n = {
-      m: S.newMemories.length,
+      m: Math.min(SYNC_MAX.memories, S.newMemories.length),
       mo: Math.min(200, S.memoryOps.length),
       cd: Math.min(200, S.chatDrops.length),
-      i: S.newListItems.length,
-      o: S.listOps.length,
-      t: S.newNotes.length,
-      g: (S.goalOps ?? []).length,
+      i: Math.min(SYNC_MAX.listItems, S.newListItems.length),
+      // Ticks wait until every new item has gone: one may be about an item not sent yet.
+      o:
+        S.newListItems.length > SYNC_MAX.listItems
+          ? 0
+          : Math.min(SYNC_MAX.listOps, S.listOps.length),
+      t: Math.min(SYNC_MAX.notes, S.newNotes.length),
+      g: Math.min(SYNC_MAX.goalOps, (S.goalOps ?? []).length),
     };
     const chats = chatsToSend(S.chats, S.lastExport);
     const chatEdits = chatEditsToSend(S.chats, S.lastExport);
@@ -1634,7 +1639,8 @@ async function syncWithPc(manual = false): Promise<void> {
       S.listOps = S.listOps.slice(n.o);
       S.goalOps = (S.goalOps ?? []).slice(n.g);
       S.newNotes = S.newNotes.slice(n.t);
-      S.lastExport = since;
+      // A full load of chats means there may be more: carry on after the last one sent.
+      S.lastExport = chats.length < SYNC_MAX.chats ? since : (chats.at(-1) as PhoneChat).updatedAt;
       if (sendShifts) S.shiftsSent = sk;
       save();
     }

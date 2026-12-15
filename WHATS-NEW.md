@@ -3,6 +3,18 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.18: nothing gets lost when your phone has a lot to send (15 Dec 2026)
+
+**What changed**
+
+The PC takes only so much in one sync (50 notes, 100 memories, 200 list items, 50 chats). The phone
+sent everything and then forgot it, so after a long time apart the extra ones disappeared. It now
+sends no more than the PC takes and keeps the rest for the next sync.
+
+**What to test**
+
+Nothing to do: sync as usual.
+
 ## 1.99.17: long reminders are no longer lost, and long words wrap (15 Dec 2026)
 
 **What changed**
