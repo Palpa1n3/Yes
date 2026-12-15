@@ -267,10 +267,12 @@ export function liveItems<C extends Collection>(
 
 function isRecord(r: unknown): r is LifeRecord {
   const o = r as Partial<LifeRecord> | null;
+  // The id carries the item's own words (a reminder's is its time and text), so the limit has
+  // to be well past the longest text a form takes: at 200, long reminders vanished.
   return (
     !!o &&
     typeof o.id === 'string' &&
-    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work|commitments|practice):.{1,200}$/.test(
+    /^(people|payslips|priceWatches|reminders|pay|sleep|payday|shifts|workNotes|work|commitments|practice):.{1,1000}$/.test(
       o.id,
     ) &&
     typeof o.updatedAt === 'number' &&

@@ -18,6 +18,9 @@
   body {
     @apply font-body text-[14px] leading-[1.6] text-text-primary antialiased;
     user-select: none;
+    /* A word too long for its space (a web address in a note or timer) wraps instead of
+       running over what's beside it. Only words that would otherwise overflow are split. */
+    overflow-wrap: break-word;
   }
 
   :focus-visible {

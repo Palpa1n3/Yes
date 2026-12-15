@@ -2090,13 +2090,24 @@
         width: 100%;
         max-width: 460px;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 14px 18px;
         margin-top: 10px;
         text-align: center;
         text-shadow:
           0 0 4px #000,
           0 0 12px rgba(0, 0, 0, 0.9);
+      }
+      /* A long word (a web address in a reminder) wraps, and a long reminder stops at 3 lines. */
+      .moments .m {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .moments .m span {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
       }
       .moments .m b {
         display: block;
@@ -2107,7 +2118,6 @@
         font-weight: 500;
       }
       .moments .m span {
-        display: block;
         font-size: 20px;
         color: var(--ice);
         margin-top: 2px;

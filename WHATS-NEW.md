@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.17: long reminders are no longer lost, and long words wrap (15 Dec 2026)
+
+**What changed**
+
+- **A lost-reminder fault:** a reminder longer than about 185 characters was thrown away, although
+  Alton said it was saved. The same limit applied when the phone and PC synced. It is fixed.
+- A very long word, such as a web address, no longer spills across the screen: the phone's Home
+  screen, and on the PC the Today timer, Notes and the Life lists.
+
+**What to test**
+
+- On the PC (Life, Reminders), add a reminder of a few sentences and check it stays in the list and
+  reaches your phone.
+
 ## 1.99.16: fixes to the phone's guitar practice card (15 Dec 2026)
 
 **What changed**

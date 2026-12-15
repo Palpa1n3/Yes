@@ -134,3 +134,14 @@ describe('life sync: round trips between phone and PC', () => {
     expect(back.changed).toBe(1);
   });
 });
+
+describe('long entries', () => {
+  it('keeps a reminder as long as the form allows, on both sides', () => {
+    const what = 'x'.repeat(200);
+    const phone = { ...empty(), reminders: [{ what, at: 1_797_000_000_000 }] };
+    const sent = detectChanges(phone, {}, 100);
+    const pc = mergeRecords({}, sent.records).store;
+    expect(liveItems(pc, 'reminders')).toEqual(phone.reminders);
+    expect(applyRecords(empty(), {}, Object.values(pc)).data.reminders).toEqual(phone.reminders);
+  });
+});

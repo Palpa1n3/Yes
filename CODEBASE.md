@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.16); don't edit by hand.
-549 source files, 116,342 lines, 278 test files.
+Written automatically by Alton from its own code (version 1.99.17); don't edit by hand.
+549 source files, 116,344 lines, 278 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -439,7 +439,7 @@ Written automatically by Alton from its own code (version 1.99.16); don't edit b
 | `ipc.ts` | Single source of truth for renderer <-> main communication. | 2028 | 58 | 43 |
 | `knowledge.ts` | Alton's personal knowledge graph: the people, places, projects, things and events the user has mentioned, and how they connect ("Will — shares shifts with — the user", "Alton — … | 171 | 3 | 33 |
 | `life-edit.ts` | Editing Life data on the PC (EXPANSION-PLAN.md, Stage D2b). | 223 | 6 | 51 |
-| `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 309 | 10 | 61 |
+| `life-sync.ts` | Sync v2 for "Life" data (EXPANSION-PLAN.md, Stage D2a): the phone's people, payslips, price watches, reminders, and pay and sleep settings, kept the same on the PC and the phone. | 311 | 10 | 61 |
 | `lights.ts` | PC lighting (RGB): colour names, brightness, and picking devices by name. | 406 | 11 | 129 |
 | `loadorder.ts` | Cyberpunk 2077 archive load order. | 172 | 2 | 44 |
 | `log-dedupe.ts` | Interface messages repeat (one deprecation warning filled 90% of the owner's log, and the log keeps only the last 500 lines, so real errors were pushed out). | 19 | 1 | 1 |

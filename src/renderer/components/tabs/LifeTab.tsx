@@ -814,7 +814,7 @@ function PeopleArea({ s, done }: AreaProps) {
   };
   const list = [...s.people].sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="grid gap-10 md:grid-cols-[1fr_320px]">
+    <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_320px]">
       <div>
         <Label>People</Label>
         {!list.length && <Empty>Nobody saved yet.</Empty>}
@@ -897,7 +897,7 @@ function RemindersArea({ s, done }: AreaProps) {
   const [time, setTime] = useState('18:00');
   const list = s.reminders.filter((r) => r.at > now - 3600_000).sort((a, b) => a.at - b.at);
   return (
-    <div className="grid gap-10 md:grid-cols-[1fr_320px]">
+    <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_320px]">
       <div>
         <Label>Reminders</Label>
         {!list.length && <Empty>No reminders coming up.</Empty>}
@@ -1049,7 +1049,7 @@ function PromisesArea({ s, done }: AreaProps) {
   const tick = (c: Commitment): void =>
     void window.arc.life.save('commitments', { ...c, doneAt: Date.now() }, c.id).then(done);
   return (
-    <div className="grid gap-10 md:grid-cols-[1fr_320px]">
+    <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_320px]">
       <div>
         <Label>Promises</Label>
         {!list.length && <Empty>Nothing promised. Add one here, or just tell Alton.</Empty>}
