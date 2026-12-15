@@ -3,6 +3,20 @@
 The latest changes, newest first, in plain words, with what to try on your PC and phone.
 The full plan is in ROADMAP.md.
 
+## 1.99.16: fixes to the phone's guitar practice card (15 Dec 2026)
+
+**What changed**
+
+- Your "days in a row" line now shows as soon as you open the app. Before, it stayed blank until you
+  had visited Lists.
+- New **Undo that** button, for when you log the wrong number of minutes. It takes back only what
+  your last press added.
+- A small gap between the guitar buttons, so they are easier to hit.
+
+**What to test**
+
+- Open the phone's PC tab, press **I practised this long**, then **Undo that**.
+
 ## 1.99.15: guitar tools work without your PC (14 Dec 2026)
 
 **What changed**

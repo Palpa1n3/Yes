@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { progress, type Practice } from '@shared/guitar';
+import { logPractice, progress, type Practice } from '@shared/guitar';
 import { applyRecords, detectChanges, mergeRecords, type LifeData } from '@shared/life-sync';
 import { app } from '../phone/src/app';
 import { renderPractice, wirePractice } from '../phone/src/practice';
@@ -60,7 +60,8 @@ describe('guitar practice on both devices', () => {
         <pre id="practiceShape"></pre><p id="practiceTip"></p>
         <select id="practiceLevel"><option value="beginner"></option></select>
         <input id="practiceMinutes" value="20" /><button id="practicePlanGo"></button>
-        <div id="practicePlanBox"></div><button id="practiceLog"></button><div id="toast"></div>`;
+        <div id="practicePlanBox"></div><button id="practiceLog"></button>
+        <button id="practiceUndo" hidden></button><div id="toast"></div>`;
       S.practice = [];
       app.save = vi.fn();
     });
@@ -76,6 +77,39 @@ describe('guitar practice on both devices', () => {
       $('practiceLog').click();
       expect($('practiceStreak').textContent).toContain('1 day in a row · 20 minutes');
       expect(app.save).toHaveBeenCalled();
+    });
+
+    it('shows the log as soon as the app opens', () => {
+      S.practice = logPractice([], 15, undefined, Date.now(), 'phone');
+      wirePractice();
+      expect(document.getElementById('practiceStreak')?.textContent).toContain('15 minutes');
+    });
+
+    it('takes back only what the last press added', () => {
+      wirePractice();
+      const undo = document.getElementById('practiceUndo') as HTMLElement;
+      const press = (): void => (document.getElementById('practiceLog') as HTMLElement).click();
+      press();
+      press();
+      undo.click();
+      expect(S.practice.map((p) => p.minutes)).toEqual([20]);
+      expect(undo.hidden).toBe(true);
+      press();
+      S.practice = [{ ...S.practice[0]!, minutes: 45 }]; // Alton logged 5 more meanwhile
+      undo.click();
+      expect(S.practice.map((p) => p.minutes)).toEqual([25]);
+    });
+
+    it('removes the day when the only practice was a mistake', () => {
+      wirePractice();
+      (document.getElementById('practiceLog') as HTMLElement).click();
+      const sent = detectChanges({ ...NOTHING, practice: S.practice }, {}, 100);
+      (document.getElementById('practiceUndo') as HTMLElement).click();
+      expect(S.practice).toEqual([]);
+      // the PC, which already had it, is told it has gone
+      expect(detectChanges(NOTHING, sent.meta, 200).records).toEqual([
+        expect.objectContaining({ deleted: true }),
+      ]);
     });
   });
 });

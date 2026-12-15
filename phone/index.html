@@ -2980,10 +2980,28 @@
           <div class="card" data-in="lists">
             <div class="lbl"><span class="dot"></span>Promises</div>
             <div id="promiseList"></div>
-            <input class="input" id="promiseWhat" aria-label="Promise" placeholder="What you said you’d do" style="margin-top: 8px" />
-            <input class="input" id="promiseWho" aria-label="Who it’s for" placeholder="Who it’s for (optional)" style="margin-top: 8px" />
+            <input
+              class="input"
+              id="promiseWhat"
+              aria-label="Promise"
+              placeholder="What you said you’d do"
+              style="margin-top: 8px"
+            />
+            <input
+              class="input"
+              id="promiseWho"
+              aria-label="Who it’s for"
+              placeholder="Who it’s for (optional)"
+              style="margin-top: 8px"
+            />
             <div class="row" style="margin-top: 8px">
-              <input class="input" id="promiseDue" aria-label="Due" type="date" style="flex: 1; min-width: 0" />
+              <input
+                class="input"
+                id="promiseDue"
+                aria-label="Due"
+                type="date"
+                style="flex: 1; min-width: 0"
+              />
               <button class="btn" id="promiseAdd">Add</button>
             </div>
           </div>
@@ -3190,8 +3208,8 @@
             <div class="lbl"><span class="dot"></span>Guitar tuner</div>
             <div id="tunerBox"></div>
             <button class="btn full" id="tunerOpen">Tune my guitar</button>
-            <button class="btn full" id="chordOpen">Check a chord</button>
-            <button class="btn full" id="timingOpen">Play in time</button>
+            <button class="btn full" id="chordOpen" style="margin-top: 6px">Check a chord</button>
+            <button class="btn full" id="timingOpen" style="margin-top: 6px">Play in time</button>
           </div>
           <div class="card" id="practiceCard">
             <div class="lbl"><span class="dot"></span>Guitar practice</div>
@@ -3200,16 +3218,37 @@
             <pre id="practiceShape" style="margin: 8px 0; line-height: 1.25"></pre>
             <p class="muted" id="practiceTip"></p>
             <div class="row" style="margin-top: 8px">
-              <select class="input" id="practiceLevel" aria-label="Your level" style="flex: 1; min-width: 0">
+              <select
+                class="input"
+                id="practiceLevel"
+                aria-label="Your level"
+                style="flex: 1; min-width: 0"
+              >
                 <option value="beginner">Beginner</option>
                 <option value="improving">Improving</option>
                 <option value="comfortable">Comfortable</option>
               </select>
-              <input class="input" id="practiceMinutes" aria-label="Minutes" type="number" min="1" max="600" value="20" style="width: 84px" />
+              <input
+                class="input"
+                id="practiceMinutes"
+                aria-label="Minutes"
+                type="number"
+                min="1"
+                max="600"
+                value="20"
+                style="width: 84px"
+              />
             </div>
-            <button class="btn full" id="practicePlanGo">Plan a session</button>
+            <button class="btn full" id="practicePlanGo" style="margin-top: 6px">
+              Plan a session
+            </button>
             <div id="practicePlanBox"></div>
-            <button class="btn full" id="practiceLog">I practised this long</button>
+            <button class="btn full" id="practiceLog" style="margin-top: 6px">
+              I practised this long
+            </button>
+            <button class="btn full" id="practiceUndo" style="margin-top: 6px" hidden>
+              Undo that
+            </button>
           </div>
         </section>
         <section id="setView" class="view">

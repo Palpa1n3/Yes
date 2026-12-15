@@ -1,7 +1,7 @@
 # Alton codebase
 
-Written automatically by Alton from its own code (version 1.99.15); don't edit by hand.
-549 source files, 116,319 lines, 278 test files.
+Written automatically by Alton from its own code (version 1.99.16); don't edit by hand.
+549 source files, 116,342 lines, 278 test files.
 
 ## src/main: PC app: main process (services, system access, IPC)
 
@@ -559,7 +559,7 @@ Written automatically by Alton from its own code (version 1.99.15); don't edit b
 | `photoKit.ts` | Shared pieces of the two photo screens: the full-screen panel, previews loaded as they come into view, the permission step and the scan with its progress bar. | 188 | 2 | 1 |
 | `photoNative.ts` | The bridge to the phone's photo tools (Android app only). | 72 | 3 | 1 |
 | `photoPrivate.ts` | "Private photo cleanup" (Settings › Privacy & backup): find every copy of chosen photos, delete them for good or move them into the encrypted vault, and tick off the cloud places. | 368 | 1 | 1 |
-| `practice.ts` | Guitar practice on the phone: chord shapes, a session to follow and the practice log, which is the same one the PC has (shared/guitar.ts; it syncs with the Life records). | 51 | 1 | 1 |
+| `practice.ts` | Guitar practice on the phone: chord shapes, a session to follow and the practice log, which is the same one the PC has (shared/guitar.ts; it syncs with the Life records). | 74 | 1 | 1 |
 | `project.ts` | Update the Alton project from the phone (the PC unpacks, commits and pushes). | 50 | 1 | 0 |
 | `promises.ts` | Promises on the phone: the same list as the PC's (shared/commitments.ts), kept in step by sync. | 68 | 1 | 0 |
 | `reminders.ts` | Reminders: listed here, and pinged by the app if it’s open at the time. | 57 | 1 | 0 |
